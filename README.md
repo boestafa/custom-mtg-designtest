@@ -35,6 +35,19 @@ pip install pillow
 5. Draai `python kit.py bouw`. Dit simuleert 12 drafts om terug te kijken en 600 voor de statistiek. Reken op een paar minuten.
 6. Draai `python kit.py start`.
 
+### Je set in een eigen map of repository
+
+Wil je de kit kunnen bijwerken zonder dat je set erin komt te staan, bijvoorbeeld omdat je set privé moet blijven, zet je set dan in een eigen map: daarin staat `set/`, en de kit maakt er zelf `data/`, `archief/` en `build/` bij. Geef die map mee bij elke opdracht:
+
+```
+python kit.py --map ../mijn-set nieuw "Naam van je set"
+python kit.py --map ../mijn-set check
+python kit.py --map ../mijn-set bouw
+python kit.py --map ../mijn-set start
+```
+
+In plaats van `--map` kun je ook de omgevingsvariabele `KIT_MAP` zetten. De kit zelf werk je dan bij met `git pull`, en je set blijft in zijn eigen map of repository.
+
 Werk je met Claude, geef hem dan deze map. In `CLAUDE.md` staat hoe hij je kaarten omzet, scores en synergie invult en de pagina's als artifact publiceert.
 
 ### De kolommen van kaarten.csv
@@ -63,6 +76,7 @@ Alleen de eerste zeven kolommen zijn nodig. Kleur, mana value en fixing leidt de
 | `kleuren` | Alleen nodig als de manakosten de kleur niet tonen, zoals bij tokens: `W` of `WU` |
 | `oordeel`, `flavor` | Vrije tekst, zichtbaar in Powerlevels |
 | `afbeelding` | Alleen nodig als de bestandsnaam niet op het nummer of de naam lijkt |
+| `sleutel` | Alleen nodig als je overstapt van een eerdere playtest: de vaste sleutel van de kaart, zodat opgeslagen decks en spellen blijven werken. Letters, cijfers, `_` en `-` |
 
 De schaal voor scores: **5** bomb, **4** first pick, **3,5** haalt elk deck, **3** goede playable, **2** filler, **1** zelden speelbaar, **0** onspeelbaar.
 
@@ -122,7 +136,7 @@ De playtest waarschuwt bij zetten die niet mogen, maar houdt niet alles bij. Eff
 | Map of bestand | Inhoud |
 |---|---|
 | `kit.py` | Alle opdrachten; `python kit.py --help` geeft een overzicht |
-| `set/` | Jouw set: hier werk je |
+| `set/` | Jouw set: hier werk je (of in een eigen map, zie hierboven) |
 | `motor/` | De draftsimulatie, synergie, kaartlijst en lokale server |
 | `paginas/` | De drie pagina's |
 | `build/` | Het resultaat van `bouw` |
