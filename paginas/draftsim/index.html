@@ -1,0 +1,937 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Draftsim</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: kop + tabbalk; terugkijken = keuzebalk, spelerstrook, pick-lint (3 rondes x 15), daaronder booster met scoreopbouw links en spelerstoestand rechts */
+:root{
+  --bg:#f2f3f0; --panel:#fbfcfa; --fg:#1d2420; --muted:#5c665f; --line:#d7dbd4; --soft:#e8ece6;
+  --accent:#2f6b4f; --warn:#a8462b; --pos:47,107,79; --neg:168,70,43;
+  --mw:#f7d417; --mwfg:#111111; --mu:#1f6fe0; --mufg:#ffffff; --mb:#111111; --mbfg:#ffffff; --mr:#e3191f; --mrfg:#ffffff; --mg:#16a34a; --mgfg:#ffffff; --mc:#dedede; --ml:#e3d8c6; --mm:#e8d9a8;
+  --display:"Alegreya SC",Georgia,serif; --body:"Alegreya Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --panel:#1b211e; --fg:#e4e9e5; --muted:#9aa59e; --line:#2f3833; --soft:#222a26;
+  --accent:#7cc39f; --warn:#ec8f72; --pos:124,195,159; --neg:236,143,114;
+  --mw:#f7d417; --mwfg:#111111; --mu:#1f6fe0; --mufg:#ffffff; --mb:#111111; --mbfg:#ffffff; --mr:#e3191f; --mrfg:#ffffff; --mg:#16a34a; --mgfg:#ffffff; --mc:#3a3a3a; --ml:#45402f; --mm:#4d4425; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --panel:#1b211e; --fg:#e4e9e5; --muted:#9aa59e; --line:#2f3833; --soft:#222a26;
+  --accent:#7cc39f; --warn:#ec8f72; --pos:124,195,159; --neg:236,143,114;
+  --mw:#f7d417; --mwfg:#111111; --mu:#1f6fe0; --mufg:#ffffff; --mb:#111111; --mbfg:#ffffff; --mr:#e3191f; --mrfg:#ffffff; --mg:#16a34a; --mgfg:#ffffff; --mc:#3a3a3a; --ml:#45402f; --mm:#4d4425; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
+.wrap{max-width:1240px;margin:0 auto;padding-block:30px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:2.2rem} h2{font-size:1.4rem} h3{font-size:1.08rem}
+.eyebrow{font:600 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--muted);max-width:72ch;margin:6px 0 0}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:6;padding-top:6px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.tabs a{font:600 .78rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:9px 12px;border-bottom:2px solid transparent}
+.tabs a[aria-current="page"]{color:var(--fg);border-color:var(--accent)}
+.tabs a:hover{color:var(--fg)}
+section.view{display:flex;flex-direction:column;gap:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label.f{display:flex;flex-direction:column;gap:3px;font:600 .66rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+select,input[type=search],textarea{font:15px var(--body);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);min-width:0;max-width:100%}
+textarea{width:100%;min-height:70px;resize:vertical}
+button{font:600 .8rem var(--mono);letter-spacing:.04em;padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pip{display:inline-block;font:600 .66rem var(--mono);padding:1px 6px;border-radius:4px;color:var(--fg);white-space:nowrap}
+.k-W{background:var(--mw);color:var(--mwfg)!important}.k-U{background:var(--mu);color:var(--mufg)!important}.k-B{background:var(--mb);color:var(--mbfg)!important}.k-R{background:var(--mr);color:var(--mrfg)!important}.k-G{background:var(--mg);color:var(--mgfg)!important}.k-M{background:var(--mm)}.k-C{background:var(--mc)}.k-L{background:var(--ml)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .k-B{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}}
+:root[data-theme="dark"] .k-B{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 .8rem var(--body);padding:2px 9px;border:1px solid var(--line);border-radius:999px;background:var(--soft);white-space:nowrap}
+.chip b{font-family:var(--mono);font-weight:600;font-size:.76rem}
+.strip{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media (max-width:900px){.strip{grid-template-columns:1fr}}
+.deckline{font:600 1.05rem var(--display)}
+.events{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;font-size:.9rem}
+.events li{display:flex;gap:8px;align-items:baseline}
+.events button{padding:1px 6px;font-size:.7rem;flex:none}
+.ribbon{display:flex;flex-direction:column;gap:5px;overflow-x:auto;padding-bottom:4px}
+.rib{display:grid;grid-template-columns:64px repeat(var(--packn,15),minmax(28px,1fr));gap:3px;min-width:560px;align-items:center}
+.rib span.lab{font:600 .66rem var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.cell{height:26px;border-radius:4px;border:1px solid var(--line);font:600 .62rem var(--mono);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;padding:0;color:var(--fg)}
+.cell[aria-current="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.cell.ev::after{content:"";position:absolute;top:-3px;right:-3px;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.cell.fb::before{content:"";position:absolute;bottom:-3px;left:-3px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:980px){.main{grid-template-columns:1fr}}
+.pickhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.pickhead h2{font-size:1.3rem}
+.note{border-left:3px solid var(--warn);padding:4px 10px;background:var(--soft);font-size:.92rem;margin:0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:6px 7px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font:600 .64rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;background:var(--soft)}
+td.n,th.n{text-align:right}
+tr:last-child td{border-bottom:0}
+td.v{font:500 .78rem var(--mono);text-align:right;white-space:nowrap}
+td.tot{font:700 .86rem var(--mono);text-align:right}
+tr.pk td{cursor:pointer}
+tr.pk:hover td{background:var(--soft)}
+tr.chosen td{background:rgba(var(--pos),.12)}
+tr.chosen td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+tr.det td{background:var(--soft);font-size:.9rem;color:var(--muted)}
+.txt{white-space:pre-line;color:var(--fg);max-width:75ch;margin:2px 0}
+.nm{font-weight:700;white-space:nowrap}
+.kost{font:500 .76rem var(--mono);color:var(--muted);white-space:nowrap}
+.side{display:flex;flex-direction:column;gap:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:.92rem}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:500}
+.sig{display:grid;grid-template-columns:28px 1fr 46px;gap:4px 8px;align-items:center;font:500 .78rem var(--mono)}
+.sigbar{height:8px;background:var(--soft);border-radius:4px;position:relative;overflow:hidden}
+.sigbar i{position:absolute;top:0;bottom:0;border-radius:4px}
+.sigbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line)}
+.pool{display:flex;flex-wrap:wrap;gap:4px}
+.pool .pip{font-family:var(--body);font-size:.78rem;font-weight:500}
+fieldset{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+legend{font:600 .7rem var(--mono);text-transform:uppercase;letter-spacing:.07em;color:var(--muted);padding:0 4px}
+.radios{display:flex;gap:16px;flex-wrap:wrap}
+.radios label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.status{font:500 .8rem var(--mono);color:var(--muted)}
+.status.err{color:var(--warn)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.grid2>*{min-width:0}
+.bars{display:flex;flex-direction:column;gap:5px}
+.bar{display:grid;grid-template-columns:110px 1fr 84px;gap:8px;align-items:center;font-size:.9rem}
+.bar .t{height:12px;background:var(--soft);border-radius:3px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.bar .val{font:500 .78rem var(--mono);text-align:right}
+.prose{max-width:72ch;display:flex;flex-direction:column;gap:10px}
+.prose ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.prose p{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.84rem;color:var(--muted)}
+.loading{padding:40px 0;color:var(--muted)}
+.curvewrap{overflow-x:auto;margin-top:12px;padding-bottom:6px}
+.curve{display:grid;grid-template-columns:repeat(8,minmax(92px,1fr));gap:10px;min-width:780px}
+.dkplayers{display:flex;flex-wrap:wrap;gap:6px}
+.dkplayers button{font:500 .85rem var(--body);letter-spacing:0;display:flex;gap:6px;align-items:center}
+.dkplayers button[aria-pressed="true"]{background:var(--soft);border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.rktrio{display:grid;grid-template-columns:repeat(3,minmax(0,250px));gap:18px;justify-content:center}
+@media (max-width:620px){.rktrio{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.rkcard{cursor:pointer;display:flex;flex-direction:column;gap:8px;min-width:0;position:relative}
+.rkcard .face{position:relative;aspect-ratio:744/1039;border-radius:4.5%/3.3%;overflow:hidden;background:var(--soft);box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .12s ease,box-shadow .12s ease}
+.rkcard .face img{display:block;width:100%;height:100%}
+.rkcard:focus-visible .face{outline:3px solid var(--accent);outline-offset:3px}
+.rkcard .badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);width:62px;height:62px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 1.5rem var(--mono);color:#fff;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .18s cubic-bezier(.2,1.5,.4,1)}
+.rkcard .badge small{font:600 .55rem var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.rkcard[data-rank] .badge{transform:translate(-50%,-50%) scale(1)}
+.rkcard[data-rank="1"] .badge{background:var(--accent)}
+.rkcard[data-rank="2"] .badge{background:#7d818a}
+.rkcard[data-rank="3"] .badge{background:var(--warn)}
+.rkcard .info{display:flex;justify-content:space-between;gap:6px;font:500 .8rem var(--mono);color:var(--muted);min-height:1.3em}
+.rkcard .info b{color:var(--fg)}
+.rktok{display:flex;flex-direction:column;gap:5px}
+.rktoklab{font:600 .64rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.rktokrow{display:flex;gap:8px;flex-wrap:wrap}
+.rktokrow .tface{width:calc(50% - 4px);aspect-ratio:744/1039;border-radius:4.5%/3.3%;overflow:hidden;background:var(--soft);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.rktokrow .tface img{display:block;width:100%;height:100%}
+.rkcard .badge{z-index:2;pointer-events:none}
+.rktie{display:flex;justify-content:center}
+.rktie button{font:600 .85rem var(--body);letter-spacing:0;padding:8px 16px}
+.rkresult{text-align:center;min-height:1.5em;font-size:.95rem;color:var(--muted)}
+.rkresult b{color:var(--fg)}
+.up{color:var(--accent)} .down{color:var(--warn)}
+.curve .colh{font:600 .7rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:center;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.curve .colh b{color:var(--fg);font-size:.8rem}
+.curve .rowlab{grid-column:1/-1;font:600 .66rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.stack{display:flex;flex-direction:column;min-width:0}
+.sc{position:relative;aspect-ratio:744/1039;border-radius:4.5%/3.3%;overflow:hidden;background:var(--soft);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .1s ease}
+.sc+.sc{margin-top:-122%}
+.sc img{display:block;width:100%;height:100%}
+.sc.basic{border:5px solid #1b1b1b;box-sizing:border-box}
+.sc .basicface{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-start;padding:4% 7%;font:600 .7rem var(--body);color:inherit}
+.sc .basicface b{font-family:var(--display);font-size:.78rem}
+.sc .basicface .bn{font:700 1.3rem var(--mono)}
+.sc:hover{z-index:5;transform:translateY(-4px) scale(1.04);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.sc .txtcard{position:absolute;inset:0;padding:6px;font-size:.66rem;background:var(--panel);border:4px solid var(--line);border-radius:inherit}
+.stack:empty{min-height:20px}
+@media (prefers-reduced-motion: reduce){.sc{transition:none}}
+label.chk{display:flex;align-items:center;gap:7px;font:500 .95rem var(--body);cursor:pointer;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+label.chk:has(input:checked){border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+.blindbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:8px;background:var(--soft);border:1px dashed var(--warn);font-size:.95rem}
+.hiddenbox{padding:18px;color:var(--muted);background:var(--soft);border-radius:8px;font-size:.92rem}
+.cell.blind{background:var(--soft)!important;color:var(--fg)!important}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;align-self:flex-start}
+.seg button{border:0;border-radius:0;background:var(--panel);color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--soft);color:var(--fg);box-shadow:inset 0 -2px 0 var(--accent)}
+.packwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.packwrap.has-side{grid-template-columns:minmax(0,1fr) minmax(220px,280px)}
+@media (max-width:700px){.packwrap.has-side{grid-template-columns:minmax(0,1fr)}.packwrap.has-side .packside{order:-1}}
+.packside{display:flex;flex-direction:column;gap:12px;position:sticky;top:calc(env(safe-area-inset-top,0px) + 56px);min-width:0}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px 12px}
+@media (max-width:520px){.cardgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mcard{display:flex;flex-direction:column;gap:5px;min-width:0;cursor:pointer;background:none;border:0;padding:0;text-align:left;font:inherit;color:inherit}
+.mcard .face{position:relative;aspect-ratio:744/1039;max-width:100%;border-radius:4.5%/3.3%;overflow:hidden;background:var(--soft);box-shadow:0 1px 2px rgba(0,0,0,.18);transition:transform .12s ease,opacity .12s ease}
+.mcard .face img{display:block;width:100%;height:100%;object-fit:cover}
+.mcard:hover .face{transform:translateY(-2px)}
+.mcard.pick .face{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent),0 6px 18px rgba(0,0,0,.25)}
+.mcard .flag{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);box-shadow:0 1px 4px rgba(0,0,0,.35);font:700 .64rem var(--mono);letter-spacing:.06em;text-transform:uppercase;background:var(--accent);color:var(--bg);padding:2px 7px;border-radius:4px}
+.mcard .minebtn{position:absolute;top:12.5%;right:9%;width:30px;height:30px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #fff;background:rgba(20,25,23,.45);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);opacity:.75;transition:opacity .12s ease,transform .12s ease}
+.mcard .minebtn svg{width:18px;height:18px}
+.mcard:hover .minebtn,.mcard .minebtn:focus-visible{opacity:1}
+.mcard .minebtn:hover{transform:scale(1.08)}
+.mcard .minebtn[aria-pressed="true"]{opacity:1;background:var(--warn);border-color:#fff}
+.mcard .minebtn:disabled{display:none}
+.mcard.mine .face{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--warn),0 6px 18px rgba(0,0,0,.25)}
+.mcard.pick.mine .face{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--accent),0 0 0 9px var(--warn),0 6px 18px rgba(0,0,0,.25)}
+.mcard .mineflag{background:var(--warn);bottom:auto;top:calc(12.5% + 38px)}
+.mcard.pick .mineflag{display:none}
+.verdict{position:absolute;top:12.5%;left:9%;display:flex;flex-direction:column;gap:5px}
+.vbtn{font:700 .66rem var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:4px 8px;border-radius:5px;border:2px solid #fff;background:rgba(20,25,23,.55);color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.vbtn:hover{border-color:#fff;background:rgba(20,25,23,.75)}
+.vbtn.v-logisch[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+.vbtn.v-onlogisch[aria-pressed="true"]{background:var(--warn);color:#fff}
+.why{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:8px;background:var(--panel);border:1px solid var(--warn);align-self:start;min-width:0}
+
+.why b{font-family:var(--display);font-size:1.1rem}
+.why textarea{min-height:110px;box-sizing:border-box;width:100%}
+textarea{box-sizing:border-box}
+.mcard{position:relative}
+.burst{position:absolute;inset:0 0 22px 0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+.burst .ring{width:52%;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.85),0 8px 26px rgba(0,0,0,.45);animation:ringpop 1.5s cubic-bezier(.2,1.4,.4,1) forwards}
+.burst .ring svg{width:66%;height:66%}
+.burst .ring path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .35s .18s ease-out forwards}
+.burst.miss .ring{background:var(--warn)}
+.burst.miss .ring path{animation-duration:.3s}
+.burst i{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;border:1.5px solid #fff;transform:rotate(var(--a)) translateY(0) scale(.4);opacity:0;animation:spark .9s calc(.12s + var(--d)) cubic-bezier(.15,.8,.3,1) forwards}
+@keyframes ringpop{0%{transform:scale(0);opacity:0}18%{transform:scale(1.12);opacity:1}30%{transform:scale(1)}78%{transform:scale(1);opacity:1}100%{transform:scale(.85);opacity:0}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes spark{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.5)}70%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-130px) scale(1)}}
+.anim-match .face{animation:cardpop .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes cardpop{0%{transform:scale(1)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+.anim-match,.anim-miss{z-index:4}
+.anim-miss .face{animation:shake .5s ease-in-out}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-1.5deg)}40%{transform:translateX(6px) rotate(1.2deg)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.anim-reveal{perspective:900px}
+.anim-reveal .face{animation:flipin .65s .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes flipin{0%{transform:rotateY(90deg);filter:brightness(1.6)}60%{filter:brightness(1.15)}100%{transform:rotateY(0);filter:none}}
+@media (prefers-reduced-motion: reduce){.burst i{display:none}.burst .ring,.burst .ring path,.anim-match .face,.anim-miss .face,.anim-reveal .face{animation:none}.burst .ring path{stroke-dashoffset:0}.burst{animation:fadeaway 1.6s forwards}@keyframes fadeaway{0%,80%{opacity:1}100%{opacity:0}}}
+.mcard .cap{display:flex;justify-content:space-between;gap:6px;font:500 .74rem var(--mono);color:var(--muted)}
+.mcard.pick .cap{color:var(--fg);font-weight:700}
+.mcard .txtcard{position:absolute;inset:0;display:flex;flex-direction:column;gap:6px;padding:10px;border:6px solid var(--line);border-radius:inherit;font-size:.78rem;background:var(--panel)}
+.mcard .txtcard b{font-family:var(--display);font-size:.95rem;line-height:1.1}
+.txtcard .kost{white-space:normal;overflow-wrap:anywhere}
+.sc .txtcard b,.sc .txtcard .kost{display:block}
+.mcard .txtcard .tt{white-space:pre-line;overflow:hidden;color:var(--muted)}
+.packside .dl{background:var(--soft);border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr);gap:4px;font-size:.9rem}
+.packside .dl .txt{color:var(--fg)}
+@media (prefers-reduced-motion: reduce){.mcard .face{transition:none}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="eyebrow">draftsimulatie</div>
+    <h1>Draftsim</h1>
+    <p class="lede">Acht gesimuleerde spelers draften elk drie boosters. Kijk een draft pick voor pick terug, zie waarom elke kaart gekozen werd, en geef aan welke keuzes niet kloppen.</p>
+  </header>
+
+  <nav class="tabs" aria-label="Onderdelen">
+    <a href="#terugkijken" data-view="terugkijken">Terugkijken</a>
+    <a href="#uitkomsten" data-view="uitkomsten">Uitkomsten</a>
+    <a href="#decks" data-view="decks">Decks</a>
+    <a href="#rangschikken" data-view="rangschikken">Rangschikken</a>
+    <a href="#feedback" data-view="feedback">Feedback <span id="fbCount"></span></a>
+    <a href="#methode" data-view="methode">Methode</a>
+  </nav>
+
+  <!-- TERUGKIJKEN -->
+  <section class="view" id="v-terugkijken">
+    <div class="row">
+      <label class="f" for="selDraft">Draft<select id="selDraft"></select></label>
+      <label class="f" for="selPlayer">Speler<select id="selPlayer"></select></label>
+      <label class="chk" for="blindChk"><input type="checkbox" id="blindChk"> Eerst zelf kiezen</label>
+      <span class="small muted">Pijltjestoetsen ← → bladeren door de picks.</span>
+    </div>
+    <div class="strip">
+      <div class="panel">
+        <h3 id="plName">Speler</h3>
+        <div class="chips" id="plChips" style="margin-top:8px"></div>
+      </div>
+      <div class="panel">
+        <div class="eyebrow">Eindresultaat</div>
+        <div class="deckline" id="deckLine"></div>
+        <div class="small muted" id="deckMeta"></div>
+        <ul class="events" id="evList"></ul>
+      </div>
+    </div>
+    <div class="panel ribbon" id="ribbon" aria-label="Alle picks"></div>
+    <div class="legend"><span>Kleur van een vakje: kleur van de gekozen kaart.</span><span><span class="pip" style="background:var(--warn)">&nbsp;</span> gebeurtenis (vastleggen, wisselen, forcen)</span><span><span class="pip" style="background:var(--accent)">&nbsp;</span> feedback gegeven</span></div>
+
+    <div class="main">
+      <div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+        <div class="pickhead">
+          <h2 id="pickTitle">Ronde 1 · pick 1</h2>
+          <div class="row" style="gap:6px"><button id="prev" type="button">← Vorige</button><button id="next" type="button">Volgende →</button></div>
+        </div>
+        <div id="pickNotes" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div class="seg" role="group" aria-label="Weergave van de booster">
+          <button type="button" id="vwCards" aria-pressed="true">Kaarten</button>
+          <button type="button" id="vwScores" aria-pressed="false">Scores</button>
+        </div>
+        <div id="packCards" class="packwrap"></div>
+        <div id="packScores" hidden>
+          <div class="scroll"><table id="packTable"></table></div>
+          <div class="legend small" style="margin-top:8px">Totaal = som van de onderdelen. Klik op een kaart voor de kaarttekst. Groen: telt mee, rood: telt tegen.</div>
+        </div>
+        <fieldset id="fbForm">
+          <legend>Jouw oordeel over deze pick</legend>
+          <div class="radios">
+            <label for="fbOk"><input type="radio" name="verdict" id="fbOk" value="logisch"> Logisch</label>
+            <label for="fbBad"><input type="radio" name="verdict" id="fbBad" value="onlogisch"> Onlogisch</label>
+          </div>
+          <label class="f" for="fbNote">Waarom<textarea id="fbNote" placeholder="Bijvoorbeeld: hij zit al in blauw-zwart, dan is die removal veel belangrijker dan een sterke groene kaart."></textarea></label>
+          <div class="row" style="align-items:center"><button id="fbSave" class="primary" type="button">Opslaan</button><button id="fbDel" type="button" hidden>Verwijderen</button><span class="status" id="fbStatus"></span></div>
+        </fieldset>
+      </div>
+      <aside class="side">
+        <div class="panel">
+          <h3>Toestand vóór deze pick</h3>
+          <dl class="kv" id="stateKv" style="margin:8px 0 0"></dl>
+        </div>
+        <div class="panel">
+          <h3>Kleurcombinaties</h3>
+          <div class="small muted" style="margin:2px 0 6px">D = verwachte deckwaarde, n = bruikbare kaarten nu, E = verwachte erbij.</div>
+          <div class="scroll" style="border:0"><table id="cfgTable"></table></div>
+          <button id="cfgMore" type="button" style="margin-top:6px" hidden>Toon alle 25</button>
+        </div>
+        <div class="panel">
+          <h3>Signalen per kleur</h3>
+          <div class="small muted" style="margin:2px 0 8px">Positief: deze kleur komt door. Negatief: hij droogt op.</div>
+          <div class="sig" id="sigBox"></div>
+        </div>
+      </aside>
+    </div>
+    <div class="panel" id="poolPanel">
+      <div class="pickhead"><h2 id="poolTitle">Gepakt vóór deze pick</h2><span class="small muted" id="poolMeta"></span></div>
+      <div class="curvewrap"><div class="curve" id="poolBox"></div></div>
+    </div>
+  </section>
+
+  <!-- UITKOMSTEN -->
+  <section class="view" id="v-uitkomsten" hidden>
+    <p class="lede" id="statIntro"></p>
+    <div id="statBlocks" style="display:flex;flex-direction:column;gap:26px"></div>
+    <div class="panel">
+      <h2>Gemiddelde pickpositie per kaart</h2>
+      <p class="small muted" style="margin:4px 0 10px">Op welke pick (1–15) een kaart gemiddeld werd gepakt, over alle drafts aan de realistische tafel. Laag = vroeg gepakt.</p>
+      <div class="row" style="margin-bottom:10px">
+        <label class="f" for="ataQ">Zoek<input id="ataQ" type="search" placeholder="kaartnaam"></label>
+        <label class="f" for="ataSort">Sorteer<select id="ataSort"><option value="ata">Vroegst gepakt</option><option value="ata-d">Laatst gepakt</option><option value="diff">Vroeger dan score doet verwachten</option><option value="diff-d">Later dan score doet verwachten</option></select></label>
+      </div>
+      <div class="scroll" style="max-height:520px;overflow-y:auto"><table id="ataTable"></table></div>
+    </div>
+  </section>
+
+  <!-- DECKS -->
+  <section class="view" id="v-decks" hidden>
+    <div class="row">
+      <label class="f" for="dkDraft">Draft<select id="dkDraft"></select></label>
+      <div class="dkplayers" id="dkPlayers" role="group" aria-label="Kies een speler"></div>
+    </div>
+    <div class="panel">
+      <div class="pickhead"><h2 id="dkTitle">Deck</h2><span class="small muted" id="dkMeta"></span></div>
+      <div class="chips" id="dkChips" style="margin-top:8px"></div>
+      <div class="curvewrap"><div class="curve" id="dkMain"></div></div>
+    </div>
+    <div class="panel">
+      <div class="pickhead"><h2 id="dkSideTitle">Sideboard</h2><span class="small muted" id="dkSideMeta"></span></div>
+      <div class="curvewrap"><div class="curve" id="dkSide"></div></div>
+    </div>
+  </section>
+
+  <!-- RANGSCHIKKEN -->
+  <section class="view" id="v-rangschikken" hidden>
+    <p class="lede">Klik de kaarten aan van beste naar slechtste: eerst de beste, dan de middelste. De derde volgt vanzelf. Daarna zie je de scores uit Powerlevels, en bij elk drietal leert de simulatie hoe jij de kaarten inschat. Toetsen 1, 2 en 3 werken ook.</p>
+    <div class="row">
+      <label class="f" for="rkCol">Kleur<select id="rkCol"><option value="">alle</option><option value="W">wit</option><option value="U">blauw</option><option value="B">zwart</option><option value="R">rood</option><option value="G">groen</option><option value="M">meerkleurig</option><option value="C">kleurloos en lands</option></select></label>
+      <label class="f" for="rkRar">Rarity<select id="rkRar"><option value="">alle</option><option value="C">common</option><option value="U">uncommon</option><option value="RM">rare en mythic</option></select></label>
+      <label class="f" for="rkMode">Drietallen<select id="rkMode"><option value="close">met scores dicht bij elkaar</option><option value="any">willekeurig</option></select></label>
+      <button type="button" id="rkSkip">Ander drietal</button>
+      <button type="button" id="rkUndo" disabled>Laatste ongedaan maken</button>
+      <span class="status" id="rkStatus"></span>
+    </div>
+    <div class="rktrio" id="rkTrio"></div>
+    <div class="rktie"><button type="button" id="rkTie">Deze liggen allemaal dicht bij elkaar</button></div>
+    <div class="rkresult" id="rkResult" aria-live="polite"></div>
+    <div class="panel">
+      <div class="pickhead"><h2>Geleerde scores</h2><span class="small muted" id="rkCount"></span></div>
+      <p class="small muted" style="margin:4px 0 10px;max-width:75ch">Elke rangschikking telt als drie vergelijkingen: beste boven middelste, beste boven slechtste, middelste boven slechtste. Kies je "Deze liggen allemaal dicht bij elkaar", dan trekt dat de drie scores naar elkaar toe. De simulatie past de score van een kaart alleen aan als jouw oordelen dat steeds opnieuw laten zien. Eén keer anders kiezen verschuift een score maar een klein beetje. De draftsimulatie gebruikt deze scores vanaf de volgende versie.</p>
+      <div class="scroll" style="max-height:520px;overflow-y:auto"><table id="rkTable"></table></div>
+    </div>
+  </section>
+
+  <!-- FEEDBACK -->
+  <section class="view" id="v-feedback" hidden>
+    <p class="lede">Alle feedback op picks. Pas daarna de simulatie of de kaartscores aan en draai <code>kit.py naspelen</code>: dat speelt dezelfde drafts opnieuw en laat zien of de pick nu klopt.</p>
+    <div class="scroll"><table id="fbTable"></table></div>
+  </section>
+
+  <!-- METHODE -->
+  <section class="view" id="v-methode" hidden>
+    <div class="grid2">
+      <div class="panel prose">
+        <h2>Boosters</h2>
+        <p id="mBoosterIntro"></p>
+        <ul id="mBooster"></ul>
+        <h2>Deckbouw achteraf</h2>
+        <p>Elke speler kiest de beste combinatie van 23 spells: twee kleuren, eventueel met een splash van maximaal drie kaarten, één kleur, of drie kleuren als er genoeg fixing is. Hij streeft naar minstens 14 creatures, minstens 5 kaarten van 2 mana en maximaal 5 kaarten van 5 mana of meer. Synergie tussen kaarten in het deck telt mee. Een kaart met waarde 2 of hoger telt als bruikbaar.</p>
+        <h2>Kaartscores</h2>
+        <p>De scores komen uit Powerlevels (de kaartlijst van de set), bijgesteld met je rangschikkingen uit de tab Rangschikken. De manakosten bepalen de MV.</p>
+      </div>
+      <div class="panel prose">
+        <h2>Hoe een speler kiest</h2>
+        <p>Bij elke pick krijgt elke kaart een score. De speler pakt de hoogste. De score is de som van:</p>
+        <ul>
+          <li><b>Kracht</b>: de score uit Powerlevels.</li>
+          <li><b>Kleurfit</b>: aftrek als de kaart niet in de kleuren past waar de speler naartoe gaat. In de eerste picks weegt dit nauwelijks, vanaf pick 4 à 5 snel meer. Zolang een speler zich niet heeft vastgelegd, krijgt een meerkleurige kaart in kleuren die hij nog niet heeft een aftrek: een monokleurige kaart houdt je meer open.</li>
+          <li><b>Archetype</b>: extra als de kaart sterker is in een archetype dat bij de speler past.</li>
+          <li><b>Synergie</b>: extra voor kaarten die samenwerken met wat de speler al heeft, volgens de synergietabel per kaartpaar (match made in heaven, positief, negatief). De synergiebouwer weegt dit het zwaarst.</li>
+          <li><b>Doel</b>: extra als de speler dreigt geen 23 bruikbare kaarten te halen.</li>
+          <li><b>Curve</b>: voorkeur voor lagere manakosten, minder dure kaarten als die er al zijn, en gaten in de curve vullen. Iedere speler kijkt naar de curve, de een vanaf ronde 1, de ander pas in ronde 3. Elk deck wil ongeveer vijf 2-drop creatures.</li>
+          <li><b>Removal</b>: hoe belangrijk de speler removal vindt, minder naarmate hij er meer heeft.</li>
+          <li><b>Fixing</b>: waardevol voor wie drie kleuren of een splash overweegt.</li>
+          <li><b>Rarity</b> en <b>bomb</b>: voorkeur voor rares en bombs. Een bomb die niet in twee kleuren te casten is, wordt pas waardevol met genoeg fixing.</li>
+          <li><b>Ruis</b>: menselijke onvoorspelbaarheid.</li>
+        </ul>
+        <p>Een speler houdt voor elke kleurcombinatie bij hoeveel bruikbare kaarten hij heeft en hoeveel er nog bij komen, op basis van wat er doorkomt. Hij wisselt van kleur als een andere combinatie duidelijk beter wordt. De drempel daarvoor is laag in ronde 1, hoog in ronde 2 en zeer hoog in ronde 3. Een forcer kiest pick 1 vrij en legt zich daarna vast op zijn voorkeurspaar of op de kleuren van een bomb.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Spelertypes</h2>
+      <div class="scroll" style="margin-top:10px"><table id="typeTable"></table></div>
+    </div>
+  </section>
+</div>
+
+<script>
+let COMP=["Kracht","Kleurfit","Archetype","Synergie","Doel","Curve","Removal","Fixing","Rarity","Bomb","Ruis"];
+const TYPEDESC={
+  "signaallezer":"Pakt eerst de sterkste kaart, legt zich rond pick 5–8 vast op wat openligt en reageert sterk op signalen.",
+  "forcer":"Kiest pick 1 vrij en gaat daarna op zijn voorkeurspaar of op de kleuren van een bomb. Wisselt bijna nooit.",
+  "rare-drafter":"Laat rarity zwaar meewegen, wisselt makkelijk en kijkt pas laat naar de curve.",
+  "synergiebouwer":"Weegt de fit met een archetype zwaarder dan losse kracht.",
+  "beginner":"Veel ruis, legt zich laat vast en kijkt pas in ronde 3 naar de curve."
+};
+const COLS="WUBRG";
+let D=null, ST=null, db=null, fbCol=null;
+const FB=new Map();
+let cur={d:0,s:0,i:0}, openRow=null, CFG_ALL=false;
+let blind=false;try{blind=localStorage.getItem("mtgkit-draftsim-blind")==="1"}catch(_){}
+const PEEK=new Set();
+function mineOf(f){if(!f)return null;if("mijn" in f)return f.mijn??null;return (f.alternatief?f.alternatief.nr:(f.oordeel==="logisch"?f.gekozen?.nr:null))??null}
+function revealedAt(e){if(!blind)return true;const id=fbId(draft().seed,cur.s,e.r,e.p);return PEEK.has(id)||mineOf(FB.get(id))!==null}
+const $=id=>document.getElementById(id);
+const fmt=(x,d=1)=>(x<0?"−":"")+Math.abs(x).toFixed(d).replace(".",",");
+const sfmt=(x,d=1)=>x===0?"":(x>0?"+":"−")+Math.abs(x).toFixed(d).replace(".",",");
+function kcls(c){if(!c)return"C";if(c.land&&!c.cols)return"L";return c.cols.length>1?"M":(c.cols||"C")}
+function pip(txt,cls){const s=document.createElement("span");s.className="pip k-"+cls;s.textContent=txt;return s}
+function cfgPip(cfg){const s=document.createElement("span");s.style.display="inline-flex";s.style.gap="2px";for(const c of cfg)s.append(pip(c,c));return s}
+function el(tag,attrs={},...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs)){if(k==="class")e.className=v;else if(k==="text")e.textContent=v;else e.setAttribute(k,v)}for(const k of kids)if(k!=null)e.append(k);return e}
+function tint(v){if(Math.abs(v)<0.005)return"";const a=Math.min(.55,Math.abs(v)/2.2+.06);return`background:rgba(var(${v>0?"--pos":"--neg"}),${a.toFixed(2)})`}
+const draft=()=>D.drafts[cur.d], prof=()=>draft().profiles[cur.s], plog=()=>draft().logs[cur.s], entry=()=>plog()[cur.i];
+const fbId=(seed,seat,r,p)=>`v${D.version}-d${seed}-s${seat}-r${r}-p${p}`;
+
+/* --- routing --- */
+const VIEWS=["terugkijken","uitkomsten","decks","rangschikken","feedback","methode"];
+function route(){const h=(location.hash||"").slice(1);const v=VIEWS.includes(h)?h:"terugkijken";for(const x of VIEWS){$("v-"+x).hidden=x!==v}document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-current",a.dataset.view===v?"page":"false"))}
+window.addEventListener("hashchange",route);route();
+
+/* --- laden --- */
+$("v-terugkijken").prepend(el("div",{class:"loading",id:"loadMsg",text:"Drafts laden…"}));
+Promise.all([fetch("drafts.json").then(r=>r.json()),fetch("stats.json").then(r=>r.json())]).then(([d,s])=>{D=d;ST=s;
+  if(D.drafts[0].logs[0][0].k[0].length===12)COMP=COMP.filter(c=>c!=="Synergie");$("loadMsg").remove();init()}).catch(()=>{$("loadMsg").textContent="De draftdata kon niet geladen worden. Vernieuw de pagina."});
+
+const SRC={C:"common",U:"uncommon",RM:"rare of mythic",landCU:"non-basic land (common of uncommon)",landAll:"non-basic land",basic:"basic land"};
+const pct=x=>(Math.round(x*1000)/10).toString().replace(".",",")+"%";
+function renderBooster(){
+  const slots=D.booster||[],n=slots.reduce((a,s)=>a+s.n,0)||15;
+  document.documentElement.style.setProperty("--packn",n);
+  document.title=(D.set?D.set+" ":"")+"Draftsim";
+  $("mBoosterIntro").textContent=`Elke speler opent drie boosters van ${n} kaarten. Ronde 1 en 3 gaan naar links, ronde 2 naar rechts.`;
+  const ul=$("mBooster");let at=1;
+  slots.forEach(s=>{const tot=s.van.reduce((a,v)=>a+v[1],0);const to=at+s.n-1;
+    ul.append(el("li",{text:`Slot ${at===to?at:at+"–"+to}: ${s.slot}`+(s.van.length>1?" ("+s.van.map(v=>`${pct(v[1]/tot)} ${SRC[v[0]]||v[0]}`).join(", ")+")":"")+"."}));at=to+1});
+  if(D.mythic_kans!=null)ul.append(el("li",{text:`Een rare-trekking is in ${pct(D.mythic_kans)} van de gevallen een mythic.`}));
+  ul.append(el("li",{text:"Geen dubbele kaarten in één booster."+(D.elke_kleur?" Elke kleur zit minstens één keer bij de commons en uncommons.":"")}));
+}
+function init(){
+  renderBooster();
+  $("eyebrow").textContent=`${D.set?D.set+" · ":""}draftsimulatie · versie ${D.version} · ${D.drafts.length} drafts om terug te kijken`;
+  D.drafts.forEach((dr,i)=>$("selDraft").append(el("option",{value:i,text:`Draft ${dr.seed}`})));
+  $("selDraft").onchange=()=>{cur.d=+$("selDraft").value;fillPlayers();cur.i=0;render()};
+  $("selPlayer").onchange=()=>{cur.s=+$("selPlayer").value;cur.i=0;render()};
+  $("blindChk").checked=blind;
+  $("blindChk").onchange=()=>{blind=$("blindChk").checked;try{localStorage.setItem("mtgkit-draftsim-blind",blind?"1":"0")}catch(_){};fillPlayers();render()};
+  $("prev").onclick=()=>step(-1);$("next").onclick=()=>step(1);
+  document.addEventListener("keydown",e=>{if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;if($("v-terugkijken").hidden)return;if(e.key==="ArrowLeft"){step(-1);e.preventDefault()}if(e.key==="ArrowRight"){step(1);e.preventDefault()}});
+  fillPlayers();render();renderStats();renderTypes();initDecks();initRank();initFeedback();
+  $("fbSave").onclick=saveFb;$("fbDel").onclick=delFb;
+  $("ataQ").oninput=renderAta;$("ataSort").onchange=renderAta;
+}
+function fillPlayers(){const sel=$("selPlayer");sel.textContent="";draft().profiles.forEach((p,i)=>sel.append(el("option",{value:i,text:blind?p.naam:`${p.naam} · ${p.type} → ${draft().decks[i].label}`})));sel.value=cur.s}
+function step(d){const n=plog().length;cur.i=Math.max(0,Math.min(n-1,cur.i+d));openRow=null;renderPick()}
+function go(d,s,i){cur={d,s,i};$("selDraft").value=d;fillPlayers();location.hash="#terugkijken";render()}
+
+/* --- speler --- */
+function render(){renderPlayer();renderRibbon();renderPick()}
+function renderPlayer(){
+  const p=prof(),deck=draft().decks[cur.s];
+  $("plName").textContent=blind?p.naam:`${p.naam} · ${p.type}`;
+  const ch=$("plChips");ch.textContent="";
+  const add=(lab,val)=>ch.append(el("span",{class:"chip"},lab+" ",el("b",{text:val})));
+  add("koppigheid","×"+fmt(p.stub,2));add("legt zich vast rond pick",String(p.commit));add("signalen","×"+fmt(p.sig,2));add("ruis",fmt(p.noise,2));
+  add("rarity",fmt(p.rar,2));add("synergie",fmt(p.syn,2));add("curve vanaf ronde",`${p.curve} (max ${p.cap5} dure)`);add("removal",`${fmt(p.rem,2)} (doel ${p.remtarget})`);
+  add("bomb → forcen",Math.round(p.bombforce*100)+"%");add("voorkeur",`${p.pref_pair} +${fmt(p.pref,1)}`);
+  if(!blind)ch.append(el("span",{class:"small muted",style:"flex-basis:100%",text:TYPEDESC[p.type]||""}));
+  if(blind){$("deckLine").textContent="Verborgen zolang je eerst zelf kiest";$("deckMeta").textContent="Zet het vinkje uit om het eindresultaat en de gebeurtenissen te zien.";$("evList").textContent="";return}
+  $("deckLine").textContent=`${deck.label} · ${deck.n_play} bruikbare kaarten · gemiddeld ${fmt(deck.avg,2)}`;
+  const spl=deck.splash_cards.map(i=>D.cards[i].naam).join(", ");
+  $("deckMeta").textContent=`Curve 1–2/3/4/5+: ${deck.curve.join(" · ")} · ${deck.creatures} creatures · ${deck.removal} removal${spl?" · splash: "+spl:""}${deck.ok?"":" · haalt geen 23 bruikbare kaarten"}`;
+  const ev=$("evList");ev.textContent="";
+  plog().forEach((e,i)=>e.e.forEach(t=>ev.append(el("li",{},el("button",{type:"button",text:`R${e.r}·${e.p}`}),el("span",{text:t})))));
+  ev.querySelectorAll("button").forEach(b=>{const [r,p]=b.textContent.slice(1).split("·").map(Number);b.onclick=()=>{cur.i=plog().findIndex(x=>x.r===r&&x.p===p);renderPick()}});
+  if(!ev.children.length)ev.append(el("li",{class:"muted",text:"Geen bijzondere gebeurtenissen."}));
+}
+function renderRibbon(){
+  const rb=$("ribbon");rb.textContent="";
+  for(let r=1;r<=3;r++){
+    const row=el("div",{class:"rib"},el("span",{class:"lab",text:`Ronde ${r} ${r===2?"→":"←"}`}));
+    plog().forEach((e,i)=>{if(e.r!==r)return;const c=D.cards[e.c];
+      const rv=revealedAt(e);
+      const b=el("button",{type:"button",class:"cell k-"+kcls(c)+(rv&&e.e.length?" ev":"")+(FB.has(fbId(draft().seed,cur.s,e.r,e.p))?" fb":"")+(rv?"":" blind"),title:rv?`R${e.r} pick ${e.p}: ${c.naam}`:`R${e.r} pick ${e.p}`,text:String(e.p)});
+      b.dataset.i=i;b.onclick=()=>{cur.i=i;openRow=null;renderPick()};row.append(b)});
+    rb.append(row)}
+}
+
+/* --- pick --- */
+function renderPick(){
+  const e=entry(),p=prof();
+  document.querySelectorAll(".cell").forEach(b=>b.setAttribute("aria-current",+b.dataset.i===cur.i?"true":"false"));
+  $("pickTitle").textContent=`Ronde ${e.r} · pick ${e.p}`;
+  $("prev").disabled=cur.i===0;$("next").disabled=cur.i===plog().length-1;
+  const notes=$("pickNotes");notes.textContent="";
+  const rv=revealedAt(e);
+  if(rv)e.e.forEach(t=>notes.append(el("p",{class:"note",text:t})));
+  else{const pk=el("button",{type:"button",text:"Toon zonder te kiezen"});pk.onclick=()=>{PEEK.add(fbId(draft().seed,cur.s,e.r,e.p));renderRibbon();renderPick()};
+    notes.append(el("div",{class:"blindbar"},el("span",{text:fbCol?"Kies eerst zelf: klik op het vinkje rechtsboven in de art van jouw pick. Daarna zie je wat de simulatie koos.":"Eerst zelf kiezen werkt alleen als de pagina kan opslaan. Open hem via kit.py start of als artifact in Claude."}),pk))}
+  {const mf=mineOf(FB.get(fbId(draft().seed,cur.s,e.r,e.p)));$("fbForm").hidden=!rv||mf!==null}
+  $("packScores").classList.toggle("is-blind",!rv);
+  // booster
+  const t=$("packTable");t.textContent="";
+  const hr=el("tr",{},el("th",{text:"#"}),el("th",{text:"Kaart"}),el("th",{text:"Kosten"}),el("th",{text:"R"}),el("th",{class:"n",text:"Totaal"}));
+  COMP.forEach(c=>hr.append(el("th",{class:"n",text:c})));t.append(el("thead",{},hr));
+  const tb=el("tbody");
+  e.k.forEach((row,rank)=>{const c=D.cards[row[0]];const tr=el("tr",{class:"pk"+(row[0]===e.c?" chosen":"")});
+    const nm=el("td",{},el("span",{class:"nm",text:c.naam}));
+    if(c.bomb)nm.append(" ",el("span",{class:"pip",style:"border:1px solid var(--warn);color:var(--warn)",text:"bomb"}));
+    tr.append(el("td",{class:"v",text:String(rank+1)}),nm,el("td",{},c.land?pip(c.nr==="B"?"basic":"land","L"):el("span",{class:"kost",text:c.kost||"—"})),
+      el("td",{},pip(c.r,kcls(c))),el("td",{class:"tot",text:fmt(row[1],2)}));
+    row.slice(2).forEach(v=>tr.append(el("td",{class:"v",style:tint(v),text:sfmt(v,2)})));
+    tr.onclick=()=>{openRow=openRow===row[0]?null:row[0];renderPick()};
+    tb.append(tr);
+    if(openRow===row[0]){const meta=[c.type,c.r==="L"?"":"rarity "+c.r,"score "+fmt(c.s,1),c.sa!==c.s?"in archetype "+fmt(c.sa,1):"",c.arch.length?"archetypes "+c.arch.join(", "):"",c.rem!=="geen"?"removal: "+c.rem:"",c.fix?"fixing":"",c.sb?"sideboardkaart":"",c.ba?"build-around":"",(e.sy&&e.sy[String(row[0])])?`synergie met ${e.sy[String(row[0])][0]}${e.sy[String(row[0])][1]==="h"?" (match made in heaven)":e.sy[String(row[0])][1]==="n"?" (werkt tegen)":""}`:""].filter(Boolean).join(" · ");
+      tb.append(el("tr",{class:"det"},el("td",{}),el("td",{colspan:String(4+COMP.length)},el("div",{text:meta}),el("div",{class:"txt",text:c.tekst||""}))))}
+  });
+  t.append(tb);
+  if(!rv){t.textContent="";t.append(el("tbody",{},el("tr",{},el("td",{class:"hiddenbox",text:"De scores zijn verborgen tot je zelf een kaart hebt gekozen in de kaartweergave."}))))}
+  renderCards(e);
+  // toestand
+  const kv=$("stateKv");kv.textContent="";
+  const add=(k,v)=>{kv.append(el("dt",{text:k}),el("dd",{},v))};
+  add("Vastgelegd op",e.m?cfgPip(e.m):el("span",{class:"muted",text:"nog niet"}));
+  if(e.ref&&e.ref!==e.m)add("Leidende combinatie",cfgPip(e.ref));
+  if(e.f!=null)add("Forceert op",el("span",{text:D.cards[e.f].naam}));
+  add("Openheid",el("span",{text:Math.round(e.o*100)+"% (hoe weinig kleur nog telt)"}));
+  add("Curve in "+e.ref,el("span",{text:`1–2: ${e.cb[0]} · 3: ${e.cb[1]} · 4: ${e.cb[2]} · 5+: ${e.cb[3]}`}));
+  add("Creatures / removal",el("span",{text:`${e.cb[4]} / ${e.cb[5]}`}));
+  add("Fixing W U B R G",el("span",{style:"font-family:var(--mono);font-size:.82rem",text:e.fx.map(x=>fmt(x,1)).join("  ")}));
+  // configs
+  const ct=$("cfgTable");ct.textContent="";
+  ct.append(el("thead",{},el("tr",{},el("th",{text:"Kleuren"}),el("th",{class:"n",text:"D"}),el("th",{class:"n",text:"n"}),el("th",{class:"n",text:"E"}))));
+  const cb=el("tbody");let rows=CFG_ALL?e.cfg:e.cfg.slice(0,6);if(!CFG_ALL&&e.m&&!rows.some(r=>r[0]===e.m)){const mr=e.cfg.find(r=>r[0]===e.m);if(mr)rows=rows.concat([mr])}
+  const cm=$("cfgMore");cm.hidden=e.cfg.length<=6;cm.textContent=CFG_ALL?"Toon top 6":`Toon alle ${e.cfg.length}`;cm.onclick=()=>{CFG_ALL=!CFG_ALL;renderPick()};
+  rows.forEach(([cfg,dv,n,E])=>{const td=el("td",{},cfgPip(cfg));if(cfg===e.m)td.append(" ",el("span",{class:"small muted",text:"vast"}));cb.append(el("tr",{},td,el("td",{class:"v",text:fmt(dv,1)}),el("td",{class:"v",text:String(n)}),el("td",{class:"v",text:fmt(E,1)})))});
+  ct.append(cb);
+  // signalen
+  const sb=$("sigBox");sb.textContent="";
+  e.S.forEach((v,i)=>{const w=Math.min(50,Math.abs(v)*50);const bar=el("div",{class:"sigbar"},el("i",{style:`left:${v>=0?50:50-w}%;width:${w}%;background:${v>=0?"var(--accent)":"var(--warn)"}`}));sb.append(pip(COLS[i],COLS[i]),bar,el("span",{style:"text-align:right",text:sfmt(v,2)||"0"}))});
+  // pool
+  renderPool();
+  fillFbForm();
+}
+
+/* --- gepakte kaarten op curve --- */
+function renderPool(){
+  const pool=plog().slice(0,cur.i).map(x=>D.cards[x.c]).filter(c=>c.nr!=="B");
+  const nc=pool.filter(c=>c.cre).length,nl=pool.filter(c=>c.land).length;
+  $("poolTitle").textContent=`Gepakt vóór deze pick (${pool.length})`;
+  $("poolMeta").textContent=pool.length?`${nc} creatures · ${pool.length-nc-nl} andere spells · ${nl} lands`:"";
+  curveInto($("poolBox"),pool,"Nog niets gepakt.");
+}
+function curveInto(pb,pool,empty,extra){
+  pb.textContent="";
+  if(!pool.length&&!extra){pb.append(el("span",{class:"muted small",style:"grid-column:1/-1",text:empty}));return}
+  const colOf=c=>c.land?7:Math.max(1,Math.min(7,c.mv))-1; // kolom 1 = MV 1 (MV 0 telt mee bij 1), 7 = 7+, laatste = lands
+  const heads=["1","2","3","4","5","6","7+","Lands"];
+  const ord=(a,b)=>((a.cols||"Z").length>1)-((b.cols||"Z").length>1)||(a.cols||"Z").localeCompare(b.cols||"Z")||b.s-a.s;
+  heads.forEach((h,i)=>{const n=pool.filter(c=>colOf(c)===i).length+(i===7&&extra?extra.n:0);pb.append(el("div",{class:"colh"},i<7?"MV ":"",el("b",{text:h}),n?` · ${n}`:""))});
+  const rows=[["Creatures",c=>c.cre&&!c.land],["Andere spells en lands",c=>!c.cre||c.land]];
+  rows.forEach(([lab,fn],ri)=>{const sub=pool.filter(fn);if(!sub.length&&!(ri===1&&extra))return;pb.append(el("div",{class:"rowlab",text:lab}));
+    heads.forEach((_,i)=>{const st=el("div",{class:"stack"});
+      if(ri===1&&i===7&&extra)extra.basics.forEach(([col,n])=>{const d=el("div",{class:"sc basic k-"+col,title:`${n} × ${BASICN[col]}`});d.append(el("div",{class:"basicface"},el("b",{text:BASICN[col]}),el("span",{class:"bn",text:"× "+n})));st.append(d)});
+      sub.filter(c=>colOf(c)===i).sort(ord).forEach(c=>{
+      const d=el("div",{class:"sc",title:`${c.naam} · ${c.kost||"land"} · score ${fmt(c.s,1)}`});
+      if(c.img){const im=el("img",{src:`img/${c.img}`,alt:c.naam,loading:"lazy",decoding:"async"});im.onerror=()=>{im.remove();d.append(textCard(c))};d.append(im)}else d.append(textCard(c));
+      st.append(d)});pb.append(st)})});
+}
+
+/* --- rangschikken --- */
+let rkCol=null,RK=[],rkTrio=[],rkOrder=[],rkBusy=false,rkLast=null;
+const RK_K=1.6,RK_LAMBDA=4;
+function rkPool(){const col=$("rkCol").value,rar=$("rkRar").value;
+  return D.cards.filter(c=>c.nr!=="B"&&(!rar||rar.includes(c.r))&&(!col||(col==="M"?c.cols.length>1:col==="C"?(!c.cols||c.land):c.cols===col)))}
+function rkCounts(){const n=new Map();RK.forEach(r=>r.volgorde.forEach(nr=>n.set(nr,(n.get(nr)||0)+1)));return n}
+function rkPick(){
+  const pool=rkPool();if(pool.length<3)return null;const cnt=rkCounts();
+  const wpick=arr=>{const ws=arr.map(c=>1/(1+(cnt.get(c.nr)||0)));let t=Math.random()*ws.reduce((a,b)=>a+b,0);for(let i=0;i<arr.length;i++){t-=ws[i];if(t<=0)return arr[i]}return arr[arr.length-1]};
+  const a=wpick(pool);let rest=pool.filter(c=>c!==a);
+  if($("rkMode").value==="close"){const near=rest.filter(c=>Math.abs(c.s-a.s)<=0.75);if(near.length>=2)rest=near}
+  const b=wpick(rest);rest=rest.filter(c=>c!==b);const c=wpick(rest);
+  return [a,b,c].sort(()=>Math.random()-0.5)}
+function rkFace(c){const f=el("div",{class:"face"});if(c.img){const im=el("img",{src:`img/${c.img}`,alt:c.naam,decoding:"async"});im.onerror=()=>{im.remove();f.append(textCard(c))};f.append(im)}else f.append(textCard(c));return f}
+function rkNew(){rkTrio=rkPick()||[];rkOrder=[];rkBusy=false;$("rkResult").textContent="";renderTrio()}
+function rkRankOf(c){return rkOrder.indexOf(c.nr)}
+function renderTrio(){
+  const box=$("rkTrio");box.textContent="";
+  if(!rkTrio.length){box.append(el("p",{class:"muted",text:"Te weinig kaarten met dit filter."}));return}
+  rkTrio.forEach((c,i)=>{const r=rkRankOf(c);
+    const face=rkFace(c);
+    face.append(el("div",{class:"badge"},el("span",{text:r>=0?String(r+1):""}),el("small",{text:["beste","middel","slechtste"][r]||""})));
+    const toks=(D.ctok&&D.ctok[c.nr])||[];
+    const tk=toks.length?el("div",{class:"rktok"},el("span",{class:"rktoklab",text:toks.length>1?"Maakt deze tokens":"Maakt deze token"}),
+      el("div",{class:"rktokrow"},...toks.map(id=>{const f=el("div",{class:"tface",title:D.tokens[id]||""});const im=el("img",{src:id.startsWith("geen-")?"data:,":`img/${encodeURIComponent(id)}`,alt:D.tokens[id]||"token",loading:"lazy",decoding:"async"});im.onerror=()=>{im.remove();f.append(el("span",{class:"small",text:D.tokens[id]||"token"}))};f.append(im);return f}))):null;
+    const b=el("div",{class:"rkcard","aria-label":`${i+1}: ${c.naam}`},face,
+      el("div",{class:"info"},el("span",{text:`${i+1} · ${c.r}`}),rkBusy?el("span",{},"score ",el("b",{text:fmt(c.s,1)})):el("span")),tk);
+    if(r>=0)b.dataset.rank=String(r+1);
+    b.onclick=()=>rkClick(c);
+    box.append(b)});
+}
+function rkClick(c){
+  if(rkBusy||rkOrder.includes(c.nr))return;
+  rkOrder.push(c.nr);
+  if(rkOrder.length===2){rkOrder.push(rkTrio.find(x=>!rkOrder.includes(x.nr)).nr);rkSave()}
+  renderTrio();
+}
+async function rkSave(){
+  rkBusy=true;const by=nr=>D.cards.find(c=>c.nr===nr);
+  const ord=rkOrder.map(by);
+  // hoeveel paren kloppen met de huidige scores?
+  let agree=0,dis=[];for(let i=0;i<3;i++)for(let j=i+1;j<3;j++){if(ord[i].s>ord[j].s)agree++;else if(ord[i].s<ord[j].s)dis.push([ord[i],ord[j]])}
+  const res=$("rkResult");res.textContent="";
+  if(!dis.length)res.append(el("b",{text:"Eens met Powerlevels."})," ",agree<3?"Een of meer kaarten hebben dezelfde score.":"");
+  else res.append(...dis.map((p,ix)=>el("span",{},ix?" · ":"",el("b",{text:p[0].naam})," (",fmt(p[0].s,1),") boven ",el("b",{text:p[1].naam})," (",fmt(p[1].s,1),")")));
+  const body={volgorde:rkOrder.slice(),namen:ord.map(c=>c.naam),scores:ord.map(c=>c.s),at:new Date().toISOString(),version:D.version};
+  if(rkCol){try{const ref=await rkCol.add(body);rkLast=ref;$("rkUndo").disabled=false}catch(_){const s=$("rkStatus");s.className="status err";s.textContent="Opslaan lukte niet. Probeer het zo nog eens."}}
+  else{RK.push(body);renderRk()}
+  renderTrio();setTimeout(rkNew,1600);
+}
+async function rkTie(){
+  if(rkBusy||rkTrio.length<3)return;rkBusy=true;rkOrder=[];
+  const ord=rkTrio;
+  const res=$("rkResult");res.textContent="";
+  res.append(el("b",{text:"Opgeslagen als ongeveer even sterk."})," Powerlevels: ",...ord.map((c,ix)=>el("span",{},ix?" · ":"",c.naam," (",fmt(c.s,1),")")));
+  const body={volgorde:ord.map(c=>c.nr),gelijk:true,namen:ord.map(c=>c.naam),scores:ord.map(c=>c.s),at:new Date().toISOString(),version:D.version};
+  if(rkCol){try{const ref=await rkCol.add(body);rkLast=ref;$("rkUndo").disabled=false}catch(_){const s=$("rkStatus");s.className="status err";s.textContent="Opslaan lukte niet. Probeer het zo nog eens."}}
+  else{RK.push(body);renderRk()}
+  renderTrio();setTimeout(rkNew,1600);
+}
+function rkLearn(){
+  // MAP-schatting: P(i boven j) = sigmoid(K*(si-sj)), met een rem op afwijkingen van de Powerlevels-score
+  const delta=new Map(),pairs=[];
+  const ties=[];
+  RK.forEach(r=>{const v=r.volgorde;if(r.gelijk)ties.push([v[0],v[1]],[v[0],v[2]],[v[1],v[2]]);else pairs.push([v[0],v[1]],[v[0],v[2]],[v[1],v[2]])});
+  const base=nr=>{const c=D.cards.find(x=>x.nr===nr);return c?c.s:0};
+  const nrs=new Set([...pairs.flat(),...ties.flat()]);nrs.forEach(n=>delta.set(n,0));
+  for(let it=0;it<400;it++){const g=new Map();nrs.forEach(n=>g.set(n,RK_LAMBDA*delta.get(n)));
+    pairs.forEach(([a,b])=>{const d=(base(a)+delta.get(a))-(base(b)+delta.get(b));const p=1/(1+Math.exp(-RK_K*d));const gr=-RK_K*(1-p);g.set(a,g.get(a)+gr);g.set(b,g.get(b)-gr)});
+    ties.forEach(([a,b])=>{const d=(base(a)+delta.get(a))-(base(b)+delta.get(b));const p=1/(1+Math.exp(-RK_K*d));const gr=-RK_K*(0.5-p);g.set(a,g.get(a)+gr);g.set(b,g.get(b)-gr)});
+    nrs.forEach(n=>delta.set(n,delta.get(n)-0.08*g.get(n)))}
+  return delta}
+function renderRk(){
+  const delta=rkLearn(),cnt=rkCounts();
+  $("rkCount").textContent=`${RK.length} drietallen · ${cnt.size} kaarten beoordeeld`;
+  const rows=[...delta.entries()].map(([nr,d])=>({c:D.cards.find(x=>x.nr===nr),d,n:cnt.get(nr)||0})).filter(r=>r.c).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  const t=$("rkTable");t.textContent="";
+  t.append(el("thead",{},el("tr",{},...["Kaart","Kleur","R","Powerlevels","Geleerd","Verschil","Vergeleken"].map((h,i)=>el("th",{class:i>2?"n":"",text:h})))));
+  const tb=el("tbody");
+  if(!rows.length)tb.append(el("tr",{},el("td",{colspan:"7",class:"muted",text:rkCol?"Nog geen rangschikkingen. Kies hierboven de beste kaart.":"Rangschikken wordt alleen bewaard als je de pagina via kit.py start of als artifact in Claude opent."})));
+  rows.forEach(r=>{const v=Math.round((r.c.s+r.d)*10)/10;tb.append(el("tr",{},el("td",{class:"nm",text:r.c.naam}),el("td",{},r.c.cols?cfgPip(r.c.cols):pip(r.c.land?"land":"—",r.c.land?"L":"C")),el("td",{},pip(r.c.r,kcls(r.c))),
+    el("td",{class:"v",text:fmt(r.c.s,1)}),el("td",{class:"v",text:fmt(r.c.s+r.d,2)}),el("td",{class:"v "+(r.d>0.05?"up":r.d<-0.05?"down":""),text:sfmt(r.d,2)||"0"}),el("td",{class:"v",text:String(r.n)})))});
+  t.append(tb);
+}
+function initRank(){
+  ["rkCol","rkRar","rkMode"].forEach(id=>$(id).onchange=rkNew);$("rkSkip").onclick=rkNew;$("rkTie").onclick=rkTie;
+  $("rkUndo").onclick=async()=>{if(!rkLast)return;try{await rkLast.delete();rkLast=null;$("rkUndo").disabled=true}catch(_){}};
+  document.addEventListener("keydown",e=>{if($("v-rangschikken").hidden)return;if(["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;const i="123".indexOf(e.key);if(i>=0&&rkTrio[i]){rkClick(rkTrio[i]);e.preventDefault()}});
+  rkNew();renderRk();
+}
+
+/* --- decks --- */
+const BASICN={W:"Plains",U:"Island",B:"Swamp",R:"Mountain",G:"Forest"};
+let dk={d:0,s:0};
+function pipsOf(c,allow){const k=(c.kost||"").toUpperCase().replace(/([WUBRG])\/([WUBRG])/g," $1/$2 ").replace(/[{}]/g," ");const o={W:0,U:0,B:0,R:0,G:0};
+  for(const part of k.split(/\s+/)){if(!part)continue;if(part.includes("/")){let cs=part.split("/").filter(x=>o[x]!==undefined);const ok=cs.filter(x=>allow.includes(x));if(ok.length)cs=ok;cs.forEach(x=>o[x]+=1/cs.length)}else for(const ch of part)if(o[ch]!==undefined)o[ch]++}
+  for(const x in o)if(!allow.includes(x))o[x]=0;return o}
+function initDecks(){
+  D.drafts.forEach((dr,i)=>$("dkDraft").append(el("option",{value:i,text:`Draft ${dr.seed}`})));
+  $("dkDraft").onchange=()=>{dk.d=+$("dkDraft").value;renderDecks()};renderDecks()}
+function renderDecks(){
+  const dr=D.drafts[dk.d],deck=dr.decks[dk.s],p=dr.profiles[dk.s];
+  const pp=$("dkPlayers");pp.textContent="";
+  dr.profiles.forEach((q,i)=>{const b=el("button",{type:"button","aria-pressed":String(i===dk.s)},el("span",{text:q.naam}),cfgPip(dr.decks[i].base));if(dr.decks[i].splash)b.append(el("span",{class:"small muted",text:"+"+dr.decks[i].splash}));b.onclick=()=>{dk.s=i;renderDecks()};pp.append(b)});
+  const spells=deck.spells.map(i=>D.cards[i]),nbl=deck.lands.map(i=>D.cards[i]);
+  const picked=dr.logs[dk.s].map(e=>D.cards[e.c]).filter(c=>c.nr!=="B");
+  const used=new Set([...deck.spells,...deck.lands]);
+  const side=picked.filter(c=>!used.has(c.i));
+  // basics: 17 lands minus non-basics, verdeeld naar kleurpips in de spells
+  const pips={W:0,U:0,B:0,R:0,G:0};const allow=deck.base+(deck.splash||"");spells.forEach(c=>{const o=pipsOf(c,allow);for(const k in o)pips[k]+=o[k]});
+  const nb=Math.max(0,17-nbl.length),tot=Object.values(pips).reduce((a,b)=>a+b,0)||1;
+  let basics=Object.entries(pips).filter(([,v])=>v>0).map(([k,v])=>[k,v/tot*nb]);
+  let fl=basics.map(([k,v])=>[k,Math.floor(v),v-Math.floor(v)]);let left=nb-fl.reduce((a,b)=>a+b[1],0);
+  fl.sort((a,b)=>b[2]-a[2]).forEach(x=>{if(left>0){x[1]++;left--}});
+  basics=fl.filter(x=>x[1]>0).sort((a,b)=>COLS.indexOf(a[0])-COLS.indexOf(b[0])).map(([k,n])=>[k,n]);
+  $("dkTitle").textContent=`${p.naam} · ${deck.label}`;
+  $("dkMeta").textContent=`${spells.length} spells · ${nbl.length+nb} lands (${nbl.length} non-basic, ${nb} basic)`;
+  const ch=$("dkChips");ch.textContent="";
+  const add=(l,v)=>ch.append(el("span",{class:"chip"},l+" ",el("b",{text:v})));
+  add("type",p.type);add("bruikbare kaarten",String(deck.n_play));add("gemiddelde score",fmt(deck.avg,2));add("creatures",String(deck.creatures));add("removal",String(deck.removal));
+  add("basics",basics.map(([k,n])=>`${n} ${BASICN[k]}`).join(", ")||"—");
+  if(deck.splash)add("splash",deck.splash_cards.map(i=>D.cards[i].naam).join(", "));
+  if(!deck.ok)ch.append(el("span",{class:"chip",style:"border-color:var(--warn);color:var(--warn)",text:"haalt geen 23 bruikbare kaarten"}));
+  curveInto($("dkMain"),[...spells,...nbl],"Geen deck.",{n:nb,basics});
+  $("dkSideTitle").textContent=`Sideboard (${side.length})`;
+  const sc=side.filter(c=>c.cre&&!c.land).length,sl=side.filter(c=>c.land).length;
+  $("dkSideMeta").textContent=side.length?`${sc} creatures · ${side.length-sc-sl} andere spells · ${sl} lands`:"";
+  curveInto($("dkSide"),side,"Leeg sideboard.");
+}
+
+/* --- kaartweergave --- */
+let view="cards";
+try{view=localStorage.getItem("mtgkit-draftsim-view")||"cards"}catch(_){}
+function setView(v){view=v;try{localStorage.setItem("mtgkit-draftsim-view",v)}catch(_){}
+  $("vwCards").setAttribute("aria-pressed",v==="cards");$("vwScores").setAttribute("aria-pressed",v==="scores");
+  $("packCards").hidden=v!=="cards";$("packScores").hidden=v!=="scores"}
+$("vwCards").onclick=()=>setView("cards");$("vwScores").onclick=()=>setView("scores");setView(view);
+function textCard(c){const d=el("div",{class:"txtcard"},el("b",{text:c.naam}),el("span",{class:"kost",text:[c.kost,c.type].filter(Boolean).join(" · ")}),el("span",{class:"tt",text:c.tekst||""}));return d}
+function renderCards(e){
+  const wrap=$("packCards");wrap.textContent="";
+  const g=el("div",{class:"cardgrid"}),side=el("div",{class:"packside"});
+  queueMicrotask(()=>{if(ANIM&&ANIM.id===fbId(draft().seed,cur.s,e.r,e.p)&&mineOf(FB.get(ANIM.id))===ANIM.mine)ANIM=null});
+  const RORD={M:0,R:0,U:1,C:2};
+  const rv=revealedAt(e);
+  const f=FB.get(fbId(draft().seed,cur.s,e.r,e.p));
+  const mine=mineOf(f);
+  const differs=mine!==null&&mine!==D.cards[e.c].nr;
+  const fid=fbId(draft().seed,cur.s,e.r,e.p);
+  if(!fbCol)g.append(el("p",{class:"small muted",style:"grid-column:1/-1;margin:0",text:"Met het vinkje rechtsboven in de art markeer je je eigen pick. Dat werkt alleen als je de pagina via kit.py start of als artifact in Claude opent."}));
+  e.k.map((row,rank)=>[row,rank]).sort((a,b)=>{const ca=D.cards[a[0][0]],cb=D.cards[b[0][0]];return (RORD[ca.r]??3)-(RORD[cb.r]??3)||(!blind?a[1]-b[1]:ca.nr.localeCompare(cb.nr))}).forEach(([row,rank])=>{const c=D.cards[row[0]],isPick=rv&&row[0]===e.c;
+    const face=el("div",{class:"face"});
+    if(c.img){const im=el("img",{src:`img/${c.img}`,alt:c.naam,loading:"lazy",decoding:"async"});im.onerror=()=>{im.remove();face.prepend(textCard(c))};face.append(im)}
+    else face.append(c.nr==="B"?el("div",{class:"txtcard"},el("b",{text:"Basic land"}),el("span",{class:"tt",text:"Wordt altijd als laatste gepakt."})):textCard(c));
+    if(isPick)face.append(el("span",{class:"flag",text:"Gekozen"}));
+    const isMine=mine!==null&&mine===c.nr;
+    if(isMine)face.append(el("span",{class:"flag mineflag",text:"Jouw pick"}));
+    const b=el("div",{class:"mcard "+(isPick?"pick":"rest")+(isMine?" mine":""),role:"button",tabindex:"0","aria-label":rv?`${c.naam}, plaats ${rank+1}, score ${row[1].toFixed(2)}${isPick?", gekozen":""}${isMine?", jouw pick":""}. Toon details`:`${c.naam}. Toon kaarttekst`},
+      face,rv?el("div",{class:"cap"},el("span",{text:`#${rank+1}`}),el("span",{text:fmt(row[1],2)})):el("div",{class:"cap"},el("span",{text:c.r==="L"?"":c.r})));
+    if(c.nr!=="B"){
+      const mb=el("button",{type:"button",class:"minebtn","aria-pressed":String(isMine),title:isMine?"Jouw pick weghalen":"Dit was mijn pick","aria-label":isMine?`${c.naam} is jouw pick. Klik om weg te halen`:`${c.naam} als jouw pick markeren`});
+      mb.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10.5l3.2 3.2L15 6.8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      mb.disabled=!fbCol;
+      mb.onclick=ev=>{ev.stopPropagation();markMine(c)};
+      mb.onkeydown=ev=>ev.stopPropagation();
+      face.append(mb)}
+    if(isPick&&mine!==null){
+      const vb=el("div",{class:"verdict",role:"group","aria-label":"Jouw oordeel over de keuze van de simulatie"});
+      [["logisch","Logisch"],["onlogisch","Onlogisch"]].forEach(([v,lab])=>{const x=el("button",{type:"button",class:"vbtn v-"+v,"aria-pressed":String(f?.oordeel===v),text:lab});
+        x.onclick=ev=>{ev.stopPropagation();setVerdict(f?.oordeel===v?null:v)};x.onkeydown=ev=>ev.stopPropagation();vb.append(x)});
+      face.append(vb)}
+    b.onclick=()=>{openRow=openRow===row[0]?null:row[0];renderPick()};
+    b.onkeydown=ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();b.click()}};
+    if(ANIM&&ANIM.id===fid&&mine===ANIM.mine){
+      if(ANIM.kind==="match"&&isMine){b.classList.add("anim-match");b.append(burst())}
+      if(ANIM.kind==="miss"&&isMine){b.classList.add("anim-miss");b.append(missBadge())}
+      if(ANIM.kind==="miss"&&isPick){b.classList.add("anim-reveal")}
+    }
+    g.append(b);
+    if(isMine){
+      const ta=el("textarea",{id:"whyNote",placeholder:"Bijvoorbeeld: hij zit al in blauw-zwart, dan is deze removal belangrijker dan een sterke groene kaart."});
+      ta.value=WHY.has(fid)?WHY.get(fid):(f?.notitie||"");
+      ta.oninput=()=>WHY.set(fid,ta.value);
+      const st=el("span",{class:"status",id:"whyStatus",text:f?.notitie&&!WHY.has(fid)?"Opgeslagen":""});
+      const sv=el("button",{type:"button",class:"primary",text:"Opslaan"});sv.onclick=()=>saveWhy(ta.value,st);
+      const simc=D.cards[e.c];
+      side.prepend(el("div",{class:"why"},el("b",{text:"Waarom?"}),
+        el("span",{class:"small muted",text:differs?`Jij koos ${c.naam}, de simulatie koos ${simc.naam}. Geef op die kaart aan of je de keuze logisch of onlogisch vindt.`:`Jij koos hetzelfde als de simulatie: ${c.naam}. Dat telt als logisch; op de kaart kun je dat aanpassen.`}),
+        ta,el("div",{class:"row",style:"align-items:center"},sv,st)))}
+    if(openRow===row[0]&&!rv){side.append(el("div",{class:"dl"},el("b",{text:c.naam}),el("span",{class:"txt",text:c.tekst||""})))}
+    else if(openRow===row[0]){const parts=COMP.map((n,j)=>[n,row[2+j]]).filter(([,v])=>Math.abs(v)>=0.005).map(([n,v])=>`${n} ${sfmt(v,2)}`).join(" · ");
+      side.append(el("div",{class:"dl"},el("b",{text:`${c.naam} · totaal ${fmt(row[1],2)}`}),el("span",{text:parts}),el("span",{class:"txt",text:c.tekst||""})))}
+  });
+  wrap.append(g);if(side.children.length){wrap.classList.add("has-side");wrap.append(side)}else wrap.classList.remove("has-side");
+}
+
+/* --- feedback --- */
+async function initFeedback(){
+  setFbEnabled(false,"Feedback laden…");
+  try{db=await window.claude?.use?.("db")}catch(_){db=null}
+  if(!db){setFbEnabled(false,"Feedback opslaan werkt alleen als je de pagina via kit.py start of als artifact in Claude opent.");renderFbTable();return}
+  fbCol=db.collection("feedback");
+  rkCol=db.collection("rankings");
+  rkCol.onSnapshot(snap=>{RK=snap.docs.filter(d=>d.exists).map(d=>d.data());renderRk()},()=>{});
+  let lastKey=null;
+  fbCol.onSnapshot(snap=>{FB.clear();snap.docs.forEach(d=>{if(d.exists)FB.set(d.id,d.data())});$("fbCount").textContent=FB.size?`(${FB.size})`:"";
+    const key=JSON.stringify([...FB.entries()].map(([k,v])=>[k,v.oordeel,v.mijn,v.alternatief,v.notitie,v.status]));
+    if(key!==lastKey){lastKey=key;renderRibbon();renderPick();renderFbTable()}},
+    err=>{setFbEnabled(false,"Feedback is nu niet bereikbaar. Vernieuw de pagina om het opnieuw te proberen.")});
+  setFbEnabled(true,"");
+}
+function setFbEnabled(on,msg){["fbOk","fbBad","fbNote","fbSave"].forEach(id=>$(id).disabled=!on);const s=$("fbStatus");s.textContent=msg;s.className="status"}
+let fbFilledFor=null;
+function fillFbForm(){
+  if(!D)return;const e=entry(),id=fbId(draft().seed,cur.s,e.r,e.p),f=FB.get(id);
+  if(fbFilledFor!==id){
+    $("fbOk").checked=f?.oordeel==="logisch";$("fbBad").checked=f?.oordeel==="onlogisch";
+    $("fbNote").value=f?.notitie||"";fbFilledFor=id}
+  $("fbDel").hidden=!f;
+  if(db&&!$("fbSave").disabled){const s=$("fbStatus");s.className="status";s.textContent=f?`Opgeslagen ${new Date(f.at).toLocaleString("nl-NL",{dateStyle:"short",timeStyle:"short"})}${f.status==="verwerkt"?" · verwerkt":""}`:""}
+}
+async function saveFb(){
+  const v=$("fbOk").checked?"logisch":$("fbBad").checked?"onlogisch":null;const s=$("fbStatus");
+  if(!v&&!$("fbNote").value.trim()){s.className="status err";s.textContent="Kies logisch of onlogisch, of schrijf een opmerking.";return}
+  const e=entry(),p=prof(),c=D.cards[e.c],prev=FB.get(fbId(draft().seed,cur.s,e.r,e.p)),a=prev?.alternatief||null;
+  const body={version:D.version,seed:draft().seed,seat:cur.s,speler:p.naam,type:p.type,ronde:e.r,pick:e.p,
+    gekozen:{nr:c.nr,naam:c.naam},oordeel:v,alternatief:a?{nr:a.nr,naam:a.naam}:null,notitie:$("fbNote").value.trim(),
+    top:e.k.slice(0,4).map(r=>`${D.cards[r[0]].naam} ${r[1].toFixed(2)}`),vastgelegd:e.m,at:new Date().toISOString(),status:"open"};
+  $("fbSave").disabled=true;s.className="status";s.textContent="Opslaan…";
+  const id=fbId(draft().seed,cur.s,e.r,e.p);
+  try{await fbCol.doc(id).set(body);fbFilledFor=null;s.textContent="Opgeslagen"}
+  catch(err){s.className="status err";s.textContent=err?.code==="invalid_argument"?"Je kunt op deze pagina geen feedback opslaan met je huidige rechten.":"Opslaan lukte niet. Probeer het zo nog eens."}
+  finally{$("fbSave").disabled=false}
+}
+const WHY=new Map();
+let ANIM=null;
+const SPARK_COLS=["var(--mw)","var(--mu)","var(--mb)","var(--mr)","var(--mg)","var(--accent)"];
+function burst(){const d=el("div",{class:"burst","aria-hidden":"true"});
+  for(let i=0;i<16;i++){const sp=el("i",{style:`--a:${i*22.5}deg;--d:${(i%3)*40}ms;background:${SPARK_COLS[i%6]}`});d.append(sp)}
+  const ring=el("span",{class:"ring"});ring.innerHTML='<svg viewBox="0 0 40 40"><path d="M11 21l6 6 13-14" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  d.append(ring);return d}
+function missBadge(){const d=el("div",{class:"burst miss","aria-hidden":"true"});const ring=el("span",{class:"ring"});
+  ring.innerHTML='<svg viewBox="0 0 40 40"><path d="M10 15h20M10 25h20M25 9L15 31" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';d.append(ring);return d}
+async function saveWhy(txt,st){
+  const id=fbId(draft().seed,cur.s,entry().r,entry().p),f=FB.get(id);if(!f)return;
+  st.className="status";st.textContent="Opslaan…";
+  try{await fbCol.doc(id).set({...f,notitie:txt.trim(),at:new Date().toISOString()});WHY.delete(id);fbFilledFor=null;
+    if(id===fbId(draft().seed,cur.s,entry().r,entry().p)&&cur.i<plog().length-1){step(1);window.scrollTo({top:Math.max(0,$("pickTitle").getBoundingClientRect().top+window.scrollY-60),behavior:"smooth"})}
+    else{const s2=document.getElementById("whyStatus");if(s2){s2.className="status";s2.textContent="Opgeslagen"}}}
+  catch(_){const s2=document.getElementById("whyStatus")||st;s2.className="status err";s2.textContent="Opslaan lukte niet. Probeer het zo nog eens."}
+}
+async function setVerdict(v){
+  const id=fbId(draft().seed,cur.s,entry().r,entry().p),f=FB.get(id);if(!f)return;
+  const ta=document.getElementById("whyNote");if(ta)WHY.set(id,ta.value);
+  try{await fbCol.doc(id).set({...f,oordeel:v,at:new Date().toISOString()});fbFilledFor=null}
+  catch(_){const s=$("fbStatus");s.className="status err";s.textContent="Opslaan lukte niet. Probeer het zo nog eens."}
+}
+async function markMine(card){
+  const e=entry(),p=prof(),c=D.cards[e.c],id=fbId(draft().seed,cur.s,e.r,e.p),f=FB.get(id),s=$("fbStatus");
+  const cur_mine=mineOf(f);
+  const note=(f?.notitie??$("fbNote").value.trim())||"";
+  try{
+    if(cur_mine===card.nr){
+      if(note){await fbCol.doc(id).set({...f,oordeel:null,alternatief:null,mijn:null,at:new Date().toISOString()})}else{await fbCol.doc(id).delete()}
+      s.className="status";s.textContent="Jouw pick weggehaald";
+    }else{
+      const same=card.nr===c.nr;
+      ANIM={id,kind:same?"match":"miss",mine:card.nr};
+      const body={version:D.version,seed:draft().seed,seat:cur.s,speler:p.naam,type:p.type,ronde:e.r,pick:e.p,
+        gekozen:{nr:c.nr,naam:c.naam},mijn:card.nr,oordeel:same?"logisch":null,alternatief:same?null:{nr:card.nr,naam:card.naam},notitie:note,
+        top:e.k.slice(0,4).map(r=>`${D.cards[r[0]].naam} ${r[1].toFixed(2)}`),vastgelegd:e.m,at:new Date().toISOString(),status:f?.status||"open"};
+      await fbCol.doc(id).set(body);
+      s.className="status";s.textContent=same?"Opgeslagen: dezelfde keuze als de speler":`Opgeslagen: jij had ${card.naam} gekozen`;
+      setTimeout(()=>{const t=document.getElementById("whyNote");if(t)t.focus()},50);
+    }
+    fbFilledFor=null;
+  }catch(err){s.className="status err";s.textContent=err?.code==="invalid_argument"?"Je kunt op deze pagina geen feedback opslaan met je huidige rechten.":"Opslaan lukte niet. Probeer het zo nog eens."}
+}
+async function delFb(){const e=entry(),id=fbId(draft().seed,cur.s,e.r,e.p),s=$("fbStatus");try{await fbCol.doc(id).delete();fbFilledFor=null;s.className="status";s.textContent="Verwijderd"}catch(_){s.className="status err";s.textContent="Verwijderen lukte niet."}}
+function renderFbTable(){
+  const t=$("fbTable");t.textContent="";
+  t.append(el("thead",{},el("tr",{},...["Versie","Draft","Speler","Pick","Gekozen","Oordeel","Had gekozen","Waarom","Status",""].map(h=>el("th",{text:h})))));
+  const tb=el("tbody");const rows=[...FB.values()].sort((a,b)=>a.seed-b.seed||a.seat-b.seat||a.ronde-b.ronde||a.pick-b.pick);
+  if(!rows.length)tb.append(el("tr",{},el("td",{colspan:"10",class:"muted",text:db?"Nog geen feedback. Open een pick bij Terugkijken en geef je oordeel.":"Feedback is alleen zichtbaar als je de pagina via kit.py start of als artifact in Claude opent."})));
+  rows.forEach(f=>{const di=D&&f.version===D.version?D.drafts.findIndex(x=>x.seed===f.seed):-1;
+    const b=el("button",{type:"button",text:"Bekijk",title:di<0?"Hoort bij een eerdere versie van de simulatie":""});b.disabled=di<0;b.onclick=()=>{const i=D.drafts[di].logs[f.seat].findIndex(x=>x.r===f.ronde&&x.p===f.pick);go(di,f.seat,i)};
+    tb.append(el("tr",{},el("td",{text:f.version||""}),el("td",{text:String(f.seed)}),el("td",{text:`${f.speler} (${f.type})`}),el("td",{text:`R${f.ronde}·${f.pick}`}),el("td",{text:f.gekozen?.naam||""}),
+      el("td",{},f.oordeel?el("span",{class:"pip",style:f.oordeel==="onlogisch"?"background:rgba(var(--neg),.3)":"background:rgba(var(--pos),.3)",text:f.oordeel}):""),
+      el("td",{text:f.alternatief?.naam||""}),el("td",{style:"min-width:220px",text:f.notitie||""}),el("td",{text:(f.status||"open")+(f.resultaat?" · "+f.resultaat:"")}),el("td",{},b)))});
+  t.append(tb);
+}
+
+/* --- uitkomsten --- */
+function renderStats(){
+  $("statIntro").textContent=`Uitkomsten van ${ST.realistisch.drafts} drafts aan een realistische tafel (${Object.entries(ST.tafel||{}).map(([k,n])=>n+"× "+k).join(", ")}) en ${ST.signaallezers.drafts} drafts met 8 signaallezers. Die tweede tafel laat zien hoe de set zich gedraagt als iedereen goed draft.`;
+  const box=$("statBlocks");box.textContent="";
+  [["realistisch","Realistische tafel"],["signaallezers","Acht signaallezers"]].forEach(([k,title])=>{
+    const s=ST[k];const wrap=el("div",{class:"panel",style:"display:flex;flex-direction:column;gap:14px"},el("h2",{text:title}));
+    const tt=el("table");tt.append(el("thead",{},el("tr",{},...["Type","Spelers","Haalt 23","Deckwaarde","Gem. kaart","Wissels","Splash"].map((h,i)=>el("th",{class:i?"n":"",text:h})))));
+    const tb=el("tbody");s.types.sort((a,b)=>b.val-a.val).forEach(r=>tb.append(el("tr",{},el("td",{text:r.type}),el("td",{class:"v",text:String(r.n)}),el("td",{class:"v",text:Math.round(r.ok*100)+"%"}),el("td",{class:"v",text:fmt(r.val,1)}),el("td",{class:"v",text:fmt(r.avg,2)}),el("td",{class:"v",text:fmt(r.switch,2)}),el("td",{class:"v",text:Math.round(r.splash*100)+"%"}))));
+    tt.append(tb);wrap.append(el("div",{class:"scroll"},tt));
+    const g=el("div",{class:"grid2"});
+    const nc=s.ncol.alle,tot=Object.values(nc).reduce((a,b)=>a+b,0);
+    const lab={"1":"1 kleur","1+splash":"1 kleur + splash","2":"2 kleuren","2+splash":"2 kleuren + splash","3":"3 kleuren"};
+    const b1=el("div",{class:"bars"},el("h3",{text:"Aantal kleuren in het deck"}));
+    ["2","2+splash","3","1","1+splash"].forEach(x=>{const n=nc[x]||0;b1.append(bar(lab[x],n/tot,Math.round(n/tot*1000)/10+"%"))});
+    const pr=Object.entries(s.pairs).sort((a,b)=>b[1]-a[1]),pt=pr.reduce((a,b)=>a+b[1],0)||1,pm=(pr[0]||[0,1])[1];
+    const b2=el("div",{class:"bars"},el("h3",{text:"Kleurparen (decks met twee kleuren)"}));
+    pr.forEach(([p,n])=>b2.append(bar(p,n/pm,Math.round(n/pt*1000)/10+"%",p)));
+    g.append(b1,b2);wrap.append(g);
+    if(s.deckcurve){const dc=s.deckcurve,ms=["1","2","3","4","5","6+"],mx=Math.max(...ms.map(m=>dc[m]||0));
+      const cv=el("div",{class:"bars"},el("h3",{text:"Gemiddeld per deck: spells per manakost (waarvan creatures)"}));
+      ms.forEach(m=>cv.append(bar("MV "+m,(dc[m]||0)/mx,`${fmt(dc[m]||0,1)} (${fmt(dc[m+"c"]||0,1)})`)));
+      wrap.append(cv)}
+    box.append(wrap)});
+  renderAta();
+}
+function bar(label,frac,val,cfg){const l=el("span");if(cfg)l.append(cfgPip(cfg));else l.textContent=label;return el("div",{class:"bar"},l,el("div",{class:"t"},el("i",{style:`width:${Math.max(0,frac*100).toFixed(1)}%`})),el("span",{class:"val",text:val}))}
+function renderAta(){
+  if(!ST)return;const q=$("ataQ").value.toLowerCase(),so=$("ataSort").value;
+  let rows=ST.realistisch.ata.map(r=>({...r,c:D.cards[r.i]})).filter(r=>r.c.naam.toLowerCase().includes(q));
+    // verwachte pick op basis van score: lineaire fit
+  const all=ST.realistisch.ata.map(r=>[D.cards[r.i].s,r.ata]);const n=all.length,mx=all.reduce((a,b)=>a+b[0],0)/n,my=all.reduce((a,b)=>a+b[1],0)/n;
+  const sl=all.reduce((a,b)=>a+(b[0]-mx)*(b[1]-my),0)/all.reduce((a,b)=>a+(b[0]-mx)**2,0);
+  rows.forEach(r=>{r.exp=my+sl*(r.c.s-mx);r.diff=r.ata-r.exp});
+  const f={"ata":(a,b)=>a.ata-b.ata,"ata-d":(a,b)=>b.ata-a.ata,"diff":(a,b)=>a.diff-b.diff,"diff-d":(a,b)=>b.diff-a.diff}[so];
+  rows.sort(f);
+  const t=$("ataTable");t.textContent="";
+  t.append(el("thead",{},el("tr",{},...["Kaart","Kleur","R","Score","Gem. pick","Verwacht","Verschil","Gezien"].map((h,i)=>el("th",{class:i>2?"n":"",text:h})))));
+  const tb=el("tbody");rows.forEach(r=>tb.append(el("tr",{},el("td",{class:"nm",text:r.c.naam}),el("td",{},r.c.cols?cfgPip(r.c.cols):pip(r.c.land?"land":"—",r.c.land?"L":"C")),el("td",{},pip(r.c.r,kcls(r.c))),el("td",{class:"v",text:fmt(r.c.s,1)}),el("td",{class:"v",text:fmt(r.ata,1)}),el("td",{class:"v",text:fmt(r.exp,1)}),el("td",{class:"v",style:tint(-r.diff/2),text:sfmt(r.diff,1)||"0"}),el("td",{class:"v",text:String(r.n)}))));
+  t.append(tb);
+}
+function renderTypes(){
+  const t=$("typeTable");t.textContent="";
+  t.append(el("thead",{},el("tr",{},...["Type","Gedrag"].map(h=>el("th",{text:h})))));
+  const tb=el("tbody");Object.entries(TYPEDESC).forEach(([k,v])=>tb.append(el("tr",{},el("td",{class:"nm",text:k}),el("td",{text:v}))));t.append(tb);
+}
+</script>
+
+</body></html>

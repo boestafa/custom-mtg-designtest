@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playtest</title>
+<meta name="claude:search" content="A two-player playtest table for a custom Magic: The Gathering set, in the spirit of a digital card game client. Players import card images, build and save decks, join a game in a lobby and play on a dark felt tabletop with library, hand, lands, permanents, graveyard, exile and a shared stack. Turn phases are shown in a bar and both players confirm each step.">
+<style>
+:root{
+  --bg:#0f1418; --panel:#182026; --panel2:#1f2930; --line:#2c3a44; --fg:#e8eef2; --mut:#93a4b0; --acc:#e0a84a; --acc2:#4fa3d9;
+  --red:#d9534f; --grn:#4caf7a;
+  --ch:clamp(78px, calc((100vh - 190px) / 5.7), 170px); --cw:calc(var(--ch) / 1.4);
+  --pW:#f3ecc8; --pU:#3d8fd6; --pB:#3a3340; --pR:#d6513c; --pG:#3f9a5a; --pC:#b9b4ad;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--mut)}
+button.pri{background:var(--acc);color:#1a1205;border-color:var(--acc);font-weight:600}
+button.pri:disabled{opacity:.45;cursor:default}
+button.sm{padding:2px 7px;font-size:12px}
+button.ghost{background:transparent}
+input,select,textarea{background:#0c1114;border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+label{display:inline-flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mut)}
+h2{font-size:17px;margin:0 0 10px} h3{font-size:14px;margin:14px 0 6px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.mut{color:var(--mut)} .small{font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header{display:flex;align-items:center;gap:14px;height:44px;padding:0 14px;background:#0a0e11;border-bottom:1px solid var(--line)}
+header .logo{font-weight:700;letter-spacing:.06em;color:var(--acc)}
+header nav{display:flex;gap:4px}
+header nav button{background:transparent;border-color:transparent}
+header nav button.on{background:var(--panel2);border-color:var(--line)}
+header .sp{flex:1}
+#status{font-size:12px;color:var(--mut)}
+main{height:calc(100vh - 44px);overflow:auto}
+section{display:none;padding:16px}
+section.on{display:block}
+#v-game.on{display:grid;padding:0;height:100%}
+
+/* --- pips --- */
+.pips{display:inline-flex;gap:2px;vertical-align:middle}
+.pip{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;font-size:10px;font-weight:700;color:#111;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+.pip-W{background:var(--pW)} .pip-U{background:var(--pU)} .pip-B{background:var(--pB);box-shadow:inset 0 0 0 1px #888} .pip-R{background:var(--pR)} .pip-G{background:var(--pG)} .pip-n{background:var(--pC)}
+.pip.big{width:34px;height:34px;font-size:18px}
+
+/* --- card faces --- */
+.cf{width:100%;height:100%;border-radius:5%/3.6%;overflow:hidden;position:relative;background:#111}
+.cf img{width:100%;height:100%;object-fit:cover;display:block}
+.cf.fb{display:flex;flex-direction:column;padding:6% 7%;gap:4%;border:3px solid #222;font-size:clamp(8px, calc(var(--cw) * .1), 13px);line-height:1.15}
+.fb-n{font-weight:700}
+.fb-t{margin-top:auto;font-size:.9em;opacity:.85}
+.fb-x{font-size:.85em;opacity:.9;white-space:pre-wrap}
+.fb-pt{align-self:flex-end;font-weight:700;background:rgba(0,0,0,.35);padding:0 4px;border-radius:3px}
+.fb-big{flex:1;display:flex;align-items:center;justify-content:center}
+.g-W{background:linear-gradient(160deg,#f6f0d6,#d9cd98);color:#2a2410}
+.g-U{background:linear-gradient(160deg,#5aa7e6,#245f9c);color:#fff}
+.g-B{background:linear-gradient(160deg,#4d4450,#1e1a22);color:#eee}
+.g-R{background:linear-gradient(160deg,#e57a5a,#9c3324);color:#fff}
+.g-G{background:linear-gradient(160deg,#6dbb7c,#2c6b3d);color:#fff}
+.g-M{background:linear-gradient(160deg,#e3c46a,#9c7a2a);color:#231a05}
+.g-C,.g-L,.g-{background:linear-gradient(160deg,#c9c2b8,#8b847a);color:#1b1a18}
+.back{width:100%;height:100%;border-radius:5%/3.6%;background:radial-gradient(circle at 50% 45%,#c98b3a 0 14%,#5b3a1c 15% 22%,transparent 23%),repeating-linear-gradient(45deg,#3a2614 0 6px,#2f1f10 6px 12px);border:3px solid #1a120a}
+
+/* --- lobby --- */
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-top:14px}
+.gcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.gcard .title{font-weight:600}
+.seat{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.seat .nm{flex:1}
+.badge{font-size:11px;padding:1px 7px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
+.badge.ok{background:#1f3d2b;border-color:#2f6b47}
+.badge.play{background:#3d2f12;border-color:#7a5a1e}
+.intro{max-width:780px;color:var(--mut);line-height:1.5}
+
+/* --- decks --- */
+#v-decks.on{display:grid;grid-template-columns:1fr 330px;gap:14px;height:100%;padding:12px}
+#v-decks.on.sealed{display:flex;flex-direction:column;gap:8px}
+.sl-top{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.sl-pool,.sl-deck{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto;min-height:0;padding:8px 10px}
+.sl-pool{flex:1 1 52%}
+.sl-deck{flex:1 1 48%;display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px}
+.sl-pool.over,.sl-deck.over{outline:2px dashed var(--acc);outline-offset:-4px}
+.sl-head{display:flex;gap:10px;align-items:center;margin-bottom:6px;font-size:13px}
+.mx{display:grid;grid-template-columns:96px repeat(8,var(--sw,110px));gap:6px 10px;align-items:start}
+.mx .ch{font-size:11px;color:var(--mut);text-align:center;position:sticky;top:-8px;background:var(--panel);z-index:3;padding:2px 0}
+.mx .rh{font-size:12px;display:flex;flex-direction:column;gap:2px;padding-top:4px}
+.mx .rh b{display:flex;align-items:center;gap:5px}
+.stk{display:flex;flex-direction:column;min-height:20px}
+.sc{position:relative;width:100%;aspect-ratio:5/7;cursor:pointer;border-radius:5%/3.6%;transition:transform .08s}
+.sc + .sc{margin-top:-112%}
+.sc:hover{transform:translateY(-3px);z-index:2}
+.sc .xn{position:absolute;top:3px;right:3px;background:var(--acc);color:#1a1205;font-weight:700;font-size:11px;border-radius:9px;padding:0 6px;box-shadow:0 1px 3px #000}
+.dcols{display:grid;grid-template-columns:repeat(7,var(--sw,110px));gap:8px 10px;align-items:start}
+.dcols .ch{font-size:11px;color:var(--mut);text-align:center;margin-bottom:4px}
+.dstat{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.dstat .big{font-size:22px;font-weight:700}
+.dstat .warn{color:#ff8a80}
+.curve2{display:flex;align-items:flex-end;gap:4px;height:90px;padding-top:14px}
+.curve2 .bar{flex:1;display:flex;flex-direction:column-reverse;position:relative;height:100%}
+.curve2 .bar i{display:block;background:var(--acc2)}
+.curve2 .bar i.cr{background:var(--acc)}
+.curve2 .bar span{position:absolute;bottom:-15px;left:0;right:0;text-align:center;font-size:10px;color:var(--mut)}
+.curve2 .bar b{position:absolute;left:0;right:0;text-align:center;font-size:10px;font-weight:400}
+.legend{display:flex;gap:10px;font-size:11px;color:var(--mut);margin-top:16px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.pool{display:flex;flex-direction:column;min-height:0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:8px}
+.cfil{display:flex;gap:3px}
+.cfil button{padding:3px 5px;opacity:.5}
+.cfil button.on{opacity:1;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;overflow:auto;padding:2px 4px 30px 2px}
+.tile{position:relative;aspect-ratio:5/7;cursor:pointer;border-radius:6px;transition:transform .08s}
+.tile:hover{transform:translateY(-2px)}
+.tile .cnt{position:absolute;top:-5px;right:-5px;background:var(--acc);color:#1a1205;font-weight:700;border-radius:12px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 1px 4px #000}
+.tile.dim{opacity:.55}
+.deckpane{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.deckpane > *{flex:none}
+.dl-row{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:13px}
+.dl-row .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.dl-row .q{width:22px;text-align:right;font-weight:700;color:var(--acc)}
+.curve{display:flex;align-items:flex-end;gap:4px;height:60px;padding-top:6px}
+.curve div{flex:1;background:var(--acc2);border-radius:3px 3px 0 0;position:relative;min-height:2px}
+.curve div span{position:absolute;bottom:-16px;left:0;right:0;text-align:center;font-size:10px;color:var(--mut)}
+.curve div b{position:absolute;top:-15px;left:0;right:0;text-align:center;font-size:10px;font-weight:400}
+
+/* --- cards import --- */
+.drop{border:2px dashed var(--line);border-radius:10px;padding:26px;text-align:center;color:var(--mut);margin:12px 0}
+.drop.over{border-color:var(--acc);color:var(--fg)}
+table.rev{border-collapse:collapse;width:100%;margin:10px 0}
+table.rev td,table.rev th{border-bottom:1px solid var(--line);padding:5px;text-align:left;font-size:13px}
+table.rev img{height:70px;border-radius:4px}
+
+/* --- game --- */
+#v-game{grid-template-columns:minmax(0,1fr) 300px}
+.board{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr 1fr auto auto auto;min-height:0;min-width:0;
+  background:radial-gradient(ellipse at 50% 50%,#1f3a37 0%,#14231f 55%,#0c1513 100%)}
+.pbar{display:flex;align-items:center;gap:12px;padding:5px 10px;background:rgba(0,0,0,.35)}
+.pbar.me{align-items:flex-end;padding-bottom:6px}
+.who{display:flex;flex-direction:column;gap:3px;min-width:130px}
+.who .nm{font-weight:600;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#555;display:inline-block}
+.dot.on{background:var(--grn)}
+.life{display:flex;align-items:center;gap:4px}
+.life .v{font-size:22px;font-weight:700;min-width:38px;text-align:center;cursor:pointer}
+.life button{padding:0 7px;line-height:20px}
+.piles{display:flex;gap:8px}
+.pile{width:calc(var(--cw) * .62);height:calc(var(--ch) * .62);position:relative;cursor:pointer;border-radius:5px;outline:1px dashed rgba(255,255,255,.15);outline-offset:2px}
+.pile .lab{position:absolute;bottom:-1px;left:0;right:0;text-align:center;font-size:10px;background:rgba(0,0,0,.65);border-radius:0 0 5px 5px;padding:1px 0}
+.pile .num{position:absolute;top:2px;right:3px;font-weight:700;font-size:12px;background:rgba(0,0,0,.7);border-radius:8px;padding:0 5px}
+.pile .empty{width:100%;height:100%;border-radius:5px;background:rgba(255,255,255,.04)}
+.ohand{display:flex;gap:2px;align-items:center;flex:1;min-width:0}
+.ohand .gc{--cw:26px;--ch:36px}
+.zone{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:6px 10px;min-height:calc(var(--ch) + 12px);overflow:auto;position:relative}
+.zone.lands{min-height:calc(var(--ch) * .8 + 12px);background:rgba(0,0,0,.12)}
+.zone.lands .gc{--ch:calc((clamp(78px, calc((100vh - 190px) / 5.7), 170px)) * .8);--cw:calc(var(--ch) / 1.4)}
+.zone .zl{position:absolute;right:8px;top:4px;font-size:10px;color:rgba(255,255,255,.25);pointer-events:none;text-transform:uppercase;letter-spacing:.08em}
+.zone.over,.pile.over,.hand.over,.stackbox.over{background:rgba(224,168,74,.12)}
+.tbar{container-type:inline-size;padding:5px 10px;min-height:38px;background:rgba(0,0,0,.55);border:1px solid transparent;transition:background .2s}
+.tbar.opp{border-bottom-color:rgba(255,255,255,.06)}
+.tbar.me{border-top-color:rgba(255,255,255,.06)}
+.tbar.act{background:linear-gradient(90deg,rgba(224,168,74,.32),rgba(224,168,74,.08) 60%,rgba(0,0,0,.5));border-color:rgba(224,168,74,.55)}
+.tbar .tl{font-weight:700;white-space:nowrap}
+.tbar.act .tl{color:var(--acc)}
+.tbar.idle .tl{font-weight:500;color:var(--mut)}
+.tbar .tin{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.tbar .tinfo{display:flex;align-items:center;gap:10px;flex:none;min-width:0}
+.tbar .phases{flex:1 1 0;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.tbar .phases:empty{display:none}
+.tbar .phases::-webkit-scrollbar{display:none}
+.tbar .ph{flex:none}
+.tbar .tbtns{display:flex;gap:6px;flex:none;margin-left:auto}
+@container (max-width: 900px){.tbar .phases{order:9;flex-basis:100%}}
+.tbar .prio{font-size:11px;font-weight:700;color:#1a1205;background:var(--acc2);border-radius:10px;padding:2px 8px;white-space:nowrap}
+.tbar .wait{font-size:12px;color:var(--mut)}
+.zone.bf.opp{border-bottom:1px dashed rgba(255,255,255,.12)}
+.phases{display:flex;gap:2px;flex:1;flex-wrap:wrap}
+.ph{font-size:11px;padding:3px 7px;border-radius:10px;background:rgba(255,255,255,.06);color:var(--mut);position:relative}
+.ph.cur{background:var(--acc);color:#1a1205;font-weight:700}
+.ph.stop::after{content:"";position:absolute;top:-2px;right:-1px;width:6px;height:6px;border-radius:50%;background:var(--acc2)}
+#okbtn{min-width:120px}
+#okbtn.want{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,168,74,.6)}50%{box-shadow:0 0 0 6px rgba(224,168,74,0)}}
+.hand{display:flex;align-items:flex-end;flex:1;min-width:0;padding:4px 6px 0;overflow-x:auto;overflow-y:visible;min-height:calc(var(--ch) * 1.12 + 8px)}
+.hand .gc{--ch:clamp(90px, calc((100vh - 190px) / 5.7 * 1.12), 190px);--cw:calc(var(--ch) / 1.4);margin-right:calc(var(--cw) * -.18);transition:transform .1s}
+.hand .gc:hover{transform:translateY(-12px);z-index:5}
+.gc{width:var(--cw);height:var(--ch);position:relative;flex:none;border-radius:5%/3.6%;transition:transform .15s,margin .15s;user-select:none}
+.gc.tapped{transform:rotate(90deg);margin:0 calc((var(--ch) - var(--cw)) / 2)}
+.gc.atk{box-shadow:0 0 0 3px var(--red),0 0 12px var(--red)}
+.gc.blk{box-shadow:0 0 0 3px var(--acc2),0 0 12px var(--acc2)}
+.gc.sel{box-shadow:0 0 0 3px var(--acc)}
+.gc .cnts{position:absolute;left:3px;bottom:3px;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.gc .cnts span{background:rgba(0,0,0,.8);border:1px solid var(--acc);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:0 5px}
+.gc .note{position:absolute;left:2px;right:2px;top:35%;background:rgba(10,20,30,.85);font-size:10px;padding:2px 4px;border-radius:4px;text-align:center}
+.gc .fdb{position:absolute;top:3px;left:3px;font-size:9px;background:#000a;padding:0 4px;border-radius:4px}
+.gc.sick::after{content:"nieuw";position:absolute;right:3px;bottom:3px;font-size:9px;background:#000b;color:#9fd;padding:0 4px;border-radius:4px}
+.gc .dmgb{position:absolute;right:3px;bottom:3px;background:#b3261e;color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:0 5px;box-shadow:0 1px 3px #000}
+.sbabox:empty{display:none}
+.sbabox{padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(179,38,30,.12);font-size:12px;display:flex;flex-direction:column;gap:6px}
+.sbabox .it{display:flex;flex-direction:column;gap:4px}
+.sbabox .row{gap:4px}
+.cdt{border-collapse:collapse;width:100%;font-size:13px;margin:4px 0 10px}
+.cdt td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.cdt tr.atk td{background:rgba(224,168,74,.08);font-weight:600}
+.cdt input{width:60px}
+.cdt .kw{font-size:11px;color:var(--mut);font-weight:400}
+.cdres{margin:0 0 10px;padding-left:18px;line-height:1.5}
+.gc .blkb{position:absolute;left:2px;right:2px;bottom:18%;background:rgba(30,70,110,.9);font-size:10px;padding:1px 4px;border-radius:4px;text-align:center}
+.pool{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 6px;border-radius:10px;background:rgba(0,0,0,.4);cursor:pointer}
+.alert{color:#ff8a80;font-weight:600}
+.rulelist{margin:6px 0 10px;padding-left:18px;line-height:1.5}
+.gc .tokb{position:absolute;top:3px;right:3px;font-size:9px;background:#000a;padding:0 4px;border-radius:4px;color:var(--acc)}
+.side{display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);min-height:0}
+.preview{padding:10px;border-bottom:1px solid var(--line)}
+.preview .pv{width:100%;aspect-ratio:5/7;max-height:42vh;margin:0 auto}
+.preview .pv .cf{max-height:42vh;aspect-ratio:5/7;width:auto;margin:0 auto}
+.preview .txt{font-size:12px;white-space:pre-wrap;color:var(--mut);margin-top:6px;max-height:90px;overflow:auto}
+.stackbox{padding:8px 10px;border-bottom:1px solid var(--line);min-height:70px}
+.stackbox.has{background:rgba(224,168,74,.08)}
+.sitem{display:flex;gap:8px;align-items:center;padding:4px;border-radius:6px;background:var(--panel2);margin-top:5px;cursor:pointer}
+.sitem:first-of-type{outline:2px solid var(--acc)}
+.sitem .mini{width:38px;height:53px;flex:none}
+.sitem .t{font-size:12px;line-height:1.3}
+.logbox{flex:1;overflow:auto;padding:8px 10px;font-size:12px;line-height:1.45}
+.logbox div{border-bottom:1px solid rgba(255,255,255,.04);padding:2px 0}
+.logbox .pa{color:#e7c27a} .logbox .pb{color:#8cc6ef}
+.sidebtns{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;border-top:1px solid var(--line)}
+
+/* --- menus, modals --- */
+#menu{position:fixed;z-index:50;background:#11181d;border:1px solid var(--line);border-radius:8px;padding:4px;min-width:210px;box-shadow:0 8px 30px #000a;display:none;max-height:80vh;overflow:auto}
+#menu .mt{font-size:11px;color:var(--mut);padding:4px 8px}
+#menu button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:5px;padding:5px 9px}
+#menu button:hover{background:var(--panel2)}
+#menu hr{border:0;border-top:1px solid var(--line);margin:3px 0}
+#modal{position:fixed;inset:0;background:#000a;z-index:40;display:none;align-items:center;justify-content:center}
+#modal .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:min(92vw,520px);max-height:88vh;overflow:auto;min-width:300px}
+#modal .box.wide{max-width:94vw;width:1100px}
+#modal form{display:flex;flex-direction:column;gap:10px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
+.mgrid .gc{--cw:110px;--ch:154px;cursor:pointer}
+#peek{position:fixed;z-index:60;pointer-events:none;width:270px;display:none;filter:drop-shadow(0 6px 18px #000)}
+#peek .cf{aspect-ratio:5/7;height:auto}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2a1414;border:1px solid var(--red);padding:8px 14px;border-radius:8px;display:none;z-index:70}
+.stopgrid td,.stopgrid th{padding:3px 10px;text-align:center;font-size:13px}
+.stopgrid td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo" id="logo">PLAYTEST</span>
+  <nav>
+    <button data-view="play" class="on">Spelen</button>
+    <button data-view="decks">Decks</button>
+    <button data-view="cards">Kaarten</button>
+  </nav>
+  <span class="sp"></span>
+  <span id="status">verbinden…</span>
+  <label style="flex-direction:row;align-items:center;gap:6px">Je naam <input id="myname" size="12" maxlength="24" placeholder="naam"></label>
+</header>
+<main>
+  <section id="v-play" class="on"></section>
+  <section id="v-decks"></section>
+  <section id="v-cards"></section>
+  <section id="v-game"></section>
+</main>
+<div id="menu"></div>
+<div id="modal"><div class="box"></div></div>
+<div id="peek"></div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ================= helpers ================= */
+Element.prototype.put = function (...k) { this.replaceChildren(...k.flat(4).filter(x => x != null && x !== false)); };
+let BUNDLE = [], SET = {};
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  if (props) for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on') && typeof v === 'function') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(3)) { if (c == null || c === false) continue; e.append(c instanceof Node ? c : document.createTextNode(String(c))); }
+  return e;
+}
+const rid = (n = 8) => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+const safeUrl = u => (typeof u === 'string' && (u.startsWith('/_blob/') || /^img\/[\w.-]+\.(webp|png|jpe?g)$/.test(u))) ? u : null;
+const store = {
+  get(k, ses) { try { return (ses ? sessionStorage : localStorage).getItem(k); } catch { return null; } },
+  set(k, v, ses) { try { (ses ? sessionStorage : localStorage).setItem(k, v); } catch {} }
+};
+function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+function dmerge(t, p) {
+  for (const [k, v] of Object.entries(p)) {
+    if (k === '__proto__') continue;   // never merge into Object.prototype
+    if (v && typeof v === 'object' && !Array.isArray(v) && t[k] && typeof t[k] === 'object' && !Array.isArray(t[k])) dmerge(t[k], v);
+    else t[k] = (v && typeof v === 'object') ? clone(v) : v;
+  }
+  return t;
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 4500); }
+function setStatus(m) { $('#status').textContent = m; }
+
+/* ================= card library ================= */
+const BASICS = [['W', 'Plains'], ['U', 'Island'], ['B', 'Swamp'], ['R', 'Mountain'], ['G', 'Forest']];
+const COLNAME = { W: 'wit', U: 'blauw', B: 'zwart', R: 'rood', G: 'groen' };
+const PIPC = { W: '#f3ecc8', U: '#3d8fd6', B: '#3a3340', R: '#d6513c', G: '#3f9a5a' };
+let LIB = new Map();
+function buildLib() {
+  const m = new Map();
+  for (const b of BUNDLE) m.set(b.k, { ...b });
+  for (const [c, n] of BASICS) m.set('basic_' + c, { k: 'basic_' + c, n, t: 'Basic Land — ' + n, g: 'L', cols: '', r: 'L', mv: 0, c: '', basic: c, nr: '9' + 'WUBRG'.indexOf(c) });
+  for (const [id, d] of Object.entries(S.imported)) {
+    const img = safeUrl(d.img);
+    if (d.replaces && m.has(d.replaces)) { const x = m.get(d.replaces); if (img) x.img = img; x.imp = id; continue; }
+    m.set('u_' + id, { k: 'u_' + id, n: String(d.name || '?'), t: String(d.type || ''), g: String(d.g || 'C'), cols: String(d.cols || ''), r: String(d.r || ''), mv: +d.mv || 0, c: String(d.cost || ''), pt: String(d.pt || ''), x: '', img, imp: id, nr: String(d.nr || 'zz') });
+  }
+  // basic-land variants: the deck counts basic_X, each card in play gets one of the arts
+  for (const x of m.values()) if (x.basicOf && m.has('basic_' + x.basicOf)) { const b = m.get('basic_' + x.basicOf); (b.variants = b.variants || []).push(x.k); }
+  for (const [c] of BASICS) { const b = m.get('basic_' + c); if (b && !b.img && b.variants) b.img = m.get(b.variants[0]).img; }
+  LIB = m;
+}
+const card = k => LIB.get(k) || { k, n: 'Onbekende kaart', t: '', g: 'C', c: '' };
+const isLand = c => /\bLand\b/.test(c.t || '');
+const isCreature = c => /Creature/.test(c.t || '');
+const isInstSorc = c => /\b(Instant|Sorcery)\b/.test(c.t || '');
+const normName = s => String(s || '').toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9']+/g, ' ').trim();
+
+function pip(t) {
+  const parts = t.split('/').filter(Boolean);
+  const cols = parts.filter(x => 'WUBRG'.includes(x) && x.length === 1);
+  if (!cols.length) return h('span', { class: 'pip pip-n', text: t === 'C' ? '◇' : t });
+  if (parts.length === 1) return h('span', { class: 'pip pip-' + cols[0], title: COLNAME[cols[0]] });
+  const e = h('span', { class: 'pip', title: 'hybride' });
+  e.style.background = `linear-gradient(135deg, ${PIPC[parts[0]] || '#b9b4ad'} 50%, ${PIPC[parts[1]] || '#b9b4ad'} 50%)`;
+  if (/^\d+$/.test(parts[0])) e.textContent = parts[0];
+  return e;
+}
+function costSyms(cost) {
+  const out = []; const re = /\{([^}]*)\}|(\d+|[wubrgcxWUBRGCX])/g; let m;
+  while ((m = re.exec(cost || ''))) out.push((m[1] ?? m[2]).toUpperCase());
+  return out;
+}
+function pips(cost) { return h('span', { class: 'pips' }, costSyms(cost).map(pip)); }
+
+function faceEl(k, tok) {
+  const c = (tok && !k) ? { n: tok.n || 'Token', t: tok.t || 'Token Creature', pt: tok.pt || '', g: tok.g || 'C', c: '', tx: tok.x || '' } : card(k);
+  const img = safeUrl(c.img);
+  if (img) return h('div', { class: 'cf' }, h('img', { src: img, alt: c.n, loading: 'lazy', draggable: 'false' }));
+  return h('div', { class: 'cf fb g-' + (c.basic || c.g || 'C') },
+    h('div', { class: 'fb-n', text: c.n }), c.c ? pips(c.c) : null,
+    c.basic ? h('div', { class: 'fb-big' }, (() => { const p = pip(c.basic); p.classList.add('big'); return p; })()) : null,
+    (c.tx || c.x) ? h('div', { class: 'fb-x', text: c.tx || c.x }) : null,
+    h('div', { class: 'fb-t', text: c.t || '' }), c.pt ? h('div', { class: 'fb-pt', text: c.pt }) : null);
+}
+const backEl = () => h('div', { class: 'back' });
+
+/* ================= state ================= */
+const S = {
+  db: null, room: null, assets: null,
+  imported: {}, decks: {}, lobbies: {},
+  view: 'play', name: store.get('mtgkit.name') || '',
+  tab: (() => { const q = new URLSearchParams(location.search).get('tab'); if (q) return q; let t = store.get('mtgkit.tab', true); if (!t) { t = rid(); store.set('mtgkit.tab', t, true); } return t; })(),
+  gid: null, unsubGame: null, persp: 'a', peers: [],
+  prefs: Object.assign({ autoOwn: true }, JSON.parse(store.get('mtgkit.prefs') || '{}')),
+  entered: new Set(), deck: null, filt: { q: '', cols: new Set(), type: '', r: '', inDeck: false },
+};
+let G = null;              // current game state (local view)
+let WQ = null, WBUSY = false; // write queue
+const CE = new Map();      // game card element cache
+
+/* ================= navigation ================= */
+document.querySelectorAll('header nav button').forEach(b => b.onclick = () => go(b.dataset.view));
+function go(v) {
+  if (S.view === 'game' && v !== 'game') leaveGame();
+  S.view = v;
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+  document.querySelectorAll('header nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  renderView();
+}
+function renderView() {
+  if (S.view === 'play') renderPlay();
+  else if (S.view === 'decks') renderDecks();
+  else if (S.view === 'cards') renderCards();
+  else if (S.view === 'game') renderGame();
+}
+const nameInp = $('#myname'); nameInp.value = S.name;
+nameInp.onchange = () => { S.name = nameInp.value.trim().slice(0, 24); store.set('mtgkit.name', S.name); };
+
+/* ================= menus & modals ================= */
+const MENU = $('#menu');
+function showMenu(x, y, title, items) {
+  MENU.put(title ? h('div', { class: 'mt', text: title }) : null,
+    ...items.map(it => it ? h('button', { onclick: () => { hideMenu(); it[1](); } }, it[0]) : h('hr')));
+  MENU.style.display = 'block';
+  const r = MENU.getBoundingClientRect();
+  MENU.style.left = Math.min(x, innerWidth - r.width - 6) + 'px';
+  MENU.style.top = Math.min(y, innerHeight - r.height - 6) + 'px';
+}
+function hideMenu() { MENU.style.display = 'none'; }
+addEventListener('mousedown', e => { if (!MENU.contains(e.target)) hideMenu(); });
+let modalClose = null;
+function openModal(title, body, opt = {}) {
+  const box = $('#modal .box');
+  box.className = 'box' + (opt.wide ? ' wide' : '');
+  box.put(h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:8px' }, h('h2', { style: 'margin:0', text: title }), h('button', { class: 'ghost', onclick: () => close() }, '✕')), body);
+  $('#modal').style.display = 'flex';
+  let done = false;
+  const close = () => { if (done) return; done = true; $('#modal').style.display = 'none'; modalClose = null; opt.onclose && opt.onclose(); };
+  modalClose = close;
+  return close;
+}
+$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal' && modalClose) modalClose(); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { hideMenu(); if (modalClose) modalClose(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && S.view === 'game' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); undo(); }
+  if (e.key === ' ' && S.view === 'game' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); okClick(); }
+});
+function ask(title, label, def = '', type = 'text') {
+  return new Promise(res => {
+    const inp = h('input', { type, value: String(def) });
+    const close = openModal(title, h('form', { onsubmit: e => { e.preventDefault(); const v = inp.value; res(v); close(); } },
+      h('label', {}, label, inp),
+      h('div', { class: 'row' }, h('button', { class: 'pri', type: 'submit' }, 'OK'), h('button', { type: 'button', onclick: () => close() }, 'Annuleer'))),
+      { onclose: () => res(null) });
+    setTimeout(() => { inp.focus(); inp.select && inp.select(); }, 20);
+  });
+}
+async function askNum(title, label, def) { const v = await ask(title, label, def, 'number'); if (v == null || v === '') return null; const n = parseInt(v, 10); return isNaN(n) ? null : n; }
+function confirmBox(title, text, yes = 'Ja') {
+  return new Promise(res => {
+    const close = openModal(title, h('div', {}, h('p', { text }), h('div', { class: 'row' },
+      h('button', { class: 'pri', onclick: () => { res(true); close(); } }, yes), h('button', { onclick: () => close() }, 'Annuleer'))), { onclose: () => res(false) });
+  });
+}
+
+/* ================= peek (hover preview) ================= */
+const PEEK = $('#peek');
+function peekAt(k, x, y) {
+  PEEK.put(faceEl(k));
+  PEEK.style.display = 'block';
+  PEEK.style.left = (x > innerWidth / 2 ? x - 290 : x + 24) + 'px';
+  PEEK.style.top = Math.max(8, Math.min(y - 180, innerHeight - 390)) + 'px';
+}
+// In the sealed builder a click moves a card: the preview only comes after resting on a card,
+// never because of a click; after a click it waits until the mouse really moves to another card.
+let peekT = 0, peekHold = null;
+document.addEventListener('mouseover', e => {
+  const t = e.target.closest('[data-peek]');
+  clearTimeout(peekT);
+  if (!t) { PEEK.style.display = 'none'; return; }
+  const k = t.dataset.peek;
+  if (S.view === 'game' && !modalClose) { PEEK.style.display = 'none'; showPreview(k); return; }
+  if (t.closest('#v-decks.sealed')) {
+    PEEK.style.display = 'none';
+    if (peekHold) return;
+    const x = e.clientX, y = e.clientY;
+    peekT = setTimeout(() => peekAt(k, x, y), 800);
+    return;
+  }
+  peekAt(k, e.clientX, e.clientY);
+});
+document.addEventListener('mousemove', e => {
+  if (!peekHold || Math.abs(e.clientX - peekHold[0]) + Math.abs(e.clientY - peekHold[1]) < 8) return;
+  peekHold = null;
+  const t = e.target.closest && e.target.closest('#v-decks.sealed [data-peek]');
+  if (t) { const k = t.dataset.peek, x = e.clientX, y = e.clientY; clearTimeout(peekT); peekT = setTimeout(() => peekAt(k, x, y), 800); }
+});
+document.addEventListener('mousedown', e => {
+  const t = e.target.closest('#v-decks.sealed [data-peek]');
+  if (!t) return;
+  clearTimeout(peekT); PEEK.style.display = 'none'; peekHold = [e.clientX, e.clientY];
+}, true);
+
+/* ================= boot ================= */
+(async function boot() {
+  buildLib(); renderView();
+  try { const r = await fetch('cards.json'); BUNDLE = await r.json(); } catch (e) { toast('Kaartdata laden mislukt.'); }
+  try { const r = await fetch('set.json'); useSet(await r.json()); } catch (e) { toast('Setinstellingen laden mislukt.'); }
+  buildLib(); if (S.view !== 'game') renderView();
+  try { window.claude?.hot?.snapshot?.(() => ({ deck: S.deck, dirty: !!S.deckDirty })); const d = window.claude?.hot?.data; if (d && d.deck && d.dirty) { S.deck = d.deck; S.deckDirty = true; } } catch {}
+  if (!window.claude || !window.claude.use) { setStatus('Open deze pagina via kit.py start of als artifact in Claude om te spelen.'); return; }
+  const slow = setTimeout(() => setStatus('De database reageert nog niet…'), 10000);
+  const db = await window.claude.use('db');
+  if (!db) { clearTimeout(slow); setStatus('Geen database. Log in, of start de lokale server opnieuw.'); renderView(); return; }
+  S.db = db;
+  const onErr = e => { clearTimeout(slow); setStatus('Databasefout: ' + (e && e.code || e)); };
+  db.collection('lobby').orderBy('created', 'desc').limit(60).onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { clearTimeout(slow); setStatus('verbonden'); }
+    S.lobbies = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+    if (S.view === 'play') renderPlay();
+    if (S.view === 'game') renderGame();
+    // follow the host to the table when the game starts
+    for (const [id, l] of Object.entries(S.lobbies)) if (l && l.status === 'play' && mySeatsIn(l).length && S.view === 'play' && !S.entered.has(id)) { S.entered.add(id); openGame(id); break; }
+  }, onErr);
+  db.collection('decks').onSnapshot(snap => {
+    S.decks = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+    if (S.view === 'decks') renderDeckSide(); if (S.view === 'play') renderPlay();
+  }, onErr);
+  db.collection('cards').onSnapshot(snap => {
+    S.imported = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
+    buildLib(); CE.clear();
+    if (S.view !== 'game') renderView(); else renderGame();
+  }, onErr);
+  window.claude.use('assets').then(a => { S.assets = a; if (S.view === 'cards') renderCards(); });
+  window.claude.use('room').then(r => {
+    if (!r) return; S.room = r;
+    r.on('sync', m => { const d = m && m.data; if (d && d.g === S.gid && S.db && !WBUSY && !(m.isMe && m.sameTab)) S.db.doc('games/' + S.gid).get().then(s => s.exists && onGameData(s.data())).catch(() => {}); });
+    r.onPeers(ch => { S.peers = (ch && ch.peers) || []; if (S.view === 'game') renderPresence(); });
+    if (S.gid) r.presence({ g: S.gid, tab: S.tab, name: S.name }).catch(() => {});
+  }).catch(() => {});
+  const g = store.get('mtgkit.gid', true);
+  if (g) openGame(g);
+})();
+
+/* ================= LOBBY ================= */
+const seatName = (l, s) => (l.seats && l.seats[s] && l.seats[s].name) || '—';
+function mySeatsIn(l) { return ['a', 'b'].filter(s => l && l.seats && l.seats[s] && l.seats[s].tab === S.tab); }
+function needName() { if (S.name) return false; toast('Vul eerst rechtsboven je naam in.'); nameInp.focus(); return true; }
+async function newLobby(solo) {
+  if (needName() || !S.db) return;
+  const ref = S.db.collection('lobby').doc();
+  const seat = (n) => ({ tab: S.tab, name: n, deck: '', deckName: '', ready: false });
+  await ref.set({ title: (solo ? 'Solo-test van ' : 'Spel van ') + S.name, created: Date.now(), status: 'lobby', solo: !!solo, host: S.tab,
+    seats: { a: seat(S.name), b: solo ? seat(S.name + ' (B)') : { tab: '', name: '', deck: '', deckName: '', ready: false } } }).catch(e => toast('Kon spel niet maken: ' + e.message));
+}
+function renderPlay() {
+  const v = $('#v-play');
+  const list = Object.entries(S.lobbies).filter(([, l]) => l && l.status !== 'gone');
+  const deckOpts = Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
+  v.put(
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'Nieuw spel (2 spelers)'), h('button', { onclick: () => newLobby(true) }, 'Solo-test (beide kanten)')),
+    h('p', { class: 'intro' }, 'Maak een spel en laat je tegenstander op deze pagina op "Meedoen" klikken. Kies allebei een deck en zet je op klaar; de maker start het spel. Nog geen deck? Maak er een onder Decks.'),
+    !S.db ? h('p', { class: 'mut', text: 'Wachten op de database…' }) : null,
+    h('div', { class: 'games' }, list.length ? list.map(([id, l]) => lobbyCard(id, l, deckOpts)) : h('p', { class: 'mut', text: 'Nog geen spellen.' })));
+}
+function lobbyCard(id, l, deckOpts) {
+  const ref = S.db.doc('lobby/' + id);
+  const mine = mySeatsIn(l);
+  const isHost = l.host === S.tab;
+  const st = l.status === 'play' ? h('span', { class: 'badge play', text: 'bezig' }) : l.status === 'done' ? h('span', { class: 'badge', text: 'afgelopen' }) : h('span', { class: 'badge', text: 'wacht op spelers' });
+  const seatRow = s => {
+    const se = (l.seats && l.seats[s]) || {};
+    const isMine = se.tab && se.tab === S.tab;
+    const kids = [h('span', { class: 'badge', text: s === 'a' ? 'Speler 1' : 'Speler 2' }), h('span', { class: 'nm', text: se.name || 'vrij' })];
+    if (l.status === 'lobby') {
+      if (isMine) {
+        const sel = h('select', { onchange: () => ref.update({ seats: { [s]: { deck: sel.value, deckName: (S.decks[sel.value] || {}).name || '', ready: false } } }) },
+          h('option', { value: '', text: '— kies deck —' }), deckOpts.map(([did, d]) => { const o = h('option', { value: did, text: `${d.name} (${deckSize(d.cards)})${d.pool ? ' · sealed' : ''}` }); if (did === se.deck) o.selected = true; return o; }));
+        kids.push(sel, h('button', { class: 'sm' + (se.ready ? ' pri' : ''), disabled: !se.deck, onclick: () => ref.update({ seats: { [s]: { ready: !se.ready } } }) }, se.ready ? 'Klaar ✓' : 'Klaar?'));
+      } else if (!se.tab) {
+        kids.push(h('button', { class: 'sm pri', onclick: () => { if (!needName()) ref.update({ seats: { [s]: { tab: S.tab, name: S.name } } }); } }, 'Meedoen'));
+      } else kids.push(h('span', { class: 'badge' + (se.ready ? ' ok' : ''), text: se.ready ? 'klaar · ' + (se.deckName || '') : 'kiest deck' }));
+    } else if (l.status === 'play' && !isMine && !l.solo) {
+      kids.push(h('button', { class: 'sm', onclick: async () => { if (await confirmBox('Plaats overnemen', `Verder spelen als ${se.name}? Gebruik dit als je de pagina opnieuw hebt geopend.`)) takeSeat(id, s); } }, 'Speel verder als deze speler'));
+    }
+    return h('div', { class: 'seat' }, kids);
+  };
+  const bothReady = !!(l.seats?.a?.ready && l.seats?.b?.ready && l.seats?.a?.deck && l.seats?.b?.deck);
+  const btns = [];
+  if (l.status === 'lobby' && isHost) btns.push(h('button', { class: 'pri', disabled: !bothReady, onclick: () => startGame(id) }, 'Start spel'));
+  if (l.status === 'lobby' && !isHost && mine.length) btns.push(h('span', { class: 'small mut', text: 'De maker start het spel.' }));
+  if (l.status !== 'lobby') btns.push(h('button', { class: mine.length ? 'pri' : '', onclick: () => openGame(id) }, mine.length ? 'Naar de tafel' : 'Kijken'));
+  if (l.status === 'done' && isHost) btns.push(h('button', { onclick: () => rematch(id) }, 'Opnieuw (zelfde spelers)'));
+  if (isHost || l.status === 'done') btns.push(h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Spel verwijderen', 'Dit spel verwijderen?')) { await S.db.doc('games/' + id).delete().catch(() => {}); await ref.delete(); } } }, 'Verwijderen'));
+  if (l.status === 'lobby' && mine.length && !isHost && !l.solo) btns.push(h('button', { class: 'ghost', onclick: () => ref.update({ seats: { [mine[0]]: { tab: '', name: '', deck: '', deckName: '', ready: false } } }) }, 'Verlaten'));
+  return h('div', { class: 'gcard' },
+    h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'title', text: l.title || 'Spel' }), st),
+    h('div', { class: 'small mut', text: new Date(l.created || 0).toLocaleString('nl-NL') }),
+    seatRow('a'), seatRow('b'), h('div', { class: 'row', style: 'margin-top:8px' }, btns));
+}
+async function takeSeat(id, s) {
+  await S.db.doc('lobby/' + id).update({ seats: { [s]: { tab: S.tab } } });
+  await S.db.doc('games/' + id).update({ seats: { [s]: { tab: S.tab } } }).catch(() => {});
+  openGame(id);
+}
+async function rematch(id) {
+  await S.db.doc('lobby/' + id).update({ status: 'lobby', seats: { a: { ready: false }, b: { ready: false } } });
+  await S.db.doc('games/' + id).delete().catch(() => {});
+}
+
+/* ================= GAME SETUP ================= */
+const PH = [
+  { id: 'untap', n: 'Untap' }, { id: 'upkeep', n: 'Upkeep' }, { id: 'draw', n: 'Draw' }, { id: 'main1', n: 'Main 1' },
+  { id: 'bcombat', n: 'Begin combat' }, { id: 'attack', n: 'Attackers' }, { id: 'block', n: 'Blockers' }, { id: 'damage', n: 'Damage' },
+  { id: 'ecombat', n: 'End combat' }, { id: 'main2', n: 'Main 2' }, { id: 'end', n: 'End step' }, { id: 'cleanup', n: 'Cleanup' }];
+const PHIDX = Object.fromEntries(PH.map((p, i) => [p.id, i]));
+const STOPPABLE = ['upkeep', 'draw', 'main1', 'bcombat', 'attack', 'block', 'damage', 'ecombat', 'main2', 'end'];
+const DEFSTOPS = { mine: ['main1', 'attack', 'block', 'main2'], opp: ['main1', 'attack', 'block', 'end'] };
+const other = s => s === 'a' ? 'b' : 'a';
+const deckSize = cards => Object.values(cards || {}).reduce((a, b) => a + (+b || 0), 0);
+
+async function startGame(id) {
+  const l = S.lobbies[id]; if (!l) return;
+  if (rulesOn()) {
+    const small = ['a', 'b'].map(s => [s, S.decks[l.seats[s].deck]]).filter(([, d]) => d && deckSize(d.cards || {}) < 40);
+    if (small.length && !(await confirmBox('Deck te klein', small.map(([s, d]) => `${seatName(l, s)}: "${d.name}" heeft ${deckSize(d.cards || {})} kaarten.`).join(' ') + ' In limited (sealed, draft) moet een deck minstens 40 kaarten hebben (100.2a). Toch beginnen?', 'Toch beginnen'))) return;
+  }
+  const cards = {}; let n = 0;
+  for (const s of ['a', 'b']) {
+    const d = S.decks[l.seats[s].deck];
+    if (!d) { toast('Deck van ' + seatName(l, s) + ' niet gevonden.'); return; }
+    const ids = [];
+    for (const [k, q] of Object.entries(d.cards || {})) for (let i = 0; i < (+q || 0); i++) { const cid = s + (n++).toString(36); cards[cid] = { k, o: s, c: s, z: 'lib', s: 0 }; ids.push(cid); }
+    const vi = {};
+    for (const cid of ids) { const v = (LIB.get(cards[cid].k) || {}).variants; if (v && v.length) { const o = vi[cards[cid].k] = (vi[cards[cid].k] ?? Math.floor(Math.random() * v.length)) + 1; cards[cid].art = v[o % v.length]; } }
+    shuffle(ids).forEach((cid, i) => { cards[cid].s = i; if (i < 7) { cards[cid].z = 'hand'; } });
+  }
+  const first = Math.random() < .5 ? 'a' : 'b';
+  const seat = s => ({ tab: l.seats[s].tab, name: l.seats[s].name, deckName: l.seats[s].deckName || '' });
+  const g = {
+    title: l.title, solo: !!l.solo, status: 'play', created: Date.now(),
+    seats: { a: seat('a'), b: seat('b') }, life: { a: 20, b: 20 },
+    turn: { n: 1, active: first, first, ph: PHIDX.upkeep, step: 1, ack: { a: false, b: false } },
+    stops: { a: { mine: DEFSTOPS.mine, opp: DEFSTOPS.opp }, b: { mine: DEFSTOPS.mine, opp: DEFSTOPS.opp } },
+    pass: { a: 0, b: 0 }, mull: { a: 0, b: 0 }, cards,
+    log: { [Date.now().toString(36) + 'x']: { ts: Date.now(), p: '', m: `Spel begint. ${l.seats[first].name} begint (en trekt in de eerste beurt niet). Iedereen heeft 7 kaarten; mulligan kan via het menu van je library.` } }
+  };
+  try { await S.db.doc('games/' + id).set(g); await S.db.doc('lobby/' + id).update({ status: 'play' }); openGame(id); }
+  catch (e) { toast('Starten mislukt: ' + (e.message || e.code)); }
+}
+
+/* ================= GAME SYNC ================= */
+function openGame(id) {
+  if (!S.db) return;
+  if (S.unsubGame) S.unsubGame();
+  S.gid = id; S.lastActive = null; S.entered.add(id); store.set('mtgkit.gid', id, true); G = null; CE.clear(); WQ = null; S.lastStep = -1; S.pileModal = null;
+  S.view = 'game';
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-game'));
+  document.querySelectorAll('header nav button').forEach(b => b.classList.remove('on'));
+  buildGameSkeleton();
+  const slow = setTimeout(() => toast('Het spel laadt nog niet: misschien is de verbinding traag.'), 10000);
+  S.unsubGame = S.db.doc('games/' + id).onSnapshot(snap => {
+    clearTimeout(slow);
+    if (!snap.exists) { if (!snap.metadata.fromCache) { store.set('mtgkit.gid', '', true); if (S.view === 'game') { go('play'); } } return; }
+    onGameData(snap.data());
+  }, e => { clearTimeout(slow); toast('Verbinding met spel verbroken (' + e.code + ').'); });
+  if (S.room) S.room.presence({ g: id, tab: S.tab, name: S.name }).catch(() => {});
+}
+function leaveGame() {
+  if (S.unsubGame) S.unsubGame(); S.unsubGame = null; S.gid = null; G = null; store.set('mtgkit.gid', '', true);
+  if (S.room) S.room.presence({ g: '', tab: S.tab, name: S.name }).catch(() => {});
+}
+function onGameData(d) {
+  G = clone(d);
+  if (WQ) dmerge(G, WQ);
+  const mine = mySeats();
+  S.spect = mine.length === 0;
+  if (!mine.includes(S.persp)) S.persp = mine[0] || 'a';
+  renderGame();
+  automation();
+}
+function mySeats() { if (!G || !G.seats) return []; return ['a', 'b'].filter(s => G.seats[s] && G.seats[s].tab === S.tab); }
+const canAct = () => !S.spect;
+const HIST = [];   // this tab's own actions: the state just before each one (in memory, up to 40)
+let AUTO = 0;      // >0 while automation writes (auto-pass, advancing, resolving): those are not separate undo steps
+function upd(patch) {
+  if (!G || !S.db) return;
+  if (!AUTO && G.status === 'play') {
+    const last = HIST[HIST.length - 1];
+    if (!last || Date.now() - last.ts > 250) { HIST.push({ ts: Date.now(), state: clone(G), gid: S.gid }); if (HIST.length > 40) HIST.shift(); }
+  }
+  dmerge(G, patch);
+  WQ = WQ ? dmerge(WQ, patch) : clone(patch);
+  renderGame();
+  flush();
+}
+async function undo() {
+  while (HIST.length && HIST[HIST.length - 1].gid !== S.gid) HIST.pop();
+  const h0 = HIST[HIST.length - 1];
+  if (!h0 || !G || S.spect) { toast('Niets meer om ongedaan te maken (alleen je eigen stappen in deze tab).'); return; }
+  const later = Object.values(G.log || {}).filter(e => e && e.ts > h0.ts && e.p && !mySeatsOrSolo().includes(e.p));
+  if (later.length && !(await confirmBox('Ongedaan maken', `Dit zet het spel terug naar vóór je laatste stap. Wat ${nm(later[0].p)} daarna deed, wordt ook teruggedraaid.`, 'Toch terugzetten'))) return;
+  HIST.pop();
+  const st = clone(h0.state);
+  st.turn.step = (G.turn.step || 0) + 1;   // a fresh step, so the game does not skip ahead again
+  if (st.turn.ack && st.turn.ack.a && st.turn.ack.b) st.turn.ack[st.turn.active] = false;
+  const ts = Date.now(); st.log = st.log || {}; st.log[ts.toString(36) + rid(3)] = { ts, p: S.persp, m: 'maakt een stap ongedaan', k: '' };
+  WQ = null;
+  for (let i = 0; WBUSY && i < 50; i++) await new Promise(r => setTimeout(r, 100));
+  G = st; S.lastStep = -1; CE.clear(); renderGame();
+  try { await S.db.doc('games/' + S.gid).set(st); if (S.room) S.room.emit('sync', { g: S.gid }).catch(() => {}); }
+  catch (e) { toast('Ongedaan maken mislukt: ' + (e.message || e.code)); }
+}
+async function flush() {
+  if (WBUSY || !WQ) return;
+  WBUSY = true; const p = WQ; WQ = null;
+  try { await S.db.doc('games/' + S.gid).update(p); if (S.room) S.room.emit('sync', { g: S.gid }).catch(() => {}); }
+  catch (e) { toast('Opslaan mislukt: ' + (e.message || e.code)); }
+  WBUSY = false;
+  if (WQ) flush();
+}
+function logp(patch, p, m, k) {
+  patch.log = patch.log || {};
+  const ts = Date.now();
+  patch.log[ts.toString(36) + rid(3)] = { ts, p: p || '', m, k: k || '' };
+  const keys = Object.keys(G.log || {});
+  if (keys.length > 140) keys.sort((x, y) => (G.log[x]?.ts || 0) - (G.log[y]?.ts || 0)).slice(0, 30).forEach(x => patch.log[x] = null);
+  return patch;
+}
+const nm = s => (G && G.seats && G.seats[s] && G.seats[s].name) || s;
+let SEQ = 0;
+const nextS = () => (SEQ = Math.max(Date.now(), SEQ + 1));
+
+/* ================= GAME RULES-LITE ================= */
+const liveCards = () => Object.entries(G.cards || {}).filter(([, c]) => c);
+function zoneOf(seat, z) {
+  return liveCards().filter(([, c]) => c.z === z && ((z === 'bf' || z === 'land') ? c.c === seat : c.o === seat)).sort((x, y) => x[1].s - y[1].s);
+}
+const stackCards = () => liveCards().filter(([, c]) => c.z === 'stack').sort((x, y) => y[1].s - x[1].s);
+const PUBLIC = new Set(['bf', 'land', 'gy', 'ex', 'stack']);
+const ZNAME = { hand: 'hand', bf: 'battlefield', land: 'lands', gy: 'graveyard', ex: 'exile', lib: 'library', stack: 'stack' };
+function cardLabel(c) { if (c.ab) return 'ability'; if (c.tok && !c.k) return (c.tok.n || 'token') + ' (token)'; return card(c.k).n; }
+
+function movePatch(patch, cid, z, opt = {}) {
+  const c = G.cards[cid]; if (!c) return patch;
+  patch.cards = patch.cards || {};
+  const actor = opt.actor || S.persp;
+  if ((c.tok || c.ab) && !['bf', 'land', 'stack'].includes(z)) {
+    patch.cards[cid] = null;
+    if (!opt.quiet) logp(patch, actor, `${cardLabel(c)} verdwijnt`, c.k);
+    return patch;
+  }
+  let s;
+  if (z === 'lib') {
+    const lib = zoneOf(c.o, 'lib').filter(([id]) => id !== cid).map(([, x]) => x.s);
+    s = opt.bottom ? (lib.length ? Math.max(...lib) + 1 : 0) : (lib.length ? Math.min(...lib) - 1 : 0);
+  } else s = nextS();
+  const np = { z, s, t: false, atk: false, blk: false, f: z === 'bf' || z === 'land' ? (opt.f ?? (c.z === 'bf' || c.z === 'land' ? !!c.f : false)) : false };
+  if (z === 'bf' || z === 'land') np.c = opt.ctrl || ((c.z === 'bf' || c.z === 'land' || c.z === 'stack') ? c.c : c.o);
+  else if (z === 'stack') { np.c = actor; np.by = actor; }
+  else np.c = c.o;
+  if (!(z === 'bf' || z === 'land')) { np.cnt = null; np.note = null; np.pm = null; np.et = null; np.dmg = null; np.dtd = null; np.ts = null; np.au = null; }
+  else if (!(c.z === 'bf' || c.z === 'land') || np.c !== c.c) np.et = G.turn.n;
+  patch.cards[cid] = np;
+  if (!opt.quiet) {
+    const show = (PUBLIC.has(c.z) || PUBLIC.has(z)) && !(c.f && z !== 'gy' && z !== 'ex' && z !== 'hand');
+    const what = show ? cardLabel(c) : 'een kaart';
+    let m;
+    if (z === 'stack') m = `cast ${what}`;
+    else if (c.z === 'lib' && z === 'hand') m = 'trekt een kaart';
+    else if (z === 'lib') m = `legt ${what} ${opt.bottom ? 'onderop' : 'bovenop'} de library`;
+    else m = `${what}: ${ZNAME[c.z]} → ${ZNAME[z]}`;
+    logp(patch, actor, m, show ? c.k : '');
+  }
+  if (z === 'stack') resetAcks(patch, actor);
+  return patch;
+}
+function resetAcks(patch, caster) {   // a new object on the stack: the caster passes (setting), then the other player gets priority
+  patch.turn = patch.turn || {};
+  patch.turn.ack = { a: false, b: false };
+  if (caster && S.prefs.autoOwn) { patch.turn.ack[caster] = true; patch.turn.pr = other(caster); }
+  else patch.turn.pr = caster || G.turn.active;
+  patch.turn.step = (G.turn.step || 0) + 1;
+}
+async function moveCard(cid, z, opt = {}) {
+  if (!canAct()) return;
+  const c = G.cards[cid]; if (!c) return;
+  const p = {}, actor = actorSeat(), from = c.z;
+  if (rulesOn() && !opt.ok) {
+    const probs = moveProbs(cid, c, z, opt, actor);
+    if (probs.length) {
+      const ch = await ruleDialog(probs); if (ch !== 'ignore') return;
+      if (!G.cards[cid] || G.cards[cid].z !== from) return;
+      logOverride(p, actor, probs);
+    }
+  }
+  if (from === 'hand' && z === 'lib' && mullLeft(c.o)) { opt = { ...opt, bottom: true }; p.mb = { [c.o]: ((G.mb || {})[c.o] || 0) + 1 }; }   // London mulligan: to the bottom (103.5)
+  movePatch(p, cid, z, opt); upd(p); automation();
+}
+function playCard(cid) {
+  const c = G.cards[cid]; if (!c) return;
+  if (isLand(card(c.k))) landFlow(cid, c.o);
+  else castFlow(cid, 'stack');
+}
+function drawPatch(patch, seat, n = 1, cards = null) {
+  const lib = (cards ? Object.entries(cards).filter(([, c]) => c && c.z === 'lib' && c.o === seat).sort((x, y) => x[1].s - y[1].s) : zoneOf(seat, 'lib'));
+  const take = lib.slice(0, n);
+  patch.cards = patch.cards || {};
+  take.forEach(([id]) => { patch.cards[id] = { z: 'hand', s: nextS() }; if (cards) cards[id].z = 'hand'; });
+  if (take.length) logp(patch, seat, take.length === 1 ? 'trekt een kaart' : `trekt ${take.length} kaarten`);
+  if (take.length < n) { logp(patch, seat, 'moet trekken uit een lege library en verliest (704.5b)'); patch.lostDraw = { [seat]: true }; }
+  return patch;
+}
+async function draw(seat, n) {
+  if (!canAct()) return;
+  const p = {};
+  if (rulesOn() && !libOk(seat, 'draw')) {
+    const probs = [`Een kaart extra trekken mag alleen door een effect; normaal trek je één kaart in je draw step (504.1, 121.1). Zet de ability of trigger eerst op de stack.`];
+    if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, seat, probs);
+  }
+  upd(drawPatch(p, seat, n));
+}
+function shufflePatch(patch, seat, quiet) {
+  const lib = shuffle(zoneOf(seat, 'lib').map(([id]) => id));
+  patch.cards = patch.cards || {};
+  lib.forEach((id, i) => { patch.cards[id] = dmerge(patch.cards[id] || {}, { s: i }); });
+  if (!quiet) logp(patch, seat, 'schudt de library');
+  return patch;
+}
+function mulligan(seat) {
+  const p = { cards: {} };
+  zoneOf(seat, 'hand').forEach(([id]) => p.cards[id] = { z: 'lib' });
+  const tmp = clone(G); dmerge(tmp, p);
+  const ids = shuffle(Object.entries(tmp.cards).filter(([, c]) => c && c.z === 'lib' && c.o === seat).map(([id]) => id));
+  ids.forEach((id, i) => { p.cards[id] = { z: i < 7 ? 'hand' : 'lib', s: i }; });
+  const m = ((G.mull || {})[seat] || 0) + 1;
+  p.mull = { [seat]: m };
+  logp(p, seat, `neemt een mulligan (${m}) en trekt 7 nieuwe kaarten; leg zelf ${m} kaart${m > 1 ? 'en' : ''} onderop`);
+  upd(p);
+}
+function stopsOf(seat, role) {
+  const st = G.stops && G.stops[seat] && G.stops[seat][role];
+  if (!st || (role === 'opp' && st.length === 1 && st[0] === 'block')) return DEFSTOPS[role];   // games from before priority
+  return st;
+}
+function wantsStop(seat, t, id, cards) {
+  const mine = t.active === seat;
+  if (G.pass && G.pass[seat] === t.n) return false;
+  if (id === 'untap' || id === 'cleanup') return false;
+  if (mine && id === 'main1') return true;
+  if (mine && id === 'end' && Object.values(cards || G.cards).filter(c => c && c.z === 'hand' && c.o === seat).length > 7) return true;
+  const hasAtk = Object.values(cards || G.cards).some(c => c && c.atk);
+  if ((id === 'block' || id === 'damage' || (id === 'attack' && !mine)) && !hasAtk) return false;
+  return stopsOf(seat, mine ? 'mine' : 'opp').includes(id);
+}
+// 117.3: the active player gets priority first; when both pass in a row, the top of the stack resolves or the step ends
+function prioOf(t) {
+  if (t.pr && !t.ack[t.pr]) return t.pr;
+  return [t.active, other(t.active)].find(x => !t.ack[x]) || null;
+}
+function passPatch(seat) {
+  const t = G.turn, o = other(seat);
+  return { turn: { ack: { [seat]: true }, pr: t.ack[o] ? null : o } };
+}
+function advancePatch() {
+  const t = clone(G.turn); const wc = clone(G.cards); const p = { cards: {}, turn: {}, pool: { a: ZPOOL(), b: ZPOOL() } };
+  for (const [id, c] of Object.entries(wc)) if (c && c.pm) p.cards[id] = { pm: null };
+  let turned = false;
+  for (let guard = 0; guard < 30; guard++) {
+    let idx = t.ph + 1;
+    if (idx >= PH.length - 1) {
+      // cleanup → next turn
+      for (const [id, c] of Object.entries(wc)) if (c && (c.atk || c.blk || c.note || c.dmg || c.dtd)) { p.cards[id] = dmerge(p.cards[id] || {}, { atk: false, blk: false, note: null, dmg: null, dtd: null }); c.atk = c.blk = false; }
+      t.active = other(t.active); t.n += 1; t.ph = PHIDX.upkeep; turned = true; p.lp = { a: 0, b: 0 };
+      for (const [id, c] of Object.entries(wc)) if (c && c.c === t.active && (c.z === 'bf' || c.z === 'land') && c.t) { p.cards[id] = dmerge(p.cards[id] || {}, { t: false }); c.t = false; }
+      logp(p, t.active, `— Beurt ${t.n}: ${nm(t.active)} — untap`);
+    } else t.ph = idx;
+    const id = PH[t.ph].id;
+    if (id === 'draw' && !(t.n === 1 && t.active === G.turn.first)) drawPatch(p, t.active, 1, wc);
+    if (id === 'main2') for (const [cid, c] of Object.entries(wc)) if (c && (c.atk || c.blk)) { p.cards[cid] = dmerge(p.cards[cid] || {}, { atk: false, blk: false }); c.atk = c.blk = false; }
+    const act = t.active, opp = other(act);
+    if (id === 'damage' && rulesOn() && Object.values(wc).some(c => c && c.atk) && (G.cd || 0) !== t.n) { t.ack = { a: false, b: false }; t.pr = act; break; }   // 510: combat damage first
+    const stopAct = wantsStop(act, t, id, wc), stopOpp = wantsStop(opp, t, id, wc);
+    if (stopAct || stopOpp || (turned && id === 'main1')) {
+      // the active player has priority first (in the blockers step the defender first declares blocks);
+      // the other player decides only once priority reaches them
+      const hasAtk = Object.values(wc).some(c => c && c.atk);
+      const [first, second] = id === 'block' && hasAtk ? [opp, act] : [act, opp];
+      const stopFirst = first === act ? stopAct : stopOpp;
+      t.ack = { [first]: !stopFirst, [second]: false }; t.pr = stopFirst ? first : second; break;
+    }
+  }
+  t.step = (G.turn.step || 0) + 1;
+  p.turn = t;
+  return p;
+}
+function resolveTop() {
+  const top = stackCards()[0]; if (!top) return;
+  const [cid, c] = top; const k = card(c.k);
+  const p = {};
+  if (c.ab) { p.cards = { [cid]: null }; logp(p, c.by, `ability resolvet: ${c.ab}`, c.k); }
+  else {
+    const dest = isInstSorc(k) && !c.tok ? 'gy' : isLand(k) ? 'land' : 'bf';
+    movePatch(p, cid, dest, { quiet: true, ctrl: c.by || c.c, actor: c.by });
+    logp(p, c.by, `${cardLabel(c)} resolvet${dest === 'gy' ? '' : ' en komt op het battlefield'}`, c.k);
+  }
+  // after resolving, the active player gets priority again (117.3b)
+  p.turn = { step: (G.turn.step || 0) + 1, ack: { a: false, b: false }, pr: G.turn.active };
+  p.rx = { step: (G.turn.step || 0) + 1, seat: null };   // the effect may move, tap or draw cards until the next step
+  upd(p);
+}
+function automation() {
+  if (!G || G.status !== 'play' || S.spect) return;
+  AUTO++;
+  try { autoRun(); } finally { AUTO--; }
+}
+function autoRun() {
+  const mine = mySeats();
+  if (cdPending() && mine.includes(G.turn.active) && S.cdOpen !== G.turn.step) { S.cdOpen = G.turn.step; combatDialog(); return; }
+  for (let i = 0; i < 3; i++) {   // auto-pass for my seats that hold priority where they don't stop
+    const t = G.turn, pr = prioOf(t);
+    if (!pr || !mine.includes(pr) || stackCards().length || wantsStop(pr, t, PH[t.ph].id) || effWindow() || cdPending()) break;
+    upd(passPatch(pr));
+  }
+  // authority: the active player's tab moves the game forward
+  if (mine.includes(G.turn.active) && G.turn.ack.a && G.turn.ack.b && S.lastStep !== G.turn.step) {
+    S.lastStep = G.turn.step;
+    if (stackCards().length) resolveTop(); else upd(advancePatch());
+  }
+}
+async function okClick() {
+  if (!G || S.spect || G.status !== 'play') return;
+  const pr = prioOf(G.turn);
+  if (!pr || !(G.solo || mySeats().includes(pr))) return;
+  if (cdPending()) { if (G.solo || mySeats().includes(G.turn.active)) combatDialog(); else toast(`${nm(G.turn.active)} handelt eerst de gevechtsschade af.`); return; }
+  if (rulesOn() && !stackCards().length) {
+    const probs = [], id = PH[G.turn.ph].id, act = G.turn.active, def = other(act);
+    if (id === 'block' && pr === def) for (const [aid, a] of liveCards().filter(([, x]) => x.atk)) {
+      const n = liveCards().filter(([, b]) => b.blk === aid).length;
+      if (n === 1 && hasKw(a, 'menace')) probs.push(`${cardLabel(a)} heeft menace en kan alleen door twee of meer creatures geblokkeerd worden (702.110b).`);
+    }
+    if (id === 'end' && pr === act) { const n = zoneOf(act, 'hand').length; if (n > 7) probs.push(`${nm(act)} heeft ${n} kaarten in de hand. In de cleanup moet je er ${n - 7} afleggen tot je er 7 hebt (514.1).`); }
+    if (probs.length) { const ch = await ruleDialog(probs); if (ch !== 'ignore') return; upd(logOverride({}, pr, probs)); }
+  }
+  if (prioOf(G.turn) !== pr) return;
+  upd(passPatch(pr));
+  automation();
+}
+function passTurn() {
+  if (!G || S.spect) return;
+  const pass = {}; (G.solo ? [S.persp] : mySeats()).forEach(x => pass[x] = G.turn.n);
+  upd({ pass }); okClick();
+}
+
+/* ================= RULES (soft checks) ================= */
+// Illegal actions are not blocked: the player gets a warning and may go ahead anyway (logged) or cancel.
+const rulesOn = () => S.prefs.rules !== false;
+const MANA = ['W', 'U', 'B', 'R', 'G', 'C'];
+const ZPOOL = () => ({ W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 });
+const poolOf = s => Object.assign(ZPOOL(), ((G && G.pool) || {})[s] || {});
+const isTokObj = c => c.tok && typeof c.tok === 'object' && !c.k;
+const cardText = c => isTokObj(c) ? (c.tok.x || '') : (card(c.k).x || '');
+const cardType = c => isTokObj(c) ? (c.tok.t || 'Token Creature') : (card(c.k).t || '');
+const gIsCreature = c => /Creature/.test(cardType(c));
+function kwOfText(x) {   // keyword lines such as "Flying, vigilance" or "Ward 2"
+  const out = new Set();
+  for (const line of String(x || '').split('\n')) {
+    if (line.includes('.') || line.length > 60) continue;
+    for (const it of line.split(/,\s*/)) { const n = it.replace(/\s*[\d{(—].*$/, '').trim().toLowerCase(); if (/^[a-z][a-z ]*$/.test(n)) out.add(n); }
+  }
+  return out;
+}
+function hasKw(c, w) { return kwOfText(cardText(c)).has(w) || new RegExp('\\b' + w + '\\b', 'i').test(c.note || '') || !!(c.cnt && c.cnt[w] > 0); }
+function isSick(c) {   // 302.6: controlled continuously since the start of its controller's most recent turn?
+  if (c.et == null || !gIsCreature(c) || hasKw(c, 'haste')) return false;
+  return c.et >= (G.turn.active === c.c ? G.turn.n : G.turn.n - 1);
+}
+function manaColors(c) {   // what a permanent's plain "{T}: Add …" ability can make
+  const k = card(c.k);
+  if (k.basic) return [k.basic];
+  const BN = { plains: 'W', island: 'U', swamp: 'B', mountain: 'R', forest: 'G' };
+  const name = normName(isTokObj(c) ? c.tok.n : k.n);
+  if (/Land/.test(cardType(c)) && BN[name]) return [BN[name]];
+  const x = cardText(c), out = new Set(), re = /(?:^|\n)\s*\{t\}\s*:\s*add ([^.\n]*)/gi; let m;
+  while ((m = re.exec(x))) { if (/any colou?r/i.test(m[1])) 'WUBRG'.split('').forEach(q => out.add(q)); for (const y of m[1].matchAll(/\{([wubrgc])\}/gi)) out.add(y[1].toUpperCase()); }
+  if (out.size && /add one mana of any colou?r instead/i.test(x)) 'WUBRG'.split('').forEach(q => out.add(q));
+  return MANA.filter(q => out.has(q));
+}
+function manaSources(seat) {
+  return liveCards().filter(([, c]) => c.c === seat && (c.z === 'bf' || c.z === 'land') && !c.t && !c.f && !isSick(c))
+    .map(([id, c]) => ({ cid: id, cols: manaColors(c), name: cardLabel(c) })).filter(r => r.cols.length);
+}
+function parseCost(cost, X) {
+  const reqs = []; let generic = 0;
+  for (const y of costSyms(cost)) {
+    if (/^\d+$/.test(y)) generic += +y;
+    else if (y === 'X') generic += X || 0;
+    else if (y.includes('/')) { const ps = y.split('/'); const cols = ps.filter(q => q.length === 1 && 'WUBRGC'.includes(q)); const alt = ps.find(q => /^\d+$/.test(q)); reqs.push({ cols: new Set(cols.length ? cols : ['C']), alt: alt ? +alt : 0 }); }
+    else if (y.length === 1 && 'WUBRGC'.includes(y)) reqs.push({ cols: new Set([y]), alt: 0 });
+    else generic += 1;
+  }
+  return { reqs: reqs.sort((a, b) => (a.alt - b.alt) || (a.cols.size - b.cols.size)), generic };
+}
+function findPayment(seat, cost, X, skip) {   // pool first, then untapped sources with the fewest colours
+  const { reqs, generic } = parseCost(cost, X);
+  const pool = poolOf(seat), res = [];
+  for (const q of MANA) for (let i = 0; i < pool[q]; i++) res.push({ pool: q, cols: [q] });
+  res.push(...manaSources(seat).filter(r => r.cid !== skip).sort((a, b) => (a.cols.length - b.cols.length) || ((b.cols[0] === 'C') - (a.cols[0] === 'C'))));
+  const used = res.map(() => false); let extra = 0, steps = 0, gen = null;
+  const tryGeneric = () => { const free = res.map((r, i) => i).filter(i => !used[i]); const need = generic + extra; if (free.length < need) return false; gen = free.slice(0, need); return true; };
+  function dfs(i) {
+    if (++steps > 50000) return false;
+    if (i === reqs.length) return tryGeneric();
+    const r = reqs[i], tried = new Set();
+    for (let j = 0; j < res.length; j++) {
+      if (used[j] || !res[j].cols.some(q => r.cols.has(q))) continue;
+      const sig = res[j].pool ? 'p' + res[j].pool : res[j].cols.join('');
+      if (tried.has(sig)) continue; tried.add(sig);
+      used[j] = true; if (dfs(i + 1)) return true; used[j] = false;
+    }
+    if (r.alt) { extra += r.alt; if (dfs(i + 1)) return true; extra -= r.alt; }
+    return false;
+  }
+  const ok = dfs(0);
+  return { ok, pick: ok ? res.filter((r, j) => used[j] || gen.includes(j)) : [] };
+}
+function payPatch(patch, seat, pay) {
+  patch.cards = patch.cards || {}; const pool = {}, names = [];
+  for (const r of pay.pick) {
+    if (r.pool) pool[r.pool] = (pool[r.pool] ?? poolOf(seat)[r.pool]) - 1;
+    else { patch.cards[r.cid] = dmerge(patch.cards[r.cid] || {}, { t: true, pm: null }); names.push(r.name); }
+  }
+  if (Object.keys(pool).length) patch.pool = { [seat]: pool };
+  return names;
+}
+function poolPips(pool) { const out = []; for (const q of MANA) for (let i = 0; i < (pool[q] || 0); i++) out.push(pip(q)); return h('span', { class: 'pips' }, out); }
+function availNode(seat) {
+  const pool = poolOf(seat), srcs = manaSources(seat);
+  return h('span', {}, ' Beschikbaar: ', MANA.some(q => pool[q]) ? [poolPips(pool), ' in de mana pool'] : 'niets in de mana pool',
+    srcs.length ? [' en ongetapt: ', srcs.map((r, i) => [i ? ', ' : '', r.name, ' ', h('span', { class: 'pips' }, r.cols.map(pip))])] : ' en geen ongetapte manabronnen', '.');
+}
+const probText = q => typeof q === 'string' ? q : q.text;
+function logOverride(patch, seat, probs) { return logp(patch, seat, 'negeert de regels: ' + probs.map(probText).join(' ')); }
+function ruleDialog(probs, opt = {}) {
+  return new Promise(res => {
+    let costI = null, prev = null;
+    if (opt.cost != null) {
+      prev = h('span', {}, pips(opt.cost));
+      costI = h('input', { value: opt.cost, size: 16, oninput: () => prev.put(pips(costI.value)) });
+    }
+    const close = openModal('Dat mag volgens de regels niet', h('div', {},
+      h('ul', { class: 'rulelist' }, probs.map(q => h('li', {}, typeof q === 'string' ? q : q.node))),
+      costI ? h('div', { class: 'row', style: 'margin:0 0 10px' }, h('label', {}, 'Andere kosten, zoals een alternatieve kost of een korting', costI), prev, h('button', { onclick: () => { res({ cost: costI.value }); close(); } }, 'Met deze kosten betalen')) : null,
+      h('p', { class: 'small mut', text: 'Staat een kaarteffect het toe, dan kun je de waarschuwing negeren. Dat komt in het logboek.' }),
+      h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { res('cancel'); close(); } }, 'Niet doen'), h('button', { onclick: () => { res('ignore'); close(); } }, 'Toch doen'))),
+      { onclose: () => res('cancel') });
+  });
+}
+async function castFlow(cid, dest, opt = {}) {
+  if (!canAct()) return;
+  const c = G.cards[cid]; if (!c) return;
+  const k = card(c.k), from = c.z;
+  const seat = from === 'hand' ? c.o : (mySeatsOrSolo().includes(c.o) ? c.o : S.persp);
+  const cost = opt.cost != null ? opt.cost : (k.c || '');
+  const probs = []; let X = 0, pay = null;
+  if (rulesOn()) {
+    if (costSyms(cost).includes('X')) { X = await askNum('Waarde van X', `Hoeveel is X voor ${k.n}?`, 0); if (X == null) return; }
+    const t = G.turn, ph = PH[t.ph].id;
+    const instant = /\bInstant\b/.test(k.t || '') || kwOfText(k.x).has('flash');
+    if (!instant) {
+      const why = `${k.n} is geen instant en heeft geen flash: `;
+      if (t.active !== seat) probs.push(why + 'casten mag alleen in je eigen beurt (307.1).');
+      else if (ph !== 'main1' && ph !== 'main2') probs.push(why + 'casten mag alleen in een main phase (307.1).');
+      else if (stackCards().length) probs.push(why + 'casten mag alleen als de stack leeg is (307.1).');
+    }
+    if (from !== 'hand') probs.push(`${k.n} ligt in de ${ZNAME[from]}, niet in je hand; daaruit casten mag alleen als een kaarteffect het toestaat (601.2a).`);
+    const prNow = prioOf(t);
+    if (prNow && prNow !== seat && G.status === 'play') probs.push(`${nm(seat)} heeft nu geen priority; een spell cast je alleen als je priority hebt (117.1). ${nm(prNow)} is aan zet.`);
+    pay = findPayment(seat, cost, X);
+    if (!pay.ok) probs.push({ text: `Niet genoeg mana voor ${k.n} (601.2g).`, node: h('span', {}, `Niet genoeg mana voor ${k.n}: nodig `, pips(cost.replace(/x/gi, String(X))), '.', availNode(seat)) });
+  }
+  const p = {};
+  if (probs.length) {
+    const ch = await ruleDialog(probs, { cost });
+    if (ch === 'cancel') return;
+    if (ch && ch.cost != null) return castFlow(cid, dest, { ...opt, cost: ch.cost });
+    if (!G.cards[cid] || G.cards[cid].z !== from) return;
+    pay = findPayment(seat, cost, X);
+    logOverride(p, seat, probs);
+  }
+  if (rulesOn() && pay && pay.ok && pay.pick.length) {
+    const names = payPatch(p, seat, pay);
+    logp(p, seat, `betaalt voor ${k.n}` + (names.length ? `: tapt ${names.join(', ')}` : ' uit de mana pool'), c.k);
+  }
+  movePatch(p, cid, dest, { ctrl: opt.ctrl || seat, actor: seat });
+  if (dest === 'stack') p.rx = { step: (G.turn.step || 0) + 1, seat };   // additional costs (sacrifice, discard) may follow
+  upd(p); automation();
+}
+async function landFlow(cid, ctrl) {
+  if (!canAct()) return;
+  const c = G.cards[cid]; if (!c) return;
+  const seat = c.o, from = c.z, probs = [];
+  if (rulesOn() && from === 'hand') {
+    const t = G.turn, ph = PH[t.ph].id;
+    if (t.active !== seat) probs.push('Een land spelen mag alleen in je eigen beurt (305.1).');
+    else if (ph !== 'main1' && ph !== 'main2') probs.push('Een land spelen mag alleen in een main phase (305.1).');
+    else if (stackCards().length) probs.push('Een land spelen mag alleen als de stack leeg is (305.1).');
+    if (t.active === seat && ((G.lp || {})[seat] || 0) >= 1) probs.push(`${nm(seat)} heeft deze beurt al een land gespeeld; normaal mag dat één keer per beurt (305.2).`);
+    const prNow = prioOf(t);
+    if (prNow && prNow !== seat && t.active === seat) probs.push(`${nm(seat)} heeft nu geen priority; een land speel je alleen als je priority hebt (116.2a).`);
+  }
+  const p = {};
+  if (probs.length) {
+    const ch = await ruleDialog(probs); if (ch !== 'ignore') return;
+    if (!G.cards[cid] || G.cards[cid].z !== from) return;
+    logOverride(p, seat, probs);
+  }
+  movePatch(p, cid, 'land', { ctrl: ctrl || seat, actor: seat });
+  if (from === 'hand') p.lp = { [seat]: ((G.lp || {})[seat] || 0) + 1 };
+  upd(p); automation();
+}
+
+/* ================= RULES: zones, tapping, abilities, SBA ================= */
+const actorSeat = () => G.solo ? S.persp : (mySeats()[0] || S.persp);
+const onBf = c => c.z === 'bf' || c.z === 'land';
+const ownPerms = seat => liveCards().filter(([, x]) => x.c === seat && onBf(x));
+const ownText = (seat, re) => ownPerms(seat).some(([, x]) => re.test(cardText(x)));
+const shortTxt = (x, n) => { x = String(x || ''); return x.length > n ? x.slice(0, n - 1) + '…' : x; };
+const escRe = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// After a spell or ability resolves, its effect may be carried out (any player) until the next step;
+// right after casting or activating, the caster may still pay other costs (own cards only).
+function effWindow(seat) {
+  const r = G && G.rx; if (!r || r.step !== G.turn.step) return false;
+  return !r.seat || (seat != null && r.seat === seat);
+}
+const anyWindow = () => !!(G && G.rx && G.rx.step === G.turn.step && !G.rx.seat);
+function ptOf(c) {   // printed P/T + counters + "+X/+Y" in the note; null when not a number
+  const raw = isTokObj(c) ? c.tok.pt : card(c.k).pt;
+  const m = /^\s*(-?\d+)\s*\/\s*(-?\d+)\s*$/.exec(raw || ''); if (!m) return null;
+  let p = +m[1], t = +m[2];
+  const cn = c.cnt || {}, d = (cn['+1/+1'] || 0) - (cn['-1/-1'] || 0); p += d; t += d;
+  for (const x of String(c.note || '').matchAll(/([+-]\d+)\s*\/\s*([+-]\d+)/g)) { p += +x[1]; t += +x[2]; }
+  return { p, t };
+}
+function sbaOf(cid, c) {   // state-based actions that would put this permanent into the graveyard (704.5)
+  if (!onBf(c)) return null;
+  const ty = cardType(c);
+  if (/Planeswalker/.test(ty) && c.cnt && c.cnt.loyalty === 0) return { why: `${cardLabel(c)} heeft 0 loyalty (704.5i)` };
+  if (!gIsCreature(c)) return null;
+  const pt = ptOf(c); if (!pt) return null;
+  if (pt.t <= 0) return { why: `${cardLabel(c)} heeft toughness ${pt.t} (704.5f)` };
+  if (hasKw(c, 'indestructible')) return null;
+  if ((c.dmg || 0) >= pt.t) return { why: `${cardLabel(c)} heeft ${c.dmg} schade bij toughness ${pt.t} (704.5g)` };
+  if (c.dtd && c.dmg > 0) return { why: `${cardLabel(c)} kreeg schade van een creature met deathtouch (704.5h)` };
+  return null;
+}
+function legendDups(seat) {   // 704.5j: two or more legendary permanents with the same name
+  const by = {};
+  for (const [id, x] of ownPerms(seat)) if (/Legendary/.test(cardType(x))) (by[cardLabel(x)] = by[cardLabel(x)] || []).push([id, x]);
+  return Object.entries(by).filter(([, l]) => l.length > 1);
+}
+function mullLeft(seat) { return ((G.mull || {})[seat] || 0) > ((G.mb || {})[seat] || 0); }
+function whyMove(cid, c, z, opt, actor) {
+  const from = c.z, mine = (onBf(c) ? c.c : c.o) === actor, txt = cardText(c), ph = PH[G.turn.ph].id, myTurn = G.turn.active === actor;
+  if (anyWindow()) return 'effect';
+  if (effWindow(actor) && mine) return 'kost';
+  if (onBf(c) && z === 'gy') {
+    if (sbaOf(cid, c)) return 'sba';
+    if (gIsCreature(c) && (ph === 'damage' || ph === 'ecombat') && (c.atk || c.blk || c.dmg)) return 'combat';
+    if (legendDups(c.c).some(([n]) => n === cardLabel(c))) return 'legend';
+    if (/\bAura\b/.test(cardType(c))) return 'aura';   // 704.5m; attachments are not tracked
+    if (mine) {
+      if (/\bsacrifice (this|~|it\b|that)/i.test(txt) || new RegExp('sacrifice ' + escRe(cardLabel(c)), 'i').test(txt)) return 'self';
+      if (ownText(actor, /\bsacrifices? (a|an|another|two|three|x|one)\b/i)) return 'cost';
+      if (myTurn && (ph === 'end' || ph === 'cleanup') && MECHS.some(q => q.offer_eindstap && q.woord.test(txt))) return 'mechaniek';
+    }
+  }
+  if (onBf(c) && z === 'ex' && mine) {
+    if (isLand(card(c.k)) && ownText(actor, /exile an? (\w+ )?land/i)) return 'cost';
+    if (/\bexile this\b/i.test(txt)) return 'self';
+  }
+  if (from === 'hand' && mine) {
+    if (z === 'gy' && myTurn && (ph === 'end' || ph === 'cleanup') && zoneOf(actor, 'hand').length > 7) return 'cleanup';
+    if (z === 'gy' && (/cycling|discard this card/i.test(txt) || ownText(actor, /\bdiscard (a|two|x|one) cards?\b/i))) return 'cost';
+    if (z === 'lib' && mullLeft(actor)) return 'mulligan';
+  }
+  if (from === 'lib' && mine) {
+    if (z === 'hand' && libOk(actor, 'draw')) return 'text';
+    if (z === 'gy' && libOk(actor, 'mill')) return 'text';
+    if (z === 'ex' && ownText(actor, /exile the top/i)) return 'text';
+  }
+  if (from === 'gy' && mine && /from your graveyard/i.test(txt)) return 'self';
+  return '';
+}
+function moveProbs(cid, c, z, opt, actor) {
+  const from = c.z, ctrlChange = (z === 'bf' || z === 'land') && opt.ctrl && onBf(c) && opt.ctrl !== c.c;
+  if (from === z && !ctrlChange) return [];
+  if (onBf(c) && (z === 'bf' || z === 'land') && !ctrlChange) return [];   // land row ↔ permanents row is only layout
+  if (whyMove(cid, c, z, opt, actor)) return [];
+  const n = cardLabel(c), owner = onBf(c) ? c.c : c.o, theirs = owner !== actor;
+  const tail = ' Komt het door een ability of trigger, zet die dan eerst op de stack; als hij resolvet, mag het wel.';
+  let m;
+  if (ctrlChange) m = `Van controller wisselen kan alleen door een effect (110.2).`;
+  else if (onBf(c) && z === 'gy') m = `${n} gaat alleen naar de graveyard door een effect (destroy, 701.8), een offer als kost (701.21), gevechtsschade of een state-based action (704).`;
+  else if (onBf(c)) m = `${n} verlaat het battlefield (naar ${ZNAME[z]}) alleen door een effect.`;
+  else if (from === 'hand' && z === 'gy') m = `Afleggen (discard, 701.9) mag alleen in de cleanup als je meer dan 7 kaarten hebt (514.1), als kost of door een effect.`;
+  else if (from === 'hand' && z === 'lib' && opt.bottom) m = `Kaarten onderop je library leggen mag na een mulligan (103.5) of door een effect.`;
+  else if (from === 'hand') m = `${n} gaat van je hand naar ${ZNAME[z]} alleen door een effect; spelen doe je met casten of een land spelen.`;
+  else if (from === 'lib' && z === 'hand') m = `Een kaart extra trekken mag alleen door een effect; normaal trek je één kaart in je draw step (504.1, 121.1).`;
+  else if (from === 'lib') m = `Kaarten uit de library halen (naar ${ZNAME[z]}) gebeurt alleen door een effect.`;
+  else if (from === 'stack') m = `Een spell verlaat de stack alleen door te resolven of door een effect, zoals een counter (608, 701.6).`;
+  else m = `Kaarten uit de ${ZNAME[from]} halen (naar ${ZNAME[z]}) kan alleen door een effect.`;
+  if (theirs) m += ` ${n} is van ${nm(owner)}.`;
+  return [{ text: m, node: h('span', { text: m + tail }) }];
+}
+function libOk(seat, what) {   // effects that let a player draw, mill, look at or search the library
+  if (effWindow(seat)) return true;
+  const re = { draw: /\bdraws?\b/i, mill: /\bmill|surveil/i, look: /\bscry|surveil|look at the top|reveal the top/i, search: /search (your|their|its owner's) library|cycling/i }[what];
+  return ownText(seat, re) || stackCards().some(([, x]) => x.by === seat && re.test(x.ab || cardText(x)));
+}
+async function libGate(seat, what) {
+  if (!rulesOn() || libOk(seat, what)) return true;
+  const probs = [what === 'search' ? 'Je library doorzoeken mag alleen door een effect (701.19).' : 'De bovenste kaarten van je library bekijken (scry, surveil) mag alleen door een effect (701.22, 701.25).'];
+  if (await ruleDialog(probs) !== 'ignore') return false;
+  upd(logOverride({}, seat, probs)); return true;
+}
+function tapProbs(c, actor) {   // tapping without mana: for a {T} cost, a "tap an untapped …" cost, or an effect
+  const n = cardLabel(c);
+  if (effWindow(actor)) return [];
+  if (c.c !== actor) return [`${n} is van ${nm(c.c)}; tappen doe je alleen met je eigen permanents, of door een effect.`];
+  if (ownText(actor, /\btap (an?|two|three|x|one|any number of) untapped\b/i)) return [];
+  if (/\{T\}/i.test(cardText(c))) return isSick(c) ? [`${n} heeft summoning sickness; een {T}-ability van een creature mag pas vanaf je volgende beurt (302.6).`] : [];
+  return [`${n} heeft geen {T}-ability. Tappen kan alleen voor mana, om aan te vallen, als kost of door een effect.`];
+}
+function cantDo(c, what) {   // printed "this creature can't attack/block" or a note saying so
+  const re = what === 'block' ? /(^|\n)\s*(this (creature|token)|~)\s+can['’]t (attack or )?block\.?\s*($|\n)/i : /(^|\n)\s*(this (creature|token)|~)\s+can['’]t attack( or block)?\.?\s*($|\n)/i;
+  return re.test(cardText(c)) || new RegExp(`can['’]?t ${what}`, 'i').test(c.note || '');
+}
+// activated abilities: "cost: effect" lines and keyword abilities with a cost
+function abilitiesOf(c) {
+  const out = [];
+  String(cardText(c)).split('\n').map(x => x.trim()).filter(Boolean).forEach((line, i) => {
+    let m;
+    if ((m = /^Equip\s*(?:—|-)?\s*(.+)$/i.exec(line))) out.push({ i, name: 'Equip', cost: m[1], eff: 'Attach to target creature you control.', sorcery: true, zone: 'bf' });
+    else if ((m = /^(\w*)cycling\s+((?:\{[^}]+\})+)/i.exec(line))) out.push({ i, name: m[1] ? m[1] + 'cycling' : 'Cycling', cost: m[2] + ', Discard this card', eff: m[1] ? `Search your library for a ${m[1]} card, reveal it, put it into your hand, then shuffle.` : 'Draw a card.', zone: 'hand' });
+    else if ((m = MECHS.map(q => [q, q.regel.exec(line)]).find(([, x]) => x))) {
+      const [q, x] = m; out.push({ i, name: q.naam, cost: x[1] + (q.extra_kost ? ', ' + q.extra_kost : ''), eff: q.effect || q.naam + '.', cast: !!q.cast, sorcery: !!q.sorcery, once: !!q.eens_per_beurt, zone: { hand: 'hand', graveyard: 'gy' }[q.vanuit] || 'bf' });
+    }
+    else {
+      let pre = '';
+      const body = line.replace(/^[A-Z][\w’' ]{0,30}\s+[—-]\s+/, x => { pre = x.replace(/\s+[—-]\s+$/, ''); return ''; });
+      m = /^([^:“"]{1,90}?):\s+(.+)$/.exec(body); if (!m) return;
+      const cost = m[1], eff = m[2];
+      if (/^(when|whenever|at|as|if|each|enchanted|equipped|creatures|other|you may|choose|this (creature|spell) (gets|has|costs))\b/i.test(cost)) return;
+      if (!/\{|sacrifice|tap|exile|discard|pay|mill|remove|return/i.test(cost) || /^add\b/i.test(eff)) return;
+      out.push({ i, name: pre, cost, eff, sorcery: /activate only as a sorcery/i.test(eff), once: /activate only once each turn/i.test(eff), zone: /from your graveyard/i.test(cost) ? 'gy' : 'bf' });
+    }
+  });
+  return out;
+}
+function parseAbCost(cost, c) {
+  const out = { mana: '', tap: false, selfSac: false, selfExile: false, selfDiscard: false, extra: [] }, name = cardLabel(c).toLowerCase();
+  for (let part of String(cost).split(/,\s*/)) {
+    part = part.trim(); if (!part) continue;
+    const syms = part.match(/\{[^}]+\}/g);
+    if (syms && syms.join('') === part.replace(/\s+/g, '')) { for (const y of syms) { if (/^\{T\}$/i.test(y)) out.tap = true; else if (/^\{Q\}$/i.test(y)) out.extra.push('{Q}'); else out.mana += y; } continue; }
+    const pl = part.toLowerCase();
+    if (/^sacrifice (this|~)/.test(pl) || pl === 'sacrifice ' + name) out.selfSac = true;
+    else if (/^exile this card from your graveyard/.test(pl)) out.selfExile = true;
+    else if (/^discard this card/.test(pl)) out.selfDiscard = true;
+    else out.extra.push(part);
+  }
+  return out;
+}
+const abManaOf = cost => (String(cost).match(/\{[^}]+\}/g) || []).join('');
+async function activate(cid, ab, opt = {}) {
+  if (!canAct()) return;
+  const c = G.cards[cid]; if (!c) return;
+  const seat = onBf(c) ? c.c : c.o, name = cardLabel(c), from = c.z;
+  const cp = parseAbCost(opt.cost != null ? opt.cost : ab.cost, c);
+  const probs = []; let pay = null;
+  if (rulesOn()) {
+    const t = G.turn, ph = PH[t.ph].id, pr = prioOf(t);
+    if (pr && pr !== seat) probs.push(`${nm(seat)} heeft nu geen priority; abilities activeer je alleen met priority (602.2). ${nm(pr)} is aan zet.`);
+    if (ab.sorcery) {
+      const why = `${ab.name === 'Equip' ? 'Equip' : 'Deze ability'} mag alleen als een sorcery (${ab.name === 'Equip' ? '702.6a' : '602.5d'}): `;
+      if (t.active !== seat) probs.push(why + 'in je eigen beurt.'); else if (ph !== 'main1' && ph !== 'main2') probs.push(why + 'in een main phase.'); else if (stackCards().length) probs.push(why + 'met een lege stack.');
+    }
+    if (ab.once && c.au && c.au[ab.i] === t.n) probs.push('Deze ability mag maar één keer per beurt (602.5b).');
+    if (cp.tap && c.t) probs.push(`${name} is al getapt; {T} betaal je alleen met een ongetapte permanent.`);
+    else if (cp.tap && isSick(c)) probs.push(`${name} heeft summoning sickness; een {T}-ability van een creature mag pas vanaf je volgende beurt (302.6).`);
+    pay = findPayment(seat, cp.mana, 0, cp.tap ? cid : null);
+    if (!pay.ok) probs.push({ text: `Niet genoeg mana voor deze ability (602.2b).`, node: h('span', {}, 'Niet genoeg mana voor deze ability: nodig ', pips(cp.mana), '.', availNode(seat)) });
+  }
+  const p = {};
+  if (probs.length) {
+    const ch = await ruleDialog(probs, { cost: ab.cost });
+    if (ch === 'cancel') return;
+    if (ch && ch.cost != null) return activate(cid, ab, { cost: ch.cost });
+    if (!G.cards[cid] || G.cards[cid].z !== from) return;
+    pay = findPayment(seat, cp.mana, 0, cp.tap ? cid : null);
+    logOverride(p, seat, probs);
+  }
+  let paid = '';
+  if (rulesOn() && pay && pay.ok && pay.pick.length) { const ns = payPatch(p, seat, pay); paid = ns.length ? ` (tapt ${ns.join(', ')})` : ' (uit de mana pool)'; }
+  const step = (G.turn.step || 0) + 1;
+  p.cards = p.cards || {};
+  if (cp.tap) p.cards[cid] = dmerge(p.cards[cid] || {}, { t: true, ts: step });
+  if (ab.once) p.cards[cid] = dmerge(p.cards[cid] || {}, { au: { [ab.i]: G.turn.n } });
+  const id = 't' + rid(6);
+  p.cards[id] = { k: c.k || '', ab: shortTxt((ab.name ? ab.name + ': ' : '') + ab.eff, 120), z: 'stack', s: nextS(), o: seat, c: seat, by: seat };
+  if (isTokObj(c)) p.cards[id].tok = { n: c.tok.n, t: 'Ability', x: '' };
+  logp(p, seat, `activeert ${name}: ${opt.cost != null ? opt.cost : ab.cost}${paid}`, c.k);
+  if (cp.selfSac) movePatch(p, cid, 'gy', { quiet: true, actor: seat });
+  if (cp.selfExile) movePatch(p, cid, 'ex', { quiet: true, actor: seat });
+  if (cp.selfDiscard) movePatch(p, cid, 'gy', { quiet: true, actor: seat });
+  resetAcks(p, seat);
+  p.rx = { step, seat };
+  upd(p);
+  if (cp.extra.length) toast('Betaal nu ook: ' + cp.extra.join(', ') + '.');
+  automation();
+}
+// ----- state-based actions: shown in the side panel, applied with one click
+function renderSba() {
+  const box = $('#sbabox'); if (!box) return;
+  if (!rulesOn() || S.spect || !G || G.status !== 'play') { box.put(); return; }
+  S.sbaIgn = S.sbaIgn || new Set();
+  const items = [];
+  for (const seat of mySeatsOrSolo()) {
+    for (const [cid, c] of ownPerms(seat)) {
+      const sb = sbaOf(cid, c); if (!sb) continue;
+      const key = [cid, c.dmg || 0, c.dtd ? 1 : 0, JSON.stringify(c.cnt || 0), c.note || ''].join('|');
+      if (S.sbaIgn.has(key)) continue;
+      items.push(h('div', { class: 'it', 'data-peek': c.art || c.k || '' }, h('span', { text: sb.why + ' en gaat naar de graveyard.' }),
+        h('div', { class: 'row' }, h('button', { class: 'sm pri', onclick: () => { const p = movePatch({}, cid, 'gy', { quiet: true, actor: seat }); upd(logp(p, seat, `${sb.why}: naar de graveyard`, c.k)); automation(); } }, 'Naar graveyard'),
+          h('button', { class: 'sm', title: 'Bijvoorbeeld omdat een ander effect hem groter maakt', onclick: () => { S.sbaIgn.add(key); renderSba(); } }, 'Klopt niet'))));
+    }
+    for (const [n, list] of legendDups(seat)) {
+      const key = 'L|' + list.map(([id]) => id).join(',');
+      if (S.sbaIgn.has(key)) continue;
+      const keep = idKeep => { const p = {}; for (const [id] of list) if (id !== idKeep) movePatch(p, id, 'gy', { quiet: true, actor: seat }); upd(logp(p, seat, `legend rule: houdt één ${n}, de rest gaat naar de graveyard (704.5j)`)); automation(); };
+      const sorted = list.slice().sort((x, y) => x[1].s - y[1].s);
+      items.push(h('div', { class: 'it' }, h('span', { text: `${nm(seat)} heeft ${list.length}× ${n} (legendary). Houd er één; de rest gaat naar de graveyard (704.5j).` }),
+        h('div', { class: 'row' }, h('button', { class: 'sm pri', onclick: () => keep(sorted[sorted.length - 1][0]) }, 'Houd de nieuwste'), h('button', { class: 'sm', onclick: () => keep(sorted[0][0]) }, 'Houd de oudste'), h('button', { class: 'sm', onclick: () => { S.sbaIgn.add(key); renderSba(); } }, 'Klopt niet'))));
+    }
+  }
+  box.put(...(items.length ? [h('b', { text: 'State-based actions' }), ...items] : []));
+}
+// ----- combat damage (510): proposal from P/T, counters, notes and keywords; players can change the numbers
+function cdPending() {
+  return !!(G && G.status === 'play' && rulesOn() && PH[G.turn.ph].id === 'damage' && (G.cd || 0) !== G.turn.n && liveCards().some(([, c]) => c.atk && c.z === 'bf'));
+}
+function combatInfo() {
+  const atks = liveCards().filter(([, c]) => c.atk && c.z === 'bf');
+  const blks = liveCards().filter(([, c]) => c.blk && c.z === 'bf');
+  return atks.map(([aid, a]) => ({ aid, a, bl: blks.filter(([, b]) => b.blk === aid || (b.blk === true && atks.length === 1)).map(([bid]) => bid) }));
+}
+function simCombat(info, v, asg) {
+  const dmg = {}, dtd = {}, lose = { a: 0, b: 0 }, gain = { a: 0, b: 0 }, def = other(G.turn.active);
+  for (const id in v) { dmg[id] = v[id].dmg; dtd[id] = v[id].dtd; }
+  const dead = id => !v[id].ind && (v[id].t <= 0 || dmg[id] >= v[id].t || (dtd[id] && dmg[id] > 0));
+  const anyFS = Object.values(v).some(x => x.fs || x.ds);
+  const used = {};
+  for (const r of anyFS ? ['first', 'regular'] : ['regular']) {
+    const deals = id => r === 'first' ? (v[id].fs || v[id].ds) : (!anyFS || !v[id].fs || v[id].ds);
+    const alive = new Set(Object.keys(v).filter(id => !dead(id)));
+    const hits = [];
+    for (const { aid, bl } of info) {
+      if (alive.has(aid) && deals(aid)) {
+        const A = v[aid], pw = Math.max(0, A.p), live = bl.filter(b => alive.has(b));
+        if (!bl.length) hits.push([aid, 'P', pw]);
+        else if (!live.length) { if (A.tr) hits.push([aid, 'P', pw]); }   // 506.4, 702.19e
+        else if (asg[aid] && !used[aid]) { for (const [tg, n] of Object.entries(asg[aid])) if (n > 0 && (tg === 'P' ? A.tr : live.includes(tg))) hits.push([aid, tg, n]); }
+        else {   // lethal damage to each blocker in turn, the rest tramples over or goes to the last blocker
+          let left = pw;
+          live.forEach((b, j) => { const need = A.dt ? (v[b].t - dmg[b] > 0 ? 1 : 0) : Math.max(0, v[b].t - dmg[b]); const n = j === live.length - 1 && !A.tr ? left : Math.min(need, left); if (n) hits.push([aid, b, n]); left -= n; });
+          if (left > 0 && A.tr) hits.push([aid, 'P', left]);
+        }
+        used[aid] = true;
+      }
+      for (const b of bl) if (alive.has(b) && alive.has(aid) && deals(b) && v[b].p > 0) hits.push([b, aid, v[b].p]);
+    }
+    for (const [src, tg, n] of hits) {
+      if (tg === 'P') lose[def] += n; else { dmg[tg] += n; if (v[src].dt) dtd[tg] = true; }
+      if (v[src].ll) gain[v[src].c] += n;
+    }
+  }
+  return { dmg, dtd, lose, gain, dead: Object.keys(v).filter(dead) };
+}
+function combatDialog() {
+  if (modalClose) return;
+  const info = combatInfo(); if (!info.length) return;
+  const act = G.turn.active, def = other(act), v = {}, asg = {};
+  const kw = c => ({ fs: hasKw(c, 'first strike'), ds: hasKw(c, 'double strike'), dt: hasKw(c, 'deathtouch'), tr: hasKw(c, 'trample'), ll: hasKw(c, 'lifelink'), ind: hasKw(c, 'indestructible') });
+  const KWN = { fs: 'first strike', ds: 'double strike', dt: 'deathtouch', tr: 'trample', ll: 'lifelink', ind: 'indestructible' };
+  for (const { aid, bl } of info) for (const id of [aid, ...bl]) { const c = G.cards[id], pt = ptOf(c) || { p: 0, t: 1 }; v[id] = { p: pt.p, t: pt.t, dmg: c.dmg || 0, dtd: !!c.dtd, c: c.c, ...kw(c) }; }
+  const res = h('ul', { class: 'cdres' });
+  const num = (id, f) => { const i = h('input', { type: 'number', value: v[id][f] }); i.oninput = () => { v[id][f] = +i.value || 0; refresh(); }; return i; };
+  const kwTxt = id => { const k = Object.keys(KWN).filter(x => v[id][x]).map(x => KWN[x]); return h('span', { class: 'kw', text: (k.length ? ' · ' + k.join(', ') : '') + (v[id].dmg ? ` · al ${v[id].dmg} schade` : '') }); };
+  const rows = [];
+  for (const { aid, bl } of info) {
+    rows.push(h('tr', { class: 'atk', 'data-peek': G.cards[aid].art || G.cards[aid].k || '' }, h('td', {}, cardLabel(G.cards[aid]), kwTxt(aid)), h('td', {}, 'P ', num(aid, 'p')), h('td', {}, 'T ', num(aid, 't')),
+      h('td', { text: bl.length ? `geblokkeerd door ${bl.length}` : `→ ${nm(def)}` })));
+    const split = bl.length > 1 || (bl.length && v[aid].tr);
+    if (split) asg[aid] = null;
+    for (const b of bl) {
+      const ai = split ? h('input', { type: 'number', placeholder: 'auto' }) : null;
+      if (ai) ai.oninput = () => { asg[aid] = asg[aid] || {}; asg[aid][b] = ai.value === '' ? 0 : +ai.value; if (Object.values(asg[aid]).every(x => !x)) asg[aid] = null; refresh(); };
+      rows.push(h('tr', { 'data-peek': G.cards[b].art || G.cards[b].k || '' }, h('td', {}, '↳ ', cardLabel(G.cards[b]), kwTxt(b)), h('td', {}, 'P ', num(b, 'p')), h('td', {}, 'T ', num(b, 't')), h('td', {}, ai ? ['schade van aanvaller ', ai] : '')));
+    }
+    if (split && v[aid].tr) { const pi = h('input', { type: 'number', placeholder: 'auto' }); pi.oninput = () => { asg[aid] = asg[aid] || {}; asg[aid].P = pi.value === '' ? 0 : +pi.value; refresh(); }; rows.push(h('tr', {}, h('td', { colspan: 3, text: `↳ trample naar ${nm(def)}` }), h('td', {}, pi))); }
+  }
+  let out = null;
+  const refresh = () => {
+    out = simCombat(info, v, asg);
+    const li = [];
+    for (const s of ['a', 'b']) { if (out.lose[s]) li.push(`${nm(s)} verliest ${out.lose[s]} leven`); if (out.gain[s]) li.push(`${nm(s)} krijgt ${out.gain[s]} leven (lifelink, 702.15)`); }
+    for (const id in v) { const d = out.dmg[id] - v[id].dmg; if (out.dead.includes(id)) li.push(`${cardLabel(G.cards[id])} sterft (${out.dtd[id] && out.dmg[id] < v[id].t ? 'deathtouch, 704.5h' : '704.5g'})`); else if (d > 0) li.push(`${cardLabel(G.cards[id])} krijgt ${d} schade${v[id].ind && out.dmg[id] >= v[id].t ? ' (indestructible)' : ''}`); }
+    res.put(...(li.length ? li : ['Geen schade.']).map(x => h('li', { text: x })));
+  };
+  const apply = () => {
+    const p = { cd: G.turn.n, cards: {} };
+    for (const s of ['a', 'b']) if (out.lose[s] || out.gain[s]) p.life = Object.assign(p.life || {}, { [s]: ((G.life || {})[s] ?? 20) - out.lose[s] + out.gain[s] });
+    const li = [];
+    for (const s of ['a', 'b']) { if (out.lose[s]) li.push(`${nm(s)} −${out.lose[s]}`); if (out.gain[s]) li.push(`${nm(s)} +${out.gain[s]} (lifelink)`); }
+    for (const id in v) {
+      if (out.dead.includes(id)) { li.push(`${cardLabel(G.cards[id])} sterft`); movePatch(p, id, 'gy', { quiet: true, actor: G.cards[id].c }); }
+      else if (out.dmg[id] !== v[id].dmg) p.cards[id] = { dmg: out.dmg[id], dtd: out.dtd[id] || null };
+    }
+    logp(p, act, 'gevechtsschade (510): ' + (li.join(', ') || 'geen'));
+    close(); upd(p); automation();
+  };
+  const close = openModal('Gevechtsschade', h('div', {},
+    h('p', { class: 'small mut', text: 'Voorstel op basis van P/T, counters, notities (+X/+Y) en keywords. Pas de getallen aan als een ander effect meetelt. Bij meerdere blokkers verdeel je zelf, anders krijgt elke blokker eerst dodelijke schade.' }),
+    h('table', { class: 'cdt' }, rows), h('b', { text: 'Gevolg' }), res,
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: apply }, 'Schade toepassen'),
+      h('button', { onclick: () => { close(); upd(logp({ cd: G.turn.n }, act, 'handelt de gevechtsschade zelf af')); automation(); } }, 'Zelf afhandelen'))), { wide: true });
+  refresh();
+}
+
+/* ================= GAME RENDER ================= */
+function buildGameSkeleton() {
+  const v = $('#v-game');
+  const pbar = side => h('div', { class: 'pbar ' + side },
+    h('div', { class: 'who' }, h('div', { class: 'nm' }, h('span', { class: 'dot', 'data-dot': side }), h('span', { 'data-name': side })),
+      h('div', { class: 'life', 'data-life': side })),
+    h('div', { class: 'piles', 'data-piles': side }),
+    side === 'opp' ? h('div', { class: 'ohand', 'data-drop': 'opp:hand', 'data-ohand': '1' }) : h('div', { class: 'hand', 'data-drop': 'me:hand', 'data-hand': '1' }));
+  const zone = (side, z) => h('div', { class: 'zone ' + (z === 'land' ? 'lands ' : '') + side, 'data-drop': side + ':' + z, 'data-zone': side + ':' + z }, h('span', { class: 'zl', text: z === 'land' ? 'lands' : 'permanents' }));
+  // one turn bar per player: the active player's bar shows the steps of the turn
+  const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'tinfo', 'data-tinfo': side }), h('div', { class: 'phases', 'data-phases': side }),
+    side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { onclick: passTurn, title: 'Pas automatisch tot het einde van deze beurt (stopt wel als er iets op de stack komt)' }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶ Ongedaan')) : null));
+  v.put(
+    h('div', { class: 'board' }, tbar('opp'), pbar('opp'), zone('opp', 'land'), zone('opp', 'bf'),
+      zone('me', 'bf'), zone('me', 'land'), pbar('me'), tbar('me')),
+    h('div', { class: 'side' },
+      h('div', { class: 'preview', id: 'preview' }, h('div', { class: 'mut small', text: 'Ga met de muis over een kaart om hem groot te zien.' })),
+      h('div', { class: 'sbabox', id: 'sbabox' }),
+      h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }),
+      h('div', { class: 'logbox', id: 'logbox' }),
+      h('div', { class: 'sidebtns', id: 'sidebtns' })));
+}
+function sideSeat(side) { return side === 'me' ? S.persp : other(S.persp); }
+function isHiddenToMe(c) {
+  if (c.z === 'lib') return true;
+  const see = s => G.solo ? true : (!S.spect && mySeats().includes(s));
+  if (c.z === 'hand') return !see(c.o);
+  if (c.f) return !see(c.o);
+  return false;
+}
+function gameCardEl(cid, c, small) {
+  const hidden = isHiddenToMe(c);
+  const sig = [hidden ? 'H' : 'F', c.k || '', c.f ? 1 : 0, JSON.stringify(c.tok || 0), JSON.stringify(c.cnt || 0), c.note || '', c.ab || '', typeof c.blk === 'string' ? c.blk : '', c.dmg || 0, small ? 's' : ''].join('|');
+  let e = CE.get(cid);
+  if (!e || e._sig !== sig) {
+    const ne = h('div', { class: 'gc', 'data-cid': cid, draggable: hidden && c.z !== 'lib' && c.z !== 'hand' ? 'false' : 'true' });
+    if (!hidden && c.k) ne.dataset.peek = c.art || c.k;
+    ne.append(hidden ? backEl() : faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null));
+    if (!hidden && c.f) ne.append(h('span', { class: 'fdb', text: 'face down' }));
+    if (!hidden && c.tok) ne.append(h('span', { class: 'tokb', text: 'token' }));
+    if (c.cnt) { const cs = Object.entries(c.cnt).filter(([, v]) => v); if (cs.length) ne.append(h('div', { class: 'cnts' }, cs.map(([k, v]) => h('span', { text: k === '+1/+1' || k === '-1/-1' ? (v > 1 ? v + '× ' : '') + k : `${k}: ${v}` })))); }
+    if (c.note) ne.append(h('div', { class: 'note', text: c.note }));
+    if (c.dmg) ne.append(h('span', { class: 'dmgb', title: 'schade tot de cleanup (514.2)', text: c.dmg + ' schade' }));
+    if (typeof c.blk === 'string' && G.cards[c.blk]) ne.append(h('div', { class: 'blkb', text: 'blokt ' + cardLabel(G.cards[c.blk]) }));
+    ne._sig = sig;
+    if (e) e.replaceWith(ne);
+    e = ne; CE.set(cid, e);
+  }
+  e.classList.toggle('tapped', !!c.t && (c.z === 'bf' || c.z === 'land'));
+  e.classList.toggle('atk', !!c.atk); e.classList.toggle('blk', !!c.blk);
+  e.classList.toggle('sick', !hidden && c.z === 'bf' && rulesOn() && isSick(c));
+  return e;
+}
+function fillZone(el, items, small) {
+  const want = items.map(([id, c]) => gameCardEl(id, c, small));
+  const cur = [...el.querySelectorAll(':scope > .gc')];
+  if (cur.length === want.length && cur.every((x, i) => x === want[i])) return;
+  cur.forEach(x => { if (!want.includes(x)) x.remove(); });
+  want.forEach(x => el.append(x));
+}
+function renderGame() {
+  if (S.view !== 'game') return;
+  if (!G) { const ti = $('[data-tinfo="me"]'); if (ti) ti.textContent = 'Spel laden…'; return; }
+  if (S.dragging) { S.renderPending = true; return; }
+  if (G.solo && S.prefs.soloSwap !== false && G.status === 'play' && S.lastActive !== G.turn.active) {
+    S.lastActive = G.turn.active;
+    if (S.persp !== G.turn.active) { S.persp = G.turn.active; hideMenu(); CE.clear(); buildGameSkeleton(); }
+  }
+  const me = S.persp, op = other(me);
+  // live set of card ids, drop stale cache
+  for (const id of [...CE.keys()]) if (!G.cards[id]) { CE.get(id).remove(); CE.delete(id); }
+  for (const [side, seat] of [['me', me], ['opp', op]]) {
+    $(`[data-name="${side}"]`).textContent = nm(seat) + (G.turn.active === seat ? '  ▶' : '');
+    const lf = $(`[data-life="${side}"]`);
+    lf.put(h('button', { onclick: () => life(seat, -1) }, '−'), h('span', { class: 'v', title: 'Klik om in te vullen', text: (G.life || {})[seat] ?? 20, onclick: async () => { const n = await askNum('Levenstotaal', 'Leven van ' + nm(seat), (G.life || {})[seat]); if (n != null) setLife(seat, n); } }), h('button', { onclick: () => life(seat, 1) }, '+'),
+      (() => { const pl = poolOf(seat); if (!MANA.some(q => pl[q])) return null; return h('span', { class: 'pool', title: 'Mana pool: loopt leeg aan het einde van elke stap of fase (106.4). Klik om leeg te maken.', onclick: () => canAct() && upd({ pool: { [seat]: ZPOOL() } }) }, poolPips(pl)); })());
+    fillZone($(`[data-zone="${side}:bf"]`), zoneOf(seat, 'bf'));
+    fillZone($(`[data-zone="${side}:land"]`), zoneOf(seat, 'land'));
+    renderPiles(side, seat);
+  }
+  fillZone($('[data-hand]'), zoneOf(me, 'hand'));
+  fillZone($('[data-ohand]'), zoneOf(op, 'hand'), true);
+  renderPresence();
+  // turn bars: the active player's bar (top or bottom) shows the steps of the turn
+  const t = G.turn;
+  const stk = stackCards();
+  const pr = prioOf(t);
+  const myPrio = !!pr && !S.spect && (G.solo || mySeats().includes(pr));
+  const cdp = cdPending();
+  for (const [side, seat] of [['me', me], ['opp', op]]) {
+    const act = G.status === 'play' && t.active === seat, you = side === 'me' && mySeats().includes(seat) && !G.solo;
+    const bar = $(`[data-tbar="${side}"]`);
+    bar.classList.toggle('act', act); bar.classList.toggle('idle', !act);
+    const lostWhy = ((G.life || {})[seat] ?? 20) <= 0 ? 'staat op 0 of minder en verliest (104.3b)' : (G.lostDraw || {})[seat] ? 'moest trekken uit een lege library en verliest (704.5b)' : '';
+    const parts = [], strip = $(`[data-phases="${side}"]`);
+    strip.put(...(act ? PH.filter(p => p.id !== 'untap' && p.id !== 'cleanup').map(p => {
+      const stop = !S.spect && wantsStopDisplay(me, p.id);
+      return h('span', { class: 'ph' + (PH[t.ph].id === p.id ? ' cur' : '') + (stop ? ' stop' : ''), title: stop ? 'Je stopt hier' : '', text: p.n });
+    }) : []));
+    if (G.status === 'done') parts.push(h('span', { class: 'tl', text: side === 'me' ? 'Spel afgelopen' : nm(seat) }));
+    else if (act) parts.push(h('span', { class: 'tl', text: `Beurt ${t.n} · ${you ? 'jouw beurt' : nm(seat)}` }));
+    else parts.push(h('span', { class: 'tl', text: you ? 'Jij · wacht' : nm(seat) + ' · wacht' }), h('span', { class: 'wait', text: `beurt van ${nm(t.active)}` }));
+    if (G.status === 'play' && pr === seat) parts.push(h('span', { class: 'prio', text: you ? 'jij hebt priority' : 'priority' }));
+    if (G.status === 'play' && cdp && act && !(G.solo || mySeats().includes(seat))) parts.push(h('span', { class: 'wait', text: 'verdeelt de gevechtsschade…' }));
+    if (lostWhy) parts.push(h('span', { class: 'alert', text: `${nm(seat)} ${lostWhy}` }));
+    $(`[data-tinfo="${side}"]`).put(...parts);
+    const cur = strip.querySelector('.cur');
+    if (cur) strip.scrollLeft = Math.max(0, cur.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + cur.offsetWidth / 2);
+  }
+  const ok = $('#okbtn');
+  ok.disabled = G.status !== 'play' || !myPrio;
+  ok.classList.toggle('want', !ok.disabled);
+  const who = G.solo && pr ? ` (${nm(pr)})` : '';
+  ok.textContent = !pr ? 'Even wachten…' : !myPrio ? 'Wacht op ' + nm(pr) : cdp && (G.solo || mySeats().includes(t.active)) ? 'Gevechtsschade…' : stk.length ? 'OK · resolve' + who : 'OK → ' + nextPhaseName() + who;
+  renderSba();
+  renderStack(stk);
+  renderLog();
+  renderSide();
+  if (S.pileModal) S.pileModal.refresh();
+}
+function wantsStopDisplay(seat, id) {
+  const st = stopsOf(seat, G.turn.active === seat ? 'mine' : 'opp');
+  return st.includes(id) || (G.turn.active === seat && id === 'main1');
+}
+function nextPhaseName() { const i = G.turn.ph + 1; return i >= PH.length - 1 ? 'volgende beurt' : PH[i].n; }
+function renderPiles(side, seat) {
+  const el = $(`[data-piles="${side}"]`);
+  const pile = (z, lab) => {
+    const cs = zoneOf(seat, z); const top = cs[cs.length - 1];
+    const inner = !cs.length ? h('div', { class: 'empty' }) : z === 'lib' ? backEl() : faceEl(top[1].art || top[1].k, typeof top[1].tok === 'object' ? top[1].tok : null);
+    const p = h('div', { class: 'pile', 'data-pile': seat + ':' + z, 'data-drop': side + ':' + z, title: lab }, inner, h('span', { class: 'num', text: cs.length }), h('span', { class: 'lab', text: lab }));
+    if (top && z !== 'lib') p.dataset.peek = top[1].art || top[1].k || '';
+    return p;
+  };
+  el.put(pile('lib', 'Library'), pile('gy', 'Graveyard'), pile('ex', 'Exile'));
+}
+function renderPresence() {
+  if (!G) return;
+  for (const side of ['me', 'opp']) {
+    const seat = sideSeat(side); const tab = G.seats && G.seats[seat] && G.seats[seat].tab;
+    const on = side === 'me' && !S.spect ? true : S.peers.some(p => p && p.presence && p.presence.g === S.gid && p.presence.tab === tab);
+    const d = $(`[data-dot="${side}"]`); if (d) { d.classList.toggle('on', on); d.title = on ? 'online' : 'niet (zichtbaar) online'; }
+  }
+}
+function renderStack(stk) {
+  const box = $('#stackbox');
+  box.classList.toggle('has', stk.length > 0);
+  box.put(h('div', { class: 'small mut', text: stk.length ? `Stack (${stk.length}) · bovenste resolvet eerst` : 'Stack (leeg) · sleep hier een kaart heen om te casten' }),
+    ...stk.map(([id, c]) => h('div', { class: 'sitem', 'data-cid': id, 'data-peek': c.art || c.k || '' },
+      h('div', { class: 'mini' }, c.ab ? h('div', { class: 'cf fb g-C' }, h('div', { class: 'fb-n', text: '⚡' })) : faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null)),
+      h('div', { class: 't' }, h('b', { text: c.ab ? 'Ability · ' + card(c.k).n : cardLabel(c) }), h('br'), c.ab ? h('span', { text: c.ab }) : null, h('span', { class: 'mut', text: (c.ab ? ' · ' : '') + 'door ' + nm(c.by || c.c) })))));
+}
+function renderLog() {
+  const lb = $('#logbox');
+  const ents = Object.values(G.log || {}).filter(Boolean).sort((a, b) => a.ts - b.ts).slice(-80);
+  const atBottom = lb.scrollTop + lb.clientHeight >= lb.scrollHeight - 30;
+  lb.put(...ents.map(e => h('div', e.k ? { 'data-peek': e.k } : {}, e.p ? h('span', { class: 'p' + e.p, text: nm(e.p) + ' ' }) : null, h('span', { text: e.m }))));
+  if (atBottom) lb.scrollTop = lb.scrollHeight;
+}
+function renderSide() {
+  const b = $('#sidebtns');
+  const btns = [];
+  if (!S.spect && G.status === 'play') {
+    btns.push(h('button', { class: 'sm', onclick: tokenDialog }, '+ Token'));
+    btns.push(h('button', { class: 'sm', onclick: () => { const r = Math.random() < .5 ? 'kop' : 'munt'; upd(logp({}, S.persp, `gooit een munt: ${r}`)); } }, 'Munt'));
+    btns.push(h('button', { class: 'sm', onclick: () => { const r = 1 + Math.floor(Math.random() * 6); upd(logp({}, S.persp, `gooit een d6: ${r}`)); } }, 'd6'));
+    btns.push(h('button', { class: 'sm', onclick: stopsDialog }, 'Instellingen'));
+    if (G.solo) btns.push(h('button', { class: 'sm', onclick: () => { S.persp = other(S.persp); CE.clear(); buildGameSkeleton(); renderGame(); } }, 'Wissel kant'));
+    btns.push(h('button', { class: 'sm', onclick: async () => { if (await confirmBox('Spel beëindigen', 'Het spel beëindigen (opgeven)?')) { upd(logp({ status: 'done' }, S.persp, 'beëindigt het spel')); S.db.doc('lobby/' + S.gid).update({ status: 'done' }).catch(() => {}); } } }, 'Opgeven'));
+  }
+  btns.push(h('button', { class: 'sm', onclick: () => go('play') }, '← Lobby'));
+  b.put(...btns);
+}
+function showPreview(k) {
+  const pv = $('#preview'); if (!pv || !k) return;
+  if (pv._k === k) return; pv._k = k;
+  const c = card(k);
+  pv.put(h('div', { class: 'pv' }, faceEl(k)), c.x ? h('div', { class: 'txt', text: c.x }) : null);
+}
+function life(seat, d) { if (canAct()) upd(logp({ life: { [seat]: ((G.life || {})[seat] ?? 20) + d } }, S.persp, `${nm(seat)}: ${d > 0 ? '+' : ''}${d} leven → ${((G.life || {})[seat] ?? 20) + d}`)); }
+function setLife(seat, n) { if (canAct()) upd(logp({ life: { [seat]: n } }, S.persp, `${nm(seat)} staat nu op ${n} leven`)); }
+
+/* ================= GAME INTERACTION ================= */
+const GV = $('#v-game');
+GV.addEventListener('dblclick', e => {
+  const el = e.target.closest('[data-cid]'); if (!el || !canAct()) return;
+  const c = G.cards[el.dataset.cid]; if (!c) return;
+  if (c.z === 'hand' && !isHiddenToMe(c)) playCard(el.dataset.cid);
+});
+GV.addEventListener('click', e => {
+  const pile = e.target.closest('[data-pile]');
+  if (pile) { const [seat, z] = pile.dataset.pile.split(':'); return pileClick(seat, z, e); }
+  const el = e.target.closest('[data-cid]'); if (!el || !canAct() || !G) return;
+  const cid = el.dataset.cid, c = G.cards[cid]; if (!c) return;
+  if (el.classList.contains('sitem')) return cardMenu(cid, e);
+  if (c.z === 'bf' || c.z === 'land') {
+    const ph = PH[G.turn.ph].id;
+    if (c.z === 'bf' && ph === 'attack' && c.c === G.turn.active && mySeatsOrSolo().includes(c.c) && (!c.t || c.atk)) return toggleAttack(cid);
+    if (c.z === 'bf' && ph === 'block' && c.c !== G.turn.active && mySeatsOrSolo().includes(c.c) && (!c.t || c.blk)) return toggleBlock(cid, e);
+    return tapToggle(cid, e);
+  }
+});
+GV.addEventListener('contextmenu', e => {
+  const pile = e.target.closest('[data-pile]');
+  if (pile) { e.preventDefault(); const [seat, z] = pile.dataset.pile.split(':'); return z === 'lib' ? libMenu(seat, e) : pileClick(seat, z, e); }
+  const oh = e.target.closest('[data-ohand]');
+  if (oh && canAct()) { e.preventDefault(); return oppHandMenu(other(S.persp), e); }
+  const el = e.target.closest('[data-cid]'); if (!el || !G) return;
+  e.preventDefault(); cardMenu(el.dataset.cid, e);
+});
+GV.addEventListener('dragstart', e => {
+  const el = e.target.closest('[data-cid]'); if (!el || !canAct()) { e.preventDefault(); return; }
+  const c = G.cards[el.dataset.cid]; if (!c || c.z === 'lib' || (c.z === 'hand' && isHiddenToMe(c))) { e.preventDefault(); return; }
+  e.dataTransfer.setData('text/plain', el.dataset.cid); e.dataTransfer.effectAllowed = 'move'; S.dragging = el.dataset.cid;
+});
+GV.addEventListener('dragend', () => { S.dragging = null; document.querySelectorAll('.over').forEach(x => x.classList.remove('over')); if (S.renderPending) { S.renderPending = false; renderGame(); } });
+GV.addEventListener('dragover', e => { const d = e.target.closest('[data-drop]'); if (d && S.dragging) { e.preventDefault(); document.querySelectorAll('.over').forEach(x => x !== d && x.classList.remove('over')); d.classList.add('over'); } });
+GV.addEventListener('drop', e => {
+  const d = e.target.closest('[data-drop]'); if (!d) return; e.preventDefault();
+  const cid = e.dataTransfer.getData('text/plain') || S.dragging; S.dragging = null;
+  document.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
+  const c = G && G.cards[cid]; if (!c) return;
+  const [side, z] = d.dataset.drop.split(':'); const seat = sideSeat(side);
+  if (z === c.z && (z !== 'bf' && z !== 'land' || c.c === seat)) { if (S.renderPending) { S.renderPending = false; renderGame(); } return; }
+  const fromHand = c.z === 'hand', land = isLand(card(c.k));
+  if ((fromHand || z === 'stack') && land && (z === 'bf' || z === 'land' || z === 'stack')) landFlow(cid, seat);
+  else if (z === 'stack') castFlow(cid, 'stack');
+  else if (fromHand && z === 'bf') castFlow(cid, 'bf', { ctrl: seat });
+  else if (z === 'bf' || z === 'land') moveCard(cid, z, { ctrl: seat });
+  else moveCard(cid, z);
+  S.renderPending = false; renderGame();
+});
+const mySeatsOrSolo = () => G.solo ? ['a', 'b'] : mySeats();
+async function tapToggle(cid, e) {
+  const c = G.cards[cid]; if (!c) return;
+  const actor = actorSeat();
+  if (c.t) {   // untapping gives back the mana this card put in the pool, if it is still there
+    const p = { cards: { [cid]: { t: false, pm: null, ts: null } } };
+    const back = c.pm && poolOf(c.c)[c.pm] > 0;
+    if (rulesOn() && !back && c.ts !== G.turn.step && !effWindow(actor) && !ownText(actor, /\buntap\b/i)) {
+      const probs = [`${cardLabel(c)} untapt normaal alleen in de untap step van ${nm(c.c)} (502.3); daarbuiten alleen door een effect.`];
+      if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, actor, probs);
+    }
+    if (back) p.pool = { [c.c]: { [c.pm]: poolOf(c.c)[c.pm] - 1 } };
+    return upd(p);
+  }
+  const cols = rulesOn() && mySeatsOrSolo().includes(c.c) && (c.z === 'bf' || c.z === 'land') && !c.f ? manaColors(c) : [];
+  const tapOnly = async () => {
+    const p = { cards: { [cid]: { t: true, ts: G.turn.step } } };
+    if (rulesOn()) { const probs = tapProbs(c, actor); if (probs.length) { if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, actor, probs); } }
+    upd(p);
+  };
+  if (!cols.length) return tapOnly();
+  if (isSick(c)) { toast(`${cardLabel(c)} heeft summoning sickness en maakt nog geen mana (302.6).`); return tapOnly(); }
+  const add = q => upd({ cards: { [cid]: { t: true, pm: q, ts: G.turn.step } }, pool: { [c.c]: { [q]: poolOf(c.c)[q] + 1 } } });
+  if (cols.length === 1) return add(cols[0]);
+  showMenu(e ? e.clientX : innerWidth / 2, e ? e.clientY : innerHeight / 2, 'Welke mana?',
+    [...cols.map(q => [h('span', { class: 'row', style: 'gap:6px' }, pip(q), q === 'C' ? 'kleurloos' : COLNAME[q]), () => add(q)]), null, ['Alleen tappen, geen mana', tapOnly]]);
+}
+async function toggleAttack(cid) {
+  const c = G.cards[cid]; if (!c) return;
+  const on = !c.atk, vig = hasKw(c, 'vigilance');
+  if (on && rulesOn()) {
+    const probs = [], ph = PH[G.turn.ph].id, n = cardLabel(c);
+    if (G.turn.active !== c.c || ph !== 'attack') probs.push('Aanvallers kies je alleen in je eigen Declare attackers-stap (508.1).');
+    if (!gIsCreature(c)) probs.push(`${n} is geen creature.`);
+    if (c.t) probs.push(`${n} is getapt en kan niet aanvallen (508.1a).`);
+    if (isSick(c)) probs.push(`${n} is deze beurt onder je controle gekomen en heeft geen haste (summoning sickness, 302.6).`);
+    if (hasKw(c, 'defender')) probs.push(`${n} heeft defender en kan niet aanvallen (702.3b).`);
+    if (cantDo(c, 'attack')) probs.push(`Op ${n} staat dat hij niet kan aanvallen.`);
+    if (probs.length) { const ch = await ruleDialog(probs); if (ch !== 'ignore' || !G.cards[cid]) return; upd(logOverride({}, c.c, probs)); }
+  }
+  const t = vig ? !!c.t : on;
+  upd(logp({ cards: { [cid]: { atk: on, t } } }, c.c, on ? `valt aan met ${cardLabel(c)}` : `trekt ${cardLabel(c)} terug uit de aanval`, c.k));
+}
+async function toggleBlock(cid, e) {
+  const c = G.cards[cid]; if (!c) return;
+  if (c.blk) return upd(logp({ cards: { [cid]: { blk: false } } }, c.c, `blokkeert niet meer met ${cardLabel(c)}`, c.k));
+  const attackers = liveCards().filter(([, x]) => x.atk && x.c !== c.c);
+  const target = attackers.length <= 1 ? (attackers[0] ? attackers[0][0] : null) : await new Promise(res =>
+    showMenu(e ? e.clientX : innerWidth / 2, e ? e.clientY : innerHeight / 2, 'Welke aanvaller blokkeer je?', attackers.map(([aid, a]) => [cardLabel(a), () => res(aid)])));
+  const a = target ? G.cards[target] : null;
+  if (rulesOn()) {
+    const probs = [], ph = PH[G.turn.ph].id, n = cardLabel(c);
+    if (G.turn.active === c.c || ph !== 'block') probs.push('Blokkers kies je alleen als verdediger, in de Declare blockers-stap (509.1).');
+    if (!attackers.length) probs.push('Er valt niemand aan.');
+    if (!gIsCreature(c)) probs.push(`${n} is geen creature.`);
+    if (c.t) probs.push(`${n} is getapt en kan niet blokkeren (509.1a).`);
+    if (cantDo(c, 'block')) probs.push(`Op ${n} staat dat hij niet kan blokkeren.`);
+    if (a && hasKw(a, 'flying') && !hasKw(c, 'flying') && !hasKw(c, 'reach')) probs.push(`${cardLabel(a)} heeft flying en kan alleen geblokkeerd worden door een creature met flying of reach (702.9b, 702.17b).`);
+    if (probs.length) { const ch = await ruleDialog(probs); if (ch !== 'ignore' || !G.cards[cid]) return; upd(logOverride({}, c.c, probs)); }
+  }
+  upd(logp({ cards: { [cid]: { blk: target || true } } }, c.c, a ? `blokkeert ${cardLabel(a)} met ${cardLabel(c)}` : `blokkeert met ${cardLabel(c)}`, c.k));
+}
+function counter(cid, name, d) {
+  const c = G.cards[cid]; const cur = (c.cnt && c.cnt[name]) || 0; const v = Math.max(0, cur + d);
+  const cnt = { [name]: v }, p = {};
+  logp(p, S.persp, `${cardLabel(c)}: ${name}-counter ${d > 0 ? '+' : ''}${d} (nu ${v})`, c.k);
+  const o = name === '+1/+1' ? '-1/-1' : name === '-1/-1' ? '+1/+1' : null, ov = o ? (c.cnt && c.cnt[o]) || 0 : 0;
+  if (rulesOn() && o && v && ov) { const m = Math.min(v, ov); cnt[name] = v - m; cnt[o] = ov - m; logp(p, S.persp, `${m}× +1/+1 en −1/−1 heffen elkaar op (704.5q)`, c.k); }
+  p.cards = { [cid]: { cnt } };
+  upd(p);
+}
+function cardMenu(cid, e) {
+  const c = G.cards[cid]; if (!c) return;
+  const hidden = isHiddenToMe(c);
+  const title = hidden ? 'Verborgen kaart' : cardLabel(c);
+  if (!canAct()) return;
+  const it = []; const mv = (l, z, o) => it.push([l, () => moveCard(cid, z, o)]);
+  const k = card(c.k);
+  if (c.z === 'hand') {
+    if (hidden) return;
+    it.push([isLand(k) ? 'Land spelen' : 'Casten (op de stack)', () => playCard(cid)]);
+    if (!isLand(k)) it.push(['Direct op het battlefield (betalen, zonder stack)', () => castFlow(cid, 'bf', { ctrl: c.o })]);
+    for (const ab of abilitiesOf(c).filter(a => a.zone === 'hand')) it.push([h('span', {}, ab.cast ? 'Casten voor ' : 'Activeer ', h('b', { text: ab.name }), ' ', pips(abManaOf(ab.cost))), () => ab.cast ? castFlow(cid, 'stack', { cost: ab.cost }) : activate(cid, ab)]);
+    it.push(['Face down op het battlefield', () => moveCard(cid, 'bf', { ctrl: c.o, f: true })]);
+    it.push(null); mv('Afleggen (graveyard)', 'gy'); mv('Naar exile', 'ex'); mv('Bovenop library', 'lib'); mv('Onderop library', 'lib', { bottom: true });
+    it.push(['Laten zien aan tegenstander', () => upd(logp({}, c.o, `laat ${k.n} zien`, c.k))]);
+  } else if (c.z === 'bf' || c.z === 'land') {
+    it.push([c.t ? 'Untap' : 'Tap', () => tapToggle(cid, e)]);
+    if (c.z === 'bf') { it.push([c.atk ? 'Niet aanvallen' : 'Aanvallen', () => toggleAttack(cid)]); it.push([c.blk ? 'Niet blokkeren' : 'Blokkeren', () => toggleBlock(cid, e)]); }
+    it.push(null);
+    it.push(['+1/+1 counter erbij', () => counter(cid, '+1/+1', 1)]);
+    if (c.cnt && c.cnt['+1/+1']) it.push(['+1/+1 counter eraf', () => counter(cid, '+1/+1', -1)]);
+    it.push(['−1/−1 counter erbij', () => counter(cid, '-1/-1', 1)]);
+    if (c.cnt && c.cnt['-1/-1']) it.push(['−1/−1 counter eraf', () => counter(cid, '-1/-1', -1)]);
+    it.push(['Andere counter…', async () => { const n = await ask('Counter', 'Naam van de counter (bijv. loyalty, study, leaf)', 'loyalty'); if (n) { const q = await askNum('Counter', 'Hoeveel erbij (negatief = eraf)?', 1); if (q) counter(cid, n.trim().slice(0, 20), q); } }]);
+    it.push(['Notitie (tot einde beurt)…', async () => { const n = await ask('Notitie', 'Bijv. +2/+0, hexproof, doelwit', c.note || ''); if (n != null) upd({ cards: { [cid]: { note: n.trim().slice(0, 40) || null } } }); }]);
+    for (const ab of abilitiesOf(c).filter(a => a.zone === 'bf')) it.push([h('span', {}, 'Activeer ', h('b', { text: ab.name || 'ability' }), ': ', pips(abManaOf(ab.cost)), ' ', h('span', { class: 'mut', text: shortTxt(ab.eff, 46) })), () => activate(cid, ab)]);
+    it.push(['Andere ability of trigger op de stack…', async () => { const n = await ask('Ability / trigger', 'Wat doet de ability?', ''); if (n) { const id = 't' + rid(6); const p = { cards: { [id]: { k: c.k, ab: n.trim().slice(0, 120), z: 'stack', s: nextS(), o: c.c, c: c.c, by: S.persp } } }; logp(p, S.persp, `zet een ability op de stack: ${n}`, c.k); resetAcks(p, S.persp); p.rx = { step: (G.turn.step || 0) + 1, seat: S.persp }; upd(p); automation(); } }]);
+    if (gIsCreature(c)) { it.push(['Schade toebrengen…', async () => { const n = await askNum('Schade', `Hoeveel schade krijgt ${cardLabel(c)}?`, 1); if (n > 0) upd(logp({ cards: { [cid]: { dmg: (c.dmg || 0) + n } } }, S.persp, `${cardLabel(c)} krijgt ${n} schade (nu ${(c.dmg || 0) + n})`, c.k)); }]);
+      if (c.dmg) it.push(['Schade weghalen', () => upd(logp({ cards: { [cid]: { dmg: null, dtd: null } } }, S.persp, `haalt de schade van ${cardLabel(c)} weg`, c.k))]); }
+    it.push([c.f ? 'Omdraaien (face up)' : 'Face down leggen', () => upd(logp({ cards: { [cid]: { f: !c.f } } }, S.persp, c.f ? `draait ${k.n} om` : 'legt een permanent face down', c.f ? c.k : ''))]);
+    for (const tk of (card(c.k).tk || [])) if (LIB.has(tk)) it.push([`Token maken: ${card(tk).n}`, () => makeTokens(tk, 1, S.persp)]);
+    it.push(['Kopie maken (token)', () => { const id = 't' + rid(6); upd(logp({ cards: { [id]: { k: c.k, tok: true, o: S.persp, c: S.persp, z: c.z, s: nextS(), et: G.turn.n } } }, S.persp, `maakt een token-kopie van ${cardLabel(c)}`, c.k)); }]);
+    it.push([`Controle naar ${nm(other(c.c))}`, () => moveCard(cid, c.z, { ctrl: other(c.c) })]);
+    it.push(null); mv('Naar hand (bounce)', 'hand'); mv('Naar graveyard (dies/destroy)', 'gy'); mv('Naar exile', 'ex'); mv('Bovenop library', 'lib'); mv('Onderop library', 'lib', { bottom: true });
+    if (c.z === 'bf' && isLand(k)) mv('Naar de lands-rij', 'land'); if (c.z === 'land') mv('Naar permanents-rij', 'bf');
+  } else if (c.z === 'stack') {
+    for (const tk of (c.ab ? [] : (card(c.k).tk || []))) if (LIB.has(tk)) it.push([`Token maken: ${card(tk).n}`, () => makeTokens(tk, 1, c.by || S.persp)]);
+    it.push(['Nu resolven', () => { const top = stackCards()[0]; if (top && top[0] !== cid) { toast('Alleen de bovenste kaart kan resolven.'); return; } resolveTop(); }]);
+    it.push(null);
+    if (!c.ab) { mv('Counteren → graveyard', 'gy'); mv('Terug naar hand', 'hand'); mv('Naar exile', 'ex'); mv('Direct op battlefield', isLand(k) ? 'land' : 'bf'); }
+    else it.push(['Ability weghalen', () => upd(logp({ cards: { [cid]: null } }, S.persp, 'haalt een ability van de stack'))]);
+  } else {
+    if (c.z === 'gy') for (const ab of abilitiesOf(c).filter(a => a.zone === 'gy')) it.push([h('span', {}, 'Activeer: ', pips(abManaOf(ab.cost)), ' ', h('span', { class: 'mut', text: shortTxt(ab.eff, 46) })), () => activate(cid, ab)]);
+    mv('Naar hand', 'hand'); mv(isLand(k) ? 'Op de lands-rij' : 'Op het battlefield', isLand(k) ? 'land' : 'bf', { ctrl: S.persp });
+    if (!isLand(k)) it.push(['Casten (op de stack)', () => castFlow(cid, 'stack')]);
+    if (c.z !== 'gy') mv('Naar graveyard', 'gy'); if (c.z !== 'ex') mv('Naar exile', 'ex');
+    mv('Bovenop library', 'lib'); mv('Onderop library', 'lib', { bottom: true });
+    if (c.z !== 'lib') it.push(['Face down in exile', () => upd(movePatch({}, cid, 'ex'))]);
+  }
+  showMenu(e.clientX, e.clientY, title, it);
+}
+function libMenu(seat, e) {
+  if (!canAct()) return;
+  const mine = mySeatsOrSolo().includes(seat);
+  const it = [];
+  if (mine) {
+    it.push(['Trek 1 kaart', () => draw(seat, 1)]);
+    it.push(['Trek X kaarten…', async () => { const n = await askNum('Trekken', 'Hoeveel kaarten?', 2); if (n > 0) draw(seat, n); }]);
+    it.push(['Bekijk bovenste X (scry/surveil)…', async () => { if (!(await libGate(seat, 'look'))) return; const n = await askNum('Bovenste kaarten', 'Hoeveel?', 3); if (n > 0) openPile(seat, 'lib', { top: n }); }]);
+    it.push(['Library doorzoeken', async () => { if (await libGate(seat, 'search')) openPile(seat, 'lib', { search: true }); }]);
+    it.push(['Schudden', () => upd(shufflePatch({}, seat))]);
+    it.push(null);
+    it.push(['Mulligan (hand terug, 7 nieuwe)', async () => { if (await confirmBox('Mulligan', 'Hand terug in de library schudden en 7 nieuwe kaarten trekken?')) mulligan(seat); }]);
+  }
+  it.push(['Mill 1', () => millN(seat, 1)]);
+  it.push(['Mill X…', async () => { const n = await askNum('Mill', 'Hoeveel kaarten?', 3); if (n > 0) millN(seat, n); }]);
+  it.push(['Bovenste kaart exilen', () => { const t = zoneOf(seat, 'lib')[0]; if (t) moveCard(t[0], 'ex'); }]);
+  if (!mine) it.push(['Schudden', () => upd(shufflePatch({}, seat))]);
+  showMenu(e.clientX, e.clientY, 'Library van ' + nm(seat) + ` (${zoneOf(seat, 'lib').length})`, it);
+}
+async function millN(seat, n) {
+  if (!canAct()) return;
+  const p = {};
+  if (rulesOn() && !libOk(seat, 'mill')) {
+    const probs = ['Millen (701.13) gebeurt alleen door een effect of als kost.'];
+    if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, actorSeat(), probs);
+  }
+  zoneOf(seat, 'lib').slice(0, n).forEach(([id]) => movePatch(p, id, 'gy', { quiet: true })); logp(p, seat, `millt ${n}`); upd(p);
+}
+function oppHandMenu(seat, e) {
+  const hand = zoneOf(seat, 'hand');
+  showMenu(e.clientX, e.clientY, 'Hand van ' + nm(seat) + ` (${hand.length})`, [
+    ['Willekeurige kaart laten afleggen', async () => { if (!hand.length) return; const p = {}; if (rulesOn() && !effWindow()) { const probs = [`${nm(seat)} legt alleen een kaart af door een effect dat resolvet (701.9).`]; if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, actorSeat(), probs); } const [id] = hand[Math.floor(Math.random() * hand.length)]; movePatch(p, id, 'gy', { quiet: true }); logp(p, S.persp, `laat ${nm(seat)} willekeurig ${card(G.cards[id].k).n} afleggen`, G.cards[id].k); upd(p); }],
+    ['Hand bekijken (wordt gelogd)', () => { upd(logp({}, S.persp, `bekijkt de hand van ${nm(seat)}`)); openPile(seat, 'hand', { peek: true }); }]]);
+}
+function pileClick(seat, z, e) {
+  if (z === 'lib') { if (canAct()) libMenu(seat, e); return; }
+  openPile(seat, z, {});
+}
+function openPile(seat, z, opt) {
+  const grid = h('div', { class: 'mgrid' });
+  const fixed = opt.top ? zoneOf(seat, 'lib').slice(0, opt.top).map(([id]) => id) : null;
+  const refresh = () => {
+    let items = zoneOf(seat, z);
+    if (fixed) items = items.filter(([id]) => fixed.includes(id)).sort((a, b) => a[1].s - b[1].s);
+    else if (opt.search) items = items.slice().sort((a, b) => card(a[1].k).n.localeCompare(card(b[1].k).n));
+    else items = items.slice().reverse();
+    grid.put(...items.map(([id, c]) => { const el = h('div', { class: 'gc', 'data-peek': c.art || c.k || '' }, faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null)); el.onclick = ev => cardMenu(id, ev); el.oncontextmenu = ev => { ev.preventDefault(); cardMenu(id, ev); }; return el; }));
+    if (!items.length) grid.put(h('p', { class: 'mut', text: 'Leeg.' }));
+  };
+  const title = opt.top ? `Bovenste ${opt.top} van je library (links = bovenop)` : opt.search ? 'Library doorzoeken' : `${ZNAME[z][0].toUpperCase() + ZNAME[z].slice(1)} van ${nm(seat)}`;
+  const foot = h('div', { class: 'row' },
+    opt.search ? h('button', { class: 'pri', onclick: () => { upd(shufflePatch({}, seat)); close(); } }, 'Klaar en schudden') : null,
+    h('button', { onclick: () => close() }, 'Sluiten'));
+  const close = openModal(title, h('div', {}, h('p', { class: 'small mut', text: 'Klik op een kaart om hem te verplaatsen.' }), grid, foot), { wide: true, onclose: () => { S.pileModal = null; } });
+  if (opt.search) upd(logp({}, seat, 'doorzoekt de library'));
+  S.pileModal = { refresh }; refresh();
+}
+function makeTokens(k, n, seat) {
+  const p = { cards: {} };
+  for (let i = 0; i < n; i++) p.cards['t' + rid(6)] = { k, tok: true, o: seat, c: seat, z: isLand(card(k)) ? 'land' : 'bf', s: nextS() + i, et: G.turn.n };
+  upd(logp(p, seat, `maakt ${n > 1 ? n + '× ' : ''}${card(k).n} token`, k));
+}
+function tokenDialog() {
+  const seat = S.persp;
+  const q = h('input', { placeholder: 'zoek een (token)kaart' });
+  const list = h('div', { class: 'mgrid' });
+  const nameI = h('input', { value: 'Soldier', size: 12 }), ptI = h('input', { value: '1/1', size: 5 }), colI = h('select', {}, ['W', 'U', 'B', 'R', 'G', 'C'].map(c => h('option', { value: c, text: COLNAME[c] || 'kleurloos' }))), typeI = h('input', { value: 'Token Creature', size: 14 }), txI = h('input', { placeholder: 'bijv. Flying', size: 18 }), nI = h('input', { type: 'number', value: 1, min: 1, max: 20, style: 'width:60px' });
+  const make = (k, tok) => { const n = Math.max(1, Math.min(20, +nI.value || 1)); const p = { cards: {} }; for (let i = 0; i < n; i++) p.cards['t' + rid(6)] = { k: k || '', tok: tok || true, o: seat, c: seat, z: isLand(k ? card(k) : { t: tok.t }) ? 'land' : 'bf', s: nextS() + i, et: G.turn.n }; logp(p, seat, `maakt ${n}× ${k ? card(k).n : tok.n} token`, k); upd(p); close(); };
+  const fill = () => {
+    const s = normName(q.value);
+    const cand = [...LIB.values()].filter(c => /Token/i.test(c.t) || (s && normName(c.n).includes(s))).filter(c => !s || normName(c.n).includes(s)).slice(0, 40);
+    list.put(...cand.map(c => { const el = h('div', { class: 'gc', 'data-peek': c.k }, faceEl(c.k)); el.onclick = () => make(c.k); return el; }));
+    if (!cand.length) list.put(h('p', { class: 'mut small', text: 'Geen token-afbeeldingen gevonden. Importeer tokens onder Kaarten (type "Token …"), of maak hieronder een eenvoudige token.' }));
+  };
+  q.oninput = fill;
+  const close = openModal('Token maken', h('div', {},
+    h('div', { class: 'row' }, h('label', {}, 'Aantal', nI)),
+    h('h3', { text: 'Eenvoudige token' }),
+    h('div', { class: 'row' }, h('label', {}, 'Naam', nameI), h('label', {}, 'P/T', ptI), h('label', {}, 'Kleur', colI), h('label', {}, 'Type', typeI), h('label', {}, 'Tekst / keywords', txI),
+      h('button', { class: 'pri', onclick: () => make('', { n: nameI.value.trim().slice(0, 30) || 'Token', pt: ptI.value.trim().slice(0, 8), g: colI.value, t: typeI.value.trim().slice(0, 40), x: txI.value.trim().slice(0, 120) }) }, 'Maak')),
+    h('h3', { text: 'Of kies een kaart als token (ook voor kopieën)' }), q, list), { wide: true });
+  fill();
+}
+function stopsDialog() {
+  const seat = S.persp;
+  const cur = { mine: new Set(stopsOf(seat, 'mine')), opp: new Set(stopsOf(seat, 'opp')) };
+  const cb = (role, id) => { const i = h('input', { type: 'checkbox' }); i.checked = cur[role].has(id) || (role === 'mine' && id === 'main1'); if (role === 'mine' && id === 'main1') i.disabled = true; i.onchange = () => { i.checked ? cur[role].add(id) : cur[role].delete(id); }; return i; };
+  const autoOwn = h('input', { type: 'checkbox' }); autoOwn.checked = S.prefs.autoOwn;
+  const rulesI = h('input', { type: 'checkbox' }); rulesI.checked = rulesOn();
+  const swapI = h('input', { type: 'checkbox' }); swapI.checked = S.prefs.soloSwap !== false;
+  const close = openModal('Instellingen', h('div', {},
+    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:0 0 4px;color:var(--fg)' }, rulesI, 'Regels controleren en mana automatisch betalen'),
+    h('p', { class: 'small mut', text: 'Controleert onder meer: één land per beurt, timing van spells en abilities, priority, genoeg mana van de juiste kleur, kaarten verplaatsen of trekken zonder effect, tappen en untappen, summoning sickness, defender, flying/reach, menace, "can\'t attack/block", gevechtsschade, state-based actions en de maximale handgrootte. Bij een overtreding krijg je een waarschuwing en kies je zelf.' }),
+    G.solo ? h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:4px 0;color:var(--fg)' }, swapI, 'Solo-test: bij een nieuwe beurt automatisch naar de kant van de actieve speler') : null,
+    h('h3', { text: 'Waar wil je stoppen?' }),
+    h('p', { class: 'small mut', text: 'In fases zonder vinkje geef je automatisch akkoord, zolang de stack leeg is. Blockers en Damage worden overgeslagen als er niemand aanvalt.' }),
+    h('table', { class: 'stopgrid' }, h('tr', {}, h('th', { text: 'Fase' }), h('th', { text: 'Mijn beurt' }), h('th', { text: 'Beurt tegenstander' })),
+      STOPPABLE.map(id => h('tr', {}, h('td', { text: PH[PHIDX[id]].n }), h('td', {}, cb('mine', id)), h('td', {}, cb('opp', id))))),
+    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, autoOwn, 'Na het casten van mijn eigen spell automatisch passen'),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { S.prefs.autoOwn = autoOwn.checked; S.prefs.rules = rulesI.checked; S.prefs.soloSwap = swapI.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); CE.clear(); const seats = G.solo ? ['a', 'b'] : [seat]; const p = { stops: {} }; seats.forEach(s => p.stops[s] = { mine: [...cur.mine], opp: [...cur.opp] }); upd(p); close(); automation(); } }, 'Opslaan'))));
+}
+
+/* ================= DECKS ================= */
+function newDeckBuf() { return { id: null, name: 'Nieuw deck', cards: {} }; }
+function renderDecks() {
+  if (!S.deck) S.deck = newDeckBuf();
+  const v = $('#v-decks');
+  v.classList.toggle('sealed', !!S.deck.pool);
+  if (S.deck.pool) return renderSealed();
+  const f = S.filt;
+  const q = h('input', { type: 'search', placeholder: 'naam of type', value: f.q, oninput: () => { f.q = q.value; renderPool(); } });
+  const cbtn = c => { const b = h('button', { class: f.cols.has(c) ? 'on' : '', title: COLNAME[c] || (c === 'C' ? 'kleurloos' : c === 'M' ? 'meerkleurig' : 'lands') }, c === 'M' ? 'multi' : c === 'C' ? 'kleurloos' : c === 'L' ? 'land' : pip(c)); b.onclick = () => { f.cols.has(c) ? f.cols.delete(c) : f.cols.add(c); b.classList.toggle('on'); renderPool(); }; return b; };
+  const ty = h('select', { onchange: () => { f.type = ty.value; renderPool(); } }, [['', 'alle types'], ['creature', 'creatures'], ['noncreature', 'geen creatures'], ['instant', 'instants & sorceries'], ['land', 'lands'], ['token', 'tokens']].map(([v2, t]) => { const o = h('option', { value: v2, text: t }); if (v2 === f.type) o.selected = true; return o; }));
+  const ra = h('select', { onchange: () => { f.r = ra.value; renderPool(); } }, [['', 'alle rarities'], ['C', 'common'], ['U', 'uncommon'], ['R', 'rare'], ['M', 'mythic']].map(([v2, t]) => { const o = h('option', { value: v2, text: t }); if (v2 === f.r) o.selected = true; return o; }));
+  const inD = h('input', { type: 'checkbox' }); inD.checked = f.inDeck; inD.onchange = () => { f.inDeck = inD.checked; renderPool(); };
+  v.put(
+    h('div', { class: 'pool' },
+      h('div', { class: 'filters' }, h('label', {}, 'Zoek', q), h('div', { class: 'cfil' }, ['W', 'U', 'B', 'R', 'G', 'M', 'C', 'L'].map(cbtn)), ty, ra,
+        h('label', { style: 'flex-direction:row;align-items:center;gap:5px' }, inD, 'alleen in deck'), h('span', { class: 'small mut', id: 'poolcount' })),
+      h('div', { class: 'small mut', style: 'margin-bottom:6px', text: 'Klik = kaart erbij · rechtsklik = kaart eraf · muis erboven = groot' }),
+      h('div', { class: 'grid', id: 'pool' })),
+    h('div', { class: 'deckpane', id: 'deckpane' }));
+  renderPool(); renderDeckSide();
+}
+function cardMatches(c) {
+  const f = S.filt;
+  if (f.q) { const s = normName(f.q); if (!normName(c.n).includes(s) && !normName(c.t).includes(s)) return false; }
+  if (f.cols.size) {
+    const cols = c.cols || '';
+    const ok = [...f.cols].some(x => x === 'M' ? cols.length > 1 : x === 'C' ? (!cols.length && !isLand(c)) : x === 'L' ? isLand(c) : cols.includes(x));
+    if (!ok) return false;
+  }
+  if (f.type === 'creature' && !isCreature(c)) return false;
+  if (f.type === 'noncreature' && (isCreature(c) || isLand(c))) return false;
+  if (f.type === 'instant' && !isInstSorc(c)) return false;
+  if (f.type === 'land' && !isLand(c)) return false;
+  if (f.type === 'token' && !/Token/i.test(c.t)) return false;
+  if (c.basicOf) return false;
+  if (f.type !== 'token' && /Token/i.test(c.t)) return false;
+  if (f.r && c.r !== f.r) return false;
+  if (f.inDeck && !S.deck.cards[c.k]) return false;
+  return true;
+}
+const POOLT = new Map();
+function renderPool() {
+  if (S.deck && S.deck.pool && S.view === 'decks') return renderSealed();
+  const el = $('#pool'); if (!el) return;
+  const sp = S.deck.pool;
+  const cs = [...LIB.values()].filter(c => !sp || sp[c.k] || c.basic).filter(cardMatches).sort((a, b) => String(a.nr).localeCompare(String(b.nr)) || a.n.localeCompare(b.n));
+  $('#poolcount').textContent = cs.length + (sp ? ' kaarten in je sealed pool' : ' kaarten');
+  POOLT.clear();
+  el.put(...cs.map(c => {
+    const n = S.deck.cards[c.k] || 0;
+    const t = h('div', { class: 'tile' + (sp && !c.basic && n >= sp[c.k] ? ' dim' : ''), 'data-peek': c.k }, faceEl(c.k), (n || (sp && !c.basic)) ? h('span', { class: 'cnt', text: cntText(c.k) }) : null);
+    t.onclick = () => addToDeck(c.k, 1);
+    t.oncontextmenu = e => { e.preventDefault(); addToDeck(c.k, -1); };
+    POOLT.set(c.k, t);
+    return t;
+  }));
+}
+function cntText(k) { const sp = S.deck.pool, n = S.deck.cards[k] || 0; return sp && !card(k).basic ? `${n}/${sp[k] || 0}` : String(n); }
+function addToDeck(k, d) {
+  const sp = S.deck.pool;
+  if (sp && d > 0 && !card(k).basic && (S.deck.cards[k] || 0) >= (sp[k] || 0)) { toast(`Je sealed pool heeft ${sp[k] || 0}× ${card(k).n}.`); return; }
+  const n = Math.max(0, (S.deck.cards[k] || 0) + d);
+  if (n) S.deck.cards[k] = n; else delete S.deck.cards[k];
+  S.deckDirty = true;
+  if (sp && S.view === 'decks') return renderSealed();
+  const t = POOLT.get(k);
+  if (t) {
+    const b = t.querySelector('.cnt'), show = n || (sp && !card(k).basic);
+    if (show) { if (b) b.textContent = cntText(k); else t.append(h('span', { class: 'cnt', text: cntText(k) })); } else if (b) b.remove();
+    t.classList.toggle('dim', !!(sp && !card(k).basic && n >= (sp[k] || 0)));
+  }
+  renderDeckSide();
+}
+function renderDeckSide() {
+  if (S.deck && S.deck.pool && S.view === 'decks') return renderSealed();
+  const el = $('#deckpane'); if (!el) return;
+  const D = S.deck;
+  const sel = h('select', { onchange: async () => { if (S.deckDirty && !(await confirmBox('Niet opgeslagen', 'Wijzigingen in dit deck gaan verloren. Doorgaan?'))) { sel.value = D.id || ''; return; } const id = sel.value; S.deck = id && S.decks[id] ? deckFromDoc(id, S.decks[id]) : newDeckBuf(); S.deckDirty = false; renderDecks(); } },
+    h('option', { value: '', text: '+ nieuw deck' }), Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => { const o = h('option', { value: id, text: `${d.name} · ${d.by || ''}` }); if (id === D.id) o.selected = true; return o; }));
+  const name = h('input', { value: D.name, oninput: () => { D.name = name.value; S.deckDirty = true; } });
+  const entries = Object.entries(D.cards).map(([k, q]) => [card(k), q]).filter(([c]) => !c.basic);
+  const groups = [['Creatures', entries.filter(([c]) => isCreature(c) && !isLand(c))], ['Andere spells', entries.filter(([c]) => !isCreature(c) && !isLand(c))], ['Lands', entries.filter(([c]) => isLand(c))]];
+  const row = (c, q) => h('div', { class: 'dl-row', 'data-peek': c.k }, h('span', { class: 'q', text: q }), h('span', { class: 'n', text: c.n }), pips(c.c), h('button', { class: 'sm', onclick: () => addToDeck(c.k, -1) }, '−'), h('button', { class: 'sm', onclick: () => addToDeck(c.k, 1) }, '+'));
+  const total = deckSize(D.cards);
+  const curve = [0, 0, 0, 0, 0, 0, 0, 0];
+  for (const [c, q] of entries) if (!isLand(c)) curve[Math.min(7, c.mv || 0)] += q;
+  const mx = Math.max(1, ...curve);
+  const basics = h('div', { class: 'row' }, BASICS.map(([c]) => { const k = 'basic_' + c; return h('span', { class: 'row', style: 'gap:3px', 'data-peek': k }, pip(c), h('button', { class: 'sm', onclick: () => addToDeck(k, -1) }, '−'), h('b', { text: D.cards[k] || 0 }), h('button', { class: 'sm', onclick: () => addToDeck(k, 1) }, '+')); }));
+  el.put(
+    h('div', { class: 'row' }, sel, h('button', { class: 'sm', onclick: quickDeckDialog }, 'Snel deck…'), h('button', { class: 'sm pri', onclick: sealedDialog }, 'Sealed openen…')),
+    D.pool ? h('div', { class: 'row small', style: 'justify-content:space-between;background:var(--panel2);border-radius:8px;padding:6px 8px' },
+      h('span', { text: `Sealed pool · code ${D.seed} · ${deckSize(D.pool)} kaarten · basics onbeperkt` }), h('button', { class: 'sm', onclick: () => showPacks(D) }, 'Boosters bekijken')) : null,
+    h('label', {}, 'Naam', name),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: saveDeck }, 'Opslaan'), D.id ? h('button', { onclick: () => { S.deck = { ...clone(D), id: null, name: D.name + ' (kopie)' }; S.deckDirty = true; renderDeckSide(); } }, 'Kopie') : null,
+      D.id ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Deck verwijderen', `"${D.name}" verwijderen?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = newDeckBuf(); S.deckDirty = false; renderPool(); renderDeckSide(); } } }, 'Verwijderen') : null,
+      h('button', { class: 'ghost', onclick: deckTextDialog }, 'Tekst in/uit')),
+    h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', { text: `${total} kaarten` }), h('span', { class: 'small mut', text: total < 40 ? 'limited: minstens 40' : '' })),
+    h('div', { class: 'curve' }, curve.map((n, i) => h('div', { style: `height:${(n / mx) * 100}%` }, h('b', { text: n || '' }), h('span', { text: i === 7 ? '7+' : i })))),
+    h('div', { style: 'height:14px' }),
+    h('h3', { text: 'Basic lands' }), basics,
+    groups.map(([t, list]) => list.length ? [h('h3', { text: `${t} (${list.reduce((a, [, q]) => a + q, 0)})` }), list.sort((a, b) => (a[0].mv - b[0].mv) || a[0].n.localeCompare(b[0].n)).map(([c, q]) => row(c, q))] : null),
+    !S.db ? h('p', { class: 'small mut', text: 'Opslaan kan zodra de database verbonden is.' }) : null);
+}
+async function saveDeck() {
+  if (!S.db) return; if (needName()) return;
+  const D = S.deck; const data = { name: (D.name || 'Deck').trim().slice(0, 60), by: S.name, cards: D.cards, updated: Date.now() };
+  if (D.pool) Object.assign(data, { pool: D.pool, packs: D.packs || [], seed: D.seed || 0 });
+  try {
+    if (D.id) await S.db.doc('decks/' + D.id).set(data);
+    else { const ref = S.db.collection('decks').doc(); await ref.set(data); D.id = ref.id; }
+    S.deckDirty = false; toast('Deck opgeslagen.'); renderDeckSide();
+  } catch (e) { toast('Opslaan mislukt: ' + (e.message || e.code)); }
+}
+function deckTextDialog() {
+  const D = S.deck;
+  const ta = h('textarea', { rows: 16, style: 'width:100%' });
+  ta.value = Object.entries(D.cards).map(([k, q]) => `${q} ${card(k).n}`).join('\n');
+  const close = openModal('Decklijst als tekst', h('div', {}, h('p', { class: 'small mut', text: 'Eén regel per kaart, bijv. "2 Kaartnaam". Plakken en op Inlezen klikken vervangt het deck.' }), ta,
+    h('div', { class: 'row', style: 'margin-top:8px' }, h('button', { class: 'pri', onclick: () => {
+      const byName = new Map([...LIB.values()].map(c => [normName(c.n), c.k]));
+      const cards = {}; const miss = [];
+      for (const line of ta.value.split('\n')) { const m = line.trim().match(/^(\d+)\s*x?\s+(.+)$/i); if (!m) continue; const k = byName.get(normName(m[2])); if (k) cards[k] = (cards[k] || 0) + +m[1]; else miss.push(m[2]); }
+      D.cards = cards; S.deckDirty = true; close(); renderPool(); renderDeckSide(); if (miss.length) toast('Niet gevonden: ' + miss.slice(0, 6).join(', '));
+    } }, 'Inlezen'), h('button', { onclick: () => { ta.select(); try { navigator.clipboard.writeText(ta.value); toast('Gekopieerd.'); } catch {} } }, 'Kopiëren'))), { wide: false });
+}
+function quickDeckDialog() {
+  const picked = new Set();
+  const btns = ['W', 'U', 'B', 'R', 'G'].map(c => { const b = h('button', {}, pip(c)); b.style.opacity = .45; b.onclick = () => { picked.has(c) ? picked.delete(c) : (picked.size < 2 && picked.add(c)); btns.forEach((x, i) => x.style.opacity = picked.has('WUBRG'[i]) ? 1 : .45); }; return b; });
+  const close = openModal('Snel een deck', h('div', {}, h('p', { class: 'small mut', text: 'Kies twee kleuren. Je krijgt 23 willekeurige spells in die kleuren (met een redelijke curve) en 17 basic lands. Handig om snel te testen; pas het daarna aan.' }),
+    h('div', { class: 'row' }, btns), h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'pri', onclick: () => { if (picked.size !== 2) { toast('Kies twee kleuren.'); return; } quickDeck([...picked]); close(); } }, 'Maak deck'))));
+}
+function quickDeck(cols) {
+  const fits = c => { const syms = costSyms(c.c).filter(s => /[WUBRG]/.test(s)); return syms.length && syms.every(s => s.split('/').some(x => cols.includes(x))); };
+  const sp = S.deck && S.deck.pool;
+  const pool = shuffle((sp ? Object.entries(sp).flatMap(([k, q]) => Array(q).fill(card(k))) : [...LIB.values()]).filter(c => !c.basic && !c.basicOf && !isLand(c) && !/Token/i.test(c.t) && fits(c)));
+  const rare = c => c.r === 'R' || c.r === 'M';
+  const cards = {}; let cre = 0, non = 0, rares = 0;
+  const want = { 1: 1, 2: 5, 3: 4, 4: 3, 5: 2, 6: 1 }; const have = {};
+  for (const c of pool) {
+    if (rare(c) && rares >= 3 && !sp) continue;
+    const mv = Math.max(1, Math.min(6, c.mv || 1));
+    if (isCreature(c)) { if (cre >= 16 || (have[mv] || 0) >= want[mv] + 1) continue; cre++; have[mv] = (have[mv] || 0) + 1; }
+    else { if (non >= 7) continue; non++; }
+    cards[c.k] = (cards[c.k] || 0) + 1; if (rare(c)) rares++;
+    if (cre + non >= 23) break;
+  }
+  const pipsBy = { [cols[0]]: 0, [cols[1]]: 0 };
+  for (const k of Object.keys(cards)) costSyms(card(k).c).forEach(s => s.split('/').forEach(x => { if (x in pipsBy) pipsBy[x]++; }));
+  const tot = pipsBy[cols[0]] + pipsBy[cols[1]] || 1; const a = Math.round(17 * pipsBy[cols[0]] / tot);
+  cards['basic_' + cols[0]] = Math.max(6, Math.min(11, a)); cards['basic_' + cols[1]] = 17 - cards['basic_' + cols[0]];
+  S.deck = sp ? { ...S.deck, cards } : { id: null, name: 'Snel deck ' + cols.map(c => COLNAME[c]).join('-'), cards }; S.deckDirty = true;
+  renderPool(); renderDeckSide();
+}
+
+/* ================= SEALED BUILDER ================= */
+const SL_ROWS = [['W', 'Wit'], ['U', 'Blauw'], ['B', 'Zwart'], ['R', 'Rood'], ['G', 'Groen'], ['M', 'Meerkleurig'], ['C', 'Kleurloos'], ['L', 'Lands']];
+const colorGroup = c => isLand(c) ? 'L' : (c.cols || '').length > 1 ? 'M' : (c.cols || '') || 'C';
+function slCard(k, n, where) {
+  const e = h('div', { class: 'sc', 'data-peek': k, draggable: 'true', title: where === 'pool' ? 'Klik of sleep naar je deck' : 'Klik of sleep terug naar je pool' }, faceEl(k), n > 1 ? h('span', { class: 'xn', text: '×' + n }) : null);
+  e.onclick = () => addToDeck(k, where === 'pool' ? 1 : -1);
+  e.ondragstart = ev => { ev.dataTransfer.setData('text/plain', where + ':' + k); ev.dataTransfer.effectAllowed = 'move'; };
+  return e;
+}
+function dropZone(el, accept, fn) {
+  el.ondragover = ev => { ev.preventDefault(); el.classList.add('over'); };
+  el.ondragleave = ev => { if (!el.contains(ev.relatedTarget)) el.classList.remove('over'); };
+  el.ondrop = ev => { ev.preventDefault(); el.classList.remove('over'); const [w, k] = (ev.dataTransfer.getData('text/plain') || '').split(':'); if (w === accept && k) fn(k); };
+}
+function suggestLands() {
+  const D = S.deck, pipsN = { W: 0, U: 0, B: 0, R: 0, G: 0 };
+  let spells = 0, nbl = 0;
+  for (const [k, q] of Object.entries(D.cards)) {
+    const c = card(k); if (c.basic) continue;
+    if (isLand(c)) { nbl += q; continue; }
+    spells += q;
+    for (const y of costSyms(c.c)) { const cs = y.split('/').filter(x => x in pipsN); cs.forEach(x => pipsN[x] += q / cs.length); }
+  }
+  const basics = Math.max(17 - nbl, 40 - spells - nbl, 0);
+  const tot = Object.values(pipsN).reduce((a, b) => a + b, 0);
+  for (const [c] of BASICS) delete D.cards['basic_' + c];
+  if (!tot) { toast('Zet eerst spells in je deck.'); renderSealed(); return; }
+  const raw = Object.entries(pipsN).filter(([, v]) => v > 0).map(([c, v]) => [c, basics * v / tot]);
+  const out = raw.map(([c, v]) => [c, Math.floor(v), v - Math.floor(v)]);
+  let left = basics - out.reduce((a, x) => a + x[1], 0);
+  out.sort((a, b) => b[2] - a[2]).forEach(x => { if (left > 0) { x[1]++; left--; } });
+  for (const [c, n] of out) if (n) D.cards['basic_' + c] = n;
+  S.deckDirty = true; renderSealed();
+}
+function renderSealed() {
+  const v = $('#v-decks'), D = S.deck, sp = D.pool;
+  v.classList.add('sealed');
+  v.style.setProperty('--sw', (S.prefs.sw || 110) + 'px');
+  const size = h('input', { type: 'range', min: 70, max: 180, step: 5, value: S.prefs.sw || 110, style: 'width:110px' });
+  size.oninput = () => { S.prefs.sw = +size.value; v.style.setProperty('--sw', size.value + 'px'); };
+  size.onchange = () => store.set('mtgkit.prefs', JSON.stringify(S.prefs));
+  const left = k => (sp[k] || 0) - (D.cards[k] || 0);
+  // ---- top bar
+  const sel = h('select', { onchange: async () => { if (S.deckDirty && !(await confirmBox('Niet opgeslagen', 'Wijzigingen in dit deck gaan verloren. Doorgaan?'))) { sel.value = D.id || ''; return; } const id = sel.value; S.deck = id && S.decks[id] ? deckFromDoc(id, S.decks[id]) : newDeckBuf(); S.deckDirty = false; renderDecks(); } },
+    h('option', { value: '', text: '+ nieuw (gewoon) deck' }), Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => { const o = h('option', { value: id, text: `${d.name}${d.pool ? ' · sealed' : ''} · ${d.by || ''}` }); if (id === D.id) o.selected = true; return o; }));
+  const name = h('input', { value: D.name, size: 22, oninput: () => { D.name = name.value; S.deckDirty = true; } });
+  const top = h('div', { class: 'sl-top' }, h('label', {}, 'Deck', sel), h('label', {}, 'Naam', name),
+    h('button', { class: 'pri', onclick: saveDeck }, 'Opslaan'),
+    h('button', { onclick: () => showPacks(D) }, 'Boosters bekijken'),
+    h('button', { onclick: quickDeckDialog, title: 'Bouwt automatisch een deck van 40 kaarten in twee kleuren uit je pool' }, 'Snel deck…'),
+    h('button', { onclick: () => { if (Object.keys(D.cards).length) { D.cards = {}; S.deckDirty = true; renderSealed(); } } }, 'Deck leegmaken'),
+    h('button', { class: 'sm pri', onclick: sealedDialog }, 'Nieuwe pool…'),
+    D.id ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Deck verwijderen', `"${D.name}" verwijderen?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = newDeckBuf(); S.deckDirty = false; renderDecks(); } } }, 'Verwijderen') : null,
+    h('span', { class: 'small mut', text: `Pool ${D.seed} · ${deckSize(sp)} kaarten` }),
+    h('label', { class: 'small', style: 'margin-left:auto' }, 'Kaartgrootte', size));
+  // ---- pool matrix: colour × mana value, with what is still left in the pool
+  const MVS = [0, 1, 2, 3, 4, 5, 6, 7];
+  const mx = h('div', { class: 'mx' }, h('div', { class: 'ch', text: '' }), MVS.map(m => h('div', { class: 'ch', text: m === 7 ? '7+' : m === 0 ? '0' : String(m) })));
+  let shown = 0;
+  for (const [g, label] of SL_ROWS) {
+    const ks = Object.keys(sp).filter(k => left(k) > 0 && colorGroup(card(k)) === g);
+    if (!ks.length) continue;
+    const n = ks.reduce((a, k) => a + left(k), 0); shown += n;
+    mx.append(h('div', { class: 'rh' }, h('b', {}, 'WUBRG'.includes(g) ? pip(g) : null, label), h('span', { class: 'mut', text: `${n} kaart${n === 1 ? '' : 'en'}` })));
+    for (const m of MVS) {
+      const cell = ks.filter(k => g === 'L' ? m === 0 : Math.min(7, card(k).mv || 0) === m)
+        .sort((a, b) => (isCreature(card(b)) - isCreature(card(a))) || card(a).n.localeCompare(card(b).n));
+      mx.append(h('div', { class: 'stk' }, cell.map(k => slCard(k, left(k), 'pool'))));
+    }
+  }
+  const pool = h('div', { class: 'sl-pool' }, h('div', { class: 'sl-head' }, h('b', { text: 'Pool' }), h('span', { class: 'mut', text: `${shown} kaarten over · per kleur en mana value · ×2 = die kaart heb je nog twee keer · klik of sleep naar je deck` })),
+    shown ? mx : h('p', { class: 'mut', text: 'Alle kaarten uit je pool zitten in je deck.' }));
+  dropZone(pool, 'deck', k => addToDeck(k, -1));
+  // ---- deck: stats, curve, basics, columns by mana value
+  const ent = Object.entries(D.cards).map(([k, q]) => [card(k), q, k]);
+  const lands = ent.filter(([c]) => isLand(c)), spells = ent.filter(([c]) => !isLand(c));
+  const nL = lands.reduce((a, x) => a + x[1], 0), nS = spells.reduce((a, x) => a + x[1], 0), total = nL + nS;
+  const nCr = spells.filter(([c]) => isCreature(c)).reduce((a, x) => a + x[1], 0);
+  const cr = Array(8).fill(0), ot = Array(8).fill(0);
+  for (const [c, q] of spells) (isCreature(c) ? cr : ot)[Math.min(7, c.mv || 0)] += q;
+  const mx2 = Math.max(1, ...cr.map((x, i) => x + ot[i]));
+  const avg = nS ? (spells.reduce((a, [c, q]) => a + (c.mv || 0) * q, 0) / nS).toFixed(2) : '–';
+  const colsUsed = 'WUBRG'.split('').filter(x => spells.some(([c]) => (c.cols || '').includes(x)));
+  const stat = h('div', { class: 'dstat' },
+    h('div', {}, h('span', { class: 'big' + (total < 40 ? ' warn' : ''), text: total }), h('span', { class: 'mut', text: ' / minimaal 40 kaarten' })),
+    h('div', { text: `${nS} spells (${nCr} creatures) · ${nL} lands · gem. MV ${avg}` }),
+    colsUsed.length ? h('div', { class: 'row', style: 'gap:4px' }, 'Kleuren:', colsUsed.map(pip)) : null,
+    h('div', { class: 'curve2' }, cr.map((x, i) => h('div', { class: 'bar' },
+      h('i', { class: 'cr', style: `height:${x / mx2 * 100}%` }), h('i', { style: `height:${ot[i] / mx2 * 100}%` }),
+      h('b', { style: `bottom:${(x + ot[i]) / mx2 * 100}%`, text: (x + ot[i]) || '' }), h('span', { text: i === 7 ? '7+' : i })))),
+    h('div', { class: 'legend' }, h('span', {}, h('i', { style: 'background:var(--acc)' }), 'creatures'), h('span', {}, h('i', { style: 'background:var(--acc2)' }), 'andere spells')),
+    h('div', { class: 'row', style: 'gap:6px;margin-top:4px' }, BASICS.map(([c]) => { const k = 'basic_' + c; return h('span', { class: 'row', style: 'gap:2px', 'data-peek': k }, pip(c), h('button', { class: 'sm', onclick: () => addToDeck(k, -1) }, '−'), h('b', { text: D.cards[k] || 0 }), h('button', { class: 'sm', onclick: () => addToDeck(k, 1) }, '+')); })),
+    h('button', { class: 'sm', onclick: suggestLands, title: 'Vult aan tot 40 kaarten (minstens 17 lands), verdeeld naar de gekleurde manasymbolen in je deck' }, 'Basic lands aanvullen'));
+  const DC = [['0–1', c => !isLand(c) && (c.mv || 0) <= 1], ['2', c => !isLand(c) && c.mv === 2], ['3', c => !isLand(c) && c.mv === 3], ['4', c => !isLand(c) && c.mv === 4], ['5', c => !isLand(c) && c.mv === 5], ['6+', c => !isLand(c) && (c.mv || 0) >= 6], ['Lands', c => isLand(c)]];
+  const cols = h('div', { class: 'dcols' }, DC.map(([lab, f]) => {
+    const items = ent.filter(([c]) => f(c)).sort((a, b) => (isCreature(b[0]) - isCreature(a[0])) || a[0].n.localeCompare(b[0].n));
+    const n = items.reduce((a, x) => a + x[1], 0);
+    return h('div', {}, h('div', { class: 'ch', text: `${lab} (${n})` }), h('div', { class: 'stk' }, items.map(([c, q, k]) => slCard(k, q, 'deck'))));
+  }));
+  const deck = h('div', { class: 'sl-deck' }, stat, h('div', {}, h('div', { class: 'sl-head' }, h('b', { text: 'Deck' }), h('span', { class: 'mut', text: 'Sleep kaarten hierheen, of klik in de pool. Klik hier op een kaart om hem terug te leggen.' })), cols));
+  dropZone(deck, 'pool', k => addToDeck(k, 1));
+  v.put(top, pool, deck);
+}
+
+/* ================= SEALED ================= */
+// Booster slots come from set.json; the numbers behind the sources are ratios.
+let BOOSTER = [], MYTHIC_RATE = 1 / 8, SEALED_PACKS = 6, EVERY_COLOR = true;
+let MECHS = [];   // keyword abilities of this set with a mana cost, from set.json ("mechanieken")
+const packSize = () => BOOSTER.reduce((a, s) => a + s.n, 0);
+const escSrc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function useSet(s) {
+  SET = s || {};
+  if (SET.naam) { document.title = SET.naam + ' Playtest'; $('#logo').textContent = SET.naam.toUpperCase() + ' PLAYTEST'; }
+  BOOSTER = (SET.booster || []).map(x => { const t = x.van.reduce((a, v) => a + v[1], 0) || 1; return { n: x.n, slot: x.slot, from: x.van.map(([k, v]) => [k, v / t]) }; });
+  if (SET.mythic_kans != null) MYTHIC_RATE = +SET.mythic_kans;
+  if (SET.sealed_boosters) SEALED_PACKS = +SET.sealed_boosters;
+  EVERY_COLOR = SET.elke_kleur_minstens_een !== false;
+  MECHS = (SET.mechanieken || []).filter(q => q && q.naam).map(q => ({ ...q, woord: new RegExp('\\b' + escSrc(q.naam) + '\\b', 'i'), regel: new RegExp('^' + escSrc(q.naam) + '\\s*(?:—|-)?\\s*((?:\\{[^}]+\\})+)', 'i') }));
+}
+function rngFrom(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function boosterPools() {
+  const set = [...LIB.values()].filter(c => !c.basic && !c.basicOf && !/Token/i.test(c.t) && !c.k.startsWith('u_') && 'CURM'.includes(c.r || '-'));
+  const nl = r => set.filter(c => c.r === r && !isLand(c)).map(c => c.k);
+  return { C: nl('C'), U: nl('U'), R: set.filter(c => c.r === 'R').map(c => c.k), M: set.filter(c => c.r === 'M').map(c => c.k),
+    landCU: set.filter(c => isLand(c) && 'CU'.includes(c.r)).map(c => c.k), landAll: set.filter(c => isLand(c)).map(c => c.k),
+    basic: [...LIB.values()].filter(c => c.basicOf).map(c => c.k) };
+}
+function makeBooster(rnd, P) {
+  const pick = (list, used) => { const o = list.filter(k => !used.has(k)); const k = o[Math.floor(rnd() * o.length)]; used.add(k); return k; };
+  for (let tries = 0; tries < 200; tries++) {
+    const used = new Set(), pack = [];
+    for (const sl of BOOSTER) for (let i = 0; i < sl.n; i++) {
+      let x = rnd(), src = sl.from[sl.from.length - 1][0];
+      for (const [f, pr] of sl.from) { if (x < pr) { src = f; break; } x -= pr; }
+      if (src === 'RM') src = P.M.length && (rnd() < MYTHIC_RATE || !P.R.length) ? 'M' : 'R';
+      if ((src === 'landCU' || src === 'landAll') && !P[src].length) src = 'C';
+      if (src === 'basic' && !P.basic.length) { pack.push('basic_' + 'WUBRG'[Math.floor(rnd() * 5)]); continue; }
+      if (!P[src].some(k => !used.has(k))) return null;
+      pack.push(pick(P[src], src === 'basic' ? new Set() : used));
+    }
+    // every colour at least once among the non-land commons and uncommons
+    const cu = pack.map(card).filter(c => 'CU'.includes(c.r) && !isLand(c));
+    if (!EVERY_COLOR || 'WUBRG'.split('').every(col => cu.some(c => (c.cols || '').includes(col)))) return pack;
+  }
+  return null;
+}
+function makeSealed(seed) {
+  const rnd = rngFrom(seed), P = boosterPools(), packs = [], pool = {};
+  for (let i = 0; i < SEALED_PACKS; i++) { const b = makeBooster(rnd, P); if (!b) return null; packs.push(b); }
+  for (const b of packs) for (const k of b) if (!card(k).basicOf && !card(k).basic) pool[k] = (pool[k] || 0) + 1;
+  return { pool, packs, seed };
+}
+function deckFromDoc(id, d) {
+  const D = { id, name: d.name, cards: { ...(d.cards || {}) } };
+  if (d.pool) Object.assign(D, { pool: { ...d.pool }, packs: clone(d.packs || []), seed: d.seed || 0 });
+  return D;
+}
+function sealedDialog() {
+  const seedI = h('input', { type: 'number', placeholder: 'leeg = willekeurig', style: 'width:160px' });
+  const rows = BOOSTER.map(sl => h('tr', {}, h('td', { text: sl.n + '×' }), h('td', { text: sl.slot }),
+    h('td', { class: 'small mut', text: sl.from.map(([f, pr]) => `${Math.round(pr * 1000) / 10}% ${({ C: 'common', U: 'uncommon', RM: 'rare/mythic', landCU: 'non-basic land (C/U)', landAll: 'non-basic land', basic: 'basic land' })[f]}`).join(' · ') })));
+  const close = openModal('Sealed openen', h('div', {},
+    h('p', { class: 'small mut', text: `Je opent ${SEALED_PACKS} boosters van ${packSize()} kaarten. Een rare-trekking is in ${Math.round(MYTHIC_RATE * 1000) / 10}% van de gevallen een mythic. Geen dubbele kaarten binnen een booster${EVERY_COLOR ? ', en elke kleur komt minstens één keer voor bij de commons en uncommons' : ''}. Basic lands mag je onbeperkt toevoegen.` }),
+    h('table', { class: 'stopgrid' }, rows),
+    h('div', { class: 'row', style: 'margin-top:12px' }, h('label', {}, 'Poolcode (zelfde code = zelfde pool)', seedI),
+      h('button', { class: 'pri', onclick: async () => {
+        if (S.deckDirty && !(await confirmBox('Niet opgeslagen', 'Wijzigingen in het huidige deck gaan verloren. Doorgaan?'))) return;
+        const seed = seedI.value ? (parseInt(seedI.value, 10) >>> 0) : (crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000);
+        const r = makeSealed(seed);
+        if (!r) { toast('Kon geen geldige boosters maken.'); return; }
+        S.deck = { id: null, name: 'Sealed ' + seed, cards: {}, ...r }; S.deckDirty = true;
+        close(); renderDecks(); showPacks(S.deck);
+      } }, 'Open de boosters'))));
+}
+function showPacks(D) {
+  const rc = { C: '#9aa4ab', U: '#b7c7d6', R: '#e0b64a', M: '#e2733a', L: '#666' };
+  openModal(`Je ${(D.packs || []).length} boosters · code ${D.seed}`, h('div', {},
+    (D.packs || []).map((b, i) => h('div', { style: 'margin-bottom:14px' },
+      h('div', { class: 'small mut', style: 'margin-bottom:4px', text: `Booster ${i + 1}` + (() => { const rm = b.map(card).filter(c => 'RM'.includes(c.r)); return rm.length ? ' · ' + rm.map(c => `${c.n} (${c.r === 'M' ? 'mythic' : 'rare'})`).join(', ') : ''; })() }),
+      h('div', { style: `display:grid;grid-template-columns:repeat(${b.length},minmax(0,1fr));gap:4px` }, b.map(k => h('div', { 'data-peek': k, style: `aspect-ratio:5/7;border-radius:5px;box-shadow:0 0 0 2px ${rc[card(k).r] || '#666'}` }, faceEl(k)))))),
+    h('p', { class: 'small mut', text: 'De rand geeft de rarity aan: grijs common, lichtblauw uncommon, goud rare, oranje mythic. Sluit dit venster om je deck te bouwen; de deckbouwer toont nu alleen je pool.' })), { wide: true });
+}
+
+/* ================= CARDS / IMPORT ================= */
+const TYPES = ['Creature', 'Legendary Creature', 'Artifact Creature', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Planeswalker', 'Land', 'Basic Land', 'Token Creature', 'Token Artifact', 'Token'];
+function renderCards() {
+  const v = $('#v-cards');
+  const imp = Object.entries(S.imported);
+  const canUp = !!S.assets;
+  const fileI = h('input', { type: 'file', accept: 'image/*', multiple: true, style: 'display:none', onchange: () => reviewFiles([...fileI.files]) });
+  const drop = h('div', { class: 'drop' }, canUp ? 'Sleep kaartafbeeldingen hierheen of ' : 'Alleen wie deze pagina mag bewerken (Editor) kan kaarten importeren.', canUp ? h('button', { onclick: () => fileI.click() }, 'kies bestanden') : null, fileI);
+  if (canUp) {
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); reviewFiles([...e.dataTransfer.files].filter(f => f.type.startsWith('image/'))); };
+  }
+  v.put(
+    h('h2', { text: 'Kaarten' }),
+    h('p', { class: 'intro' }, `De ${BUNDLE.length} kaarten van ${SET.naam || 'de set'} zijn al geladen. Importeer hier nieuwe kaarten, tokens of vernieuwde renders. De bestandsnaam wordt de kaartnaam (een nummer vooraan, zoals "057 Kaartnaam.png", mag). Heeft een kaart al dezelfde naam, dan vervangt de nieuwe afbeelding de oude. Basic lands zonder afbeelding krijgen een eenvoudige kaart; importeer "Plains", "Island" enz. om ze te vervangen.`),
+    drop, h('div', { id: 'review' }),
+    h('h3', { text: `Geïmporteerd (${imp.length})` }),
+    imp.length ? h('div', { class: 'grid', style: 'max-height:none' }, imp.sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => {
+      const k = d.replaces && LIB.has(d.replaces) ? d.replaces : 'u_' + id;
+      return h('div', {}, h('div', { class: 'tile', 'data-peek': k }, faceEl(k)), h('div', { class: 'small', style: 'margin-top:4px' }, h('div', { text: d.name }), h('div', { class: 'mut', text: d.replaces ? 'vervangt afbeelding' : d.type }),
+        canUp ? h('button', { class: 'sm ghost', onclick: async () => { if (await confirmBox('Verwijderen', `${d.name} verwijderen uit de geïmporteerde kaarten?`)) { await S.db.doc('cards/' + id).delete(); if (d.assetId) S.assets.delete(d.assetId).catch(() => {}); } } }, 'verwijderen') : null));
+    })) : h('p', { class: 'mut', text: 'Nog niets geïmporteerd.' }));
+}
+function guessFromName(fname) {
+  let base = fname.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ').trim();
+  let nr = ''; const m = base.match(/^#?(\d{1,3})[\s.\-]+(.+)$/); if (m) { nr = m[1].padStart(3, '0'); base = m[2]; }
+  const byNr = nr ? [...LIB.values()].find(c => c.nr === nr && !c.basic && !c.k.startsWith('u_')) : null;
+  const byName = !byNr ? [...LIB.values()].find(c => normName(c.n) === normName(base)) : null;
+  const match = byNr || byName || null;
+  return { name: match ? match.n : base, nr, match };
+}
+function reviewFiles(files) {
+  if (!files.length) return;
+  const rows = files.map(f => { const g = guessFromName(f.name); return { f, url: URL.createObjectURL(f), name: g.name, nr: g.nr, match: g.match, type: g.match ? g.match.t : /token/i.test(f.name) ? 'Token Creature' : 'Creature', g: g.match ? g.match.g : 'C' }; });
+  const box = $('#review');
+  const tbl = h('table', { class: 'rev' }, h('tr', {}, h('th', {}), h('th', { text: 'Naam' }), h('th', { text: 'Type' }), h('th', { text: 'Kleur' }), h('th', { text: 'Wat gebeurt er' })),
+    rows.map(r => {
+      const ni = h('input', { value: r.name, size: 26, oninput: () => { r.name = ni.value; const m = [...LIB.values()].find(c => normName(c.n) === normName(ni.value) && !c.k.startsWith('u_')); r.match = m || null; info.textContent = r.match ? 'vervangt afbeelding van ' + r.match.n : 'nieuwe kaart'; } });
+      const ti = h('input', { value: r.type, list: 'typelist', size: 22, oninput: () => r.type = ti.value });
+      const gi = h('select', { onchange: () => r.g = gi.value }, ['W', 'U', 'B', 'R', 'G', 'M', 'C', 'L'].map(c => { const o = h('option', { value: c, text: { W: 'wit', U: 'blauw', B: 'zwart', R: 'rood', G: 'groen', M: 'meerkleurig', C: 'kleurloos', L: 'land' }[c] }); if (c === r.g) o.selected = true; return o; }));
+      const info = h('span', { class: 'small', text: r.match ? 'vervangt afbeelding van ' + r.match.n : 'nieuwe kaart' });
+      return h('tr', {}, h('td', {}, h('img', { src: r.url, alt: '' })), h('td', {}, ni), h('td', {}, ti), h('td', {}, gi), h('td', {}, info));
+    }));
+  const prog = h('span', { class: 'small mut' });
+  const go2 = h('button', { class: 'pri' }, `Importeer ${rows.length} kaart${rows.length > 1 ? 'en' : ''}`);
+  go2.onclick = async () => {
+    go2.disabled = true; let ok = 0;
+    for (const r of rows) {
+      prog.textContent = `bezig: ${ok + 1} van ${rows.length}…`;
+      try {
+        const blob = await shrink(r.f);
+        const a = await S.assets.upload(blob);
+        const data = { name: r.name.trim().slice(0, 80) || 'Kaart', type: r.type.trim().slice(0, 80), g: r.g, cols: 'WUBRG'.includes(r.g) ? r.g : '', img: a.url, assetId: a.id, nr: r.nr, created: Date.now() };
+        if (r.match && !r.match.k.startsWith('u_')) { data.replaces = r.match.k; data.cols = r.match.cols || data.cols; data.g = r.match.g || data.g; }
+        // replace an earlier import of the same card instead of stacking duplicates
+        const prev = Object.entries(S.imported).find(([, d]) => (data.replaces && d.replaces === data.replaces) || (!data.replaces && normName(d.name) === normName(data.name)));
+        if (prev) { await S.db.doc('cards/' + prev[0]).set(data); if (prev[1].assetId) S.assets.delete(prev[1].assetId).catch(() => {}); }
+        else await S.db.collection('cards').doc().set(data);
+        ok++;
+      } catch (e) { toast(`${r.name}: ${e.message || e.code}`); }
+    }
+    prog.textContent = `${ok} van ${rows.length} geïmporteerd.`; box.put(prog);
+  };
+  box.put(h('datalist', { id: 'typelist' }, TYPES.map(t => h('option', { value: t }))), tbl, h('div', { class: 'row' }, go2, h('button', { onclick: () => box.put() }, 'Annuleer'), prog));
+}
+async function shrink(file) {
+  try {
+    const bmp = await createImageBitmap(file);
+    const w = Math.min(488, bmp.width), hh = Math.round(bmp.height * w / bmp.width);
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+    cv.getContext('2d').drawImage(bmp, 0, 0, w, hh);
+    const b = await new Promise(r => cv.toBlob(r, 'image/webp', 0.86));
+    return b || file;
+  } catch { return file; }
+}
+</script>
+</body>
+</html>

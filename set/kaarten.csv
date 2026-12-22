@@ -1,0 +1,150 @@
+﻿nr;naam;kost;type;pt;r;tekst;score;score_arch;archetypes;removal;bomb;fixing;build_around;sideboard;labels;maakt;kleuren;oordeel;flavor;afbeelding
+001;Crumb Recruit;{W};Creature — Human Cook;1/1;C;When this creature enters, you gain 2 life.;2;2,5;WG;;;;;;leven:geeft1;;;;;
+002;Napkin Folder;{1}{W};Creature — Human Cook;2/2;C;Vigilance;2,5;;WU, WR;;;;;;;;;;;
+003;Toast Squad;{2}{W};Creature — Food Soldier;2/2;C;When this creature enters, create a 1/1 white Crumb creature token.;3;3,5;WR, WB;;;;;;tokens:geeft2;201;;;;
+004;Butter Knight;{1}{W};Creature — Food Knight;2/1;C;First strike;2,5;;WR;;;;;;;;;;;
+005;Tablecloth Glider;{3}{W};Creature — Spirit;2/3;C;Flying;3;;WU;;;;;;;;;;;
+006;Lunch Lady;{4}{W};Creature — Human Cook;3/5;C;When this creature enters, you gain 3 life.;2,5;;WG;;;;;;leven:geeft2;;;;;
+007;Send Back;{2}{W};Instant;;C;Destroy target creature with power 4 or greater.;3;;;voorwaardelijk;;;;;;;;;;
+008;Clean Plate;{1}{W};Sorcery;;C;Exile target tapped creature.;3;;;voorwaardelijk;;;;;;;;;;
+009;Bread Basket;{2}{W};Sorcery;;C;Create two 1/1 white Crumb creature tokens.;2,5;3;WR, WB;;;;;;tokens:geeft2;201;;;;
+010;Head Waiter;{2}{W};Creature — Human Cook;2/3;U;Other creatures you control get +0/+1.;3;3,5;WR;;;;;;tokens:wil2;;;;;
+011;Thankful Guest;{1}{W};Creature — Human;2/2;U;Whenever you gain life, put a +1/+1 counter on this creature.;3;3,5;WG;;;;;;leven:wil3, counters:geeft1;;;;;
+012;Full House;{3}{W};Enchantment;;U;At the beginning of your end step, create a 1/1 white Crumb creature token.;3;3,5;WR, WB;;;;;;tokens:geeft3;201;;;;
+013;Closing Time;{2}{W}{W};Instant;;U;Exile target creature. Its controller gains 2 life.;3,5;;;onvoorwaardelijk;;;;;;;;;;
+014;Steam Sprite;{1}{W};Creature — Elemental;1/2;U;"Flying
+Season {2}{W}";3;3,5;WU;;;;;;counters:geeft1;;;;;
+015;Maitre of Many Tables;{2}{W}{W};Legendary Creature — Human Cook;3/3;R;Creature tokens you control get +1/+1.;4;4,5;WR, WB;;ja;;;;tokens:wil3;;;;;
+016;Sunday Roast;{3}{W}{W};Sorcery;;R;Destroy all creatures.;3,5;;;onvoorwaardelijk;;;;;tokens:stoort2;;;;;
+017;Golden Whisk;{2}{W};Legendary Artifact — Equipment;;R;"Equipped creature gets +2/+1 and has flying.
+Equip {2}";3,5;;WR;;;;;;;;;;;
+018;The Grand Buffet;{4}{W}{W};Creature — Food Giant;5/5;M;"Flying
+When The Grand Buffet enters, create three 1/1 white Crumb creature tokens.";4,5;5;WR;;ja;;;;tokens:geeft3;201;;;;
+019;Dish Diver;{U};Creature — Otter;1/1;C;When this creature enters, scry 2.;2;;WU;;;;;;;;;;;
+020;Soup Skimmer;{1}{U};Creature — Bird;1/3;C;Flying;2,5;;WU;;;;;;;;;;;
+021;Ice Cube Imp;{2}{U};Creature — Elemental;2/2;C;When this creature enters, tap target creature an opponent controls.;3;;UR;;;;;;;;;;;
+022;Recipe Reader;{1}{U};Creature — Human Wizard;1/3;C;When this creature enters, mill two cards.;2;2,5;UB;;;;;;graveyard:geeft2;;;;;
+023;Deep Freezer;{4}{U};Creature — Golem;3/6;C;Defender;2;;UG;;;;;;;;;;;
+024;Fridge Lurker;{3}{U};Creature — Octopus;3/4;C;Flash;3;;UG;;;;;;;;;;;
+025;Return to Sender;{1}{U};Instant;;C;Return target creature to its owner's hand.;2,5;;;voorwaardelijk;;;;;;;;;;
+026;Cookbook Study;{3}{U};Sorcery;;C;Draw two cards.;2,5;;UB, UR;;;;;;;;;;;
+027;Not on the Menu;{1}{U}{U};Instant;;C;Counter target spell.;2;;;;;;;;;;;;;
+028;Bubble Dragonling;{2}{U};Creature — Dragon;2/2;U;"Flying
+Season {3}{U}";3,5;;WU, UG;;;;;;counters:geeft1;;;;;
+029;Leftover Archivist;{2}{U};Creature — Human Wizard;2/3;U;When this creature enters, return target instant or sorcery card from your graveyard to your hand.;3;3,5;UB, UR;;;;;;graveyard:wil2;;;;;
+030;Brain Freeze Ray;{2}{U};Enchantment — Aura;;U;"Enchant creature
+Enchanted creature can't attack or block.";3,5;;;onvoorwaardelijk;;;;;;;;;;
+031;Sous Vide Savant;{3}{U};Creature — Merfolk Wizard;2/4;U;Whenever you put one or more +1/+1 counters on a creature, draw a card. This ability triggers only once each turn.;3;3,5;UG;;;;;;counters:wil3;;;;;
+032;Thaw;{X}{U};Instant;;U;Return X target creatures with total mana value X or less to their owners' hands.;2;;;;;;;;;;;;;
+033;Captain of the Kettle;{2}{U}{U};Legendary Creature — Human Pirate;3/3;R;Whenever Captain of the Kettle deals combat damage to a player, draw two cards.;4;;WU;;ja;;;;;;;;;
+034;Endless Stock;{2}{U}{U};Enchantment;;R;At the beginning of your upkeep, mill a card. Then you may draw a card.;3,5;4;UB;;;;;;graveyard:geeft2;;;;;
+035;Mirror Glaze;{3}{U};Sorcery;;R;Create a token that's a copy of target creature.;3;3,5;UG;;;;;;tokens:geeft1;;;;;
+036;Leviathan of the Sink;{5}{U}{U};Creature — Leviathan;7/7;M;When this creature enters, return all other creatures to their owners' hands.;4,5;;UG;voorwaardelijk;ja;;;;tokens:stoort1;;;;;
+037;Mold Rat;{B};Creature — Rat;1/1;C;Deathtouch;2,5;;BG;;;;;;;;;;;
+038;Expired Yogurt;{1}{B};Creature — Food Zombie;2/2;C;When this creature dies, mill two cards.;2,5;3;UB, BG;;;;;;graveyard:geeft2;;;;;
+039;Midnight Snacker;{2}{B};Creature — Vampire;2/2;C;Lifelink;3;3,5;WB;;;;;;leven:geeft2;;;;;
+040;Cellar Bat;{2}{B};Creature — Bat;2/1;C;Flying;2,5;;UB, WB;;;;;;;;;;;
+041;Compost Shambler;{3}{B};Creature — Zombie;3/3;C;When this creature enters, return target creature card from your graveyard to your hand.;3;3,5;BG;;;;;;graveyard:wil2;;;;;
+042;Burnt Offering;{1}{B};Sorcery;;C;"As an additional cost to cast this spell, sacrifice a creature.
+Draw two cards.";2;3;WB, BR;;;;;;tokens:wil2;;;;;
+043;Food Poisoning;{2}{B};Instant;;C;Target creature gets -3/-3 until end of turn.;3,5;;;voorwaardelijk;;;;;;;;;;
+044;Spoil;{4}{B};Instant;;C;Destroy target creature.;3;;;onvoorwaardelijk;;;;;;;;;;
+045;Bitter Aftertaste;{1}{B};Sorcery;;C;Target opponent discards two cards.;2;;;;;;;;;;;;;
+046;Pantry Ghoul;{1}{B};Creature — Zombie;2/1;U;{1}, Sacrifice another creature: Put a +1/+1 counter on this creature.;3;3,5;WB, BR;;;;;;tokens:wil3, counters:geeft1;;;;;
+047;Tax Collector of Tarts;{3}{B};Creature — Vampire;3/3;U;Whenever another creature you control dies, each opponent loses 1 life and you gain 1 life.;3,5;4;WB;;;;;;tokens:wil2, leven:geeft2;;;;;
+048;Sharp Cleaver;{B}{B};Instant;;U;Destroy target creature with mana value 3 or less.;3,5;;;voorwaardelijk;;;;;;;;;;
+049;Rise Like Dough;{3}{B};Sorcery;;U;Return target creature card from your graveyard to the battlefield.;3;3,5;UB, BG;;;;;;graveyard:wil3;;;;;
+050;Sour Grapes;{1}{B};Enchantment;;U;Whenever a creature card is put into your graveyard from anywhere, each opponent loses 1 life.;2;3;UB;;;;ja;;graveyard:wil3;;;;;
+051;Countess Caramel;{2}{B}{B};Legendary Creature — Vampire Noble;4/3;R;Lifelink;4;;WB;;ja;;;;leven:geeft3;;;;;
+052;Back of the Freezer;{1}{B};Enchantment;;R;"Creature cards in your graveyard have ""{3}{B}: Return this card from your graveyard to your hand.""";3;3,5;UB, BG;;;;ja;;graveyard:wil3;;;;;
+053;Last Order;{3}{B};Sorcery;;R;Destroy target creature. Create a 2/2 green Gummy Bear creature token.;4;;BG;onvoorwaardelijk;;;;;tokens:geeft1;202;;;;
+054;The Old Fishmonger;{3}{B}{B};Creature — Zombie Giant;5/5;M;When The Old Fishmonger enters, return up to two target creature cards from your graveyard to your hand.;4,5;;UB, BG;;ja;;;;graveyard:wil3;;;;;
+055;Pepper Imp;{R};Creature — Imp;1/1;C;Haste;2;;BR;;;;;;;;;;;
+056;Grill Goblin;{1}{R};Creature — Goblin Cook;2/2;C;Season {3}{R};2,5;3;RG;;;;;;counters:geeft1;;;;;
+057;Skewer Thrower;{2}{R};Creature — Goblin Cook;3/1;C;When this creature enters, it deals 1 damage to any target.;3;;BR, UR;voorwaardelijk;;;;;;;;;;
+058;Hot Oil Hound;{2}{R};Creature — Elemental Dog;3/2;C;Menace;2,5;;BR;;;;;;;;;;;
+059;Barbecue Ogre;{4}{R};Creature — Ogre Cook;5/4;C;Trample;2,5;;RG;;;;;;;;;;;
+060;Chili Runner;{1}{R};Creature — Human Scout;2/1;C;First strike;2,5;;WR;;;;;;;;;;;
+061;Flambé;{1}{R};Instant;;C;Flambé deals 3 damage to any target.;3,5;;UR;voorwaardelijk;;;;;;;;;;
+062;Drop the Pan;{4}{R};Sorcery;;C;Drop the Pan deals 5 damage to target creature.;3;;UR;voorwaardelijk;;;;;;;;;;
+063;Second Helping;{R};Instant;;C;Target creature gets +2/+0 and gains first strike until end of turn.;1,5;;WR, UR;;;;;;;;;;;
+064;Spice Merchant;{2}{R};Creature — Goblin;2/2;U;When this creature enters, create a Treasure token.;3;;RG, UR;;;;;;tokens:geeft1;204;;;;
+065;Kitchen Brigade;{3}{R};Creature — Goblin Cook;2/2;U;When this creature enters, create two 1/1 red Goblin creature tokens.;3,5;4;WR, BR;;;;;;tokens:geeft3;203;;;;
+066;Rolling Boil;{2}{R};Enchantment;;U;Whenever you cast an instant or sorcery spell, this enchantment deals 1 damage to any target.;2,5;3,5;UR;;;;ja;;;;;;;
+067;Food Fight;{2}{R};Sorcery;;U;Creatures you control get +2/+0 until end of turn.;2;3;WR;;;;;;tokens:wil3;;;;;
+068;Scorch;{R}{R};Instant;;U;Scorch deals 4 damage to target creature.;3,5;;;voorwaardelijk;;;;;;;;;;
+069;Chef Inferno;{2}{R}{R};Legendary Creature — Human Cook;4/3;R;"Haste
+Whenever Chef Inferno attacks, he deals 2 damage to any target.";4,5;;BR;voorwaardelijk;ja;;;;;;;;;
+070;Oven at Full Blast;{3}{R};Sorcery;;R;Oven at Full Blast deals 3 damage to each creature.;3;;;voorwaardelijk;;;;;tokens:stoort2;;;;;
+071;Goblin Catering;{2}{R};Enchantment;;R;At the beginning of combat on your turn, create a 1/1 red Goblin creature token.;3,5;4;WR, BR;;;;;;tokens:geeft3;203;;;;
+072;Dragon of the Pizza Oven;{4}{R}{R};Creature — Dragon;6/6;M;Flying, haste;4,5;;RG;;ja;;;;;;;;;
+073;Sprout;{G};Creature — Plant;1/2;C;{T}: Add {G}.;2,5;;UG;;;;;;;;;;;
+074;Garden Gnome;{1}{G};Creature — Gnome;2/2;C;Season {2}{G};3;3,5;UG, RG;;;;;;counters:geeft2;;;;;
+075;Cabbage Bear;{2}{G};Creature — Plant Bear;3/3;C;;2,5;;RG;;;;;;;;;;;
+076;Beanstalk Climber;{2}{G};Creature — Human Scout;2/3;C;Reach;2,5;;UG;;;;;;;;;;;
+077;Herb Gatherer;{1}{G};Creature — Human Druid;1/3;C;When this creature enters, you gain 2 life.;2,5;3;WG;;;;;;leven:geeft1;;;;;
+078;Prize Pumpkin;{4}{G};Creature — Plant;5/5;C;Trample;3;;RG;;;;;;;;;;;
+079;Tug of Turnip;{1}{G};Sorcery;;C;Target creature you control fights target creature you don't control.;3;;RG;voorwaardelijk;;;;;;;;;;
+080;Farmers' Market;{1}{G};Sorcery;;C;Search your library for a basic land card, reveal it, put it into your hand, then shuffle. You gain 2 life.;2;;WG;;;;;;leven:geeft1;;;;;
+081;Extra Compost;{G};Instant;;C;Put a +1/+1 counter on target creature. It gains hexproof until end of turn.;2;2,5;UG, RG;;;;;;counters:geeft2;;;;;
+082;Greenhouse Keeper;{2}{G};Creature — Human Druid;2/2;U;"Whenever one or more +1/+1 counters are put on this creature, draw a card.
+Season {3}{G}";3;3,5;UG;;;;;;counters:wil3, counters:geeft1;;;;;
+083;Orchard Guardian;{3}{G};Creature — Treefolk;3/4;U;At the beginning of combat on your turn, put a +1/+1 counter on target creature you control.;3,5;4;UG, RG;;;;;;counters:geeft3;;;;;
+084;Mulch Mole;{1}{G};Creature — Mole;2/2;U;When this creature enters, mill three cards. You may put a creature card from among them into your hand.;3;3,5;BG;;;;;;graveyard:geeft3;;;;;
+085;Gummy Bears;{3}{G};Sorcery;;U;Create two 2/2 green Gummy Bear creature tokens.;3,5;;WG, RG;;;;;;tokens:geeft2;202;;;;
+086;Harvest Feast;{2}{G};Enchantment;;U;Whenever you gain life, put a +1/+1 counter on target creature you control.;2;3,5;WG;;;;ja;;leven:wil3, counters:geeft2;;;;;
+087;Queen of the Allotment;{1}{G}{G};Legendary Creature — Dryad Noble;3/3;R;"Each other creature you control with a +1/+1 counter on it has trample.
+Season {1}{G}";4;4,5;UG, RG;;ja;;;;counters:wil3;;;;;
+088;Root Cellar Revival;{2}{G};Sorcery;;R;Mill four cards, then return up to two permanent cards from your graveyard to your hand.;3;3,5;BG;;;;;;graveyard:geeft2, graveyard:wil2;;;;;
+089;Monster Marrow;{X}{G}{G};Creature — Plant;0/0;R;This creature enters with X +1/+1 counters on it.;4;;RG, UG;;ja;;;;counters:geeft2;;;;;
+090;Great-Grandmother Oak;{5}{G}{G};Legendary Creature — Treefolk;8/8;M;Vigilance, reach, trample;4,5;;WG, RG;;ja;;;;;;;;;
+091;Fine Dining;{1}{W}{U};Creature — Spirit Cook;2/3;U;"Flying
+Other creatures you control with flying get +0/+1.";3,5;4;WU;;;;;;;;;;;
+092;Waste Not;{U}{B};Creature — Human Wizard;2/2;U;When this creature enters, mill three cards.;3;4;UB;;;;;;graveyard:geeft3;;;;;
+093;Black Pepper Berserker;{1}{B}{R};Creature — Goblin Berserker;3/3;U;"Menace
+When this creature enters, you may sacrifice another creature. If you do, draw a card.";3,5;4;BR;;;;;;tokens:wil2;;;;;
+094;Campfire Cook;{R}{G};Creature — Human Cook;2/2;U;"Trample
+Season {1}{R/G}";3;4;RG;;;;;;counters:geeft2;;;;;
+095;Picnic Host;{1}{G}{W};Creature — Human Cook;3/3;U;When this creature enters, you gain 3 life.;3,5;4;WG;;;;;;leven:geeft3;;;;;
+096;Reservation List;{1}{W}{B};Enchantment;;U;Whenever a creature you control dies, create a 1/1 white Crumb creature token.;2,5;4;WB;;;;;;tokens:geeft2;201;;;;
+097;Steam Engine Chef;{U}{R};Creature — Artificer Cook;1/3;U;Whenever you cast an instant or sorcery spell, this creature gets +2/+0 until end of turn.;3;4;UR;;;;;;;;;;;
+098;Fermenter;{1}{B}{G};Creature — Fungus;3/3;U;This creature gets +1/+1 as long as there are five or more cards in your graveyard.;3,5;4;BG;;;;;;graveyard:wil3;;;;;
+099;Rush Hour;{1}{R}{W};Sorcery;;U;Create two 1/1 white Crumb creature tokens. Creatures you control gain haste until end of turn.;3;4;WR;;;;;;tokens:geeft2;201;;;;
+100;Hydroponic Farmer;{1}{G}{U};Creature — Merfolk Druid;2/2;U;When this creature enters, put a +1/+1 counter on each creature you control.;3,5;4;UG;;;;;;counters:geeft3;;;;;
+101;Potluck Diplomat;{W/U}{W/U};Creature — Human;2/2;C;Vigilance;2,5;3;WU;;;;;;;;;;;
+102;Cutting Board;{2};Artifact Creature — Construct;1/3;C;;2;;;;;;;;;;;;;
+103;Shared Spatula;{1};Artifact — Equipment;;C;"Equipped creature gets +1/+1.
+Equip {1}";2;;WR;;;;;;;;;;;
+104;Spice Rack;{2};Artifact;;U;{T}: Add one mana of any color.;2,5;;;;;;;;;;;;;
+105;Delivery Drone;{3};Artifact Creature — Thopter;2/2;U;Flying;3;;;;;;;;;;;;;
+106;Community Kitchen;;Land;;R;"{T}: Add {C}.
+{1}, {T}: Add one mana of any color.";3;;;;;;;;;;;;;
+107;Pantry by the Sink;;Land;;C;"This land enters tapped.
+{T}: Add {W} or {U}.";2,5;;;;;;;;;;;;;
+108;Pantry by the Cellar;;Land;;C;"This land enters tapped.
+{T}: Add {W} or {B}.";2,5;;;;;;;;;;;;;
+109;Pantry by the Oven;;Land;;C;"This land enters tapped.
+{T}: Add {W} or {R}.";2,5;;;;;;;;;;;;;
+110;Pantry by the Garden;;Land;;C;"This land enters tapped.
+{T}: Add {W} or {G}.";2,5;;;;;;;;;;;;;
+111;Sink by the Cellar;;Land;;C;"This land enters tapped.
+{T}: Add {U} or {B}.";2,5;;;;;;;;;;;;;
+112;Sink by the Oven;;Land;;C;"This land enters tapped.
+{T}: Add {U} or {R}.";2,5;;;;;;;;;;;;;
+113;Sink by the Garden;;Land;;C;"This land enters tapped.
+{T}: Add {U} or {G}.";2,5;;;;;;;;;;;;;
+114;Cellar by the Oven;;Land;;C;"This land enters tapped.
+{T}: Add {B} or {R}.";2,5;;;;;;;;;;;;;
+115;Cellar by the Garden;;Land;;C;"This land enters tapped.
+{T}: Add {B} or {G}.";2,5;;;;;;;;;;;;;
+116;Oven by the Garden;;Land;;C;"This land enters tapped.
+{T}: Add {R} or {G}.";2,5;;;;;;;;;;;;;
+117;Plains;;Basic Land — Plains;;;;;;;;;;;;;;;;;
+118;Island;;Basic Land — Island;;;;;;;;;;;;;;;;;
+119;Swamp;;Basic Land — Swamp;;;;;;;;;;;;;;;;;
+120;Mountain;;Basic Land — Mountain;;;;;;;;;;;;;;;;;
+121;Forest;;Basic Land — Forest;;;;;;;;;;;;;;;;;
+201;Crumb;;Token Creature — Food;1/1;;;;;;;;;;;;;W;;;
+202;Gummy Bear;;Token Creature — Food Bear;2/2;;;;;;;;;;;;;G;;;
+203;Goblin;;Token Creature — Goblin;1/1;;;;;;;;;;;;;R;;;
+204;Treasure;;Token Artifact — Treasure;;;{T}, Sacrifice this token: Add one mana of any color.;;;;;;;;;;;;;;

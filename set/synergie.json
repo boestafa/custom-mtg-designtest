@@ -1,0 +1,29 @@
+{
+  "drempel": 2,
+  "themas": {
+    "tokens": "geeft: maakt creature tokens · wil: wordt beter van veel of offerbare creatures · stoort: ruimt je eigen kleine creatures op",
+    "counters": "geeft: zet +1/+1 counters neer · wil: beloont counters",
+    "leven": "geeft: levert levenswinst · wil: beloont levenswinst",
+    "graveyard": "geeft: vult je graveyard · wil: gebruikt kaarten in je graveyard"
+  },
+  "paren": [
+    {
+      "a": "Goblin Catering",
+      "b": "Maitre of Many Tables",
+      "soort": "heaven",
+      "reden": "elke beurt een token, en elk token is meteen groter"
+    },
+    {
+      "a": "Harvest Feast",
+      "b": "Countess Caramel",
+      "soort": "geen",
+      "reden": "te casten in drie kleuren, maar hoort nergens samen"
+    },
+    {
+      "a": "Sunday Roast",
+      "b": "Head Waiter",
+      "soort": "negatief",
+      "reden": "de sweeper ruimt je eigen creatures op"
+    }
+  ]
+}

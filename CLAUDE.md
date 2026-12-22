@@ -1,0 +1,53 @@
+# Aanwijzingen voor Claude
+
+Deze map is een kit om een zelfgemaakte Magic-set te draften en te playtesten. Lees eerst `README.md`: daar staan de kolommen van `set/kaarten.csv`, `set/set.json`, het labelsysteem en alle opdrachten. Hieronder staat wat jij daarnaast moet weten.
+
+## Een set omzetten
+
+1. Vraag de gebruiker om zijn kaartlijst (export uit zijn kaartmaker, spreadsheet, tekst of afbeeldingen) en draai `python kit.py nieuw "<naam>"` als `set/` nog de voorbeeldset bevat.
+2. Zet de kaarten om naar `set/kaarten.csv` (puntkomma als scheiding, UTF-8) of `set/kaarten.json` (een lijst met dezelfde veldnamen). Laat maar één van de twee bestaan; de csv gaat voor. Neem regelteksten letterlijk over en verzin niets bij.
+3. Regeltekst: elke ability op een eigen regel, met accolades om manasymbolen (`{T}: Add {G}.`) en `~` of de kaartnaam voor de kaart zelf. De playtest leest hieruit keywords, manabronnen en activated abilities.
+4. Zet tokens en basic lands in dezelfde lijst en koppel tokens via `maakt`.
+5. Zet keywords met een manakost in `mechanieken` in `set/set.json`.
+6. Draai `python kit.py check` tot er geen fouten meer zijn.
+
+## Scores en labels invullen
+
+Doe dit per kleur, zodat je kaarten onderling vergelijkt.
+
+- `score` is de kracht in een willekeurig limited-deck in die kleur; `score_arch` de kracht in het beste archetype. Een common creature zonder tekst met normale stats is ongeveer 2 tot 2,5.
+- Geef een kaart alleen een archetype als hij daar echt beter van wordt. Een effect dat maar in één van de twee kleuren voorkomt, is geen thema van het paar, tenzij de ene kleur het levert en de andere ervan profiteert.
+- `bomb` is zeldzaam. Een kaart die in geen enkel kleurpaar te casten is, waardeert de simulatie pas bij genoeg fixing.
+- Labels: kies 5 tot 15 thema's. Geef sterkte 1 als het bijzaak is, 2 als het duidelijk meespeelt en 3 als de kaart ervoor gemaakt is. Loop daarna de sterkste paren in Powerlevels (tab Synergieën) na en leg fouten vast onder `paren`.
+- Zeg de gebruiker dat dit jouw inschatting is. Zijn stemmen, rangschikkingen en feedback gaan voor.
+
+## De simulatie aanpassen
+
+Het model staat in `motor/draftsim.py`. Een kaart krijgt bij elke pick een som van: kracht, kleurfit, archetype, synergie, doel, curve, removal, fixing, rarity, bomb en ruis (`Player.pick`). Spelertypes staan in `TYPES`, de drempels om van kleur te wisselen in `BASE_THRESHOLD` en `Player.threshold`, de deckbouw in `choose_23` en `build_deck`.
+
+Verwerk feedback zo:
+
+1. Lees de open feedback en zoek per punt welk onderdeel de verkeerde kaart naar voren duwde. De tab Terugkijken toont die onderdelen onder "Scores".
+2. Bepaal of een kaartscore of label niet klopt, of het model zelf. Eén los punt is meestal geen reden om het model te veranderen.
+3. Pas aan en draai `python kit.py naspelen`. Controleer dat eerdere goede gevallen goed blijven. `--markeer` zet de uitkomst bij de feedback.
+4. Draai `python kit.py bouw`. Dat kiest zelf een nieuw versienummer en een nieuw seedblok, zodat nieuwe feedback niet met oude botst. Laat bestanden in `archief/` staan.
+
+Zelfde seed, kaarten en code geven exact dezelfde draft. Verander dus geen volgorde van `rng`-aanroepen als je twee versies wilt vergelijken.
+
+## Publiceren als artifact
+
+De pagina's werken ook als Claude-artifact. Ze gebruiken dan de opslag van het artifact in plaats van de lokale server; `paginas/lokaal.js` hoort daar niet bij. Publiceer per pagina de hele map uit `build/` met deze capabilities:
+
+| Map | Capabilities |
+|---|---|
+| `build/draftsim/` | `{"db": {}}` |
+| `build/powerlevels/` | `{"db": {}}` |
+| `build/playtest/` | `{"db": {}, "assets": {}, "room": {"topics": {"sync": "interact"}}}` |
+
+- Behoud de paden (`index.html`, de json-bestanden en `img/…`). Zijn er te veel bestanden voor één keer publiceren, stuur de rest dan in volgende versies van hetzelfde artifact.
+- Werk een bestaand artifact bij op zijn eigen adres; een nieuw artifact begint met een lege database.
+- Een medespeler heeft minstens het niveau Contributor nodig om te kunnen spelen. Alleen Editors kunnen kaartafbeeldingen importeren. De gebruiker deelt het artifact zelf.
+- Stemmen, feedback en rangschikkingen staan dan in de database van het artifact, in de collecties `votes`, `feedback` en `rankings`. Bewaar een collectie als json in de vorm `{"<document-id>": {…}}` en geef hem mee:
+  - `python kit.py stemmen --bestand votes.json`, en wis daarna de verwerkte stemmen in het artifact;
+  - `python kit.py naspelen --bestand feedback.json`;
+  - zet rangschikkingen in `set/rankings.json`; `bouw` leest ze vanzelf.

@@ -1,0 +1,144 @@
+# Draft- en playtestkit voor je eigen Magic-set
+
+Met deze kit test je een zelfgemaakte Magic-set zonder dat je kaarten hoeft te drukken. Je vult een kaartlijst in en krijgt drie pagina's in je browser:
+
+- **Draftsim** laat acht gesimuleerde spelers je set draften. Je kijkt elke draft pick voor pick terug, ziet waarom een kaart gekozen werd en welke kleurparen vaak of juist zelden ontstaan.
+- **Powerlevels** toont al je kaarten met hun score, archetype en synergie. Je past scores aan door te stemmen.
+- **Playtest** is een speeltafel voor twee spelers, met deckbouw, sealed, fases, de stack en controle op de belangrijkste regels.
+
+*English: an open-source toolkit to simulate drafts of, and playtest, a custom Magic set. The interface and docs are in Dutch.*
+
+## Meteen proberen
+
+Je hebt alleen [Python](https://www.python.org/downloads/) 3.9 of nieuwer nodig. Haal de kit op met git, of kies op GitHub **Code → Download ZIP** en pak die uit:
+
+```
+git clone https://github.com/boestafa/custom-mtg-designtest
+cd custom-mtg-designtest
+python kit.py start
+```
+
+Op Windows heet het commando soms `py` in plaats van `python`. Je browser opent op http://localhost:8000/ met een verzonnen voorbeeldset, Kitchen Clash. De eerste keer duurt het ongeveer een halve minuut, omdat de kit dan eerst een paar drafts simuleert. Stoppen doe je met Ctrl+C.
+
+Installeer ook Pillow als je kaartafbeeldingen gebruikt. De kit verkleint ze dan, zodat de pagina's snel blijven:
+
+```
+pip install pillow
+```
+
+## Je eigen set erin zetten
+
+1. Draai `python kit.py nieuw "Naam van je set"`. Je krijgt een lege map `set/`. De voorbeeldset verhuist naar `voorbeeldset/`, zodat je kunt afkijken.
+2. Vul `set/kaarten.csv` in, bijvoorbeeld in Excel, LibreOffice of Google Sheets. Bewaar het bestand weer als csv.
+3. Zet je kaartafbeeldingen in `set/afbeeldingen/`. Begin de bestandsnaam met het kaartnummer (`057 Kaartnaam.png`) of gebruik alleen de kaartnaam. Zonder afbeelding krijgt een kaart een eenvoudige tekstversie.
+4. Draai `python kit.py check`. Die meldt fouten en wat er nog ontbreekt.
+5. Draai `python kit.py bouw`. Dit simuleert 12 drafts om terug te kijken en 600 voor de statistiek. Reken op een paar minuten.
+6. Draai `python kit.py start`.
+
+Werk je met Claude, geef hem dan deze map. In `CLAUDE.md` staat hoe hij je kaarten omzet, scores en synergie invult en de pagina's als artifact publiceert.
+
+### De kolommen van kaarten.csv
+
+Alleen de eerste zeven kolommen zijn nodig. Kleur, mana value en fixing leidt de kit zelf af.
+
+| Kolom | Wat je invult |
+|---|---|
+| `nr` | Uniek kaartnummer, zoals `057` |
+| `naam` | Kaartnaam |
+| `kost` | Manakosten, zoals `{2}{W}`, `{W/U}` of `{X}{R}` |
+| `type` | Volledige typeregel, zoals `Creature — Human Cook` |
+| `pt` | Power/toughness, zoals `2/3` |
+| `r` | `C`, `U`, `R` of `M`. Leeg bij tokens en basic lands |
+| `tekst` | Regeltekst in het Engels. Een nieuwe regel mag je ook als `\n` schrijven |
+| `score` | Kracht in draft, van 0 tot 5 (zie hieronder). Leeg telt als 2,5 |
+| `score_arch` | Kracht in het beste archetype. Leeg is gelijk aan `score` |
+| `archetypes` | Kleurparen waarin de kaart thuishoort, zoals `WU, WR`. Het beste eerst |
+| `removal` | `onvoorwaardelijk`, `voorwaardelijk` of leeg |
+| `bomb` | `ja` als de kaart een potje in zijn eentje kan winnen |
+| `fixing` | `ja` of `nee`. Leeg: de kit kijkt naar de tekst |
+| `build_around` | `ja` als de kaart pas werkt met een deck eromheen |
+| `sideboard` | `ja` als de kaart alleen in een sideboard hoort |
+| `labels` | Wat de kaart met de thema's van je set doet (zie Synergie) |
+| `maakt` | Nummers van de tokens die de kaart maakt, zoals `201, 203` |
+| `kleuren` | Alleen nodig als de manakosten de kleur niet tonen, zoals bij tokens: `W` of `WU` |
+| `oordeel`, `flavor` | Vrije tekst, zichtbaar in Powerlevels |
+| `afbeelding` | Alleen nodig als de bestandsnaam niet op het nummer of de naam lijkt |
+
+De schaal voor scores: **5** bomb, **4** first pick, **3,5** haalt elk deck, **3** goede playable, **2** filler, **1** zelden speelbaar, **0** onspeelbaar.
+
+Tokens en basic lands zet je in dezelfde lijst, met `Token Creature — Goblin` of `Basic Land — Plains` als type. Je mag meerdere versies van een basic land opnemen; de playtest wisselt ze af.
+
+### Instellingen in set.json
+
+- `booster`: de slots van je booster. Achter elke bron staat een verhouding. De bronnen zijn `C`, `U`, `RM` (rare of mythic), `landCU` (non-basic land op common of uncommon), `landAll` (elk non-basic land) en `basic`. Standaard is dit een Play Booster van 15 kaarten.
+- `mythic_kans`: kans dat een rare-trekking een mythic is. Standaard 1 op 8.
+- `elke_kleur_minstens_een`: elke booster heeft elke kleur bij de commons en uncommons.
+- `sealed_boosters`: aantal boosters in een sealed pool.
+- `tafel`: de acht spelers aan de gesimuleerde tafel. Kies uit `signaallezer`, `forcer`, `rare-drafter`, `synergiebouwer` en `beginner`.
+- `mechanieken`: keywords van je eigen set met een manakost, zoals `Season {2}{W}`. De playtest maakt er een knop van.
+
+Een mechaniek ziet er zo uit:
+
+```json
+{"naam": "Season", "effect": "Put a +1/+1 counter on this creature.", "vanuit": "battlefield", "sorcery": true}
+```
+
+Optioneel zijn ook `"vanuit": "hand"` of `"graveyard"`, `"cast": true` (je cast de kaart voor deze kost), `"extra_kost": "Sacrifice a creature"`, `"eens_per_beurt": true` en `"offer_eindstap": true` (je mag de permanent in je eigen end step offeren zonder waarschuwing). Equip en cycling kent de playtest al.
+
+### Synergie
+
+De simulatie weet welke kaarten samenwerken via labels. Bedenk een handvol thema's voor je set, leg ze uit in `set/synergie.json` en geef elke kaart in de kolom `labels` wat hij ermee doet, met een sterkte van 1 tot 3:
+
+```
+tokens:geeft2, leven:wil1
+```
+
+`geeft` levert iets voor het thema, `wil` profiteert ervan en `stoort` werkt het tegen. De kit vermenigvuldigt `geeft` met `wil` voor elk kaartpaar en telt alles op. Vanaf 2 is een paar positief.
+
+Voor losse paren leg je in `set/synergie.json` een eigen oordeel vast onder `paren`. De soorten zijn `heaven` (wil je altijd samen), `positief`, `negatief` en `geen`. Zo'n oordeel gaat altijd voor de labels.
+
+## Bijschaven
+
+Je set wordt beter door dit rondje te herhalen:
+
+1. Kijk drafts terug in Draftsim. Klik je eigen pick aan en schrijf op waarom, of zet "Eerst zelf kiezen" aan.
+2. Leg bij Rangschikken drietallen kaarten op volgorde. De volgende `bouw` past de scores daar voorzichtig op aan.
+3. Stem in Powerlevels op scores die niet kloppen en draai `python kit.py stemmen`.
+4. Pas je kaartlijst aan en draai `python kit.py bouw`. Elke keer krijg je een nieuw versienummer en nieuwe boosters.
+5. Draai `python kit.py naspelen`. Die speelt je eerdere feedback na en laat zien of de simulatie nu wel de goede kaart kiest.
+
+Heb je alleen een kaarttekst veranderd, dan is `python kit.py bouw --zonder-sim` genoeg.
+
+## Met z'n tweeën playtesten
+
+- **Op hetzelfde wifi-netwerk**: draai `python kit.py start --netwerk`. De tweede speler opent het adres dat in de terminal verschijnt. Doe dit alleen op een netwerk dat je vertrouwt, want er zit geen wachtwoord op.
+- **Op afstand**: laat Claude de playtest als artifact publiceren en deel die met je medespeler. Hoe dat werkt, staat in `CLAUDE.md`.
+- **Alleen**: kies "Solo-test" en speel beide kanten.
+
+De playtest waarschuwt bij zetten die niet mogen, maar houdt niet alles bij. Effecten van andere kaarten op power en toughness, gekoppelde aura's en equipment, ward en hexproof doe je zelf. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
+
+## Wat staat waar
+
+| Map of bestand | Inhoud |
+|---|---|
+| `kit.py` | Alle opdrachten; `python kit.py --help` geeft een overzicht |
+| `set/` | Jouw set: hier werk je |
+| `motor/` | De draftsimulatie, synergie, kaartlijst en lokale server |
+| `paginas/` | De drie pagina's |
+| `build/` | Het resultaat van `bouw` |
+| `data/` | Decks, spellen, stemmen, feedback en rangschikkingen |
+| `archief/` | De drafts van elke versie, nodig voor `naspelen` |
+
+Maak af en toe een kopie van `set/`, `data/` en `archief/`. De rest kun je altijd opnieuw maken.
+
+## Veiligheid
+
+- De kit draait helemaal op je eigen computer en maakt geen verbinding met internet. Je kaarten en spellen blijven in deze map.
+- Zonder `--netwerk` kan alleen je eigen computer bij de pagina's. Met `--netwerk` kan iedereen op hetzelfde netwerk meelezen en dingen wijzigen, want er is geen wachtwoord. Zet hem uit als je klaar bent en open de poort niet naar internet.
+- Neem een kaartlijst of een aangepaste versie van deze kit alleen over van iemand die je vertrouwt.
+
+## Licentie
+
+De code en de voorbeeldset vallen onder de [MIT-licentie](LICENSE): je mag alles gebruiken, aanpassen en verspreiden, zolang de licentietekst erbij blijft. Je eigen kaarten blijven van jou.
+
+Dit is een onofficieel fanproject. Magic: The Gathering is een merk van Wizards of the Coast, dat hier niets mee te maken heeft.

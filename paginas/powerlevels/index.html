@@ -1,0 +1,263 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Powerlevels</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: kop met samenvatting per kleur en per archetype, daaronder een filterbalk en de sorteerbare kaartlijst */
+:root{
+  --bg:#f2f3f0; --panel:#fbfcfa; --fg:#1d2420; --muted:#5c665f; --line:#d7dbd4; --soft:#e8ece6;
+  --accent:#2f6b4f; --bomb:#a8462b; --good:#2f6b4f; --mid:#8a7a2a; --low:#7d818a;
+  --mw:#f7d417; --mwfg:#111111; --mu:#1f6fe0; --mufg:#ffffff; --mb:#111111; --mbfg:#ffffff; --mr:#e3191f; --mrfg:#ffffff; --mg:#16a34a; --mgfg:#ffffff; --mc:#dedede; --ml:#e3d8c6; --mm:#e8d9a8;
+  --display:"Alegreya SC",Georgia,serif; --body:"Alegreya Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141917; --panel:#1b211e; --fg:#e4e9e5; --muted:#9aa59e; --line:#2f3833; --soft:#222a26;
+  --accent:#7cc39f; --bomb:#ec8f72; --good:#7cc39f; --mid:#d6c26a; --low:#8b9099;
+  --mw:#f7d417; --mwfg:#111111; --mu:#1f6fe0; --mufg:#ffffff; --mb:#111111; --mbfg:#ffffff; --mr:#e3191f; --mrfg:#ffffff; --mg:#16a34a; --mgfg:#ffffff; --mc:#3a3a3a; --ml:#45402f; --mm:#4d4425; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141917; --panel:#1b211e; --fg:#e4e9e5; --muted:#9aa59e; --line:#2f3833; --soft:#222a26;
+  --accent:#7cc39f; --bomb:#ec8f72; --good:#7cc39f; --mid:#d6c26a; --low:#8b9099;
+  --mw:#f7d417; --mwfg:#111111; --mu:#1f6fe0; --mufg:#ffffff; --mb:#111111; --mbfg:#ffffff; --mr:#e3191f; --mrfg:#ffffff; --mg:#16a34a; --mgfg:#ffffff; --mc:#3a3a3a; --ml:#45402f; --mm:#4d4425; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:36px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:30px}
+h1,h2{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:2.2rem} h2{font-size:1.45rem;margin-bottom:10px}
+.eyebrow{font:600 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.lede{color:var(--muted);max-width:70ch;margin:6px 0 0}
+.scale{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.85rem;color:var(--muted);margin-top:10px}
+.scale b{font-family:var(--mono);color:var(--fg)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.grid2>section{min-width:0}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .68rem var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);white-space:nowrap;background:var(--soft)}
+td.n,th.n{text-align:right}
+tr:last-child td{border-bottom:0}
+.pip{display:inline-block;font:600 .66rem var(--mono);padding:1px 6px;border-radius:4px;color:var(--fg);white-space:nowrap}
+.k-W{background:var(--mw);color:var(--mwfg)!important}.k-U{background:var(--mu);color:var(--mufg)!important}.k-B{background:var(--mb);color:var(--mbfg)!important}.k-R{background:var(--mr);color:var(--mrfg)!important}.k-G{background:var(--mg);color:var(--mgfg)!important}.k-M{background:var(--mm)}.k-C{background:var(--mc)}.k-L{background:var(--ml)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .k-B{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}}
+:root[data-theme="dark"] .k-B{box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.sc{font:600 .9rem var(--mono);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.bar{display:inline-block;height:7px;border-radius:4px;background:var(--line);width:60px;position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px}
+.t5{color:var(--bomb)} .t4{color:var(--good)} .t3{color:var(--fg)} .t2{color:var(--mid)} .t1{color:var(--low)}
+.flag{font:600 .62rem var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:4px;border:1px solid currentColor;margin:0 4px 3px 0;white-space:nowrap;display:inline-block}
+.f-sb{color:var(--mid)} .f-ba{color:var(--accent)} .f-bo{color:var(--bomb)} .f-oc{color:var(--muted)} .f-fx{color:var(--fg)}
+td.kost{font:500 .82rem var(--mono);white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.filters label{display:flex;flex-direction:column;gap:3px;font:600 .66rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.filters select,.filters input{font:15px var(--body);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);min-width:0}
+.filters input[type=search]{width:200px}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;text-transform:none!important;font:15px var(--body)!important;color:var(--fg)!important;letter-spacing:0!important}
+.count{font:600 .8rem var(--mono);color:var(--muted);margin-left:auto}
+th.sort{cursor:pointer;user-select:none} th.sort:hover{color:var(--fg)} th.sort[aria-sort] {color:var(--accent)}
+td.st{white-space:nowrap}.vgrp{display:inline-flex;flex-wrap:nowrap;align-items:center}
+.vb{font:700 .8rem/1 var(--mono);min-width:2.1em;height:2.1em;padding:0 5px;letter-spacing:-.12em;border:1.5px solid;border-radius:7px;margin:0 4px 4px 0;cursor:pointer;background:transparent;transition:background .12s}
+.vb.up{color:#2e8b57;border-color:#2e8b57} .vb.dn{color:#c0392b;border-color:#c0392b}
+.vb.up:hover{background:color-mix(in srgb,#2e8b57 14%,transparent)} .vb.dn:hover{background:color-mix(in srgb,#c0392b 14%,transparent)}
+.vb[aria-pressed="true"].up{background:#2e8b57;color:#fff} .vb[aria-pressed="true"].dn{background:#c0392b;color:#fff}
+.vb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vb:disabled{opacity:.4;cursor:default}
+#vstat{font:500 .72rem var(--mono);color:var(--muted)}
+.detw{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}.cimg{width:244px;max-width:100%;height:auto;aspect-ratio:340/475;border-radius:11px;background:var(--soft);flex:0 0 auto}.dtxt{flex:1 1 280px;min-width:0}
+tr.card{cursor:pointer} tr.card:hover td{background:var(--soft)}
+tr.det td{background:var(--soft);font-size:.92rem;color:var(--muted)}
+tr.det .txt{white-space:pre-line;color:var(--fg);margin:2px 0 6px;max-width:75ch}
+.oord{min-width:260px;max-width:420px;font-size:.92rem;color:var(--muted)}
+.nm{font-weight:700}
+button.sortbtn{all:unset}
+.small{font-size:.85rem;color:var(--muted)}
+.kt{display:block;font:500 .62rem var(--mono);color:var(--muted);margin-top:2px;white-space:nowrap}
+.mp{display:inline-block;font:600 .6rem var(--mono);width:1.25em;text-align:center;border-radius:3px;color:var(--fg);margin-left:1px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs button{font:600 .8rem var(--mono);letter-spacing:.06em;text-transform:uppercase;background:none;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;padding:9px 14px;color:var(--muted);cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{background:var(--panel);border-color:var(--line);color:var(--fg)}
+.cat{font:600 .62rem var(--mono);letter-spacing:.05em;text-transform:uppercase;padding:1px 6px;border-radius:4px;white-space:nowrap;display:inline-block}
+.c-h{background:var(--bomb);color:#fff}.c-p{border:1px solid var(--good);color:var(--good)}.c-n{border:1px solid var(--low);color:var(--low)}
+td.why{min-width:240px;max-width:460px;font-size:.92rem;color:var(--muted)}
+.pc{white-space:nowrap}.pc .mvb{font:600 .7rem var(--mono);color:var(--muted);margin-right:4px}
+.note{font-size:.9rem;color:var(--muted);max-width:75ch;margin:8px 0 0}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow"><span id="setnaam"></span>limited-beoordeling</div>
+  <h1>Powerlevels</h1>
+  <p class="lede">Elke kaart beoordeeld op hoe sterk hij in draft is, hoe sterk in het archetype waar hij het best past, of het een sideboardkaart is en of hij een deck nodig heeft om te werken. Ook: kleur en kosten, creature of niet, of de kaart on curve iets op het bord zet, bomb, removal, fixing en in welke archetypes hij past. Klik op een rij voor de volledige kaarttekst. De synergie van elke kaart met elke andere kaart (match made in heaven, positief, negatief) staat als databestand <code>synergie.json</code> bij deze pagina.</p>
+  <p class="small" style="margin:8px 0 0">Vind je een score te hoog of te laag, stem dan met ▲ of ▼. Elke pijl is een halve punt. <code>kit.py stemmen</code> verwerkt de stemmen in de kaartlijst en maakt de knoppen weer leeg.</p>
+  <div class="scale"><span><b>5</b> bomb</span><span><b>4</b> first pick</span><span><b>3,5</b> haalt elk deck</span><span><b>3</b> goede playable</span><span><b>2</b> filler</span><span><b>1</b> zelden speelbaar</span><span><b>0</b> onspeelbaar</span></div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Weergave">
+  <button role="tab" id="t-kaarten" aria-controls="tab-kaarten" aria-selected="true">Kaarten</button>
+  <button role="tab" id="t-syn" aria-controls="tab-syn" aria-selected="false">Synergieën</button>
+</nav>
+<div id="tab-kaarten" role="tabpanel" aria-labelledby="t-kaarten" style="display:flex;flex-direction:column;gap:30px">
+<div class="grid2">
+  <section><h2>Per kleur</h2><div class="scroll"><table id="perkleur"></table></div></section>
+  <section><h2>Per archetype</h2><div class="scroll"><table id="perarch"></table></div><p class="small">Aantal kaarten dat het best in dat archetype past, hun gemiddelde score daar, en de sterkste.</p></section>
+</div>
+
+<section>
+  <h2>Alle kaarten</h2>
+  <div class="filters">
+    <label for="q">Zoek<input id="q" type="search" placeholder="naam of tekst"></label>
+    <label for="fk">Kleur<select id="fk"><option value="">alle</option></select></label>
+    <label for="fr">Rarity<select id="fr"><option value="">alle</option><option>C</option><option>U</option><option>R</option><option>M</option></select></label>
+    <label for="fa">Archetype<select id="fa"><option value="">alle</option></select></label>
+    <label for="frm">Removal<select id="frm"><option value="">alle</option><option>onvoorwaardelijk</option><option>voorwaardelijk</option><option>geen</option></select></label>
+    <label for="fcr">Creature<select id="fcr"><option value="">alle</option><option value="1">ja</option><option value="0">nee</option></select></label>
+    <label for="fkt">Kleurtype<select id="fkt"><option value="">alle</option><option value="mono">mono</option><option value="hybride">hybride (mono te spelen)</option><option value="hybride-gold">hybride driekleur (2 van 3)</option><option value="gold">gold</option><option value="kleurloos">kleurloos</option><option value="land">land</option></select></label>
+    <label for="ffk">Fixing voor<select id="ffk"><option value="">alle</option><option value="W">wit</option><option value="U">blauw</option><option value="B">zwart</option><option value="R">rood</option><option value="G">groen</option></select></label>
+    <label class="chk" for="fbo"><input id="fbo" type="checkbox"> bomb</label>
+    <label class="chk" for="foc"><input id="foc" type="checkbox"> on curve</label>
+    <label class="chk" for="ffx"><input id="ffx" type="checkbox"> fixing</label>
+    <label class="chk" for="fsb"><input id="fsb" type="checkbox"> sideboard</label>
+    <label class="chk" for="fba"><input id="fba" type="checkbox"> build-around</label>
+    <label for="fst">Jouw stem<select id="fst"><option value="">alle</option><option value="hoger">▲ te laag (moet hoger)</option><option value="lager">▼ te hoog (moet lager)</option><option value="any">gestemd</option></select></label>
+    <span class="count"><span id="cnt"></span> <span id="vstat"></span></span>
+  </div>
+  <div class="scroll" style="margin-top:12px"><table id="lst"></table></div>
+</section>
+</div>
+<section id="tab-syn" role="tabpanel" aria-labelledby="t-syn" hidden>
+  <h2>Synergieën</h2>
+  <p class="note">Kaartparen die elkaar versterken (positief), die je eigenlijk altijd samen wilt (match made in heaven) of die elkaar tegenwerken (negatief). De sterkte loopt van 2 tot ongeveer 18; heaven-paren staan bovenaan. Alleen paren die samen in een deck van hoogstens drie kleuren passen, staan erin. Bron: de labels in de kaartlijst en de losse oordelen in <code>set/synergie.json</code>.</p>
+  <div class="filters" id="sfil">
+    <label for="sq">Zoek kaart<input id="sq" type="search" placeholder="naam"></label>
+    <label for="sc">Soort<select id="sc"><option value="hp">heaven + positief</option><option value="h">alleen heaven</option><option value="p">alleen positief</option><option value="n">negatief</option></select></label>
+    <label for="srel">Kleuren<select id="srel"><option value="">alle paren</option><option value="zelf">binnen één kleur</option><option value="twee">twee verschillende kleuren</option></select></label>
+    <label for="skl">Bevat kleur<select id="skl"><option value="">alle</option><option value="W">wit</option><option value="U">blauw</option><option value="B">zwart</option><option value="R">rood</option><option value="G">groen</option></select></label>
+    <label for="smv">Mana value<select id="smv"><option value="">alle</option><option value="1">opvolgend (verschil 1)</option><option value="0">gelijk</option></select></label>
+    <label for="sra">Rarity<select id="sra"><option value="">alle</option><option value="CU">alleen C en U</option><option value="C">alleen C</option></select></label>
+    <span class="count"><span id="scnt"></span></span>
+  </div>
+  <div class="scroll" style="margin-top:12px"><table id="slst"></table></div>
+  <p class="note" id="smore"></p>
+</section>
+</div>
+
+<script type="module">
+let DATA=[],SETINFO={};
+try{[DATA,SETINFO]=await Promise.all(["kaarten.json","set.json"].map(f=>fetch(f).then(r=>r.json())))}
+catch(e){document.querySelector(".lede").textContent="De kaartlijst kon niet geladen worden. Open deze pagina via kit.py start of als artifact in Claude."}
+if(SETINFO.naam){document.getElementById("setnaam").textContent=SETINFO.naam+" · ";document.title=SETINFO.naam+" Powerlevels"}
+const KN={W:"Wit",U:"Blauw",B:"Zwart",R:"Rood",G:"Groen",M:"Multi",C:"Kleurloos",L:"Land"};
+const MP=s=>[...(s||"")].map(c=>`<span class="mp k-${c==="C"?"C":c}">${c}</span>`).join("");
+function kleurCell(d){
+ if(d.g==="L")return `<span class="pip k-L">Land</span>${d.mana?`<span class="kt">mana ${MP(d.mana)}</span>`:""}`;
+ if(d.kleurtype==="hybride")return `<span class="pip k-M">${esc(d.mono_als.join("/"))}</span><span class="kt">hybride · mono ${esc(d.mono_als.join(" of "))}</span>`;
+ if(d.kleurtype==="hybride-gold"){const all=[..."WUBRG"].filter(c=>d.mono_als.some(o=>o.includes(c))).join("");return `<span class="pip k-M">${all}</span><span class="kt">hybride · 2 van 3</span>`}
+ if(d.kleurtype==="gold")return `<span class="pip k-M">${esc(d.cols)}</span><span class="kt">gold</span>`;
+ return `<span class="pip k-${d.g}">${KN[d.g]}</span>`}
+const fixLab=d=>d.fix_kleuren==="WUBRG"?"alle kleuren":d.fix_kleuren.split("").join("/");
+const fmt=v=>v==null?"–":(Math.round(v*10)/10).toFixed(1).replace(".",",");
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tier=v=>v>=4.5?"t5":v>=3.5?"t4":v>=2.5?"t3":v>=1.5?"t2":"t1";
+const col=v=>v>=4.5?"var(--bomb)":v>=3.5?"var(--good)":v>=2.5?"var(--fg)":v>=1.5?"var(--mid)":"var(--low)";
+const sc=v=>`<span class="sc ${tier(v)}">${fmt(v)}<span class="bar"><i style="width:${v/5*100}%;background:${col(v)}"></i></span></span>`;
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+// per kleur
+const G=["W","U","B","R","G","M","C","L"];
+let h=`<thead><tr><th>Kleur</th><th class="n">Kaarten</th><th class="n">Gem.</th><th class="n">C</th><th class="n">U</th><th class="n">R/M</th><th class="n">≥3,5</th><th class="n">≤1,5</th></tr></thead><tbody>`;
+for(const g of G){const rs=DATA.filter(d=>d.g===g);if(!rs.length)continue;const m=k=>mean(rs.filter(d=>k.includes(d.r)).map(d=>d.score));
+ h+=`<tr><td><span class="pip k-${g}">${KN[g]}</span></td><td class="n">${rs.length}</td><td class="n">${fmt(mean(rs.map(d=>d.score)))}</td><td class="n">${fmt(m("C"))}</td><td class="n">${fmt(m("U"))}</td><td class="n">${fmt(m("RM"))}</td><td class="n">${rs.filter(d=>d.score>=3.5).length}</td><td class="n">${rs.filter(d=>d.score<=1.5).length}</td></tr>`}
+document.getElementById("perkleur").innerHTML=h+"</tbody>";
+// per archetype
+const AR=[...new Set(DATA.flatMap(d=>d.archetypes&&d.archetypes.length?d.archetypes:[d.archetype]).filter(Boolean))].sort((a,b)=>a.length-b.length||a.localeCompare(b));
+h=`<thead><tr><th>Archetype</th><th class="n">Past in</th><th class="n">Beste plek</th><th class="n">Gem. daar</th><th class="n">C/U ≥3</th><th>Sterkste</th></tr></thead><tbody>`;
+for(const a of AR){const all=DATA.filter(d=>(d.archetypes||[]).includes(a)||d.archetype===a);const rs=DATA.filter(d=>d.archetype===a);const top=[...rs].sort((x,y)=>y.score_arch-x.score_arch).slice(0,2);
+ h+=`<tr><td class="nm">${a}</td><td class="n">${all.length}</td><td class="n">${rs.length}</td><td class="n">${fmt(mean(rs.map(d=>d.score_arch)))}</td><td class="n">${rs.filter(d=>"CU".includes(d.r)&&d.score_arch>=3).length}</td><td class="small">${top.map(t=>esc(t.naam)+" ("+fmt(t.score_arch)+")").join(", ")}</td></tr>`}
+document.getElementById("perarch").innerHTML=h+"</tbody>";
+// filters
+const fk=document.getElementById("fk"),fa=document.getElementById("fa");
+G.forEach(g=>{if(DATA.some(d=>d.g===g))fk.insertAdjacentHTML("beforeend",`<option value="${g}">${KN[g]}</option>`)});
+AR.forEach(a=>fa.insertAdjacentHTML("beforeend",`<option>${a}</option>`));
+let sortKey="score",sortDir=-1,open=new Set();
+const COLS=[["nr","#",1],["naam","Kaart",1],["g","Kleur",1],["mv","Kost",1],["r","Rarity",1],["creature","Creature",1],["score","Score",1],["stem","Stem",0],["archetype","Beste archetype",1],["score_arch","Daar",1],["past","Past in",0],["removal","Removal",1],["flags","Signalen",0],["oordeel","Oordeel",0]];
+function render(){
+ const q=document.getElementById("q").value.toLowerCase(),k=fk.value,r=document.getElementById("fr").value,a=fa.value,rm=document.getElementById("frm").value,cr=document.getElementById("fcr").value,kt=document.getElementById("fkt").value,fk2=document.getElementById("ffk").value,bo=document.getElementById("fbo").checked,oc=document.getElementById("foc").checked,fx=document.getElementById("ffx").checked,sb=document.getElementById("fsb").checked,ba=document.getElementById("fba").checked,fst=document.getElementById("fst").value;
+ let rs=DATA.filter(d=>(!k||d.g===k)&&(!r||d.r===r)&&(!a||d.archetype===a||(d.archetypes||[]).includes(a))&&(!rm||d.removal===rm)&&(!cr||String(+d.creature)===cr)&&(!bo||d.bomb)&&(!oc||d.on_curve)&&(!fx||d.fixing)&&(!kt||d.kleurtype===kt)&&(!fk2||(d.fixing&&d.fix_kleuren.includes(fk2)))&&(!sb||d.sideboard)&&(!ba||d.build_around)&&(!fst||(fst==="any"?!!VOTES[d.nr]:fst==="hoger"?VOTES[d.nr]>0:VOTES[d.nr]<0))&&(!q||(d.naam+" "+d.tekst+" "+d.type).toLowerCase().includes(q)));
+ rs.sort((x,y)=>{let A=x[sortKey],B=y[sortKey];if(typeof A==="string")return A.localeCompare(B)*sortDir;return ((A??-1)-(B??-1))*sortDir||x.nr.localeCompare(y.nr)});
+ document.getElementById("cnt").textContent=rs.length+" kaarten";
+ let t="<thead><tr>"+COLS.map(([key,lab,s])=>s?`<th class="sort${["score","score_arch"].includes(key)?" n":""}" data-k="${key}" ${key===sortKey?`aria-sort="${sortDir<0?"descending":"ascending"}"`:""}><button class="sortbtn" type="button">${lab}${key===sortKey?(sortDir<0?" ↓":" ↑"):""}</button></th>`:`<th>${lab}</th>`).join("")+"</tr></thead><tbody>";
+ for(const d of rs){
+  t+=`<tr class="card" data-nr="${esc(d.nr)}" tabindex="0"><td class="small">${esc(d.nr)}</td><td class="nm">${esc(d.naam)}</td><td>${kleurCell(d)}</td><td class="kost">${esc(d.kost)}</td><td>${d.r}</td><td>${d.creature?"ja":"nee"}</td><td class="n">${sc(d.score)}</td><td class="st">${voteBtns(d)}</td><td>${esc(d.archetype||"–")}</td><td class="n">${sc(d.score_arch)}</td><td class="small">${esc((d.archetypes||[]).join(" · "))}</td><td class="small">${d.removal==="geen"?"–":esc(d.removal)}</td><td>${d.bomb?'<span class="flag f-bo">bomb</span>':""}${d.on_curve?'<span class="flag f-oc">on curve</span>':""}${d.fixing?`<span class="flag f-fx">fixing ${fixLab(d)}</span>`:""}${d.sideboard?'<span class="flag f-sb">sideboard</span>':""}${d.build_around?'<span class="flag f-ba">build-around</span>':""}</td><td class="oord">${esc(d.oordeel)}</td></tr>`;
+  if(open.has(d.nr))t+=`<tr class="det"><td></td><td colspan="13"><div class="detw">${d.img?`<img class="cimg" src="img/${esc(d.img)}" alt="${esc(d.naam)}" width="244" height="341" loading="lazy">`:""}<div class="dtxt"><b style="color:var(--fg)">${esc(d.kost)}</b> · ${esc(d.type)}${d.pt?" · "+esc(d.pt):""}<div class="txt">${esc(d.tekst)}</div>${d.mana?`<div class="small">Mana: ${MP(d.mana)}${d.mana_bron.length?" · via "+esc(d.mana_bron.join(", ")):""}${d.mana_noot?" · "+esc(d.mana_noot):""}</div>`:""}${d.kleurtype.startsWith("hybride")?`<div class="small">Te spelen in: ${esc(d.mono_als.join(", "))}</div>`:""}${d.flavor?`<i>${esc(d.flavor)}</i>`:""}</div></div></td></tr>`;
+ }
+ document.getElementById("lst").innerHTML=t+"</tbody>";
+}
+document.getElementById("lst").addEventListener("click",e=>{const vb=e.target.closest("button.vb");if(vb){e.stopPropagation();vote(vb.dataset.nr,vb.dataset.step);return}const th=e.target.closest("th.sort");if(th){const k=th.dataset.k;if(k===sortKey)sortDir*=-1;else{sortKey=k;sortDir=["score","score_arch","mv"].includes(k)?-1:1}render();return}const tr=e.target.closest("tr.card");if(tr){const n=tr.dataset.nr;open.has(n)?open.delete(n):open.add(n);render()}});
+document.getElementById("lst").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.target.closest("button")){const tr=e.target.closest("tr.card");if(tr){const n=tr.dataset.nr;open.has(n)?open.delete(n):open.add(n);render()}}});
+["q","fk","fr","fa","frm","fcr","fkt","ffk","fbo","foc","ffx","fsb","fba","fst"].forEach(id=>document.getElementById(id).addEventListener("input",render));
+// stemmen: per kaart een document votes/<nr> in de gedeelde database
+let VOTES={},DB=null,VCOL=null;
+const BYNR=Object.fromEntries(DATA.map(d=>[d.nr,d]));
+function voteBtns(d){const v=VOTES[d.nr]||0,dis=DB?"":" disabled";
+ const b=(n)=>{const up=n>0,a=Math.abs(n);return `<button type="button" class="vb ${up?"up":"dn"}" data-nr="${esc(d.nr)}" data-step="${n}" aria-pressed="${v===n}" title="${up?"Staat te laag":"Staat te hoog"}: ${a===1?"een beetje":a===2?"duidelijk":"veel"} ${up?"hoger":"lager"}"${dis}>${(up?"▲":"▼").repeat(a)}</button>`};
+ return `<span class="vgrp">${b(3)}${b(2)}${b(1)}${b(-1)}${b(-2)}${b(-3)}</span>`}
+function vstat(msg){const n=Object.keys(VOTES).length;document.getElementById("vstat").textContent=msg||(DB?`· ${n} gestemd`:"· stemmen niet beschikbaar in deze weergave")}
+async function vote(nr,step){
+ if(!DB)return;step=+step;const d=BYNR[nr];const prev=VOTES[nr];const ref=VCOL.doc(nr);const clear=prev===step;
+ if(clear){delete VOTES[nr]}else{VOTES[nr]=step}
+ render();vstat("· opslaan…");
+ try{ if(clear) await ref.delete(); else await ref.set({nr,naam:d.naam,richting:step>0?"hoger":"lager",stap:Math.abs(step),stem:step,score:d.score,score_arch:d.score_arch,archetype:d.archetype||"",t:Date.now()}); vstat(); }
+ catch(err){ if(prev)VOTES[nr]=prev;else delete VOTES[nr]; render(); vstat("· niet opgeslagen: "+(err&&err.code==="permission_denied"?"je mag hier niet stemmen":"probeer het opnieuw")); }
+}
+render();vstat("· stemmen laden…");
+(async()=>{try{DB=await window.claude?.use?.("db")}catch(e){DB=null}
+ if(!DB){vstat();return}
+ VCOL=DB.collection("votes");
+ VCOL.onSnapshot(snap=>{const v={};for(const doc of snap.docs){const x=doc.data();if(x&&(x.richting==="hoger"||x.richting==="lager"))v[doc.id]=(x.richting==="hoger"?1:-1)*(x.stap||1)}VOTES=v;render();vstat()},
+  ()=>{vstat("· stemmen konden niet geladen worden")});
+ render();vstat();
+})();
+
+// ---- tabs en synergieën ----
+(function(){
+ const tabs=[["t-kaarten","tab-kaarten"],["t-syn","tab-syn"]];
+ function show(id){for(const [t,p] of tabs){const on=p===id;document.getElementById(t).setAttribute("aria-selected",on);const el=document.getElementById(p);if(p==="tab-kaarten")el.style.display=on?"flex":"none";else el.hidden=!on;}if(id==="tab-syn")loadSyn();}
+ for(const [t,p] of tabs)document.getElementById(t).addEventListener("click",()=>{show(p);try{history.replaceState(null,"",p==="tab-syn"?"#synergie":"#kaarten")}catch(e){}});
+ window.addEventListener("hashchange",()=>show(location.hash==="#synergie"?"tab-syn":"tab-kaarten"));
+ const BY=Object.fromEntries(DATA.map(d=>[d.nr,d]));
+ let PAIRS=null,loading=false;
+ const colsOf=d=>{if(!d)return"";if(d.kleurtype==="hybride"||d.kleurtype==="hybride-gold"){return [..."WUBRG"].filter(c=>(d.mono_als||[]).some(o=>o.includes(c))).join("")}return d.cols||""};
+ async function loadSyn(){
+  if(PAIRS||loading)return;loading=true;document.getElementById("scnt").textContent="laden…";
+  try{const j=await fetch("synergie.json").then(r=>r.json());const seen=new Set();PAIRS=[];
+   for(const [a,s] of Object.entries(j.syn||{})){for(const k of ["h","p","n"]){for(const [b,v] of Object.entries(s[k]||{})){const key=a<b?a+"|"+b:b+"|"+a;if(seen.has(key+k))continue;seen.add(key+k);
+     const A=BY[a],B=BY[b];if(!A||!B)continue;const [lo,hi]=(A.mv<=B.mv)?[A,B]:[B,A];
+     PAIRS.push({k,s:k==="h"?100:k==="p"?v[0]:-1,why:k==="p"?v[1]:v,lo,hi});}}}
+   PAIRS.sort((x,y)=>y.s-x.s||(y.lo.score+y.hi.score)-(x.lo.score+x.hi.score));
+  }catch(e){document.getElementById("scnt").textContent="synergie.json kon niet geladen worden";loading=false;return}
+  renderSyn();}
+ const card=d=>`<span class="pc"><span class="mvb">${d.mv}</span>${kleurCell(d)} <b>${esc(d.naam)}</b> <span class="small">#${esc(d.nr)} · ${d.r}</span></span>`;
+ function renderSyn(){
+  if(!PAIRS)return;const q=document.getElementById("sq").value.trim().toLowerCase(),sc=document.getElementById("sc").value,rel=document.getElementById("srel").value,kl=document.getElementById("skl").value,mv=document.getElementById("smv").value,ra=document.getElementById("sra").value;
+  const L=PAIRS.filter(p=>{
+   if(!sc.includes(p.k))return false;
+   if(q&&!(p.lo.naam.toLowerCase().includes(q)||p.hi.naam.toLowerCase().includes(q)))return false;
+   const ca=colsOf(p.lo),cb=colsOf(p.hi);
+   if(rel==="zelf"&&!(ca.length===1&&ca===cb))return false;
+   if(rel==="twee"&&!(ca&&cb&&ca!==cb))return false;
+   if(kl&&!(ca.includes(kl)||cb.includes(kl)))return false;
+   if(mv!==""&&Math.abs(p.hi.mv-p.lo.mv)!==+mv)return false;
+   if(ra&&!(ra.includes(p.lo.r)&&ra.includes(p.hi.r)))return false;
+   return true});
+  const N=300;let t=`<thead><tr><th>Soort</th><th class="n">Sterkte</th><th>Kaart (mv)</th><th>Kaart (mv)</th><th>Waarom</th></tr></thead><tbody>`;
+  for(const p of L.slice(0,N)){const c=p.k==="h"?'<span class="cat c-h">heaven</span>':p.k==="p"?'<span class="cat c-p">positief</span>':'<span class="cat c-n">negatief</span>';
+   t+=`<tr><td>${c}</td><td class="n">${p.k==="p"?fmt(p.s):"–"}</td><td>${card(p.lo)}</td><td>${card(p.hi)}</td><td class="why">${esc(p.why)}</td></tr>`}
+  if(!L.length)t+=`<tr><td colspan="5" class="small">Geen paren met deze filters.</td></tr>`;
+  document.getElementById("slst").innerHTML=t+"</tbody>";
+  document.getElementById("scnt").textContent=L.length+" paren";
+  document.getElementById("smore").textContent=L.length>N?`De eerste ${N} van ${L.length} worden getoond; verfijn de filters voor de rest.`:"";}
+ for(const id of ["sq","sc","srel","skl","smv","sra"])document.getElementById(id).addEventListener(id==="sq"?"input":"change",renderSyn);
+ if(location.hash==="#synergie")show("tab-syn");
+})();
+</script>
+
+
+</body></html>
