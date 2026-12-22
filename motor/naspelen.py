@@ -6,9 +6,11 @@ from . import draftsim as ds
 
 
 def remap(old, cards):
-    """Vertaal kaartindexen uit een oude draft naar de huidige kaartlijst. None: kaart bestaat niet meer."""
-    now = {k.naam: k.i for k in cards}
-    return [now.get(c["naam"]) for c in old["cards"]]
+    """Vertaal kaartindexen uit een oude draft naar de huidige kaartlijst: op naam, en anders op nummer
+    (een hernoemde kaart met hetzelfde nummer). None: kaart bestaat niet meer."""
+    by_name = {k.naam: k.i for k in cards}
+    by_nr = {k.nr: k.i for k in cards}
+    return [by_name.get(c["naam"], by_nr.get(c.get("nr"))) for c in old["cards"]]
 
 
 def translate(draft, mp):
