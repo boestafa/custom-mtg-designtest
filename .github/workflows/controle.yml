@@ -12,21 +12,24 @@ jobs:
   kit:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        python: ["3.9", "3.12"]
+        python: ["3.9", "3.13"]   # 3.9 is de oudste versie die de README belooft
+    env:
+      UV_PYTHON: ${{ matrix.python }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v6
+      - name: Python ${{ matrix.python }}
+        run: uv python install && uv run --no-project python --version
       - name: Kaartlijst van de voorbeeldset
-        run: python kit.py check
+        run: uv run --no-project python kit.py check
       - name: Bouwen met een korte simulatie
-        run: python kit.py bouw --versie proef --drafts 2 --statistiek 20
+        run: uv run --no-project python kit.py bouw --versie proef --drafts 2 --statistiek 20
       - name: Bouwen in een eigen map
         run: |
           mkdir -p /tmp/eigen && cp -r set /tmp/eigen/
-          python kit.py --map /tmp/eigen bouw --zonder-sim
+          uv run --no-project python kit.py --map /tmp/eigen bouw --zonder-sim
           test -f /tmp/eigen/build/playtest/cards.json
       - name: JavaScript van de pagina's
         run: |
