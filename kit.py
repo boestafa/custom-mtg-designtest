@@ -219,8 +219,22 @@ def cmd_bouw(a):
         made = [tk[n] for n in c["maakt"] if n in tk]
         if made:
             x["tk"] = made
+        if c in cards:  # for the automatic sealed deck: power, archetypes, removal, bomb
+            x.update(sc=c["score"], sa=c["score_arch"], ar=c["archetypes"], rm=c["removal"], bomb=bool(c["bomb"]), sb=bool(c["sideboard"]))
         pt.append(x)
-    page("playtest", {"cards.json": pt, "set.json": settings}, img.values())
+    # synergy pairs by card number: [a, b, strength], negative strength for pairs that work against each other
+    psyn = []
+    for a_, d in syn["syn"].items():
+        for b_, v in d.get("p", {}).items():
+            if a_ < b_:
+                psyn.append([a_, b_, round(float(v[0]), 1)])
+        for b_ in d.get("h", {}):
+            if a_ < b_:
+                psyn.append([a_, b_, 12])
+        for b_ in d.get("n", {}):
+            if a_ < b_:
+                psyn.append([a_, b_, -4])
+    page("playtest", {"cards.json": pt, "set.json": settings, "synergie.json": psyn}, img.values())
     # Draftsim
     if a.zonder_sim:
         page("draftsim", {}, [img[c["nr"]] for c in cards + tokens if c["nr"] in img])
