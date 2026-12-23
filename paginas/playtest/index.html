@@ -265,7 +265,7 @@ table.rev img{height:70px;border-radius:4px}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2a1414;border:1px solid var(--red);padding:8px 14px;border-radius:8px;display:none;z-index:70}
 .stopgrid td,.stopgrid th{padding:3px 10px;text-align:center;font-size:13px}
 .stopgrid td:first-child{text-align:left}
-.bd-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}.bd-row{display:grid;grid-template-columns:auto 130px 1fr auto;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px}.bd-row.top{border-color:var(--acc)}
+.bd-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}.bd-row{display:grid;grid-template-columns:auto 112px 1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px}.bd-row.top{border-color:var(--acc)}.bd-tot{font-size:17px;min-width:42px;text-align:right;font-variant-numeric:tabular-nums}.bd-row.top .bd-tot{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -2095,6 +2095,10 @@ function cardValue(c, P) {
 }
 const curveBucket = c => Math.max(1, Math.min(6, c.mv || 0));
 const CURVE_CAP = { 1: 2, 2: 7, 3: 6, 4: 5, 5: 3, 6: 2 };
+const CURVE_BONUS = 5;   // for a perfect curve with enough creatures; every flaw takes something off
+// 0-10 scale, set on 400 simulated sealed pools with card scores from 1 to 5: the 23 weakest castable cards of a pool land around 1,
+// the best deck of an average pool around 8, and only the best deck of 1 in 50 or so pools reaches 10
+const score10 = total => Math.max(0, Math.min(10, (total - 60) / 4));
 function deckScore(deck, val) {   // deck: array of card objects (copies allowed)
   const SB = synBy(); let t = 0, syn = 0;
   const cnt = {}, ks = deck.map(c => c.k);
@@ -2141,7 +2145,8 @@ function buildBest(P, poolCounts, nSpells = 23) {
   // non-basic lands from the pool that fit these colours and are worth a slot (at most two)
   const lands = Object.entries(poolCounts).map(([k]) => card(k)).filter(c => isLand(c) && !c.basic && !c.basicOf && !isOff(c.k) && ((c.cols || '').split('').every(x => P.includes(x))) && (c.sc ?? 0) >= 2.5)
     .sort((a, b) => (b.sc || 0) - (a.sc || 0)).slice(0, 2);
-  return { P, deck, lands, ...res, short: deck.length < nSpells };
+  const total = res.total + CURVE_BONUS;   // power + synergy + curve
+  return { P, deck, lands, power: res.power, syn: res.syn, curve: CURVE_BONUS - res.pen, total, score: score10(total), cre: res.cre, short: deck.length < nSpells };
 }
 function bestDecks() {
   const sp = S.deck && S.deck.pool; if (!sp) return [];
@@ -2162,13 +2167,15 @@ function applyBest(r) {
 }
 function bestDeckDialog() {
   const all = bestDecks(); if (!all.length) return;
+  const plus = x => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(1);
   const row = (r, i) => h('div', { class: 'bd-row' + (i === 0 ? ' top' : '') },
     h('span', { class: 'row', style: 'gap:2px' }, r.P.split('').map(pip)),
     h('b', { text: r.P.split('').map(c => COLNAME[c]).join('-').replace(/^./, x => x.toUpperCase()) }),
-    h('span', { class: 'small mut', text: r.short ? `te weinig kaarten (${r.deck.length})` : `kracht ${r.power.toFixed(0)} · synergie ${r.syn >= 0 ? '+' : ''}${r.syn.toFixed(1)} · ${r.cre} creatures` + (r.lands.length ? ` · ${r.lands.length} land${r.lands.length > 1 ? 's' : ''} uit je pool` : '') }),
+    h('span', { class: 'small mut', text: r.short ? `te weinig kaarten (${r.deck.length})` : `kracht ${r.power.toFixed(0)} · synergie ${plus(r.syn)} · curve ${plus(r.curve)}` + (r.lands.length ? ` · ${r.lands.length} land${r.lands.length > 1 ? 's' : ''} uit je pool` : '') }),
+    h('b', { class: 'bd-tot', title: 'Score van 0 tot 10, op basis van kracht + synergie + curve', text: r.score.toFixed(1) }),
     h('button', { class: i === 0 ? 'pri sm' : 'sm', onclick: () => { close(); applyBest(r); } }, 'Bouwen'));
   const close = openModal('Snel deck uit je pool', h('div', {},
-    h('p', { class: 'small mut', text: 'Per kleurpaar kies ik de 23 spells die samen het sterkst zijn: de kracht van elke kaart (hoger als hij in het archetype van dat paar past), een gezonde curve met genoeg creatures en twee-drops, en kaarten die elkaar versterken. Daarna komen er basic lands bij tot 40 kaarten. Het huidige deck wordt vervangen.' }),
+    h('p', { class: 'small mut', text: 'Per kleurpaar kies ik de 23 spells die samen het sterkst zijn: de kracht van elke kaart (hoger als hij in het archetype van dat paar past), een gezonde curve met genoeg creatures en twee-drops, en kaarten die elkaar versterken. De score telt kracht, synergie en curve op en zet dat om naar 0–10: 10 is uitzonderlijk sterk, 1 is vrijwel onspeelbaar. Daarna komen er basic lands bij tot 40 kaarten. Het huidige deck wordt vervangen.' }),
     h('div', { class: 'bd-list' }, all.slice(0, 5).map(row)),
     h('details', { class: 'small' }, h('summary', { text: 'Overige kleurparen' }), h('div', { class: 'bd-list' }, all.slice(5).map((r, i) => row(r, i + 5))))));
 }
