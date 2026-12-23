@@ -22,3 +22,9 @@ nr;naam;kost;type;pt;r;tekst;maakt
 921;Testvloek;{B};Sorcery;;C;"When target creature dies this turn, you draw two cards.\nYou gain 2 life.";
 922;Testoffer;{B};Creature — Human;1/1;C;"Sacrifice another creature: Scry 1.";
 923;Testkoerier;{1}{R};Creature — Human;2/1;C;"When this creature enters, you may exile the top card of your library. If you do, until the end of your next turn, you may play that card.";
+924;Testplicht;{1}{G};Creature — Human;2/2;C;Plicht {G}
+925;Testakker;{1}{G};Enchantment;;C;"Plicht — Put a study counter on a land you control that has no study counters on it: You gain 1 life."
+926;Testzoeker;{1}{G};Creature — Human;2/2;C;Plicht — Exile a land card from your graveyard.
+927;Testhoeder;{2}{G};Creature — Human;2/4;C;"As long as you've activated a plicht ability this turn, plicht abilities can't cause you to sacrifice permanents."
+928;Testkapel;{1}{G};Creature — Human;1/1;C;"When this creature enters, the plicht cost of up to one target permanent you control is {0} until end of turn."
+929;Testvoorraad;{1}{G};Enchantment;;C;"Whenever a creature you control enters, you may activate plicht abilities without paying their costs this turn."

@@ -414,4 +414,62 @@ module.exports = test => {
     await t.button('study counter erbij');
     await t.is('counter erop', 'G.cards.klok.cnt.study', 1);
   });
+
+  test('niet geactiveerd deze beurt: eerst een waarschuwing, dan offeren in de end step', async t => {
+    await t.setup({ ...t.lands(1, 'Forest'), een: ['Testplicht', 'F'], twee: ['Testplicht', 'F'], zijn: ['Testplicht', 'O'], beer: ['Cabbage Bear', 'F'] });
+    await t.is('op de kaart te zien', "[...document.querySelectorAll('#v-game .gc.due')].map(e => e.dataset.cid).sort().join()", 'een,twee', t.f);
+    await t.do(() => { passTurn(); });
+    await t.is('de vraag', "[...document.querySelectorAll('#modal .optl button')].length", 3, t.f);
+    await t.f.locator('#modal .optl button').first().click();
+    await t.is('betaald, dus geen label meer', "[...document.querySelectorAll('#v-game .gc.due')].length", 1, t.f);
+    await t.is('nog steeds zijn beurt', 'PH[G.turn.ph].id', 'main1');
+    await t.do(() => { passTurn(); });
+    await t.button(/^Doorgaan/);
+    await t.is('de andere is geofferd', '[G.cards.een.z, G.cards.twee.z].sort()', ['bf', 'gy']);
+    await t.is('die van de tegenstander niet', t.zone('zijn'), 'bf');
+  });
+
+  test('niet geactiveerd: het spel stopt in de tweede main phase', async t => {
+    await t.setup({ een: ['Testplicht', 'F', { note: 'Plicht cost {0}' }] });
+    for (const id of ['attack', 'main2']) { await t.do(() => { okClick(); }); await t.phase(id); }
+    await t.do(() => { okClick(); });
+    await t.f.locator('#modal .optl button').first().click();
+    await t.is('gratis betaald', '!!(G.cards.een.au && Object.keys(G.cards.een.au).length)', true);
+    await t.do(() => { passTurn(); });
+    await t.is('beurt voorbij, niet geofferd', '[G.turn.active, G.cards.een.z]', [t.O, 'bf']);
+  });
+
+  test('keyword met een andere kost: counter leggen en exilen uit de graveyard, zonder effect mag ook', async t => {
+    await t.setup({ akker: ['Testakker', 'F'], land: ['Forest', 'F'], vol: ['Forest', 'F', { cnt: { study: 1 } }], zoeker: ['Testzoeker', 'F'], gy: ['Forest', 'F', { z: 'gy' }], beer: ['Cabbage Bear', 'F', { z: 'gy' }] });
+    await t.do(() => { activate('akker', abilitiesOf(G.cards.akker)[0]); });
+    await t.is('alleen lands zonder study counter', 'S.pick ? [...S.pick.ids].join() : null', 'land', t.f);
+    await t.click('land');
+    await t.is('counter en leven', `[(G.cards.land.cnt || {}).study, G.life[${JSON.stringify(t.F)}]]`, [1, 21]);
+    await t.do(() => { activate('zoeker', abilitiesOf(G.cards.zoeker)[0]); });
+    await t.is('één land in de graveyard om te kiezen', "document.querySelectorAll('#modal .mgrid .gc').length", 1, t.f);
+    await t.f.locator('#modal .mgrid .gc').first().click();
+    await t.f.evaluate(() => { const b = [...document.querySelectorAll('#modal button')].find(x => /^Kies|Klaar/.test(x.textContent) && !x.disabled); if (b) b.click(); });
+    await t.is('land in exile', t.zone('gy'), 'ex');
+    await t.is('niets meer te betalen', `unpaidOf(${JSON.stringify(t.F)}).length`, 0);
+  });
+
+  test('niet offeren: bescherming na één activering, of het keyword kwijt', async t => {
+    await t.setup({ hoeder: ['Testhoeder', 'F'], een: ['Testplicht', 'F', { note: 'Plicht cost {0}' }], twee: ['Testplicht', 'F'], drie: ['Testplicht', 'F', { note: 'loses Plicht' }] });
+    await t.is('twee te betalen', `unpaidOf(${JSON.stringify(t.F)}).map(([id]) => id).join()`, 'een,twee');
+    await t.do(() => { activate('een', abilitiesOf(G.cards.een)[0]); });
+    await t.is('daarna geen enkele', `unpaidOf(${JSON.stringify(t.F)}).length`, 0);
+    await t.do(() => { passTurn(); });
+    await t.is('alles ligt er nog', '[G.turn.active, G.cards.een.z, G.cards.twee.z, G.cards.drie.z]', [t.O, 'bf', 'bf', 'bf']);
+  });
+
+  test('de kost van een keyword wordt {0}', async t => {
+    await t.setup({ een: ['Testplicht', 'F'], kapel: ['Testkapel', 'F', { z: 'hand' }] });
+    await t.do(() => moveCard('kapel', 'bf', { ok: true }));
+    await t.click('een');
+    await t.is('gratis', 'abilitiesOf(G.cards.een)[0].cost', '{0}');
+    await t.setup({ twee: ['Testplicht', 'F'], voorraad: ['Testvoorraad', 'F'], beer: ['Cabbage Bear', 'F', { z: 'hand' }] });
+    await t.is('eerst nog niet', 'abilitiesOf(G.cards.twee)[0].cost', '{G}');
+    await t.do(() => moveCard('beer', 'bf', { ok: true }));
+    await t.is('zonder te betalen', 'abilitiesOf(G.cards.twee)[0].cost', '{0}');
+  });
 };

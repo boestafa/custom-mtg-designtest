@@ -22,7 +22,8 @@ function makeSet() {
   const extra = rows.map(r => head.map(c => cell((r[cols.indexOf(c)] || '').replace(/\\n/g, '\n'))).join(';'));
   fs.appendFileSync(file, (fs.readFileSync(file, 'utf8').endsWith('\n') ? '' : '\n') + extra.join('\n') + '\n');
   const sj = path.join(dir, 'set', 'set.json'), set = JSON.parse(fs.readFileSync(sj, 'utf8'));
-  set.mechanieken = [...(set.mechanieken || []), { naam: 'Oogst', bij_resolven: 'exile a land you control' }];
+  set.mechanieken = [...(set.mechanieken || []), { naam: 'Oogst', bij_resolven: 'exile a land you control' },
+    { naam: 'Plicht', vanuit: 'battlefield', sorcery: true, eens_per_beurt: true, offer_eindstap: true }];
   fs.writeFileSync(sj, JSON.stringify(set));
   const r = spawnSync(PY, [path.join(KIT, 'kit.py'), '--map', dir, 'bouw', '--zonder-sim'], { encoding: 'utf8' });
   if (r.status) { console.error(r.stdout + r.stderr); process.exit(1); }
