@@ -9,7 +9,7 @@
 :root{
   --bg:#0f1418; --panel:#182026; --panel2:#1f2930; --line:#2c3a44; --fg:#e8eef2; --mut:#93a4b0; --acc:#e0a84a; --acc2:#4fa3d9;
   --red:#d9534f; --grn:#4caf7a;
-  --ch:clamp(78px, calc((100vh - 190px) / 5.7), 170px); --cw:calc(var(--ch) / 1.4);
+  --ch:clamp(78px, calc((100vh - 190px) / var(--dv, 5.7)), 170px); --cw:calc(var(--ch) / 1.4);
   --pW:#f3ecc8; --pU:#3d8fd6; --pB:#3a3340; --pR:#d6513c; --pG:#3f9a5a; --pC:#b9b4ad;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -178,7 +178,7 @@ table.rev img{height:70px;border-radius:4px}
 .ohand .gc{--cw:26px;--ch:36px}
 .zone{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:6px 10px;min-height:calc(var(--ch) + 12px);overflow:auto;position:relative}
 .zone.lands{min-height:calc(var(--ch) * .8 + 12px);background:rgba(0,0,0,.12)}
-.zone.lands .gc{--ch:calc((clamp(78px, calc((100vh - 190px) / 5.7), 170px)) * .8);--cw:calc(var(--ch) / 1.4)}
+.zone.lands .gc{--ch:calc((clamp(78px, calc((100vh - 190px) / var(--dv, 5.7)), 170px)) * .8);--cw:calc(var(--ch) / 1.4)}
 .zone .zl{position:absolute;right:8px;top:4px;font-size:10px;color:rgba(255,255,255,.25);pointer-events:none;text-transform:uppercase;letter-spacing:.08em}
 .zone.over,.pile.over,.hand.over,.stackbox.over{background:rgba(224,168,74,.12)}
 .tbar{container-type:inline-size;padding:5px 10px;min-height:38px;background:rgba(0,0,0,.55);border:1px solid transparent;transition:background .2s}
@@ -220,7 +220,7 @@ table.rev img{height:70px;border-radius:4px}
 #okbtn.want{animation:pulse 1.6s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,168,74,.6)}50%{box-shadow:0 0 0 6px rgba(224,168,74,0)}}
 .hand{display:flex;align-items:flex-end;flex:1;min-width:0;padding:4px 6px 0;overflow-x:auto;overflow-y:visible;min-height:calc(var(--ch) * 1.12 + 8px)}
-.hand .gc{--ch:clamp(90px, calc((100vh - 190px) / 5.7 * 1.12), 190px);--cw:calc(var(--ch) / 1.4);margin-right:calc(var(--cw) * -.18);transition:transform .1s}
+.hand .gc{--ch:clamp(90px, calc((100vh - 190px) / var(--dv, 5.7) * 1.12), 190px);--cw:calc(var(--ch) / 1.4);margin-right:calc(var(--cw) * -.18);transition:transform .1s}
 .hand .gc:hover{transform:translateY(-12px);z-index:5}
 .gc{width:var(--cw);height:var(--ch);position:relative;flex:none;border-radius:5%/3.6%;transition:transform .15s,margin .15s;user-select:none}
 .gc.tapped{transform:rotate(90deg);margin:0 calc((var(--ch) - var(--cw)) / 2)}
@@ -233,10 +233,11 @@ table.rev img{height:70px;border-radius:4px}
 @keyframes fly{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @media (prefers-reduced-motion:reduce){.gc.fly{animation:none}}
 .stk{--off:calc(var(--ch) * .13);position:relative;flex:none;display:flex;padding-top:calc(var(--n) * var(--off))}
-.zone.lands .stk{--ch:calc((clamp(78px, calc((100vh - 190px) / 5.7), 170px)) * .8);--cw:calc(var(--ch) / 1.4)}
+.zone.lands .stk{--ch:calc((clamp(78px, calc((100vh - 190px) / var(--dv, 5.7)), 170px)) * .8);--cw:calc(var(--ch) / 1.4)}
 .stk>.under{position:absolute;left:0;top:calc((var(--n) - 1 - var(--i)) * var(--off))}
 .stk.turned{padding-top:0;padding-right:calc(var(--n) * var(--off))}
 .stk.turned>.under{top:0;left:calc((var(--i) + 1) * var(--off))}
+.zone.lands .sp~.gc,.zone.lands .sp~.stk,.zone.lands .sp~.stk .gc{--ch:clamp(78px, calc((100vh - 190px) / var(--dv, 5.7)), 170px);--cw:calc(var(--ch) / 1.4)}
 .cg{display:flex;gap:6px;justify-content:center;flex:none}
 .zone .sp{flex:1 1 0;min-width:0}
 #blines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:19}
@@ -811,11 +812,27 @@ const PUBLIC = new Set(['bf', 'land', 'gy', 'ex', 'stack']);
 const ZNAME = { hand: 'hand', bf: 'battlefield', land: 'lands', gy: 'graveyard', ex: 'exile', lib: 'library', stack: 'stack' };
 function cardLabel(c) { if (c.ab) return 'ability'; if (c.tok && !c.k) return (c.tok.n || 'token') + ' (token)'; return card(c.k).n; }
 
+const NUMW = Object.fromEntries('a one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ').map((w, i) => [w, Math.max(1, i)]));
+NUMW.an = 1; ['twenty', 'thirty', 'forty', 'fifty'].forEach((w, i) => NUMW[w] = 20 + i * 10);
+const numWord = w => /^\d+$/.test(w) ? +w : w.split('-').reduce((a, x) => a + (NUMW[x] || NaN), 0);
+function enterCounters(c, ctrl) {   // "enters with twenty-two -1/-1 counters on it" → { '-1/-1': 22 }; null when there are none
+  const m = /(?:^|\n)[^.\n]*? enters (?:the battlefield )?(?:tapped )?with ([^.\n]*?\bcounters?\b[^.\n]*)/i.exec(String(ownTextOf(c)).replace(/["“][^"”]*["”]/g, '').replace(/−/g, '-')); if (!m) return null;
+  const un = / unless it(?:['’]s| is) (\w+)/i.exec(m[1]);
+  if (un && !(STATES().includes(un[1].toLowerCase()) && ctrl === c.o)) return null;   // a condition the app can't judge, or one that is met
+  const out = {};
+  for (const x of m[1].matchAll(/\b([a-z]+(?:-[a-z]+)?|\d+) ([+-]\d+\/[+-]\d+|[a-z]+(?: strike)?) counters?\b/gi)) { const n = numWord(x[1].toLowerCase()); if (n > 0) out[x[2].toLowerCase()] = (out[x[2].toLowerCase()] || 0) + n; }
+  return Object.keys(out).length ? out : null;
+}
+const cntTxt = o => Object.entries(o).map(([k, n]) => (n > 1 ? n + '× ' : '') + k).join(', ');
 function movePatch(patch, cid, z, opt = {}) {
   const c = G.cards[cid]; if (!c) return patch;
   patch.cards = patch.cards || {};
   const actor = opt.actor || S.persp;
   if (onBf(c) && z !== 'bf' && z !== 'land') for (const [id, x] of liveCards()) if (x.att === cid) patch.cards[id] = dmerge(patch.cards[id] || {}, { att: isAura(x) ? 'weg' : null });   // what was attached comes loose
+  if (onBf(c) && z !== 'bf' && z !== 'land') for (const [id, x] of liveCards()) if (x.rd === cid && x.z === 'ex') {   // its rider returns untapped under its owner's control
+    patch.cards[id] = x.tok ? null : { z: 'bf', c: x.o, s: nextS(), t: false, rd: null, et: G.turn.n, cnt: enterCounters(x, x.o) };
+    if (!x.tok) logp(patch, x.o, `${cardLabel(x)} keert terug op het battlefield, want ${cardLabel(c)} is weg; denk aan enters-triggers`, x.k);
+  }
   if ((c.tok || c.ab) && !['bf', 'land', 'stack'].includes(z)) {
     patch.cards[cid] = null;
     if (!opt.quiet) logp(patch, actor, `${cardLabel(c)} verdwijnt`, c.k);
@@ -830,7 +847,9 @@ function movePatch(patch, cid, z, opt = {}) {
   if (z === 'bf' || z === 'land') np.c = opt.ctrl || ((c.z === 'bf' || c.z === 'land' || c.z === 'stack') ? c.c : c.o);
   else if (z === 'stack') { np.c = actor; np.by = actor; }
   else np.c = c.o;
-  if (!(z === 'bf' || z === 'land')) { np.cnt = null; np.note = null; np.pm = null; np.et = null; np.dmg = null; np.dtd = null; np.ts = null; np.au = null; np.att = null; np.vw = null; }
+  if (!(z === 'bf' || z === 'land')) { np.cnt = null; np.note = null; np.pm = null; np.et = null; np.dmg = null; np.dtd = null; np.ts = null; np.au = null; np.att = null; np.vw = null; np.rh = null; }
+  if (c.rd) np.rd = null;
+  if (!onBf(c) && (z === 'bf' || z === 'land') && !np.f) { const cn = enterCounters(c, np.c); if (cn) { np.cnt = cn; logp(patch, actor, `${cardLabel(c)} komt binnen met ${cntTxt(cn)} counter${Object.values(cn).reduce((a, b) => a + b, 0) > 1 ? 's' : ''}`, c.k); } }
   else if (!(c.z === 'bf' || c.z === 'land') || np.c !== c.c) np.et = G.turn.n;
   patch.cards[cid] = np;
   if (!opt.quiet) {
@@ -1005,7 +1024,7 @@ function resolveTop() {
   const top = stackCards()[0]; if (!top) return;
   const [cid, c] = top; const k = card(c.k);
   const p = {};
-  if (c.ab) { p.cards = { [cid]: null }; if (c.eq && c.att && [c.eq, c.att].every(x => G.cards[x] && onBf(G.cards[x]))) p.cards[c.eq] = { att: c.att }; logp(p, c.by, `ability resolvet: ${c.ab}`, c.k); }
+  if (c.ab) { p.cards = { [cid]: null }; if (c.eq && c.att && [c.eq, c.att].every(x => G.cards[x] && onBf(G.cards[x])) && !(c.lk && riderOf(G.cards[c.att]))) { if (c.lk) linkPatch(p, c.eq, c.att, c.by); else p.cards[c.eq] = { att: c.att }; } else if (c.lk) logp(p, c.by, 'het doelwit is er niet meer: er gebeurt niets'); logp(p, c.by, `ability resolvet: ${c.ab}`, c.k); }
   else {
     const dest = isInstSorc(k) && !c.tok ? 'gy' : isLand(k) ? 'land' : 'bf';
     movePatch(p, cid, dest, { quiet: true, ctrl: c.by || c.c, actor: c.by });
@@ -1084,8 +1103,12 @@ const MANA = ['W', 'U', 'B', 'R', 'G', 'C'];
 const ZPOOL = () => ({ W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 });
 const poolOf = s => Object.assign(ZPOOL(), ((G && G.pool) || {})[s] || {});
 const isTokObj = c => c.tok && typeof c.tok === 'object' && !c.k;
-const cardText = c => isTokObj(c) ? (c.tok.x || '') : (card(c.k).x || '');
-const cardType = c => isTokObj(c) ? (c.tok.t || 'Token Creature') : (card(c.k).t || '');
+const ownTextOf = c => isTokObj(c) ? (c.tok.x || '') : (card(c.k).x || '');
+const ownTypeOf = c => isTokObj(c) ? (c.tok.t || 'Token Creature') : (card(c.k).t || '');
+// a linked card ("koppel" in set.json, such as a rider): it is in exile, and this permanent has its P/T, types and abilities too
+const riderOf = c => { const x = c.rh && G && G.cards && onBf(c) ? G.cards[c.rh] : null; return x && x.z === 'ex' && x.rd && G.cards[x.rd] === c ? x : null; };
+const cardText = c => { const x = riderOf(c); return ownTextOf(c) + (x ? '\n' + ownTextOf(x) : ''); };
+const cardType = c => { const x = riderOf(c); return ownTypeOf(c) + (x ? ' ' + ownTypeOf(x).replace(/\b(Token|Legendary|Basic|Snow)\b/g, '') : ''); };
 const gIsCreature = c => /Creature/.test(cardType(c));
 function kwOfText(x) {   // keyword lines such as "Flying, vigilance" or "Ward 2"
   const out = new Set();
@@ -1117,6 +1140,7 @@ function staticsOf(text) {
       if ((m = /^(.+?)'s (power and toughness|power|toughness) (?:is|are)(?: each)? equal to the number of (.+)$/i.exec(q))) { out.push({ subj: m[1], cda: m[2].toLowerCase(), each: m[3] }); continue; }
       if ((m = /^(?:as long as|if) (.+), (.+? (?:gets?|has|have) .+)$/i.exec(q))) { cond = m[1]; q = m[2]; }
       else if ((m = /^(.+?) as long as (.+)$/i.exec(q))) { q = m[1]; cond = m[2]; }
+      if ((m = /^(.+?) loses all other abilities and gains (.+)$/i.exec(q))) { out.push({ subj: m[1], cond, p: '0', t: '0', kw: m[2], only: true }); continue; }
       if (!(m = /^(.+?) (?:also )?(gets?|has|have) (.+)$/i.exec(q))) continue;
       const it = /^it$/i.test(m[1]); if (it && !subj) continue;
       if (!it) subj = m[1];
@@ -1155,6 +1179,7 @@ function fits(desc, c, src) {
     if (v === 'other') hit = c !== src;
     else if (/^tokens?$/.test(v)) hit = isToken(c);
     else if (/^permanents?$/.test(v)) hit = true;
+    else if (LINKWORDS().includes(v)) hit = !!riderOf(c);
     else if (v === 'attacking') hit = !!c.atk;
     else if (v === 'blocking') hit = !!c.blk;
     else if (v === 'tapped') hit = !!c.t;
@@ -1167,6 +1192,7 @@ function fits(desc, c, src) {
   return ok;
 }
 const COLWORD = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' };
+const LINKWORDS = () => MECHS.filter(q => q.koppel && q.koppel.toestand).map(q => q.koppel.toestand.toLowerCase());
 const permsNow = () => Object.values(G.cards).filter(c => c && onBf(c) && !c.f);
 // player states of this set (set.json, "toestanden"): a player has one while controlling a permanent someone else owns, or for good
 const STATES = () => (SET.toestanden || []).map(x => String(x).toLowerCase());
@@ -1177,7 +1203,7 @@ function asked(desc, src) {   // the value the player set for something the app 
   return key ? ((G.vw || {})[src.c] || {})[key] || 0 : (src.vw || {})[desc.toLowerCase().trim()] || 0;
 }
 function condNow(cond, c, src) {   // true, false, or null when the player has to say
-  const q = cond.trim(); let m;
+  let q = cond.trim(), m; const nm0 = cardLabel(src).replace(/’/g, "'").split(/,/)[0]; if (q.startsWith(nm0 + ' is ')) q = 'it' + q.slice(nm0.length);
   if ((m = /^(an opponent|its controller|you)(?: is|'s| are|'re) (\w+)$/i.exec(q)) && STATES().includes(m[2].toLowerCase())) return hasState(/^an/i.test(m[1]) ? other(src.c) : /^its/i.test(m[1]) ? c.c : src.c, m[2].toLowerCase());
   if ((m = /^you control (an?|\w+ or more) (.+)$/i.exec(q))) {
     const need = /^an?$/i.test(m[1]) ? 1 : ['one', 'two', 'three', 'four', 'five', 'six', 'seven'].indexOf(m[1].split(' ')[0].toLowerCase()) + 1; if (!need) return null;
@@ -1202,7 +1228,8 @@ function countNow(desc, c, src) {   // how many; null when the player has to say
 function subjectIs(subj, c, src) {
   const q = subj.toLowerCase().trim();
   if (/^(enchanted|equipped) (creature|permanent|land|artifact)$/.test(q)) return !!src.att && G.cards[src.att] === c;
-  const own = cardLabel(src).replace(/’/g, "'").replace(/ \(token\)$/, '').toLowerCase();
+  const own = cardLabel(src).replace(/’/g, "'").replace(/ \(token\)$/, '').toLowerCase(), up = riderOf(src);
+  if (up && q === cardLabel(up).replace(/’/g, "'").replace(/ \(token\)$/, '').toLowerCase()) return c === src;
   if (/^this (creature|permanent|token|artifact|enchantment|land|vehicle)$/.test(q) || q === '~' || q === own || q === own.split(/,| of | the /)[0]) return c === src;
   return fits(q, c, src) === true;
 }
@@ -1219,7 +1246,7 @@ function effectsOn(c) {   // [{ src, p, t, kw }] from everything on the battlefi
       if (e.cond) { const v = condNow(e.cond, c, src); if (!(v == null ? asked(e.cond, src) : v)) continue; }
       const val = desc => { const v = countNow(desc, c, src); return v == null ? +asked(desc, src) : v; };
       const n = e.each ? val(e.each) : 1, X = e.x ? val(e.x) : 0, num = q => (/x/i.test(q) ? (q[0] === '-' ? -X : X) : +q) * n;
-      const it = { src, p: num(e.p), t: num(e.t), kw: e.kw };
+      const it = { src, p: num(e.p), t: num(e.t), kw: e.kw, only: !!e.only };
       if (e.instead && last) { last.p = it.p; last.t = it.t; if (it.kw) last.kw = it.kw; } else res.push(last = it);
     }
   }
@@ -1258,7 +1285,8 @@ function kwIcon(w) {
   return h('span', { title: name, 'aria-label': name }, s);
 }
 function hasKw(c, w) {
-  const re = new RegExp('\\b' + w + '\\b', 'i');
+  const re = new RegExp('\\b' + w + '\\b', 'i'), only = effectsOn(c).find(e => e.only);
+  if (only) return re.test(only.kw) || re.test(c.note || '');
   return (kwOfText(cardText(c)).has(w) && !isBare(c)) || effectsOn(c).some(e => e.kw && re.test(e.kw)) || re.test(c.note || '') || !!(c.cnt && c.cnt[w] > 0);
 }
 function isSick(c) {   // 302.6: controlled continuously since the start of its controller's most recent turn?
@@ -1450,6 +1478,29 @@ function enchantable(c, seat) {   // what the "Enchant …" line allows; null wh
   if (!types.length && /player|opponent/i.test(txt)) return [];
   return liveCards().filter(([, x]) => onBf(x) && !x.f && (!types.length || types.some(q => cardType(x).includes(q))) && (!/you control/i.test(txt) || x.c === seat)).map(([id]) => id);
 }
+function linkable(cid, c, link, any) {   // which creatures can carry this card
+  const only = /can \w+ only ([^.\n]+)/i.exec(ownTextOf(c));
+  return liveCards().filter(([id, x]) => id !== cid && onBf(x) && x.c === c.c && !x.f && gIsCreature(x) && !riderOf(x)
+    && (any || ((!link.min_toughness || (ptOf(x) || { t: 0 }).t >= link.min_toughness) && (!only || fits(only[1], x, c) !== false)))).map(([id]) => id);
+}
+function linkPatch(p, cid, host, seat) {   // cid goes to exile and joins host, with its counters
+  const c = G.cards[cid], hc = G.cards[host]; p.cards = p.cards || {};
+  for (const [id, x] of liveCards()) if (x.att === cid) p.cards[id] = { att: isAura(x) ? 'weg' : null };
+  const back = riderOf(c); if (back) p.cards[c.rh] = back.tok ? null : { z: 'bf', c: back.o, s: nextS(), t: false, rd: null, et: G.turn.n, cnt: enterCounters(back, back.o) };
+  p.cards[cid] = { z: 'ex', s: nextS(), t: false, atk: false, blk: false, rd: host, rh: null, att: null, cnt: null, note: null, dmg: null, dtd: null, ts: null, pm: null, au: null, vw: null, et: null };
+  const cnt = {}; for (const [n, q] of Object.entries(c.cnt || {})) if (q) cnt[n] = ((hc.cnt || {})[n] || 0) + q;
+  p.cards[host] = dmerge(p.cards[host] || {}, { rh: cid, ...(Object.keys(cnt).length ? { cnt } : {}) });
+  const word = (MECHS.find(q => q.koppel && q.woord.test(ownTextOf(c))) || MECHS.find(q => q.koppel) || {}).koppel, st = (word && word.toestand) || 'gekoppeld';
+  logp(p, seat, `${cardLabel(c)} gaat op ${cardLabel(hc)}, die nu ${st} is`, hc.k);
+  for (const x of permsNow().filter(x => x.c === c.c)) for (const line of ownTextOf(x).split('\n')) if (new RegExp('^when.*(becomes ' + escSrc(st) + (x === c ? '|this creature rides' : '') + ')', 'i').test(line) && (x === c || x === hc || /creature you control becomes/i.test(line))) logp(p, seat, `trigger van ${cardLabel(x)}: ${shortTxt(line, 110)}`, x.k);
+}
+async function linkFree(cid) {   // linked by an effect, without activating the ability
+  const c = G.cards[cid]; if (!c) return;
+  const ids = linkable(cid, c, {}, true); if (!ids.length) return toast('Je hebt geen ander creature dat hem kan dragen.');
+  const host = await pickCard(`Klik op het creature waar ${cardLabel(c)} op komt`, ids);
+  if (!host || !G.cards[host] || !G.cards[cid] || !onBf(G.cards[cid])) return;
+  const p = {}; linkPatch(p, cid, host, actorSeat()); upd(p);
+}
 async function attachTo(cid) {
   const c = G.cards[cid]; if (!c) return;
   const host = await pickCard(`Klik op de kaart waaraan ${cardLabel(c)} vastzit`, liveCards().filter(([id, x]) => id !== cid && onBf(x) && !x.att).map(([id]) => id));
@@ -1481,8 +1532,9 @@ function basePT(c) {   // printed P/T, or what a "power is equal to the number o
 }
 function ptParts(c) {   // the calculation, step by step
   const b = basePT(c); if (!b) return null;
-  const l = [{ n: 'basis', p: b.p, t: b.t }], cn = c.cnt || {}, d = (cn['+1/+1'] || 0) - (cn['-1/-1'] || 0);
-  if (d) l.push({ n: 'counters', p: d, t: d });
+  const l = [{ n: 'basis', p: b.p, t: b.t }], cn = c.cnt || {};
+  for (const [k, q] of Object.entries(cn)) { const m = /^([+-]\d+)\/([+-]\d+)$/.exec(k); if (m && q) l.push({ n: `${q > 1 ? q + '× ' : ''}${k}-counter`, p: m[1] * q, t: m[2] * q }); }
+  const up = riderOf(c), ub = up && basePT(up); if (ub) l.push({ n: cardLabel(up), p: ub.p, t: ub.t });
   for (const e of effectsOn(c)) if (e.p || e.t) l.push({ n: cardLabel(e.src), p: e.p, t: e.t });
   for (const x of String(c.note || '').matchAll(/([+-]\d+)\s*\/\s*([+-]\d+)/g)) l.push({ n: 'notitie', p: +x[1], t: +x[2] });
   return l;
@@ -1594,7 +1646,7 @@ function abilitiesOf(c) {
     if ((m = /^Equip\s*(?:—|-)?\s*(.+)$/i.exec(line))) out.push({ i, name: 'Equip', cost: m[1], eff: 'Attach to target creature you control.', sorcery: true, zone: 'bf' });
     else if ((m = /^(\w*)cycling\s+((?:\{[^}]+\})+)/i.exec(line))) out.push({ i, name: m[1] ? m[1] + 'cycling' : 'Cycling', cost: m[2] + ', Discard this card', eff: m[1] ? `Search your library for a ${m[1]} card, reveal it, put it into your hand, then shuffle.` : 'Draw a card.', zone: 'hand' });
     else if ((m = MECHS.map(q => [q, q.regel.exec(line)]).find(([, x]) => x))) {
-      const [q, x] = m; out.push({ i, name: q.naam, cost: x[1] + (q.extra_kost ? ', ' + q.extra_kost : ''), eff: q.effect || q.naam + '.', cast: !!q.cast, sorcery: !!q.sorcery, once: !!q.eens_per_beurt, zone: { hand: 'hand', graveyard: 'gy' }[q.vanuit] || 'bf' });
+      const [q, x] = m; out.push({ i, name: q.naam, cost: x[1] + (q.extra_kost ? ', ' + q.extra_kost : ''), eff: q.effect || q.naam + '.', cast: !!q.cast, link: q.koppel || null, sorcery: !!q.sorcery, once: !!q.eens_per_beurt, zone: { hand: 'hand', graveyard: 'gy' }[q.vanuit] || 'bf' });
     }
     else {
       let pre = '';
@@ -1633,6 +1685,13 @@ async function activate(cid, ab, opt = {}) {
     if (att === 'stop' || !G.cards[cid] || G.cards[cid].z !== from) return;
     opt = { ...opt, att: att || null };
   }
+  if (ab.link && opt.att === undefined) {
+    const ids = linkable(cid, c, ab.link);
+    if (!ids.length) return toast(`Je hebt geen ander creature dat ${name} kan dragen${ab.link.min_toughness ? ` (toughness ${ab.link.min_toughness} of meer${ab.link.toestand ? ' en nog niet ' + ab.link.toestand : ''})` : ''}.`);
+    const att = await pickCard(`Klik op het creature waar ${name} op komt`, ids);
+    if (!att || att === 'stop' || !G.cards[cid] || G.cards[cid].z !== from) return;
+    opt = { ...opt, att };
+  }
   const cp = parseAbCost(opt.cost != null ? opt.cost : ab.cost, c);
   const probs = []; let pay = null;
   if (rulesOn()) {
@@ -1642,6 +1701,8 @@ async function activate(cid, ab, opt = {}) {
       const why = `${ab.name === 'Equip' ? 'Equip' : 'Deze ability'} mag alleen als een sorcery (${ab.name === 'Equip' ? '702.6a' : '602.5d'}): `;
       if (t.active !== seat) probs.push(why + 'in je eigen beurt.'); else if (ph !== 'main1' && ph !== 'main2') probs.push(why + 'in een main phase.'); else if (stackCards().length) probs.push(why + 'met een lege stack.');
     }
+    const onlyIf = /activate only if (.+?) is (\w+)/i.exec(ab.eff);
+    if (onlyIf && LINKWORDS().includes(onlyIf[2].toLowerCase()) && !riderOf(c)) probs.push(`Deze ability mag alleen als ${name} ${onlyIf[2]} is.`);
     if (ab.once && c.au && c.au[ab.i] === t.n) probs.push('Deze ability mag maar één keer per beurt (602.5b).');
     if (cp.tap && c.t) probs.push(`${name} is al getapt; {T} betaal je alleen met een ongetapte permanent.`);
     else if (cp.tap && isSick(c)) probs.push(`${name} heeft summoning sickness; een {T}-ability van een creature mag pas vanaf je volgende beurt (302.6).`);
@@ -1665,7 +1726,7 @@ async function activate(cid, ab, opt = {}) {
   if (ab.once) p.cards[cid] = dmerge(p.cards[cid] || {}, { au: { [ab.i]: G.turn.n } });
   const id = 't' + rid(6);
   p.cards[id] = { k: c.k || '', ab: shortTxt((ab.name ? ab.name + ': ' : '') + ab.eff, 120), z: 'stack', s: nextS(), o: seat, c: seat, by: seat };
-  if (opt.att) Object.assign(p.cards[id], { eq: cid, att: opt.att });
+  if (opt.att) Object.assign(p.cards[id], { eq: cid, att: opt.att, ...(ab.link ? { lk: true } : {}) });
   if (isTokObj(c)) p.cards[id].tok = { n: c.tok.n, t: 'Ability', x: '' };
   logp(p, seat, `activeert ${name}: ${opt.cost != null ? opt.cost : ab.cost}${paid}`, c.k);
   if (cp.selfSac) movePatch(p, cid, 'gy', { quiet: true, actor: seat });
@@ -1791,7 +1852,7 @@ function combatLines(info, v, out) {   // the result in words
 }
 function applyCombat(info, v, out, manual) {
   const act = G.turn.active, p = { cd: G.turn.n, cards: {} }, pre = {};
-  for (const id in v) { pre[id] = clone(G.cards[id]); for (const [x, c] of liveCards()) if (c.att === id) pre[x] = clone(c); }
+  for (const id in v) { pre[id] = clone(G.cards[id]); for (const [x, c] of liveCards()) if (c.att === id || c.rd === id) pre[x] = clone(c); }
   p.cdr = { n: G.turn.n, lines: combatLines(info, v, out), lose: out.lose, gain: out.gain, pre: JSON.stringify(pre), manual: !!manual };
   for (const s of ['a', 'b']) if (out.lose[s] || out.gain[s]) p.life = Object.assign(p.life || {}, { [s]: ((G.life || {})[s] ?? 20) - out.lose[s] + out.gain[s] });
   const li = [];
@@ -1891,15 +1952,16 @@ function isHiddenToMe(c) {
 function gameCardEl(cid, c, small) {
   const hidden = isHiddenToMe(c);
   const kws = !hidden && !c.f && c.z === 'bf' && gIsCreature(c) ? kwBadges(c) : [];
+  const up = !hidden && riderOf(c);
   const pts = !hidden && !c.f && c.z === 'bf' && gIsCreature(c) ? ptParts(c) : null;
-  const sig = [hidden ? 'H' : 'F', kws.join(), pts ? JSON.stringify(pts) : '', c.k || '', c.f ? 1 : 0, JSON.stringify(c.tok || 0), JSON.stringify(c.cnt || 0), c.note || '', c.ab || '', typeof c.blk === 'string' ? c.blk : '', c.dmg || 0, small ? 's' : ''].join('|');
+  const sig = [hidden ? 'H' : 'F', kws.join(), pts ? JSON.stringify(pts) : '', up ? 'R' : '', c.k || '', c.f ? 1 : 0, JSON.stringify(c.tok || 0), JSON.stringify(c.cnt || 0), c.note || '', c.ab || '', typeof c.blk === 'string' ? c.blk : '', c.dmg || 0, small ? 's' : ''].join('|');
   let e = CE.get(cid);
   if (!e || e._sig !== sig) {
     const ne = h('div', { class: 'gc', 'data-cid': cid, draggable: hidden && c.z !== 'lib' && c.z !== 'hand' ? 'false' : 'true' });
     if (!hidden && c.k) ne.dataset.peek = c.art || c.k;
     ne.append(hidden ? backEl() : faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null));
     if (!hidden && c.f) ne.append(h('span', { class: 'fdb', text: 'face down' }));
-    if (!hidden && c.tok) ne.append(h('span', { class: 'tokb', text: 'token' }));
+    if (!hidden && (c.tok || up)) ne.append(h('span', { class: 'tokb', text: [c.tok ? 'token' : '', up ? (LINKWORDS()[0] || 'gekoppeld') : ''].filter(Boolean).join(' · ') }));
     if (c.cnt) { const cs = Object.entries(c.cnt).filter(([, v]) => v); if (cs.length) ne.append(h('div', { class: 'cnts' }, cs.map(([k, v]) => h('span', { text: k === '+1/+1' || k === '-1/-1' ? (v > 1 ? v + '× ' : '') + k : `${k}: ${v}` })))); }
     if (kws.length) ne.append(h('div', { class: 'kws' }, kws.map(kwIcon)));
     if (c.note) ne.append(h('div', { class: 'note', text: c.note }));
@@ -1934,7 +1996,7 @@ function syncKids(el, want) {   // only touch the page when something changed
 const WRAP = new Map();
 function wrapEl(key, cls) { let e = WRAP.get(key); if (!e) WRAP.set(key, e = h('div', { class: cls })); return e; }
 function unitEl(cid, c) {   // a card with everything attached to it
-  const att = liveCards().filter(([, x]) => hostOf(x) === cid).sort((x, y) => x[1].s - y[1].s), el = gameCardEl(cid, c);
+  const att = liveCards().filter(([, x]) => hostOf(x) === cid || (x.rd === cid && riderOf(c) === x)).sort((x, y) => x[1].s - y[1].s), el = gameCardEl(cid, c);
   if (!att.length) return el;
   const w = wrapEl('stk:' + cid, 'stk');
   w.style.setProperty('--n', att.length); w.classList.toggle('turned', !!c.t);
@@ -1956,6 +2018,14 @@ function fillRows(side, seat) {
   }
   syncKids($(`[data-zone="${side}:bf"]`), [...groups, ...front.filter(([id]) => !used.has(id)).map(([id, c]) => unitEl(id, c))]);
   syncKids($(`[data-zone="${side}:land"]`), [...land.filter(([, c]) => !other(c)).map(([id, c]) => unitEl(id, c)), ...(rest.length ? [wrapEl('sp:' + side, 'sp')] : []), ...rest.map(([id, c]) => unitEl(id, c))]);
+}
+function fitRows() {   // full-size cards beside the lands and stacks of attached cards need height: then all cards get a little smaller
+  let extra = -.2;
+  for (const side of ['me', 'opp']) {
+    if ($(`[data-zone="${side}:land"] .sp`)) extra += .2;
+    extra += .13 * Math.max(0, ...[...document.querySelectorAll(`[data-zone="${side}:bf"] .stk:not(.turned)`)].map(w => +w.style.getPropertyValue('--n')));
+  }
+  document.documentElement.style.setProperty('--dv', (5.7 + Math.min(1.2, Math.max(0, extra))).toFixed(2));
 }
 function alignGroups() {   // both halves of a group equally wide, so they end up opposite each other
   const by = {};
@@ -2024,7 +2094,7 @@ function renderGame() {
   }
   fillZone($('[data-hand]'), zoneOf(me, 'hand'));
   fillZone($('[data-ohand]'), zoneOf(op, 'hand'), true);
-  alignGroups(); renderHint(); renderCombatResult(); linesLater();
+  fitRows(); alignGroups(); renderHint(); renderCombatResult(); linesLater();
   renderPresence();
   // turn bars: the active player's bar (top or bottom) shows the steps of the turn
   const t = G.turn;
@@ -2268,6 +2338,7 @@ async function toggleBlock(cid, e, target) {   // first the blocker, then the at
   upd(logp({ cards: { [cid]: { blk: target || true } } }, c.c, a ? `blokkeert ${cardLabel(a)} met ${cardLabel(c)}` : `blokkeert met ${cardLabel(c)}`, c.k));
 }
 function counter(cid, name, d) {
+  const pt = /^([+-]\d+)\s*\/?\s*([+-]\d+)$/.exec(name.trim().replace(/[−–]/g, '-')); name = pt ? pt[1] + '/' + pt[2] : name.trim().toLowerCase();   // "-1-1" and "−1/−1" are the same counter
   const c = G.cards[cid]; const cur = (c.cnt && c.cnt[name]) || 0; const v = Math.max(0, cur + d);
   const cnt = { [name]: v }, p = {};
   logp(p, S.persp, `${cardLabel(c)}: ${name}-counter ${d > 0 ? '+' : ''}${d} (nu ${v})`, c.k);
@@ -2295,12 +2366,14 @@ function cardMenu(cid, e) {
     it.push([c.t ? 'Untap' : 'Tap', () => tapToggle(cid, e)]);
     if (c.z === 'bf') { it.push([c.atk ? 'Niet aanvallen' : 'Aanvallen', () => toggleAttack(cid)]); it.push([c.blk ? 'Niet blokkeren' : 'Blokkeren', () => toggleBlock(cid)]); }
     if (!gIsCreature(c) && !isLand(k)) it.push([hostOf(c) ? 'Verplaatsen naar een andere kaart…' : 'Vastmaken aan…', () => attachTo(cid)]);
+    { const q = gIsCreature(c) && MECHS.find(q => q.koppel && abilitiesOf(c).some(a => a.link === q.koppel)); if (q) it.push([`${q.naam}: op een creature zetten zonder te betalen (door een effect)…`, () => linkFree(cid)]); }
     if (hostOf(c)) it.push(['Losmaken', () => upd(logp({ cards: { [cid]: { att: null } } }, S.persp, `maakt ${cardLabel(c)} los`, c.k))]);
     it.push(null);
     it.push(['+1/+1 counter erbij', () => counter(cid, '+1/+1', 1)]);
     if (c.cnt && c.cnt['+1/+1']) it.push(['+1/+1 counter eraf', () => counter(cid, '+1/+1', -1)]);
     it.push(['−1/−1 counter erbij', () => counter(cid, '-1/-1', 1)]);
     if (c.cnt && c.cnt['-1/-1']) it.push(['−1/−1 counter eraf', () => counter(cid, '-1/-1', -1)]);
+    { const cn = !c.f && !Object.values(c.cnt || {}).some(v => v) && enterCounters(c, c.c); if (cn) it.push([`Komt binnen met ${cntTxt(cn)}: counters erop`, () => upd(logp({ cards: { [cid]: { cnt: cn } } }, S.persp, `${cardLabel(c)}: ${cntTxt(cn)} counters erop`, c.k))]); }
     it.push(['Andere counter…', async () => { const n = await ask('Counter', 'Naam van de counter (bijv. loyalty, study, leaf)', 'loyalty'); if (n) { const q = await askNum('Counter', 'Hoeveel erbij (negatief = eraf)?', 1); if (q) counter(cid, n.trim().slice(0, 20), q); } }]);
     for (const q of openQuestions(c)) {
       const key = vwKey(q.desc, c), cur = asked(q.desc, c), put = v => { const at = q.desc.toLowerCase().trim(); upd(logp(key ? { vw: { [c.c]: { [key]: v } } } : { cards: { [cid]: { vw: { [at]: v } } } }, S.persp, `${cardLabel(c)}: "${q.desc}" ${q.num ? 'is ' + v : v ? 'geldt' : 'geldt niet meer'}`, c.k)); };
@@ -2315,7 +2388,7 @@ function cardMenu(cid, e) {
       if (c.dmg) it.push(['Schade weghalen', () => upd(logp({ cards: { [cid]: { dmg: null, dtd: null } } }, S.persp, `haalt de schade van ${cardLabel(c)} weg`, c.k))]); }
     it.push([c.f ? 'Omdraaien (face up)' : 'Face down leggen', () => upd(logp({ cards: { [cid]: { f: !c.f } } }, S.persp, c.f ? `draait ${k.n} om` : 'legt een permanent face down', c.f ? c.k : ''))]);
     for (const tk of (card(c.k).tk || [])) if (LIB.has(tk)) it.push([`Token maken: ${card(tk).n}`, () => makeTokens(tk, 1, S.persp)]);
-    it.push(['Kopie maken (token)', () => { const id = 't' + rid(6); upd(logp({ cards: { [id]: { k: c.k, tok: true, o: S.persp, c: S.persp, z: c.z, s: nextS(), et: G.turn.n } } }, S.persp, `maakt een token-kopie van ${cardLabel(c)}`, c.k)); }]);
+    it.push(['Kopie maken (token)', () => { const id = 't' + rid(6); upd(logp({ cards: { [id]: { k: c.k, tok: true, o: S.persp, c: S.persp, z: c.z, s: nextS(), et: G.turn.n, cnt: enterCounters({ k: c.k, o: S.persp }, S.persp) } } }, S.persp, `maakt een token-kopie van ${cardLabel(c)}`, c.k)); }]);
     it.push([`Controle naar ${nm(other(c.c))}`, () => moveCard(cid, c.z, { ctrl: other(c.c) })]);
     it.push(null); mv('Naar hand (bounce)', 'hand'); mv('Naar graveyard (dies/destroy)', 'gy'); mv('Naar exile', 'ex'); mv('Bovenop library', 'lib'); mv('Onderop library', 'lib', { bottom: true });
     if (c.z === 'bf' && isLand(k)) mv('Naar de lands-rij', 'land'); if (c.z === 'land') mv('Naar permanents-rij', 'bf');
@@ -2394,7 +2467,7 @@ function openPile(seat, z, opt) {
 }
 function makeTokens(k, n, seat) {
   const p = { cards: {} };
-  for (let i = 0; i < n; i++) p.cards['t' + rid(6)] = { k, tok: true, o: seat, c: seat, z: isLand(card(k)) ? 'land' : 'bf', s: nextS() + i, et: G.turn.n };
+  for (let i = 0; i < n; i++) p.cards['t' + rid(6)] = { k, tok: true, o: seat, c: seat, z: isLand(card(k)) ? 'land' : 'bf', s: nextS() + i, et: G.turn.n, cnt: enterCounters({ k, o: seat }, seat) };
   upd(logp(p, seat, `maakt ${n > 1 ? n + '× ' : ''}${card(k).n} token`, k));
 }
 function tokenDialog() {
