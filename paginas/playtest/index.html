@@ -270,6 +270,7 @@ table.rev img{height:70px;border-radius:4px}
 .mgrid .gc{--cw:110px;--ch:154px;cursor:pointer}
 #peek{position:fixed;z-index:60;pointer-events:none;width:270px;display:none;filter:drop-shadow(0 6px 18px #000)}
 #peek .cf{aspect-ratio:5/7;height:auto}
+.ynrow{display:flex;gap:10px}.yn{flex:1;min-width:120px;font-size:17px;font-weight:700;padding:10px 16px;color:#fff}.yn.yes{background:#2e7d4f;border-color:var(--grn)}.yn.no{background:#a93632;border-color:var(--red)}.yn:hover{filter:brightness(1.15)}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2a1414;border:1px solid var(--red);padding:8px 14px;border-radius:8px;display:none;z-index:70}
 .stopgrid td,.stopgrid th{padding:3px 10px;text-align:center;font-size:13px}
 .stopgrid td:first-child{text-align:left}
@@ -711,7 +712,7 @@ const canAct = () => !S.spect;
 const HIST = [];   // this tab's own actions: the state just before each one (in memory, up to 40)
 let AUTO = 0;      // >0 while automation writes (auto-pass, advancing, resolving): those are not separate undo steps
 function upd(patch) {
-  if (!G || !S.db) return;
+  if (!G || !S.db || !Object.keys(patch).length) return;
   if (!AUTO && G.status === 'play') {
     const last = HIST[HIST.length - 1];
     if (!last || Date.now() - last.ts > 250) { HIST.push({ ts: Date.now(), state: clone(G), gid: S.gid }); if (HIST.length > 40) HIST.shift(); }
@@ -1074,8 +1075,24 @@ function availNode(seat) {
     srcs.length ? [' en ongetapt: ', srcs.map((r, i) => [i ? ', ' : '', r.name, ' ', h('span', { class: 'pips' }, r.cols.map(pip))])] : ' en geen ongetapte manabronnen', '.');
 }
 const probText = q => typeof q === 'string' ? q : q.text;
-function logOverride(patch, seat, probs) { return logp(patch, seat, 'negeert de regels: ' + probs.map(probText).join(' ')); }
-function ruleDialog(probs, opt = {}) {
+function logOverride(patch, seat, probs) { return probs.nolog ? patch : logp(patch, seat, 'negeert de regels: ' + probs.map(probText).join(' ')); }
+function askLog() {   // after "Toch doen": note it in the log? true / false, or null when closed (then nothing happens)
+  return new Promise(res => {
+    const pick = v => { res(v); close(); };
+    const yes = h('button', { class: 'yn yes', onclick: () => pick(true) }, '✓ Ja'), no = h('button', { class: 'yn no', onclick: () => pick(false) }, '✗ Nee');
+    const close = openModal('Opslaan in het logboek?', h('div', { class: 'ynrow', onkeydown: e => { const k = e.key.toLowerCase(); if (k === 'j' || k === 'n') { e.preventDefault(); pick(k === 'j'); } } }, yes, no), { onclose: () => res(null) });
+    yes.focus();
+  });
+}
+async function ruleDialog(probs, opt = {}) {
+  const ch = await ruleAsk(probs, opt);
+  if (ch !== 'ignore') return ch;
+  const log = await askLog();
+  if (log === null) return 'cancel';
+  probs.nolog = !log;
+  return ch;
+}
+function ruleAsk(probs, opt = {}) {
   return new Promise(res => {
     let costI = null, prev = null;
     if (opt.cost != null) {
@@ -1085,7 +1102,7 @@ function ruleDialog(probs, opt = {}) {
     const close = openModal('Dat mag volgens de regels niet', h('div', {},
       h('ul', { class: 'rulelist' }, probs.map(q => h('li', {}, typeof q === 'string' ? q : q.node))),
       costI ? h('div', { class: 'row', style: 'margin:0 0 10px' }, h('label', {}, 'Andere kosten, zoals een alternatieve kost of een korting', costI), prev, h('button', { onclick: () => { res({ cost: costI.value }); close(); } }, 'Met deze kosten betalen')) : null,
-      h('p', { class: 'small mut', text: 'Staat een kaarteffect het toe, dan kun je de waarschuwing negeren. Dat komt in het logboek.' }),
+      h('p', { class: 'small mut', text: 'Staat een kaarteffect het toe, dan kun je de waarschuwing negeren. Je kiest daarna of dat in het logboek komt.' }),
       h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { res('cancel'); close(); } }, 'Niet doen'), h('button', { onclick: () => { res('ignore'); close(); } }, 'Toch doen'))),
       { onclose: () => res('cancel') });
   });
