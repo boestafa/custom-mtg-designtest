@@ -252,8 +252,11 @@ table.rev img{height:70px;border-radius:4px}
 .gc .cnts span{background:rgba(0,0,0,.8);border:1px solid var(--acc);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:0 5px}
 .gc .note{position:absolute;left:2px;right:2px;top:35%;background:rgba(10,20,30,.85);font-size:10px;padding:2px 4px;border-radius:4px;text-align:center}
 .gc .fdb{position:absolute;top:3px;left:3px;font-size:9px;background:#000a;padding:0 4px;border-radius:4px}
-.gc.sick::after{content:"nieuw";position:absolute;right:3px;bottom:3px;font-size:9px;background:#000b;color:#9fd;padding:0 4px;border-radius:4px}
-.gc .dmgb{position:absolute;right:3px;bottom:3px;background:#b3261e;color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:0 5px;box-shadow:0 1px 3px #000}
+.gc.sick::after{content:"nieuw";position:absolute;left:3px;top:3px;font-size:9px;background:#000b;color:#9fd;padding:0 4px;border-radius:4px}
+.gc .ptb{position:absolute;right:-3px;bottom:-3px;min-width:42%;text-align:center;font-size:clamp(13px,calc(var(--cw) * .2),19px);line-height:1.35;font-weight:800;background:#f3ecd9;color:#1b1a18;border:1px solid #1b1a18;border-radius:7px;padding:0 5px;box-shadow:0 1px 4px #000;white-space:nowrap}
+.gc.tapped .ptb{rotate:-90deg;right:0;bottom:4px}
+.gc .ptb.up{background:#2e7d4f;color:#fff;border-color:#bff0d0}.gc .ptb.down{background:#a93632;color:#fff;border-color:#ffc9c4}
+.gc .dmgb{position:absolute;right:-3px;bottom:calc(clamp(13px,calc(var(--cw) * .2),19px) * 1.35 + 2px);background:#b3261e;color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:0 5px;box-shadow:0 1px 3px #000}
 .sbabox:empty{display:none}
 .sbabox{padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(179,38,30,.12);font-size:12px;display:flex;flex-direction:column;gap:6px}
 .sbabox .it{display:flex;flex-direction:column;gap:4px}
@@ -294,6 +297,7 @@ table.rev img{height:70px;border-radius:4px}
 #modal{position:fixed;inset:0;background:#000a;z-index:40;display:none;align-items:center;justify-content:center}
 #modal .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:min(92vw,520px);max-height:88vh;overflow:auto;min-width:300px}
 #modal .box.wide{max-width:94vw;width:1100px}
+#modal .box.mid{max-width:min(92vw,660px)}@media (min-width:900px) and (max-width:1260px){#modal .box.mid{margin-right:290px}}
 #modal form{display:flex;flex-direction:column;gap:10px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
 .mgrid .gc{--cw:110px;--ch:154px;cursor:pointer}
@@ -473,7 +477,7 @@ addEventListener('mousedown', e => { if (!MENU.contains(e.target)) hideMenu(); }
 let modalClose = null;
 function openModal(title, body, opt = {}) {
   const box = $('#modal .box');
-  box.className = 'box' + (opt.wide ? ' wide' : '');
+  box.className = 'box' + (opt.wide ? ' wide' : opt.mid ? ' mid' : '');
   box.put(h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:8px' }, h('h2', { style: 'margin:0', text: title }), h('button', { class: 'ghost', onclick: () => close() }, '✕')), body);
   $('#modal').style.display = 'flex';
   let done = false;
@@ -511,7 +515,10 @@ const PEEK = $('#peek');
 function peekAt(k, x, y) {
   PEEK.put(faceEl(k));
   PEEK.style.display = 'block';
-  PEEK.style.left = (x > innerWidth / 2 ? x - 290 : x + 24) + 'px';
+  let left = x > innerWidth / 2 ? x - 290 : x + 24;
+  const box = modalClose && $('#modal .box'), b = box && box.getBoundingClientRect();   // next to an open window rather than over it
+  if (b && x >= b.left && x <= b.right && y >= b.top && y <= b.bottom) { if (innerWidth - b.right >= 286) left = b.right + 12; else if (b.left >= 286) left = b.left - 282; }
+  PEEK.style.left = left + 'px';
   PEEK.style.top = Math.max(8, Math.min(y - 180, innerHeight - 390)) + 'px';
 }
 // In the sealed builder a click moves a card: the preview only comes after resting on a card,
@@ -817,7 +824,7 @@ function movePatch(patch, cid, z, opt = {}) {
   if (z === 'bf' || z === 'land') np.c = opt.ctrl || ((c.z === 'bf' || c.z === 'land' || c.z === 'stack') ? c.c : c.o);
   else if (z === 'stack') { np.c = actor; np.by = actor; }
   else np.c = c.o;
-  if (!(z === 'bf' || z === 'land')) { np.cnt = null; np.note = null; np.pm = null; np.et = null; np.dmg = null; np.dtd = null; np.ts = null; np.au = null; np.att = null; }
+  if (!(z === 'bf' || z === 'land')) { np.cnt = null; np.note = null; np.pm = null; np.et = null; np.dmg = null; np.dtd = null; np.ts = null; np.au = null; np.att = null; np.vw = null; }
   else if (!(c.z === 'bf' || c.z === 'land') || np.c !== c.c) np.et = G.turn.n;
   patch.cards[cid] = np;
   if (!opt.quiet) {
@@ -964,6 +971,7 @@ function advancePatch() {
     if (idx >= PH.length - 1) {
       // cleanup → next turn
       for (const [id, c] of Object.entries(wc)) if (c && (c.atk || c.blk || c.note || c.dmg || c.dtd)) { p.cards[id] = dmerge(p.cards[id] || {}, { atk: false, blk: false, note: null, dmg: null, dtd: null }); c.atk = c.blk = false; }
+      for (const s of ['a', 'b']) for (const k of Object.keys((G.vw || {})[s] || {})) if (/this turn/.test(k)) { p.vw = p.vw || {}; (p.vw[s] = p.vw[s] || {})[k] = 0; }
       t.active = other(t.active); t.n += 1; t.ph = PHIDX.upkeep; turned = true; p.lp = { a: 0, b: 0 };
       for (const [id, c] of Object.entries(wc)) if (c && c.c === t.active && (c.z === 'bf' || c.z === 'land') && c.t) { p.cards[id] = dmerge(p.cards[id] || {}, { t: false }); c.t = false; }
       logp(p, t.active, `— Beurt ${t.n}: ${nm(t.active)} — untap`);
@@ -1077,13 +1085,142 @@ function kwOfText(x) {   // keyword lines such as "Flying, vigilance" or "Ward 2
   }
   return out;
 }
-function attachedKw(c) {   // what attached cards say about this one: "Enchanted creature gets +1/+1 and has flying", "loses all abilities"
-  const out = { has: '', bare: false };
-  if (!G || !G.cards) return out;
-  for (const x of Object.values(G.cards)) if (x && x.att && G.cards[x.att] === c && onBf(x)) for (const line of cardText(x).replace(/["“][^"”]*["”]/g, '').split(/[.\n]/)) {
-    if (!/\b(enchanted|equipped) creature\b/i.test(line) || /\bas long as\b|\bif\b|\bwhen(ever)?\b/i.test(line)) continue;
-    if (/loses all abilities/i.test(line)) out.bare = true;
-    const m = /\b(?:has|gains) (.+)$/i.exec(line); if (m) out.has += ' ' + m[1];
+// ----- continuous effects, read from the card text: "Other Cats you control get +1/+1 and have trample",
+// "Equipped creature gets +2/+1 as long as …", "This creature gets +1/+0 for each …". Effects "until end of turn" are not
+// included: those go in a note. What the app can't work out itself (a condition or a number) the player sets in the card menu.
+const STATIC = new Map();
+function staticsOf(text) {
+  if (STATIC.has(text)) return STATIC.get(text);
+  const out = [];
+  const clean = String(text).replace(/["“][^"”]*["”]/g, '').replace(/\([^)]*\)/g, '').replace(/[−–](?=[\dX])/g, '-').replace(/’/g, "'");
+  for (const line of clean.split('\n')) {
+    let subj = null;
+    if (/^\s*[^:]{1,90}:\s/.test(line)) continue;   // an activated ability
+    for (let q of line.split(/\.(?:\s+|$)/)) {
+      q = q.trim().replace(/^[A-Z][\w' ]{0,30}\s+[—-]\s+/, '');
+      if (!q || /^((when|whenever|at|choose)\b|\*|•|[+-]?\d+:)/i.test(q) || /\buntil\b|\btarget\b/i.test(q)) { subj = null; continue; }
+      let m, cond = null, each = null, x = null;
+      if ((q.match(/ as long as /gi) || []).length > 1 && (m = /^(.+?) has (.+)$/i.exec(q))) {   // "has trample as long as it's green, reach as long as it's …"
+        for (const y of m[2].matchAll(/(?:^|, (?:and )?)([^,]+?) as long as ([^,]+)/gi)) out.push({ subj: m[1], cond: y[2], p: '0', t: '0', kw: y[1] });
+        continue;
+      }
+      if ((m = /^(.+?)'s (power and toughness|power|toughness) (?:is|are)(?: each)? equal to the number of (.+)$/i.exec(q))) { out.push({ subj: m[1], cda: m[2].toLowerCase(), each: m[3] }); continue; }
+      if ((m = /^(?:as long as|if) (.+), (.+? (?:gets?|has|have) .+)$/i.exec(q))) { cond = m[1]; q = m[2]; }
+      else if ((m = /^(.+?) as long as (.+)$/i.exec(q))) { q = m[1]; cond = m[2]; }
+      if (!(m = /^(.+?) (?:also )?(gets?|has|have) (.+)$/i.exec(q))) continue;
+      const it = /^it$/i.test(m[1]); if (it && !subj) continue;
+      if (!it) subj = m[1];
+      let rest = m[3]; const e = { subj, cond, instead: /\binstead\b/i.test(q), p: '0', t: '0', kw: '' };
+      if (/^gets?$/i.test(m[2])) {
+        const pt = /^(?:an additional )?([+-](?:\d+|X))\/([+-](?:\d+|X))\b/i.exec(rest); if (!pt) continue;
+        e.p = pt[1]; e.t = pt[2]; rest = rest.slice(pt[0].length);
+        const w = /where X is (.+)$/i.exec(rest); if (w) { x = w[1]; rest = rest.slice(0, w.index); }
+        const k = /\band (?:has|have|gains?) (.+)$/i.exec(rest); if (k) { e.kw = k[1]; rest = rest.slice(0, k.index); }
+        const f = /\bfor each (.+?)\s*(?:\binstead\b.*)?$/i.exec(rest); if (f) each = f[1];
+      } else e.kw = rest;
+      e.each = each; e.x = x; out.push(e);
+    }
+  }
+  STATIC.set(text, out); return out;
+}
+let SUBTYPES = null;
+function subtypeOf(word) {   // "Wolves" → wolf, when some card in the library has that word in its type line
+  if (!SUBTYPES || SUBTYPES.of !== LIB) { SUBTYPES = new Set([...LIB.values()].flatMap(c => String(c.t || '').toLowerCase().match(/[a-z][a-z'-]+/g) || [])); SUBTYPES.of = LIB; }
+  return [word, word.replace(/s$/, ''), word.replace(/es$/, ''), word.replace(/ies$/, 'y'), word.replace(/ves$/, 'f'), word.replace(/ves$/, 'fe')].find(w => SUBTYPES.has(w)) || null;
+}
+const isToken = c => !!c.tok || /\bToken\b/.test(cardType(c));
+const typeHas = (c, w) => new RegExp('\\b' + escSrc(w) + '\\b', 'i').test(cardType(c));
+// does permanent c fit "other creature you control with base power 1 or less"? null when the app can't read the description
+function fits(desc, c, src) {
+  let d = String(desc).toLowerCase().trim(), m;
+  if (/ or (?!less\b|greater\b|more\b)/.test(d.replace(/ you control.*$/, ''))) { const tail = (/ you control.*$/.exec(d) || [''])[0], l = d.replace(tail, '').split(' or ').map(x => fits(x + tail, c, src)); return l.includes(true) ? true : l.includes(null) ? null : false; }
+  let ok = true;
+  if ((m = / with (?:base )?power (\d+) or (less|greater|more)$/.exec(d))) { if (!/base/.test(m[0])) return null; const b = basePT(c); ok = ok && !!b && (m[2] === 'less' ? b.p <= +m[1] : b.p >= +m[1]); d = d.slice(0, m.index); }
+  else if ((m = / with (?:a )?counters? on (?:it|them)$/.exec(d))) { ok = ok && Object.values(c.cnt || {}).some(v => v > 0); d = d.slice(0, m.index); }
+  else if ((m = / with(out)? ([a-z ]+)$/.exec(d))) { ok = ok && new RegExp('\\b' + escSrc(m[2]) + '\\b', 'i').test(cardText(c)) !== !!m[1]; d = d.slice(0, m.index); }
+  if ((m = / (?:you|your opponents|an opponent) controls?$/.exec(d))) { ok = ok && (c.c === src.c) === (m[0].trim().startsWith('you ')); d = d.slice(0, m.index); }
+  const words = d.replace(/^(an?|each|all|the) /, '').split(/\s+/).filter(Boolean); if (!words.length) return null;
+  for (const w of words) {
+    const non = /^non-?(.+)$/.exec(w), v = non ? non[1] : w; let hit;
+    if (v === 'other') hit = c !== src;
+    else if (/^tokens?$/.test(v)) hit = isToken(c);
+    else if (/^permanents?$/.test(v)) hit = true;
+    else if (v === 'attacking') hit = !!c.atk;
+    else if (v === 'blocking') hit = !!c.blk;
+    else if (v === 'tapped') hit = !!c.t;
+    else if (v === 'untapped') hit = !c.t;
+    else if (v === 'historic') hit = /Legendary|Artifact|Saga/.test(cardType(c));
+    else if (COLWORD[v]) hit = (card(c.k).cols || '').includes(COLWORD[v]);
+    else { const st = subtypeOf(v); if (!st) return null; hit = typeHas(c, st); }
+    ok = ok && (non ? !hit : hit);
+  }
+  return ok;
+}
+const COLWORD = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' };
+const permsNow = () => Object.values(G.cards).filter(c => c && onBf(c) && !c.f);
+// player states of this set (set.json, "toestanden"): a player has one while controlling a permanent someone else owns, or for good
+const STATES = () => (SET.toestanden || []).map(x => String(x).toLowerCase());
+const hasState = (seat, st) => !!((G.vw || {})[seat] || {})['altijd ' + st] || Object.values(G.cards).some(c => c && onBf(c) && c.c === seat && c.o !== seat);
+const vwKey = (desc, src) => /\b(this|it|its|equipped|enchanted)\b/i.test(desc) ? null : desc.toLowerCase().trim();
+function asked(desc, src) {   // the value the player set for something the app can't work out
+  const key = vwKey(desc, src);
+  return key ? ((G.vw || {})[src.c] || {})[key] || 0 : (src.vw || {})[desc.toLowerCase().trim()] || 0;
+}
+function condNow(cond, c, src) {   // true, false, or null when the player has to say
+  const q = cond.trim(); let m;
+  if ((m = /^(an opponent|its controller|you)(?: is|'s| are|'re) (\w+)$/i.exec(q)) && STATES().includes(m[2].toLowerCase())) return hasState(/^an/i.test(m[1]) ? other(src.c) : /^its/i.test(m[1]) ? c.c : src.c, m[2].toLowerCase());
+  if ((m = /^you control (an?|\w+ or more) (.+)$/i.exec(q))) {
+    const need = /^an?$/i.test(m[1]) ? 1 : ['one', 'two', 'three', 'four', 'five', 'six', 'seven'].indexOf(m[1].split(' ')[0].toLowerCase()) + 1; if (!need) return null;
+    const l = permsNow().map(x => x.c === src.c && fits(m[2], x, src)); return l.includes(null) ? null : l.filter(Boolean).length >= need;
+  }
+  if (/^this \w+ is a token$/i.test(q)) return isToken(src);
+  if (/^(equipped|enchanted) creature is a token$/i.test(q)) return isToken(c);
+  if (/^(equipped|enchanted) creature is legendary$/i.test(q)) return typeHas(c, 'Legendary');
+  if ((m = /^(this creature|equipped creature|enchanted creature|it)(?: is|'s)(n't| not)? (?:an? )?([a-z-]+(?: or [a-z-]+)?)$/i.exec(q))) { const v = fits(m[3], c, src); return v == null ? null : v !== !!m[2]; }
+  return null;
+}
+function countNow(desc, c, src) {   // how many; null when the player has to say
+  let m; const d = desc.trim();
+  if (/^kinds? of counters? on (it|this creature)$/i.test(d)) return Object.values(c.cnt || {}).filter(v => v > 0).length;
+  if ((m = /^(\w+) opponents?$/i.exec(d)) && STATES().includes(m[1].toLowerCase())) return hasState(other(src.c), m[1].toLowerCase()) ? 1 : 0;
+  if ((m = /^(?:(\S+) )?counters? on (it|this \w+|.+ you control)$/i.exec(d))) {
+    const on = / you control$/i.test(m[2]) ? permsNow().filter(x => fits(m[2], x, src)) : [c];
+    return on.reduce((a, x) => a + Object.entries(x.cnt || {}).reduce((b, [n, v]) => b + (!m[1] || n.toLowerCase() === m[1].toLowerCase() ? v : 0), 0), 0);
+  }
+  const l = permsNow().map(x => fits(d, x, src)); return l.includes(null) ? null : l.filter(Boolean).length;
+}
+function subjectIs(subj, c, src) {
+  const q = subj.toLowerCase().trim();
+  if (/^(enchanted|equipped) (creature|permanent|land|artifact)$/.test(q)) return !!src.att && G.cards[src.att] === c;
+  const own = cardLabel(src).replace(/’/g, "'").replace(/ \(token\)$/, '').toLowerCase();
+  if (/^this (creature|permanent|token|artifact|enchantment|land|vehicle)$/.test(q) || q === '~' || q === own || q === own.split(/,| of | the /)[0]) return c === src;
+  return fits(q, c, src) === true;
+}
+const LOST = /\b(?:enchanted|equipped) creature loses all abilities\b/i;
+const isBare = c => Object.values(G.cards).some(x => x && x.att && G.cards[x.att] === c && onBf(x) && LOST.test(cardText(x)));
+function effectsOn(c) {   // [{ src, p, t, kw }] from everything on the battlefield that applies to c now
+  const res = []; if (!G || !G.cards || !onBf(c)) return res;
+  for (const src of Object.values(G.cards)) {
+    if (!src || !onBf(src) || src.f) continue;
+    const st = staticsOf(cardText(src)); if (!st.length || isBare(src)) continue;
+    let last = null;
+    for (const e of st) {
+      if (e.cda || !subjectIs(e.subj, c, src)) continue;
+      if (e.cond) { const v = condNow(e.cond, c, src); if (!(v == null ? asked(e.cond, src) : v)) continue; }
+      const val = desc => { const v = countNow(desc, c, src); return v == null ? +asked(desc, src) : v; };
+      const n = e.each ? val(e.each) : 1, X = e.x ? val(e.x) : 0, num = q => (/x/i.test(q) ? (q[0] === '-' ? -X : X) : +q) * n;
+      const it = { src, p: num(e.p), t: num(e.t), kw: e.kw };
+      if (e.instead && last) { last.p = it.p; last.t = it.t; if (it.kw) last.kw = it.kw; } else res.push(last = it);
+    }
+  }
+  return res;
+}
+function openQuestions(src) {   // conditions and numbers on this card that only the player knows
+  const out = [];
+  for (const e of staticsOf(cardText(src))) {
+    const c = src.att && G.cards[src.att] ? G.cards[src.att] : src;
+    if (e.cond && condNow(e.cond, c, src) == null) out.push({ desc: e.cond });
+    for (const d of [e.each, e.x]) if (d && countNow(d, c, src) == null) out.push({ desc: d, num: true });
   }
   return out;
 }
@@ -1111,8 +1248,8 @@ function kwIcon(w) {
   return h('span', { title: name, 'aria-label': name }, s);
 }
 function hasKw(c, w) {
-  const at = attachedKw(c);
-  return (!at.bare && kwOfText(cardText(c)).has(w)) || new RegExp('\\b' + w + '\\b', 'i').test(at.has) || new RegExp('\\b' + w + '\\b', 'i').test(c.note || '') || !!(c.cnt && c.cnt[w] > 0);
+  const re = new RegExp('\\b' + w + '\\b', 'i');
+  return (kwOfText(cardText(c)).has(w) && !isBare(c)) || effectsOn(c).some(e => e.kw && re.test(e.kw)) || re.test(c.note || '') || !!(c.cnt && c.cnt[w] > 0);
 }
 function isSick(c) {   // 302.6: controlled continuously since the start of its controller's most recent turn?
   if (c.et == null || !gIsCreature(c) || hasKw(c, 'haste')) return false;
@@ -1322,14 +1459,28 @@ function effWindow(seat) {
   return !r.seat || (seat != null && r.seat === seat);
 }
 const anyWindow = () => !!(G && G.rx && G.rx.step === G.turn.step && !G.rx.seat);
-function ptOf(c) {   // printed P/T + counters + "+X/+Y" in the note; null when not a number
-  const raw = isTokObj(c) ? c.tok.pt : card(c.k).pt;
-  const m = /^\s*(-?\d+)\s*\/\s*(-?\d+)\s*$/.exec(raw || ''); if (!m) return null;
-  let p = +m[1], t = +m[2];
-  const cn = c.cnt || {}, d = (cn['+1/+1'] || 0) - (cn['-1/-1'] || 0); p += d; t += d;
-  for (const x of String(c.note || '').matchAll(/([+-]\d+)\s*\/\s*([+-]\d+)/g)) { p += +x[1]; t += +x[2]; }
-  return { p, t };
+function basePT(c) {   // printed P/T, or what a "power is equal to the number of …" ability or a note like "3/3" makes of it
+  const set = /(?:^|[\s,;=])(\d+)\/(\d+)(?=$|[\s,;])/.exec(c.note || ''); if (set) return { p: +set[1], t: +set[2] };
+  const raw = isTokObj(c) ? c.tok.pt : card(c.k).pt, m = /^\s*(-?\d+|\*)\s*\/\s*(-?\d+|\*)\s*$/.exec(raw || ''); if (!m) return null;
+  const v = { p: m[1] === '*' ? null : +m[1], t: m[2] === '*' ? null : +m[2] };
+  if (v.p == null || v.t == null) for (const e of staticsOf(cardText(c))) if (e.cda) {
+    let n = onBf(c) ? countNow(e.each, c, c) : null; if (n == null) n = onBf(c) ? +asked(e.each, c) : null;
+    if (/power/.test(e.cda) && v.p == null) v.p = n; if (/toughness/.test(e.cda) && v.t == null) v.t = n;
+  }
+  return v.p == null || v.t == null ? null : v;
 }
+function ptParts(c) {   // the calculation, step by step
+  const b = basePT(c); if (!b) return null;
+  const l = [{ n: 'basis', p: b.p, t: b.t }], cn = c.cnt || {}, d = (cn['+1/+1'] || 0) - (cn['-1/-1'] || 0);
+  if (d) l.push({ n: 'counters', p: d, t: d });
+  for (const e of effectsOn(c)) if (e.p || e.t) l.push({ n: cardLabel(e.src), p: e.p, t: e.t });
+  for (const x of String(c.note || '').matchAll(/([+-]\d+)\s*\/\s*([+-]\d+)/g)) l.push({ n: 'notitie', p: +x[1], t: +x[2] });
+  return l;
+}
+function ptOf(c) {   // power and toughness now; null when there is no number
+  const l = ptParts(c); return l && l.reduce((a, x) => ({ p: a.p + x.p, t: a.t + x.t }), { p: 0, t: 0 });
+}
+const sgn = n => (n < 0 ? '−' : '+') + Math.abs(n);
 function sbaOf(cid, c) {   // state-based actions that would put this permanent into the graveyard (704.5)
   if (!onBf(c)) return null;
   const ty = cardType(c);
@@ -1627,10 +1778,10 @@ function combatDialog() {
     close(); upd(p); automation();
   };
   const close = openModal('Gevechtsschade', h('div', {},
-    h('p', { class: 'small mut', text: 'Voorstel op basis van P/T, counters, notities (+X/+Y) en keywords. Pas de getallen aan als een ander effect meetelt. Bij meerdere blokkers verdeel je zelf, anders krijgt elke blokker eerst dodelijke schade.' }),
+    h('p', { class: 'small mut', text: 'Voorstel op basis van power en toughness (met counters, notities en wat andere kaarten erbij geven) en keywords. Pas de getallen aan als een ander effect meetelt. Bij meerdere blokkers verdeel je zelf, anders krijgt elke blokker eerst dodelijke schade.' }),
     h('table', { class: 'cdt' }, rows), h('b', { text: 'Gevolg' }), res,
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: apply }, 'Schade toepassen'),
-      h('button', { onclick: () => { close(); upd(logp({ cd: G.turn.n }, act, 'handelt de gevechtsschade zelf af')); automation(); } }, 'Zelf afhandelen'))), { wide: true });
+      h('button', { onclick: () => { close(); upd(logp({ cd: G.turn.n }, act, 'handelt de gevechtsschade zelf af')); automation(); } }, 'Zelf afhandelen'))), { mid: true });
   refresh();
 }
 
@@ -1669,7 +1820,8 @@ function isHiddenToMe(c) {
 function gameCardEl(cid, c, small) {
   const hidden = isHiddenToMe(c);
   const kws = !hidden && !c.f && c.z === 'bf' && gIsCreature(c) ? kwBadges(c) : [];
-  const sig = [hidden ? 'H' : 'F', kws.join(), c.k || '', c.f ? 1 : 0, JSON.stringify(c.tok || 0), JSON.stringify(c.cnt || 0), c.note || '', c.ab || '', typeof c.blk === 'string' ? c.blk : '', c.dmg || 0, small ? 's' : ''].join('|');
+  const pts = !hidden && !c.f && c.z === 'bf' && gIsCreature(c) ? ptParts(c) : null;
+  const sig = [hidden ? 'H' : 'F', kws.join(), pts ? JSON.stringify(pts) : '', c.k || '', c.f ? 1 : 0, JSON.stringify(c.tok || 0), JSON.stringify(c.cnt || 0), c.note || '', c.ab || '', typeof c.blk === 'string' ? c.blk : '', c.dmg || 0, small ? 's' : ''].join('|');
   let e = CE.get(cid);
   if (!e || e._sig !== sig) {
     const ne = h('div', { class: 'gc', 'data-cid': cid, draggable: hidden && c.z !== 'lib' && c.z !== 'hand' ? 'false' : 'true' });
@@ -1680,6 +1832,10 @@ function gameCardEl(cid, c, small) {
     if (c.cnt) { const cs = Object.entries(c.cnt).filter(([, v]) => v); if (cs.length) ne.append(h('div', { class: 'cnts' }, cs.map(([k, v]) => h('span', { text: k === '+1/+1' || k === '-1/-1' ? (v > 1 ? v + '× ' : '') + k : `${k}: ${v}` })))); }
     if (kws.length) ne.append(h('div', { class: 'kws' }, kws.map(kwIcon)));
     if (c.note) ne.append(h('div', { class: 'note', text: c.note }));
+    if (pts) {
+      const n = ptOf(c), b = pts[0], diff = n.p + n.t - b.p - b.t;
+      ne.append(h('span', { class: 'ptb' + (diff > 0 ? ' up' : diff < 0 ? ' down' : ''), title: pts.map((x, i) => i ? `${x.n} ${sgn(x.p)}/${sgn(x.t)}` : `${x.n} ${x.p}/${x.t}`).join('\n'), text: `${n.p}/${n.t}` }));
+    }
     if (c.dmg) ne.append(h('span', { class: 'dmgb', title: 'schade tot de cleanup (514.2)', text: c.dmg + ' schade' }));
     if (typeof c.blk === 'string' && G.cards[c.blk]) ne.append(h('div', { class: 'blkb', text: 'blokt ' + cardLabel(G.cards[c.blk]) }));
     ne._sig = sig;
@@ -2075,7 +2231,13 @@ function cardMenu(cid, e) {
     it.push(['−1/−1 counter erbij', () => counter(cid, '-1/-1', 1)]);
     if (c.cnt && c.cnt['-1/-1']) it.push(['−1/−1 counter eraf', () => counter(cid, '-1/-1', -1)]);
     it.push(['Andere counter…', async () => { const n = await ask('Counter', 'Naam van de counter (bijv. loyalty, study, leaf)', 'loyalty'); if (n) { const q = await askNum('Counter', 'Hoeveel erbij (negatief = eraf)?', 1); if (q) counter(cid, n.trim().slice(0, 20), q); } }]);
-    it.push(['Notitie (tot einde beurt)…', async () => { const n = await ask('Notitie', 'Bijv. +2/+0, hexproof, doelwit', c.note || ''); if (n != null) upd({ cards: { [cid]: { note: n.trim().slice(0, 40) || null } } }); }]);
+    for (const q of openQuestions(c)) {
+      const key = vwKey(q.desc, c), cur = asked(q.desc, c), put = v => { const at = q.desc.toLowerCase().trim(); upd(logp(key ? { vw: { [c.c]: { [key]: v } } } : { cards: { [cid]: { vw: { [at]: v } } } }, S.persp, `${cardLabel(c)}: "${q.desc}" ${q.num ? 'is ' + v : v ? 'geldt' : 'geldt niet meer'}`, c.k)); };
+      it.push(q.num ? [`Aantal invullen: ${shortTxt(q.desc, 50)} (nu ${cur})…`, async () => { const n = await askNum('Aantal', q.desc, cur); if (n != null) put(n); }]
+        : [`${cur ? '✓ ' : ''}Voorwaarde geldt: ${shortTxt(q.desc, 50)}`, () => put(cur ? 0 : 1)]);
+    }
+    for (const st of STATES()) if (new RegExp('\\b' + escSrc(st) + '\\b', 'i').test(cardText(c))) for (const s of ['a', 'b']) { const on = !!((G.vw || {})[s] || {})['altijd ' + st]; it.push([`${on ? '✓ ' : ''}${nm(s)} blijft ${st}`, () => upd(logp({ vw: { [s]: { ['altijd ' + st]: on ? 0 : 1 } } }, S.persp, `${nm(s)} ${on ? 'is niet meer blijvend' : 'blijft de rest van het spel'} ${st}`))]); }
+    it.push(['Notitie (tot einde beurt)…', async () => { const n = await ask('Notitie', 'Bijv. +2/+0, 3/3 (nieuwe basis) of hexproof; telt mee', c.note || ''); if (n != null) upd({ cards: { [cid]: { note: n.trim().slice(0, 40) || null } } }); }]);
     for (const ab of abilitiesOf(c).filter(a => a.zone === 'bf')) it.push([h('span', {}, 'Activeer ', h('b', { text: ab.name || 'ability' }), ': ', pips(abManaOf(ab.cost)), ' ', h('span', { class: 'mut', text: shortTxt(ab.eff, 46) })), () => activate(cid, ab)]);
     it.push(['Andere ability of trigger op de stack…', async () => { const n = await ask('Ability / trigger', 'Wat doet de ability?', ''); if (n) { const id = 't' + rid(6); const p = { cards: { [id]: { k: c.k, ab: n.trim().slice(0, 120), z: 'stack', s: nextS(), o: c.c, c: c.c, by: S.persp } } }; logp(p, S.persp, `zet een ability op de stack: ${n}`, c.k); resetAcks(p, S.persp); p.rx = { step: (G.turn.step || 0) + 1, seat: S.persp }; upd(p); automation(); } }]);
     if (gIsCreature(c)) { it.push(['Schade toebrengen…', async () => { const n = await askNum('Schade', `Hoeveel schade krijgt ${cardLabel(c)}?`, 1); if (n > 0) upd(logp({ cards: { [cid]: { dmg: (c.dmg || 0) + n } } }, S.persp, `${cardLabel(c)} krijgt ${n} schade (nu ${(c.dmg || 0) + n})`, c.k)); }]);
