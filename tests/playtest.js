@@ -21,6 +21,9 @@ function makeSet() {
   const cell = x => /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
   const extra = rows.map(r => head.map(c => cell((r[cols.indexOf(c)] || '').replace(/\\n/g, '\n'))).join(';'));
   fs.appendFileSync(file, (fs.readFileSync(file, 'utf8').endsWith('\n') ? '' : '\n') + extra.join('\n') + '\n');
+  const sj = path.join(dir, 'set', 'set.json'), set = JSON.parse(fs.readFileSync(sj, 'utf8'));
+  set.mechanieken = [...(set.mechanieken || []), { naam: 'Oogst', bij_resolven: 'exile a land you control' }];
+  fs.writeFileSync(sj, JSON.stringify(set));
   const r = spawnSync(PY, [path.join(KIT, 'kit.py'), '--map', dir, 'bouw', '--zonder-sim'], { encoding: 'utf8' });
   if (r.status) { console.error(r.stdout + r.stderr); process.exit(1); }
   return dir;
@@ -114,7 +117,7 @@ require('./situaties.js')(test);
         if (err) { await t.f.context().close(); await t.o.context().close(); t = new Table(browser, 'T' + w + 'x' + n); await t.open(); }   // a clean table after a failure
       }
     }));
-  } finally { await browser.close(); srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
+  } finally { await browser.close(); srv.kill(); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
   console.log(`${n - bad} van ${total} goed, ${Math.round((Date.now() - t0) / 1000)} s`);
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

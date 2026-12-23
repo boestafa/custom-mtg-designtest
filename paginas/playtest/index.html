@@ -133,7 +133,7 @@ section.on{display:block}
 .tile:hover{transform:translateY(-2px)}
 .tile .cnt{position:absolute;top:-5px;right:-5px;background:var(--acc);color:#1a1205;font-weight:700;border-radius:12px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 1px 4px #000}
 .tile.dim{opacity:.55}
-.mgrid .gc.no{opacity:.4;cursor:default}.mgrid .gc.under{opacity:.55}.mgrid .gc.under::after{content:'onderop';position:absolute;inset:auto 4px 6px;background:#000c;color:#fff;border-radius:6px;font-size:12px;text-align:center;padding:2px 0}
+.mgrid .gc.no{opacity:.4;cursor:default}.mgrid .gc.under{opacity:.55}.mgrid .gc.under::after{content:attr(data-uit);position:absolute;inset:auto 4px 6px;background:#000c;color:#fff;border-radius:6px;font-size:12px;text-align:center;padding:2px 0}
 .optl{display:flex;flex-direction:column;gap:8px}.optl button{text-align:left;white-space:normal;line-height:1.4;padding:10px 12px}
 .tile.off{filter:grayscale(1);opacity:.35}
 .tile.off::after{content:'uit';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000c;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px}
@@ -246,6 +246,7 @@ table.rev img{height:70px;border-radius:4px}
 .zone .sp{flex:1 1 0;min-width:0}
 #blines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:19}
 #blines line{stroke:var(--acc2);stroke-width:4;stroke-linecap:round}#blines line.bg{stroke:#000a;stroke-width:8}#blines circle{fill:var(--acc2);stroke:#000a;stroke-width:2}
+#blines path{fill:none;stroke-width:4;stroke-linecap:round}#blines path.bg{stroke:#000a;stroke-width:8}#blines .tgt path:not(.bg){stroke:#ff8a5c}#blines .tgt polygon{fill:#ff8a5c;stroke:#000a;stroke-width:1.5}#blines .dim{opacity:.4}
 #blines .free line{stroke-dasharray:8 8}#blines .free line.bg{stroke:none}
 .pickhint{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:10px;background:rgba(10,14,17,.95);border:1px solid var(--acc);border-radius:10px;padding:7px 14px;font-weight:600;white-space:nowrap}
 .pickhint:empty{display:none}
@@ -288,12 +289,21 @@ table.rev img{height:70px;border-radius:4px}
 .preview .pv{width:100%;aspect-ratio:5/7;max-height:42vh;margin:0 auto}
 .preview .pv .cf{max-height:42vh;aspect-ratio:5/7;width:auto;margin:0 auto}
 .preview .txt{font-size:12px;white-space:pre-wrap;color:var(--mut);margin-top:6px;max-height:90px;overflow:auto}
-.stackbox{padding:8px 10px;border-bottom:1px solid var(--line);min-height:70px}
-.stackbox.has{background:rgba(224,168,74,.08)}
-.sitem{display:flex;gap:8px;align-items:center;padding:4px;border-radius:6px;background:var(--panel2);margin-top:5px;cursor:pointer}
-.sitem:first-of-type{outline:2px solid var(--acc)}
-.sitem .mini{width:38px;height:53px;flex:none}
-.sitem .t{font-size:12px;line-height:1.3}
+.stackbox{--sw:clamp(88px,15.5vh,150px);--pk:calc(var(--sw) * .2);position:absolute;right:8px;grid-area:3/1/7/2;align-self:center;z-index:18;width:calc(var(--sw) + 20px);max-height:100%;overflow:auto;display:none;flex-direction:column;gap:6px;padding:7px 10px 9px;border-radius:12px;background:rgba(10,14,17,.88);border:1px solid var(--acc);box-shadow:0 6px 22px #000a}
+.stackbox.has{display:flex}
+.shead{font-size:11px;color:var(--mut);white-space:nowrap}
+.spile{display:flex;flex-direction:column}
+.sitem{position:relative;width:var(--sw);height:calc(var(--sw) * 1.4);flex:none;cursor:pointer;border-radius:5%/3.6%;box-shadow:0 -2px 6px #000b}
+.sitem:not(:first-child){margin-top:calc(var(--sw) * -1.4 + var(--pk))}
+.sitem.me{outline:2px solid var(--acc2)}.sitem.opp{outline:2px solid var(--red)}
+.sitem.cand{outline:3px solid var(--acc);box-shadow:0 0 14px var(--acc)}
+.sitem .snr{position:absolute;right:-7px;top:3px;min-width:19px;height:19px;line-height:19px;border-radius:10px;text-align:center;font-size:12px;font-weight:700;background:var(--acc);color:#1a1205}.sitem .snr:empty{display:none}
+.sitem .sab{position:absolute;left:0;top:36%;background:var(--acc);color:#1a1205;font-size:11px;font-weight:700;padding:1px 8px 1px 5px;border-radius:0 8px 8px 0}.sitem:not(.front) .sab{top:auto;top:calc(var(--pk) * .28);left:auto;right:14px;border-radius:8px;padding:0 6px;font-size:10px}
+.sitem.new{animation:stkin .3s ease-out}@keyframes stkin{0%{transform:translateX(-50px) scale(1.12);opacity:0}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sitem.new{animation:none}}
+.sinfo{display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.3;overflow-wrap:anywhere}.sinfo .stg{color:#ffb38a;font-weight:600}.sinfo .swait{color:var(--acc);font-weight:600}
+.board.stkroom .zone.bf{padding-right:calc(clamp(88px,15.5vh,150px) + 40px)}
+.who.cand{cursor:pointer;border-radius:8px;box-shadow:0 0 0 3px var(--acc),0 0 14px var(--acc)}.who.cand *{pointer-events:none}
 .logbox{flex:1;overflow:auto;padding:8px 10px;font-size:12px;line-height:1.45}
 .logbox div{border-bottom:1px solid rgba(255,255,255,.04);padding:2px 0}
 .logbox .pa{color:#e7c27a} .logbox .pb{color:#8cc6ef}
@@ -301,7 +311,7 @@ table.rev img{height:70px;border-radius:4px}
 
 /* --- menus, modals --- */
 #menu{position:fixed;z-index:50;background:#11181d;border:1px solid var(--line);border-radius:8px;padding:4px;min-width:210px;box-shadow:0 8px 30px #000a;display:none;max-height:80vh;overflow:auto}
-#menu .mt{font-size:11px;color:var(--mut);padding:4px 8px}
+#menu .mt{font-size:11px;color:var(--mut);padding:4px 8px}#menu .own{display:block;font-size:13px;color:var(--fg)}#menu .own.away{color:var(--acc);font-weight:700}
 #menu button{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:5px;padding:5px 9px}
 #menu button:hover{background:var(--panel2)}
 #menu hr{border:0;border-top:1px solid var(--line);margin:3px 0}
@@ -476,7 +486,7 @@ nameInp.onchange = () => { S.name = nameInp.value.trim().slice(0, 24); store.set
 /* ================= menus & modals ================= */
 const MENU = $('#menu');
 function showMenu(x, y, title, items) {
-  MENU.put(title ? h('div', { class: 'mt', text: title }) : null,
+  MENU.put(title ? h('div', { class: 'mt' }, title) : null,
     ...items.map(it => it ? h('button', { onclick: () => { hideMenu(); it[1](); } }, it[0]) : h('hr')));
   MENU.style.display = 'block';
   const r = MENU.getBoundingClientRect();
@@ -820,7 +830,8 @@ const NUMW = Object.fromEntries('a one two three four five six seven eight nine 
 NUMW.an = 1; ['twenty', 'thirty', 'forty', 'fifty'].forEach((w, i) => NUMW[w] = 20 + i * 10);
 const numWord = w => /^\d+$/.test(w) ? +w : w.split('-').reduce((a, x) => a + (NUMW[x] || NaN), 0);
 function enterCounters(c, ctrl) {   // "enters with twenty-two -1/-1 counters on it" → { '-1/-1': 22 }; null when there are none
-  const m = /(?:^|\n)[^.\n]*? enters (?:the battlefield )?(?:tapped )?with ([^.\n]*?\bcounters?\b[^.\n]*)/i.exec(String(ownTextOf(c)).replace(/["“][^"”]*["”]/g, '').replace(/−/g, '-')); if (!m) return null;
+  const pw = /Planeswalker/.test(ownTypeOf(c)) && /^\d+$/.test(card(c.k).pt || '') ? { loyalty: +card(c.k).pt } : null;
+  const m = /(?:^|\n)[^.\n]*? enters (?:the battlefield )?(?:tapped )?with ([^.\n]*?\bcounters?\b[^.\n]*)/i.exec(String(ownTextOf(c)).replace(/["“][^"”]*["”]/g, '').replace(/−/g, '-').replace(/\bX\b/g, c.X ?? 'X')); if (!m) return pw;
   const un = / unless it(?:['’]s| is) (\w+)/i.exec(m[1]);
   if (un && !(STATES().includes(un[1].toLowerCase()) && ctrl === c.o)) return null;   // a condition the app can't judge, or one that is met
   const out = {};
@@ -830,6 +841,7 @@ function enterCounters(c, ctrl) {   // "enters with twenty-two -1/-1 counters on
 const cntTxt = o => Object.entries(o).map(([k, n]) => (n > 1 ? n + '× ' : '') + k).join(', ');
 function movePatch(patch, cid, z, opt = {}) {
   const c = G.cards[cid]; if (!c) return patch;
+  if ((z === 'bf' || z === 'land') && isInstSorc(card(c.k)) && !opt.f && !c.f) z = c.z === 'stack' ? 'gy' : c.z;   // 307.4: an instant or sorcery can't enter the battlefield
   patch.cards = patch.cards || {};
   const actor = opt.actor || S.persp;
   if (onBf(c) && z !== 'bf' && z !== 'land') for (const [id, x] of liveCards()) if (x.att === cid) patch.cards[id] = dmerge(patch.cards[id] || {}, { att: isAura(x) ? 'weg' : null });   // what was attached comes loose
@@ -857,6 +869,7 @@ function movePatch(patch, cid, z, opt = {}) {
   else np.c = c.o;
   if (!(z === 'bf' || z === 'land')) { np.cnt = null; np.note = null; np.pm = null; np.et = null; np.dmg = null; np.dtd = null; np.ts = null; np.au = null; np.att = null; np.vw = null; np.rh = null; }
   if (c.rd) np.rd = null;
+  for (const q of ['fx', 'tg', 'to', 'fb', 'rs', 'X', 'nu', 'cu', 'pl']) if (c[q] != null) np[q] = null;
   if (!onBf(c) && (z === 'bf' || z === 'land') && !np.f) { const cn = enterCounters(c, np.c); if (cn) { np.cnt = cn; logp(patch, actor, `${cardLabel(c)} komt binnen met ${cntTxt(cn)} counter${Object.values(cn).reduce((a, b) => a + b, 0) > 1 ? 's' : ''}`, c.k); } }
   if ((z === 'bf' || z === 'land') && (!onBf(c) || np.c !== c.c)) np.et = G.turn.n;
   if (c.xb) np.xb = null;
@@ -875,6 +888,7 @@ function movePatch(patch, cid, z, opt = {}) {
   if (z === 'stack') resetAcks(patch, actor);
   return patch;
 }
+const resetAcksIn = (patch, caster) => { resetAcks(patch, caster); return patch; };
 function resetAcks(patch, caster) {   // a new object on the stack: the caster passes (setting), then the other player gets priority
   patch.turn = patch.turn || {};
   patch.turn.ack = { a: false, b: false };
@@ -885,6 +899,7 @@ function resetAcks(patch, caster) {   // a new object on the stack: the caster p
 async function moveCard(cid, z, opt = {}) {
   if (!canAct()) return;
   const c = G.cards[cid]; if (!c) return;
+  if ((z === 'bf' || z === 'land') && isInstSorc(card(c.k)) && !opt.f && !c.f) return c.z === 'stack' ? toast(`${cardLabel(c)} is geen permanent en komt niet op het battlefield.`) : castFlow(cid, 'stack');
   const p = {}, actor = actorSeat(), from = c.z;
   if (rulesOn() && !opt.ok) {
     const probs = moveProbs(cid, c, z, opt, actor);
@@ -964,8 +979,13 @@ function wantsStop(seat, t, id, cards) {
 // seats, so the choice to be asked anyway is stored in the game.
 const asksAlways = seat => !!(G.stops && G.stops[seat] && G.stops[seat].ask);
 const wantsAsk = () => S.prefs.skipIdle === false || !rulesOn();
-// an ability of the other player resolves at once when this seat has nothing to respond with; spells always wait, so that they are seen
-const skipsAbility = (seat, t) => { const [, c] = stackCards()[0]; return !!c.ab && (c.by || c.c) !== seat && !asksAlways(seat) && !canRespond(seat, t.n); };
+// the top of the stack resolves by itself when this seat has nothing to respond with, after a moment in which everyone can see it
+const topWait = c => c.ab ? 700 : 1500;
+function skipsTop(seat, t) {
+  const [id, c] = stackCards()[0], mine = (c.by || c.c) === seat; if (asksAlways(seat) || (mine && !S.prefs.autoOwn) || canRespond(seat, t.n)) return false;
+  const key = [S.gid, id, t.step].join(); if (S.topKey !== key) { S.topKey = key; S.topAt = Date.now(); setTimeout(automation, topWait(c) + 30); }
+  return Date.now() - S.topAt >= topWait(c);
+}
 function canRespond(seat, turnNo) {   // could this seat cast or activate something at instant speed? In doubt: yes
   const has = liveCards().filter(([, c]) => c.z === 'bf' || c.z === 'land' ? c.c === seat : c.o === seat && (c.z === 'hand' || c.z === 'gy'));
   const perms = has.filter(([, c]) => onBf(c)), hand = has.filter(([, c]) => c.z === 'hand');
@@ -973,10 +993,11 @@ function canRespond(seat, turnNo) {   // could this seat cast or activate someth
   const cheaper = perms.some(([, c]) => /\bless to (cast|activate)\b|without paying|rather than pay/i.test(cardText(c)));
   if (hand.length && perms.some(([, c]) => /\b(had|have|has|gains?) flash\b/i.test(cardText(c)))) return true;
   const pays = (cost, skip) => findPayment(seat, cost, 0, skip).ok || (cheaper && anyMana);
-  for (const [, c] of has) {
+  const aims = (cid, c) => { const x = spellText(c); return /^choose /im.test(x) || !targetGroups(x).some(g => g.min && !targetIds(g, { ...c, c: seat }, cid).length); };   // without a legal target it can't be cast
+  for (const [cid, c] of has) {
     if (onBf(c)) continue;
     const k = card(c.k), text = String(k.x || '');
-    const instant = /\bInstant\b/.test(k.t || '') || kwOfText(text).has('flash');
+    const instant = (/\bInstant\b/.test(k.t || '') || kwOfText(text).has('flash')) && (!isInstSorc(k) || aims(cid, c));
     if (c.z === 'gy') { if (instant && /flashback|cast (this card|~) from your graveyard/i.test(text) && anyMana) return true; continue; }
     if (instant && pays(k.c || '')) return true;
     if (/without paying|rather than pay/i.test(text) && (instant || /\bflash\b/i.test(text))) return true;
@@ -1007,7 +1028,7 @@ function advancePatch() {
     let idx = t.ph + 1;
     if (idx >= PH.length - 1) {
       // cleanup → next turn
-      for (const [id, c] of Object.entries(wc)) if (c && (c.atk || c.blk || c.note || c.dmg || c.dtd)) { p.cards[id] = dmerge(p.cards[id] || {}, { atk: false, blk: false, note: null, dmg: null, dtd: null }); c.atk = c.blk = false; }
+      for (const [id, c] of Object.entries(wc)) if (c && (c.atk || c.blk || c.note || c.dmg || c.dtd || c.cu)) { p.cards[id] = dmerge(p.cards[id] || {}, { atk: false, blk: false, dmg: null, dtd: null, ...(c.nu && c.nu !== other(t.active) ? {} : { note: null, nu: null }), ...(c.cu ? { c: c.cu, cu: null, et: t.n } : {}) }); c.atk = c.blk = false; if (c.cu) c.c = c.cu; }
       for (const s of ['a', 'b']) for (const k of Object.keys((G.vw || {})[s] || {})) if (/this turn/.test(k)) { p.vw = p.vw || {}; (p.vw[s] = p.vw[s] || {})[k] = 0; }
       t.active = other(t.active); t.n += 1; t.ph = PHIDX.upkeep; turned = true; p.lp = { a: 0, b: 0 };
       for (const [id, c] of Object.entries(wc)) if (c && c.c === t.active && (c.z === 'bf' || c.z === 'land') && c.t) { p.cards[id] = dmerge(p.cards[id] || {}, { t: false }); c.t = false; }
@@ -1034,22 +1055,34 @@ function advancePatch() {
 }
 function resolveTop() {
   const top = stackCards()[0]; if (!top) return;
-  const [cid, c] = top; const k = card(c.k);
-  const p = {};
-  if (c.ab) { p.cards = { [cid]: null }; if (c.eq && c.att && [c.eq, c.att].every(x => G.cards[x] && onBf(G.cards[x])) && !(c.lk && riderOf(G.cards[c.att]))) { if (c.lk) linkPatch(p, c.eq, c.att, c.by); else p.cards[c.eq] = { att: c.att }; } else if (c.eq) logp(p, c.by, 'het doelwit is er niet meer: er gebeurt niets'); logp(p, c.by, `ability resolvet: ${c.ab}`, c.k);
-    if (c.cy) {   // cycling: draw, or search for a card of the given type
-      if (c.cy === 'draw') drawPatch(p, c.by, 1); else p.find = { [c.by]: { type: c.cy, step: G.turn.step } };
-      for (const line of String(k.x || '').split('\n')) if (/^when you cycle this card/i.test(line.trim())) trigPatch(p, null, { k: c.k, c: c.by, o: c.by }, afterComma(etbNorm(line.trim(), k.n)), null, line.trim());
-    }
-  }
+  const [cid, c] = top, k = card(c.k), by = c.by || c.c, name = cardLabel(c), p = { cards: {} };
+  if (c.rs) { if (!trigs().some(([, x]) => x.sp === cid)) { leaveStack(p, cid); upd(p); } return; }
+  const from = c.src && G.cards[c.src] && onBf(G.cards[c.src]) ? { ...G.cards[c.src], c: by } : { k: c.k, c: by, o: c.o, tok: c.tok };
+  const ok = (c.tg || []).filter(g => g.t !== 'enchant').flatMap(g => { const q = { ...targetGroups(g.t)[0], mine: !!g.m }; return g.ids.map(id => stillLegal(id, q, from, c.src || cid)); });
+  const gone = ok.length && !ok.includes(true);   // 608.2b: every target is illegal now, so it doesn't resolve
+  let hand = false;   // true = players carry out (part of) the effect themselves
+  const run = () => {
+    if (rulesOn() && trigParts(c.fx).some(q => q.ok)) { p.etb = { ['e' + rid(6)]: { s: c.src || null, k: c.k || '', by, x: c.fx, ent: null, n: nextS(), tg: c.tg || null, sp: cid } }; p.cards[cid] = { rs: true }; return; }
+    hand = true; leaveStack(p, cid); if (c.fx) logp(p, by, `${c.ab ? card(c.k).n || name : name}, doe dit zelf: ${shortTxt(c.fx.replace(/\n/g, ' ').replace(/~/g, name) + ((c.tg || []).some(g => g.ids.length) ? ` [${c.tg.flatMap(g => g.ids).map(targetName).join(', ')}]` : ''), 200)}`, c.k);
+  };
+  if (gone) { logp(p, by, `${c.ab ? 'de ability van ' + (card(c.k).n || name) : name} heeft geen geldig doelwit meer en doet niets (608.2b)`, c.k); leaveStack(p, cid); }
+  else if (c.ab) {
+    p.cards[cid] = null; logp(p, by, `ability resolvet: ${c.ab}`, c.k);
+    if (c.eq && c.att && [c.eq, c.att].every(x => G.cards[x] && onBf(G.cards[x])) && !(c.lk && riderOf(G.cards[c.att]))) { if (c.lk) linkPatch(p, c.eq, c.att, by); else p.cards[c.eq] = { att: c.att }; }
+    else if (c.eq) logp(p, by, 'het doelwit is er niet meer: er gebeurt niets');
+    else if (c.cy) {   // cycling: draw, or search for a card of the given type
+      if (c.cy === 'draw') drawPatch(p, by, 1); else p.find = { [by]: { type: c.cy, step: G.turn.step } };
+      for (const line of String(k.x || '').split('\n')) if (/^when you cycle this card/i.test(line.trim())) trigPatch(p, null, { k: c.k, c: by, o: by }, afterComma(etbNorm(line.trim(), k.n)), null, line.trim());
+    } else if (c.fx) run(); else hand = true;
+  } else if (isInstSorc(k)) { logp(p, by, `${name} resolvet`, c.k); if (c.fx) run(); else { hand = true; leaveStack(p, cid); } }
+  else if (isAura(c) && c.att && !(G.cards[c.att] && onBf(G.cards[c.att]))) { logp(p, by, `${name} heeft geen geldig doelwit meer en gaat naar de graveyard (608.2b)`, c.k); movePatch(p, cid, 'gy', { quiet: true, actor: by }); }
   else {
-    const dest = isInstSorc(k) && !c.tok ? 'gy' : isLand(k) ? 'land' : 'bf';
-    movePatch(p, cid, dest, { quiet: true, ctrl: c.by || c.c, actor: c.by });
-    logp(p, c.by, `${cardLabel(c)} resolvet${dest === 'gy' ? '' : ' en komt op het battlefield'}`, c.k);
+    movePatch(p, cid, isLand(k) ? 'land' : 'bf', { quiet: true, ctrl: c.to || by, actor: by });
+    logp(p, by, `${name} resolvet en komt op het battlefield${c.to && c.to !== by ? ' van ' + nm(c.to) : ''}`, c.k); hand = trigsOf(c).some(([x]) => trigParts(x).some(q => !q.ok));
   }
   // after resolving, the active player gets priority again (117.3b)
   p.turn = { step: (G.turn.step || 0) + 1, ack: { a: false, b: false }, pr: G.turn.active };
-  p.rx = { step: (G.turn.step || 0) + 1, seat: null };   // the effect may move, tap or draw cards until the next step
+  p.rx = hand ? { step: (G.turn.step || 0) + 1, seat: null } : null;   // what is left of the effect may move, tap or draw cards until the next step
   upd(p);
 }
 function automation() {
@@ -1075,6 +1108,123 @@ function openFind(seat) {
     h('div', { class: 'mgrid' }, [...seen.values()].sort((x, y) => card(x.c.k).n.localeCompare(card(y.c.k).n)).map(({ id, c, n }) => { const el = h('div', { class: 'gc', 'data-peek': c.art || c.k }, faceEl(c.art || c.k), n > 1 ? h('span', { class: 'tokb', text: n + '×' }) : null); el.onclick = () => finish(id); return el; })),
     h('div', { class: 'row' }, h('button', { onclick: () => finish(null) }, seen.size ? 'Niets nemen en schudden' : 'Schudden'))), { mid: true });
 }
+// ----- targets (601.2c): a phrase such as "up to one target creature you control" is read from the text while casting or
+// activating. The player clicks the targets; the stack object keeps them as tg: [{ t: the phrase, ids }]. A player is 'p:a' or 'p:b'.
+const TGTEND = "gets?|gains?|has|have|fights?|each|deals?|loses?|draws?|discards?|mills?|sacrifices?|reveals?|becomes?|shuffles?|exiles?|puts?|creates?|can't|doesn't|may|dies|unless|until|and|onto|under|on the|into|to (?:its|their|the|your|another|target|each|up)|from|equal|for each|this turn|where|at|instead|with the same|without paying";
+const TGTSCAN = new RegExp(`\\bany number of targets\\b|\\bany (?:other )?target\\b|\\b(?:up to (?:one|two|three|four|five|\\d+) |any number of |one or two |two |three |\\d+ )?(?:other |another )?target (?=[a-z])[^.,;:\\n•]*?(?=$|[.,;:\\n•"]| (?:${TGTEND})\\b)`, 'gi');
+const seatOfP = id => /^p:[ab]$/.test(id) ? id.slice(2) : null, targetName = id => seatOfP(id) ? nm(seatOfP(id)) : G.cards[id] ? cardLabel(G.cards[id]) : '?';
+function trigTarget(txt) {   // "up to one target creature you control" → how many and which
+  if (/^any number of targets$/i.test(txt.trim())) return { min: 1, max: 9, other: false, d: '', any: true };
+  if (/^any (other )?target$/i.test(txt.trim())) return { min: 1, max: 1, other: /other/i.test(txt), d: '', any: true };
+  const m = /^(up to (\w+) |any number of |one or two |(two|three|\d+) )?(other )?(another )?(target |an? |another )(.+)$/i.exec(txt.trim()); if (!m) return null;
+  const up = m[2] && numWord(m[2].toLowerCase()), n = m[3] && numWord(m[3].toLowerCase());
+  return { min: m[2] || /^any/i.test(m[1] || '') ? 0 : n || 1, max: m[2] ? up : n || (/^any/i.test(m[1] || '') ? 99 : /^one or/i.test(m[1] || '') ? 2 : 1), other: !!(m[4] || m[5]) || /another/i.test(m[6]),
+    d: m[7].replace(/^((?:\S+ )*?)(creature|permanent|artifact|enchantment|land|planeswalker|player|opponent|card|spell|token)s\b/i, '$1$2') };
+}
+const tgKind = d => /^(?:\w+ )?(?:player|opponent)(?:'s\b.*)?$/i.test(d) ? 'player' : /\bcard\b/i.test(d) ? 'gy' : /\b(?:spell|ability)\b/i.test(d) && !/\bwith an? \w+ ability\b/i.test(d) ? 'stack' : 'perm';
+function targetGroups(text) {   // every target the text asks for, in order
+  const out = [];
+  for (const m of String(text || '').matchAll(TGTSCAN)) {
+    const t = trigTarget(m[0]); if (!t) continue;
+    out.push({ ...t, t: m[0].trim(), kind: t.any ? 'perm' : tgKind(t.d), mine: /^ from your graveyard/i.test(text.slice(m.index + m[0].length)), line: text.slice(0, m.index).split(/\n|\.\s/).pop() + m[0] + (/^[^.\n]*/.exec(text.slice(m.index + m[0].length)) || [''])[0] });
+  }
+  return out;
+}
+const targetable = (c, seat) => c.c === seat ? !hasKw(c, 'shroud') : !hasKw(c, 'hexproof') && !hasKw(c, 'shroud');
+function spellFits(d, c, src) {   // "creature spell", "instant or sorcery spell you control", "activated or triggered ability"
+  const ab = /\babilit/i.test(d), sp = /\bspells?\b/i.test(d); if (c.ab ? !ab : !sp) return false;
+  if (/ you control$/i.test(d) ? c.c !== src.c : / you don't control$|opponents? controls$/i.test(d) ? c.c === src.c : false) return false;
+  const w = d.replace(/ (?:you control|you don't control|(?:an opponent|your opponents) controls?)$/i, '').replace(/\s*\bspells?\b(?: or ability)?/i, '').trim();
+  return c.ab || !w || trigFits(/^with/i.test(w) ? 'permanent ' + w : w, c, src);
+}
+function targetIds(g, src, sid) {   // everything that g may target now
+  if (g.kind === 'stack') return stackCards().filter(([id, c]) => id !== sid && !c.rs && spellFits(g.d, c, src)).map(([id]) => id);
+  if (g.kind === 'gy') return liveCards().filter(([id, c]) => c.z === 'gy' && id !== sid && (!g.mine || c.o === src.c) && gyFits(g.d, c, src)).map(([id]) => id);
+  const ps = ['a', 'b'].map(s => 'p:' + s), st = STATES().find(q => new RegExp('\\b' + escSrc(q) + ' (?:player|opponent)', 'i').test(g.d));
+  if (g.kind === 'player') return ps.filter(p => (!/\bopponent/i.test(g.d) || p !== 'p:' + src.c) && (!st || hasState(p.slice(2), st)));
+  const perm = c => onBf(c) && !c.f && targetable(c, src.c), out = liveCards().filter(([id, c]) => perm(c) && !(g.other && id === sid) && (g.any ? gIsCreature(c) || typeHas(c, 'Planeswalker') : trigFits(g.d.replace(/,? or (?:target )?(?:player|opponent)$|^(?:player|opponent) or /i, ''), c, src))).map(([id]) => id);
+  return g.any || /\bplayer\b/i.test(g.d.replace(/ (?:that|target) player.*$/i, '')) ? [...out, ...ps] : /^opponent or /i.test(g.d) ? [...out, 'p:' + other(src.c)] : out;
+}
+const gyFits = (d, c, src) => trigFits(d.replace(/\s*\bcards?\b/i, '').trim().replace(/^$|^(?=with )/i, 'permanent '), c, { ...src, z: 'gy' });
+const stillLegal = (id, g, src, sid) => seatOfP(id) ? true : !!G.cards[id] && targetIds({ ...g, other: false }, src, sid).includes(id);
+async function pickTargets(g, src, sid, name, not = []) {   // the ids, or null when the player cancels
+  const got = [], ask = shortTxt(String(g.line || g.t).replace(/~/g, name).trim(), 110);
+  const pool = () => targetIds(g, src, sid).filter(id => !got.includes(id) && !not.includes(id));
+  if (g.kind === 'player' && pool().length === 1 && g.min) return pool();
+  if (g.kind === 'gy') {
+    const l = pool().map(id => [id, G.cards[id]]); if (!l.length) return [];
+    const r = await cardsDialog(l, { t: `${name}: kies ${g.max > 1 ? `tot ${Math.min(g.max, l.length)} kaarten` : 'een kaart'}`, sub: ask, max: g.max, min: g.min, src, done: g.min ? null : 'Niets kiezen', nul: true });
+    return r === null ? null : r;
+  }
+  while (got.length < g.max) {
+    const ids = pool(); if (!ids.length) break;
+    const v = await pickCard(`${name}: ${ask}${g.max > 1 ? ` (${got.length ? `${got.length} gekozen` : g.max > 9 ? 'zoveel je wilt' : (g.min < g.max ? 'tot ' : '') + g.max})` : ''}`, ids, got.length >= g.min ? (got.length ? 'Klaar' : 'Geen doelwit') : null);
+    if (v === 'stop') return null; if (!v) break; got.push(v);
+  }
+  return got;
+}
+const whereX = (text, src) => text.replace(/\bup to X (target[^.]*?), where X is ([^.]+)/gi, (q, a, d) => { const n = numOf(d, src); return n == null ? q : `up to ${n} ${a}`; });   // how many targets is settled while casting
+async function chooseTargets(text, src, sid, name) {   // null = cancelled; otherwise { tg, miss: phrases without a legal target }
+  const tg = [], miss = [];
+  for (const g of targetGroups(text)) {
+    const before = tg.flatMap(q => q.ids), ids = await pickTargets(g, src, sid, name, g.other || /\bdifferent\b/.test(g.line) ? before : []);
+    if (ids === null) return null;
+    if (ids.length < g.min && !ids.length) miss.push(g.t);
+    tg.push({ t: g.t, ids, ...(g.mine ? { m: 1 } : {}) });
+  }
+  return { tg, miss };
+}
+async function chooseModes(text, name, src, sid) {   // "Choose one — • … • …" → only the chosen lines; null = cancelled
+  const m = /(?:^|\n)(choose (one or both|one or more|up to (?:one|two|three)|any number|one|two|three)\b[^\n]*)\n((?:[ \t]*[*•][^\n]*(?:\n|$))+)/i.exec(text); if (!m) return text;
+  const opts = m[3].split('\n').map(o => o.replace(/^\s*[*•]\s*/, '').trim()).filter(Boolean), w = m[2].toLowerCase(), up = /^up to|^any/.test(w), max = /both|more|any/.test(w) ? opts.length : numWord(w.replace('up to ', '')), sel = [];
+  while (sel.length < max) {
+    const left = opts.map((o, i) => i).filter(i => !sel.includes(i)), can = i => !targetGroups(opts[i]).some(g => g.min && !targetIds(g, src, sid).length), stop = sel.length && (up || /or/.test(w)) || (up && !sel.length);
+    const labels = left.map(i => opts[i].replace(/~/g, name) + (can(i) ? '' : ' (geen geldig doelwit)'));
+    const i = await optionDialog(`${name}: ${max > 1 ? `kies ${m[1].replace(/^choose /i, '').replace(/\s*[—-]\s*$/, '')}` : 'kies er een'}`, stop ? [...labels, sel.length ? 'Klaar' : 'Niets kiezen'] : labels);
+    if (i < 0) return null; if (i >= left.length) break; sel.push(left[i]);
+  }
+  return text.replace(m[0], (m[0].startsWith('\n') ? '\n' : '') + sel.sort((a, b) => a - b).map(i => opts[i]).join('\n') + '\n').trim();
+}
+const putX = (text, X) => X == null ? text : text.split(/(?<=[.\n])/).map(q => /\bwhere X is\b/i.test(q) ? q : q.replace(/\bX\b/g, X)).join('');
+function spellText(c) {   // what an instant or sorcery does: without costs, keywords and its other abilities
+  const name = cardLabel(c), abl = new Set(abilitiesOf(c).map(a => a.i)), kw = l => !/[.•]/.test(l) && l.length < 60 && kwOfText(l).size && !/^choose\b/i.test(l) && !rsvOf(l);
+  const out = []; String(cardText(c)).split('\n').map(l => l.trim()).filter(Boolean).forEach((l, i) => {
+    if (abl.has(i) || /^\(/.test(l) || kw(l) || /^(?:as an additional cost|this spell (?:costs|has|can)|flashback\b|cast (?:this|~)|as long as\b.*\bthis spell\b|when you cycle|at the beginning of your first upkeep)/i.test(etbNorm(l, name).replace(/^~/, 'this spell')) && !/\btarget\b/i.test(l)) return;
+    out.push(etbNorm(l, name));
+  });
+  return out.filter(Boolean).join('\n');
+}
+// ----- additional costs: "Sacrifice another creature", "Discard a card or exile a land you control", "Remove two counters from …"
+// Returns what to do to the patch, null when the player cancels, false when it can't be paid and undefined when it is not understood.
+async function askExtra(txt, cid, src, name, opt = {}) {
+  const seat = src.c, q = etbNorm(txt, name).replace(/\.$/, '').trim(), title = opt.t || `${name}, kost`; let m;
+  const alts = q.split(/ or (?=(?:exile|discard|sacrifice|pay|remove|mill|tap|return)\b)/i);
+  if (alts.length > 1) { const i = await optionDialog(`${title}: kies er een`, alts.map(a => a.replace(/^./, y => y.toUpperCase()))); return i < 0 ? null : askExtra(alts[i], cid, src, name, opt); }
+  const own = (d, not) => ownPerms(seat).filter(([id, c]) => !c.f && !(not && id === cid) && trigFits(d.replace(/ you (?:own and )?control$/i, ''), c, src) && (!/ you own and control$/i.test(d) || c.o === seat)).map(([id]) => id);
+  const many = async (n, ids, label) => { const got = []; while (got.length < n) { const l = ids.filter(id => !got.includes(id)); if (!l.length) return false; const v = await pickCard(`${title}${opt.t ? ' (' + label + ')' : ': ' + label}${n > 1 ? ` (${got.length + 1} van ${n})` : ''}`, l, opt.skip); if (!v || v === 'stop') return null; got.push(v); } return got; };
+  if ((m = /^(sacrifice|exile|tap) (an?|another|two|three|\d+) (untapped )?([^,]+?)$/i.exec(q)) && !/ from | card/i.test(q)) {
+    const n = /^another$/i.test(m[2]) ? 1 : numWord(m[2].toLowerCase()), tap = /^tap/i.test(m[1]), ids = own(m[4].replace(/^((?:\S+ )*?\S+?)s\b/, n > 1 ? '$1' : '$&'), /another/i.test(m[2])).filter(id => !tap || !G.cards[id].t), got = await many(n, ids, q); if (!got) return got;
+    return p => { for (const id of got) { if (tap) p.cards[id] = dmerge(p.cards[id] || {}, { t: true, ts: (G.turn.step || 0) + 1 }); else movePatch(p, id, /^s/i.test(m[1]) ? 'gy' : 'ex', { quiet: true, actor: seat }); } logp(p, seat, `${tap ? 'tapt' : /^s/i.test(m[1]) ? 'offert' : 'exilet'} ${got.map(targetName).join(', ')} voor ${name}`); };
+  }
+  if ((m = /^(discard|exile) (an?|two|three|\d+) (.*?)cards?(.*?)( from your graveyard)?$/i.exec(q)) && /^e/i.test(m[1]) === !!m[5]) {
+    const n = numWord(m[2].toLowerCase()), l = zoneOf(seat, m[5] ? 'gy' : 'hand').filter(([id, c]) => id !== cid && (!(m[3] + m[4]).trim() || gyFits((m[3] + 'card' + m[4]).trim(), c, src))); if (l.length < n) return false;
+    const got = await cardsDialog(l, { t: `${title}: kies ${n > 1 ? n + ' kaarten' : 'een kaart'} om ${m[5] ? 'te exilen' : 'weg te gooien'}`, max: n, min: n, src, nul: true }); if (!got || got.length < n) return null;
+    return p => { for (const id of got) movePatch(p, id, m[5] ? 'ex' : 'gy', { quiet: true, actor: seat }); logp(p, seat, `${m[5] ? 'exilet' : 'gooit'} ${got.map(targetName).join(', ')}${m[5] ? ' uit de graveyard' : ' weg'} voor ${name}`); };
+  }
+  if ((m = /^pay (\d+) life$/i.exec(q))) return ((G.life || {})[seat] ?? 20) < +m[1] ? false : p => { const v = ((G.life || {})[seat] ?? 20) - m[1]; p.life = { ...(p.life || {}), [seat]: v }; logp(p, seat, `betaalt ${m[1]} leven voor ${name} → ${v}`); };
+  if ((m = /^remove (an?|one|two|three|four|five|six|\d+) (?:(\S+) )?counters? from (~|among permanents you control|an? .+ you control)$/i.exec(q))) {
+    const n = numWord(m[1].toLowerCase()), used = {}, l = m[3] === '~' ? [cid] : own(m[3].replace(/^among /i, '').replace(/^an? /i, '').replace(/^permanents/i, 'permanent')), kinds = id => Object.entries((G.cards[id] || {}).cnt || {}).filter(([k, v]) => v - (used[id + '|' + k] || 0) > 0 && (!m[2] || k === m[2].toLowerCase())).map(([k]) => k);
+    if (l.reduce((a, id) => a + Object.entries((G.cards[id] || {}).cnt || {}).reduce((b, [k, v]) => b + (!m[2] || k === m[2].toLowerCase() ? v : 0), 0), 0) < n) return false;
+    for (let i = 0, one = null; i < n; i++) {
+      const ids = (one && !/^among/i.test(m[3]) ? [one] : l).filter(id => kinds(id).length), id = ids.length === 1 ? ids[0] : await pickCard(`${title}: haal een counter weg (${i + 1} van ${n})`, ids); if (!id || id === 'stop') return null; one = id;
+      const ks = kinds(id), k = ks.length === 1 ? 0 : await optionDialog(`${title}: welke counter van ${targetName(id)}?`, ks); if (k < 0) return null; used[id + '|' + ks[k]] = (used[id + '|' + ks[k]] || 0) + 1;
+    }
+    return p => { for (const [k, v] of Object.entries(used)) { const [id, kind] = k.split('|'); p.cards[id] = dmerge(p.cards[id] || {}, { cnt: { [kind]: G.cards[id].cnt[kind] - v } }); } logp(p, seat, `haalt ${n} counter${n > 1 ? 's' : ''} weg voor ${name}: ${Object.entries(used).map(([k, v]) => `${v}× ${k.split('|')[1]} van ${targetName(k.split('|')[0])}`).join(', ')}`); };
+  }
+  if ((m = /^mill (an?|two|three|\d+) cards?$/i.exec(q))) { const l = zoneOf(seat, 'lib').slice(0, numWord(m[1].toLowerCase())); return l.length ? p => { for (const [id] of l) movePatch(p, id, 'gy', { quiet: true, actor: seat }); logp(p, seat, `millt ${l.map(([, c]) => cardLabel(c)).join(', ')} voor ${name}`); } : false; }
+  if ((m = /^put an? (\S+) counter on an? (.+)$/i.exec(q))) { const got = await many(1, liveCards().filter(([, c]) => onBf(c) && !c.f && trigFits(m[2], c, src)).map(([id]) => id), q); return got && (p => { const id = got[0], k = m[1].toLowerCase(); p.cards[id] = dmerge(p.cards[id] || {}, { cnt: { [k]: ((G.cards[id].cnt || {})[k] || 0) + 1 } }); logp(p, seat, `legt een ${k} counter op ${targetName(id)} voor ${name}`); }); }
+  return undefined;
+}
 // ----- triggers: "When this enters, …". The player chooses, the app carries it out; a sentence it can't read goes to the log.
 // G.etb holds what still has to happen: { s: source id, k: source card, by: controller, x: remaining text, ref: "it", ent: what entered }.
 const trigs = () => Object.entries((G && G.etb) || {}).filter(([, t]) => t).sort((a, b) => a[1].n - b[1].n);
@@ -1082,7 +1232,7 @@ function etbNorm(line, name) {   // reminder text and quoted abilities out, the 
   const full = String(name).replace(/ \(token\)$/, '').replace(/’/g, "'"), short = full.split(/,| of | the /)[0];
   let x = String(line).replace(/\([^)]*\)/g, '').replace(/["“]([^"”]*)["”]/g, (_, q) => (/\.$/.test(q) ? '.' : '')).replace(/[’]/g, "'").replace(/[−–](?=\d)/g, '-');
   for (const n of [full, short]) if (n.length > 2) x = x.replace(new RegExp('\\b' + escSrc(n) + "(?![\\w'])", 'g'), '~');
-  return x.replace(/\bthis (creature|equipment|enchantment|artifact|aura|land|permanent|token|card)\b/gi, '~').trim();
+  return x.replace(/\bthis (creature|equipment|enchantment|artifact|aura|land|permanent|token|card|spell)\b/gi, '~').trim();
 }
 const afterComma = x => x.replace(/^[^,]*,\s*/, '');
 function trigPatch(p, sid, src, x, ent, line) {
@@ -1092,7 +1242,7 @@ function trigPatch(p, sid, src, x, ent, line) {
   if (known && rulesOn()) (p.etb = p.etb || {})['e' + rid(6)] = { s: sid || null, k: src.k || '', by: src.c, x, ent: ent || null, n };
 }
 const trigLines = src => { const out = []; for (const q of String(ownTextOf(src)).split('\n')) if (/^\s*[*•]/.test(q) && out.length) out[out.length - 1] += '\n' + q.trim(); else if (q.trim()) out.push(q.trim()); return out; };
-const trigsOf = c => trigLines(c).map(line => [(/^when(?:ever)? ~ (?:enters|or [^,]+? enters)\b[^,]*,\s*([^]+)$/i.exec(etbNorm(line, cardLabel(c))) || [])[1], line]).filter(([x]) => x);   // its own "When this enters, …"
+const trigsOf = c => trigLines(c).map(line => rsvOf(line) ? [etbNorm(line, cardLabel(c)), line] : [(/^when(?:ever)? ~ (?:enters|or [^,]+? enters)\b[^,]*,\s*([^]+)$/i.exec(etbNorm(line, cardLabel(c))) || [])[1], line]).filter(([x]) => x);   // its own "When this enters, …"
 function etbPatch(p, id, c) {   // c has just come onto the battlefield as id
   for (const [x, line] of trigsOf(c)) trigPatch(p, id, c, x, id, line);
   for (const [sid, src] of [[id, c], ...liveCards().filter(([q]) => q !== id)]) {   // "whenever a … enters", also when this is one itself
@@ -1105,109 +1255,198 @@ function etbPatch(p, id, c) {   // c has just come onto the battlefield as id
     }
   }
 }
-const NUMRE = '(a|an|one|two|three|four|five|six|seven|\\d+)', PTRE = /^[+-]\d+\/[+-]\d+$/;
-const TGT = '((?:up to (?:one|two) |one or two |two )?(?:other )?(?:another )?(?:target|a|another) [^,]+?)';
+const NUMRE = '(a|an|an additional|one|two|three|four|five|six|seven|eight|nine|ten|\\d+)', PTRE = /^[+-]\d+\/[+-]\d+$/;
+const TGTI = '(?:each of )?(?:up to (?:one|two|three|four|five|\\d+) |any number of |one or two |two |three |\\d+ )?(?:other )?(?:another )?(?:target|an?|another) (?!number\\b)[^,]+?|any (?:other )?target|any number of targets', TGT = `(${TGTI})`;
+const WHO = 'you|target player|target opponent|each opponent|each player|that player|its owner|its controller|that creature\'s controller', num0 = w => /^an additional$/i.test(w) ? 1 : numWord(String(w).toLowerCase());
 const same = (id, it) => (id === '~' ? it.s : it.ref);
-function trigTarget(txt) {   // "up to one target creature you control" → how many and which
-  const m = /^(up to (one|two) |one or two |two )?(?:other )?(another )?(target |a |another )(.+)$/i.exec(txt.trim()); if (!m) return null;
-  return { min: /^up/i.test(m[1] || '') ? 0 : /^two/i.test(m[1] || '') ? 2 : 1, max: /two/i.test(m[1] || '') ? 2 : 1, other: !!m[3] || /another/i.test(m[4]), d: m[5].replace(/^creatures/, 'creature').replace(/^permanents/, 'permanent') };
-}
 function trigFits(desc, c, src) {   // false only when it is certainly not a legal choice
-  let d = desc.trim(), m; const pt = ptOf(c);
+  let d = desc.trim(), m; const pt = ptOf(c), y0 = {};
+  if ((m = /^(.*? with (?:power|toughness|mana value)) (greater|less) than or equal to (.+)$/i.exec(d))) { const n = numOf(m[3], src); d = n == null ? m[1].replace(/ with \w+(?: value)?$/i, '') : `${m[1]} ${n} or ${m[2]}`; }
   for (let i = 0; i < 4; i++) {
-    if ((m = / (?:with|and) (base )?(power|toughness|mana value) (\d+|x) or (less|greater)$/i.exec(d))) {
-      const v = /mana/i.test(m[2]) ? (isTokObj(c) ? 0 : card(c.k).mv || 0) : ((m[1] ? basePT(c) : pt) || {})[/power/i.test(m[2]) ? 'p' : 't'];
-      if (/\d/.test(m[3]) && (v == null || (/less/i.test(m[4]) ? v > +m[3] : v < +m[3]))) return false;
-    } else if ((m = / (you control|(?:an opponent|your opponents) controls?|you don't control|you own)$/i.exec(d))) {
-      if (/^you control/i.test(m[1]) ? c.c !== src.c : /^you own/i.test(m[1]) ? c.o !== src.c : c.c === src.c) return false;
+    if ((m = / (?:with|and) (base )?(power|toughness|mana value) (\d+|x)(?: or (less|greater))?$/i.exec(d))) {
+      const v = /mana/i.test(m[2]) ? (isTokObj(c) ? 0 : card(c.k).mv || 0) : ((m[1] ? basePT(c) : pt || basePT(c)) || y0)[/power/i.test(m[2]) ? 'p' : 't'];
+      if (/\d/.test(m[3]) && (v == null || (!m[4] ? v !== +m[3] : /less/i.test(m[4]) ? v > +m[3] : v < +m[3]))) return false;
+    } else if ((m = / (you control|you own and control|(?:an opponent|your opponents|that player|target opponent) controls?|you don't control|you own)$/i.exec(d))) {
+      if (/^you control|and control$/i.test(m[1]) ? c.c !== src.c || (/own and/i.test(m[1]) && c.o !== src.c) : /^you own/i.test(m[1]) ? c.o !== src.c : c.c === src.c) return false;
     } else break;
     d = d.slice(0, m.index);
   }
-  return fits(d, c, src) !== false;
+  return fits(d.replace(/,/g, ''), c, src) !== false;
 }
+function numOf(desc, src) {   // "the number of cards in your hand" → a number, or null
+  const d = desc.trim().replace(/^the number of /i, ''), len = z => zoneOf(src.c, z).length; let m;
+  if (/^\d+$/.test(d)) return +d;
+  if ((m = /^(\w+) plus (.+)$/i.exec(d)) && num0(m[1]) >= 0) { const n = numOf(m[2], src); return n == null ? null : num0(m[1]) + n; }
+  if (/^cards in your hand$/i.test(d)) return len('hand'); if (/^cards in your graveyard$/i.test(d)) return len('gy');
+  if ((m = /^(.+?) cards? in your graveyard$/i.exec(d))) return zoneOf(src.c, 'gy').filter(([, c]) => fits(m[1], c, src)).length;
+  if ((m = /^(.+?) cards? you own in exile$/i.exec(d))) return zoneOf(src.c, 'ex').filter(([, c]) => fits(m[1], c, src)).length;
+  return countNow(d, src, src);
+}
+const seatPhrase = (w, x) => /^you$/i.test(w || 'you') ? x.it.by : /^its owner/i.test(w) ? (G.cards[x.it.ref] || x.src).o : /^its controller|^that creature/i.test(w) ? (G.cards[x.it.ref] && onBf(G.cards[x.it.ref]) ? G.cards[x.it.ref].c : x.it.refc) : /^that player/i.test(w) ? x.it.pl : null;
 // each entry: a sentence the app understands, and what to do. The function gets the match, the context and a patch to fill;
-// false = nothing was chosen or possible ("if you do" is then skipped), undefined = done.
+// false = nothing was chosen or possible ("if you do" is then skipped), null = not understood after all, undefined = done.
 const TRIG = [
-  [new RegExp(`^put ${NUMRE} (\\S+|[a-z]+ strike) counters? on (~|it|enchanted creature|equipped creature|each .+|${TGT.slice(1, -1)})$`, 'i'), async (m, x, p) => {
-    const n = numWord(m[1].toLowerCase()), kind = m[2].toLowerCase(), ids = await x.what(m[3]); if (!ids.length) return false;
+  [new RegExp(`^(?:you )?(?:also )?put ${NUMRE} (\\S+|[a-z]+ strike) counters? on (~|it|that creature|enchanted creature|equipped creature|each (?!of ).+|${TGTI})$`, 'i'), async (m, x, p) => {
+    const n = num0(m[1]), kind = m[2].toLowerCase(), ids = await x.what(m[3]); if (!ids.length) return false;
     for (const id of ids) x.count(p, id, kind, n); x.log(p, `${n > 1 ? n + '× ' : ''}${kind} counter op ${x.names(ids)}`);
   }],
   [/^distribute two (\S+) counters among one or two target creatures$/i, async (m, x, p) => {
-    const a = await x.pick('target creature', `(eerste van twee ${m[1]} counters)`); if (!a.length) return false;
-    const b = await x.pick('target creature', `(tweede van twee ${m[1]} counters; hetzelfde creature mag ook)`), l = [...a, ...b];
+    const t = x.stored('one or two target creatures'), a = t || await x.pick('target creature', `(eerste van twee ${m[1]} counters)`); if (!a.length) return false;
+    const b = t ? [t[1] || t[0]] : await x.pick('target creature', `(tweede van twee ${m[1]} counters; hetzelfde creature mag ook)`), l = [a[0], ...b];
     for (const id of new Set(l)) x.count(p, id, m[1], l.filter(q => q === id).length); x.log(p, `${m[1]} counters op ${x.names(l)}`);
   }],
   [/^choose a counter on another permanent$/i, async (m, x, p) => { const r = await x.counterOf('another permanent', true); if (!r || !x.src.z) return false; x.count(p, x.it.s, r.kind, 1); x.log(p, `${r.kind} counter op ${cardLabel(x.src)}, naar ${x.names([r.id])}`); }],
-  [/^put a counter of that kind on ~$/i, async () => {}],
-  [/^(?:remove|move) a counter from (target permanent)( onto (?:it|~))?$/i, async (m, x, p) => {
-    const r = await x.counterOf(m[1]); if (!r) return false; x.count(p, r.id, r.kind, -1);
-    if (m[2] && x.src.z) x.count(p, x.it.s, r.kind, r.id === x.it.s ? 0 : 1); x.log(p, m[2] ? `verplaatst een ${r.kind} counter van ${x.names([r.id])} naar ${cardLabel(x.src)}` : `haalt een ${r.kind} counter van ${x.names([r.id])}`);
+  [/^put a counter of that kind on (~|(?:up to one )?(?:other )?target .+)$/i, async (m, x, p) => { if (m[1] === '~') return; if (!x.it.kd) return null; const ids = await x.pick(m[1]); if (!ids.length) return false; for (const id of ids) x.count(p, id, x.it.kd, 1); x.log(p, `${x.it.kd} counter op ${x.names(ids)}`); }],
+  [/^remove (?:up to )?(two|three|four|five) counters from (~|it|target [^,]+?)$/i, async (m, x, p) => {
+    const [id] = await x.what(m[2]); if (!id) return false; const n = numWord(m[1].toLowerCase()), left = { ...(G.cards[id].cnt || {}) }, took = [];
+    while (took.length < n) { const ks = Object.entries(left).filter(([, v]) => v > 0).map(([k]) => k); if (!ks.length) break; const i = await optionDialog(`${x.title}: haal een counter van ${targetName(id)} (${took.length} van ${n})`, [...ks, 'Klaar']); if (i < 0 || i >= ks.length) break; left[ks[i]]--; took.push(ks[i]); }
+    if (!took.length) return false; for (const k of took) x.count(p, id, k, -1); x.log(p, `haalt van ${targetName(id)}: ${took.join(', ')}`);
   }],
-  [new RegExp(`^(~|it|that creature|creature tokens you control|creatures you control|${TGT.slice(1, -1)}) (gets? [+-]\\d+/[+-]\\d+(?: and gains? [a-z ,]+?)?|gains? (?!control)[a-z ,]+?|can't block)(?: until end of turn| this turn)$`, 'i'), async (m, x, p) => {
+  [/^(?:remove|move) an? (?:([+-]\d+\/[+-]\d+|(?!counter)\w+) )?counter from (~|it|target permanent(?: you control)?)( onto (?:it|~|another target .+|target .+))?$/i, async (m, x, p) => {
+    const r = await x.counterOf(m[2], false, m[1]); if (!r) return false; const to = !m[3] ? null : /^ onto (it|~)$/i.test(m[3]) ? (x.src.z ? x.it.s : null) : (await x.pick(m[3].slice(6), '', [r.id]))[0]; if (m[3] && !to) return false;
+    x.count(p, r.id, r.kind, -1); if (to) x.count(p, to, r.kind, 1); x.log(p, m[3] ? `verplaatst een ${r.kind} counter van ${x.names([r.id])} naar ${x.names([to])}` : `haalt een ${r.kind} counter van ${x.names([r.id])}`);
+  }],
+  [new RegExp(`^remove all (?:(\\S+) )?counters from (~|it|that creature|each .+|${TGTI})$`, 'i'), async (m, x, p) => {
+    const ids = await x.what(m[2]); if (!ids.length) return false; for (const id of ids) for (const [k, v] of Object.entries(G.cards[id].cnt || {})) if (v > 0 && (!m[1] || k === m[1].toLowerCase())) x.count(p, id, k, -v); x.log(p, `haalt alle ${m[1] ? m[1] + ' ' : ''}counters van ${x.names(ids)}`);
+  }],
+  [new RegExp(`^((?:other |all )?(?:[\\w-]+ ){0,3}[a-z]+s you control|all [^,]+?|each [^,]+?|~|it|that creature|${TGTI}) (?:also )?(becomes? (?:indestructible|hexproof|unblockable)|gets? [+-]\\d+/[+-]\\d+(?: and gains? [a-z ,]+?)?|gains? (?!control|life\\b|\\d)[a-z ,]+?|can't (?:block|be blocked))(?: until end of turn| this turn|( until your next turn))$`, 'i'), async (m, x, p) => {
     const ids = await x.what(m[1]); if (!ids.length) return false;
-    const e = m[2].replace(/^gets? /i, '').replace(/ and gains? /i, ', ').replace(/^gains? /i, '').replace(/ and /g, ', ');
-    for (const id of ids) p.cards[id] = dmerge(p.cards[id] || {}, { note: [G.cards[id].note, e].filter(Boolean).join(', ') }); x.log(p, `${x.names(ids)}: ${e} tot het einde van de beurt`);
+    let e = m[2].replace(/^(?:gets?|becomes?) /i, '').replace(/ and gains? /i, ', ').replace(/^gains? /i, '').replace(/ and /g, ', ');
+    if (/the color of your choice/i.test(e)) { const l = ['white', 'blue', 'black', 'red', 'green'], i = await optionDialog(`${x.title}: kies een kleur`, l); e = e.replace(/the color of your choice/i, l[Math.max(0, i)]); }
+    for (const id of ids) p.cards[id] = dmerge(p.cards[id] || {}, { note: [(p.cards[id] || {}).note ?? G.cards[id].note, e].filter(Boolean).join(', '), ...(m[3] ? { nu: x.it.by } : {}) }); x.log(p, `${ids.length > 6 ? ids.length + ' permanents' : x.names(ids)}: ${e} ${m[3] ? `tot de volgende beurt van ${nm(x.it.by)}` : 'tot het einde van de beurt'}`);
   }],
-  [new RegExp(`^create ${NUMRE} (?!.*\\bcop(?:y|ies)\\b)(tapped )?(?:.*\\btokens?\\b.*)$`, 'i'), async (m, x, p) => { if (!x.token(m[0])) return null; x.make(p, x.token(m[0]), numWord(m[1].toLowerCase()), !!m[2]); }],
-  [/^create ([^\s,]+)(?:'s \w+)?, .*\btoken\b.*$/i, async (m, x, p) => { if (!x.token(m[0])) return null; x.make(p, x.token(m[0]), 1); }],
-  [/^create three tokens that are copies of (?:it|~)$/i, async (m, x, p) => { const k = (card(x.it.k).tk || []).find(t => LIB.has(t) && normName(card(t).n) === normName(card(x.it.k).n)); x.make(p, k || x.it.k, 3); }],
-  [/^(target opponent|target player) gains? control of (it|that token|~)$/i, async (m, x, p) => {
-    const id = same(m[2], x.it) || (m[2] !== '~' && x.it.s), c = G.cards[id]; if (!c || !onBf(c)) return false;
-    const who = /player/i.test(m[1]) ? await x.player() : other(x.it.by); if (!who) return false;
-    if (c.c !== who) p.cards[id] = { c: who, s: nextS(), et: G.turn.n, atk: false, blk: false }; x.log(p, `${cardLabel(c)} komt onder controle van ${nm(who)}`, c.k);
+  [new RegExp(`^create ${NUMRE} (tapped )?(?:tokens? that(?:'s| are) (?:a )?cop(?:y|ies) of) (it|~|that creature|${TGTI})(?:, except .+)?$`, 'i'), async (m, x, p) => {
+    if (/ exiled with | from your /i.test(m[3])) return null; const [id] = /^(it|~)$/i.test(m[3]) ? [same(m[3], x.it) || x.it.s] : await x.what(m[3]), c = G.cards[id]; if (!c && !/^(it|~)$/i.test(m[3])) return false;
+    const own = !c || id === x.it.s ? (card(x.it.k).tk || []).find(t => LIB.has(t) && normName(card(t).n) === normName(card(x.it.k).n)) : null; x.make(p, own || (c || x.it).k, num0(m[1]), !!m[2], c && isTokObj(c) ? c.tok : null);
   }],
-  [new RegExp(`^attach (~|it) to (it|~|${TGT.slice(1, -1)})$`, 'i'), async (m, x, p) => {
+  [new RegExp(`^create ${NUMRE} (?!.*\\bcop(?:y|ies)\\b)(tapped )?(?:.*\\btokens?\\b.*)$`, 'i'), async (m, x, p) => { if (!x.token(m[0])) return null; x.make(p, x.token(m[0]), num0(m[1]), !!m[2]); }],
+  [/^[Cc]reate (?!A |An )([A-Z][^,.]*?)(?:, .*\btoken\b.*)?$/, async (m, x, p) => { if (!x.token(m[0])) return null; x.make(p, x.token(m[0]), 1); }],
+  [new RegExp(`^(target opponent|target player|you) gains? control of (it|that token|that creature|~|${TGTI})( until end of turn)?$`, 'i'), async (m, x, p) => {
+    const [id] = /^(it|that token|~)$/i.test(m[2]) ? [same(m[2], x.it) || (m[2] !== '~' && x.it.s)] : await x.what(m[2]), c = G.cards[id]; if (!c || !onBf(c)) return false;
+    const who = await x.who(m[1]); if (!who) return false;
+    if (c.c !== who) p.cards[id] = { c: who, s: nextS(), et: G.turn.n, atk: false, blk: false, ...(m[3] ? { cu: c.cu || c.c } : { cu: null }) }; x.log(p, `${cardLabel(c)} komt onder controle van ${nm(who)}${m[3] ? ' tot het einde van de beurt' : ''}`, c.k);
+  }],
+  [new RegExp(`^gain control of (${TGTI})( until end of turn)?$`, 'i'), async (m, x, p) => { x.todo2(`you gain control of ${m[1]}${m[2] || ''}`); return 'again'; }],
+  [/^exchange control of (two target .+)$/i, async (m, x, p) => { const [a, b] = await x.pick(m[1]); if (!a || !b) return false; const A = G.cards[a], B = G.cards[b]; if (A.c !== B.c) { p.cards[a] = { c: B.c, s: nextS(), et: G.turn.n, atk: false, blk: false }; p.cards[b] = { c: A.c, s: nextS(), et: G.turn.n, atk: false, blk: false }; } x.log(p, `${x.names([a, b])} wisselen van controller`); }],
+  [/^for each (.+?), create a token that's a copy of (?:it|that card)(?:, except it has ([a-z ]+))?$/i, async (m, x, p) => {
+    const ex = /^(.+?) cards? you own in exile$/i.exec(m[1]), ids = ex ? zoneOf(x.it.by, 'ex').filter(([, c]) => !c.rd && fits(ex[1], c, x.src)).map(([id]) => id) : x.all(m[1]); if (!ids.length) return false; x.it.exl = [];
+    for (const id of ids) { x.make(p, G.cards[id].k, 1, false, isTokObj(G.cards[id]) ? G.cards[id].tok : null); if (m[2]) p.cards[x.it.ref].note = m[2]; x.it.exl.push(x.it.ref); }
+  }],
+  [new RegExp(`^attach (~|it) to (it|~|${TGTI})$`, 'i'), async (m, x, p) => {
     const eq = m[1] === '~' ? x.it.s : /^~$/.test(m[2]) ? x.it.ref : x.it.s, to = m[2] === '~' ? [x.it.s] : /^it$/i.test(m[2]) ? [x.it.ref] : await x.pick(m[2]);
     if (!to[0] || !G.cards[to[0]] || !G.cards[eq] || !onBf(G.cards[eq])) return false; p.cards[eq] = { att: to[0] }; x.ref(to[0]); x.log(p, `${cardLabel(G.cards[eq])} zit nu vast aan ${x.names(to)}`);
   }],
-  [new RegExp(`^(?:(its owner|you) )?draws? ${NUMRE} cards?(?: for each (.+))?$`, 'i'), async (m, x, p) => {
-    let n = numWord(m[2].toLowerCase()); const each = m[3] && /^different name among (.+)$/i.exec(m[3]);
-    if (each) n *= new Set(x.all(each[1]).map(id => cardLabel(G.cards[id]))).size; else if (m[3]) { const q = countNow(m[3], x.src, x.src); if (q == null) return null; n *= q; }
-    x.it.who = /owner/i.test(m[1] || '') ? x.src.o : x.it.by; if (n > 0) drawPatch(p, x.it.who, n); else return false;
+  [new RegExp(`^(?:(${WHO}) )?(?:also )?draws? ${NUMRE} cards?(?: for each (.+))?$`, 'i'), async (m, x, p) => {
+    let n = num0(m[2]); const each = m[3] && /^different name among (.+)$/i.exec(m[3]);
+    if (each) n *= new Set(x.all(each[1]).map(id => cardLabel(G.cards[id]))).size; else if (m[3]) { const q = await x.n(m[3]); if (q == null) return false; n *= q; }
+    const l = await x.whos(m[1]); if (!l.length || !(n > 0)) return false; x.it.who = l[0]; for (const s of l) drawPatch(p, s, n);
   }],
-  [/^discard a card$/i, async (m, x, p) => { const l = await x.cards(zoneOf(x.it.by, 'hand'), { t: 'Kies een kaart om weg te gooien', min: 1, max: 1 }); if (!l.length) return false; movePatch(p, l[0], 'gy', { actor: x.it.by }); }],
-  [new RegExp(`^(?:you )?scry (\\d+)$`, 'i'), async (m, x, p) => {
-    const lib = zoneOf(x.it.by, 'lib').slice(0, +m[1]); if (!lib.length) return false;
-    const under = await x.cards(lib, { t: `Scry ${m[1]}`, sub: 'Links ligt bovenop. Klik op een kaart om hem onderop te leggen.', max: lib.length, under: true, done: 'Klaar' });
-    const s = zoneOf(x.it.by, 'lib').map(([, c]) => c.s); under.forEach((id, i) => { p.cards[id] = { s: Math.max(...s) + 1 + i }; });
-    x.log(p, `scry ${m[1]}: ${lib.length - under.length} bovenop, ${under.length} onderop`);
+  [new RegExp(`^(${WHO}) (sacrifice|discard)s? (.+)$`, 'i'), async (m, x, p) => { if (/^you$/i.test(m[1])) { x.todo2(`${m[2]} ${m[3]}`); return 'again'; } if (!trigKnown(`${m[2]} ${m[3]}`)) return null; const l = await x.whos(m[1]); if (!l.length) return false; for (const s of l) x.later(p, s, `${m[2].toLowerCase()} ${m[3]}`); }],
+  [new RegExp(`^discard ${NUMRE} cards?$`, 'i'), async (m, x, p) => { const h0 = zoneOf(x.it.by, 'hand'), n = Math.min(num0(m[1]), h0.length); if (!n) return false; const l = await x.cards(h0, { t: `Kies ${n > 1 ? n + ' kaarten' : 'een kaart'} om weg te gooien`, min: n, max: n }); if (!l.length) return false; for (const id of l) movePatch(p, id, 'gy', { quiet: true, actor: x.it.by }); x.log(p, `gooit ${x.names(l)} weg`); }],
+  [/^discard your hand$/i, async (m, x, p) => { const l = zoneOf(x.it.by, 'hand'); for (const [id] of l) movePatch(p, id, 'gy', { quiet: true, actor: x.it.by }); x.log(p, `gooit ${l.length} kaarten weg`); }],
+  [new RegExp(`^sacrifice (~|it|that token|(?:an?|another|two|three) [^,]+?)$`, 'i'), async (m, x, p) => {
+    const ids = /^(~|it|that token)$/i.test(m[1]) ? [same(m[1] === '~' ? '~' : 'it', x.it)].filter(id => G.cards[id] && onBf(G.cards[id])) : await x.pick(m[1].replace(/ you control$/i, '') + ' you control'); if (!ids.length) return false;
+    x.log(p, `offert ${x.names(ids)}`); for (const id of ids) movePatch(p, id, 'gy', { quiet: true, actor: x.it.by });
   }],
-  [/^(target player|each (\w+) opponent|(\w+) opponents|you|its controller) mills? (\w+)(?: cards?)?$/i, async (m, x, p) => {
+  [new RegExp(`^(?:you )?(scry|surveil) (\\d+)$`, 'i'), async (m, x, p) => {
+    const lib = zoneOf(x.it.by, 'lib').slice(0, +m[2]), sv = /^su/i.test(m[1]); if (!lib.length) return false;
+    const under = await x.cards(lib, { t: `${sv ? 'Surveil' : 'Scry'} ${m[2]}`, sub: `Links ligt bovenop. Klik op een kaart om hem ${sv ? 'in je graveyard' : 'onderop'} te leggen.`, max: lib.length, under: true, uit: sv ? 'graveyard' : 'onderop', done: 'Klaar' });
+    x.it.und = under.length;
+    const s = zoneOf(x.it.by, 'lib').map(([, c]) => c.s); under.forEach((id, i) => { if (sv) movePatch(p, id, 'gy', { quiet: true, actor: x.it.by }); else p.cards[id] = { s: Math.max(...s) + 1 + i }; });
+    x.log(p, `${m[1].toLowerCase()} ${m[2]}: ${lib.length - under.length} bovenop, ${under.length} ${sv ? 'in de graveyard' : 'onderop'}${sv && under.length ? ` (${x.names(under)})` : ''}`);
+  }],
+  [new RegExp(`^(?:(${WHO}|each (\\w+) opponent|(\\w+) opponents|(?:up to one )?target \\w+ player|they) )?(?:also )?mills? (\\w+)(?: cards?)?$`, 'i'), async (m, x, p) => {
     const n = numWord(m[4].toLowerCase()); if (!(n > 0)) return null;
-    const who = /^its/i.test(m[1]) ? (G.cards[x.it.ref] || {}).c || x.it.refc : /^target/i.test(m[1]) ? await x.player() : /^you/i.test(m[1]) ? x.it.by : x.opp(m[2] || m[3]); if (!who) return false;
-    const l = zoneOf(who, 'lib').slice(0, n); for (const [id] of l) movePatch(p, id, 'gy', { quiet: true, actor: who }); logp(p, who, `millt ${l.map(([, c]) => cardLabel(c)).join(', ') || 'niets'}`);
+    const l = m[2] || m[3] ? [x.opp(m[2] || m[3])].filter(Boolean) : await x.whos(/^they$/i.test(m[1] || '') ? 'that player' : m[1]); if (!l.length) return false;
+    for (const who of l) { const q = zoneOf(who, 'lib').slice(0, n); for (const [id] of q) movePatch(p, id, 'gy', { quiet: true, actor: who }); logp(p, who, `millt ${q.map(([, c]) => cardLabel(c)).join(', ') || 'niets'}`); }
   }],
-  [/^(you|its owner|each (\w+) opponent)? ?(gains?|loses?) (\d+) life$/i, async (m, x, p) => {
-    const who = m[2] ? x.opp(m[2]) : /owner/i.test(m[1] || '') ? x.src.o : m[1] ? x.it.by : x.it.who || x.it.by; if (!who) return false; x.life(p, who, /^g/i.test(m[3]) ? +m[4] : -m[4]);
+  [new RegExp(`^(?:(${WHO}|each (\\w+) opponent) )?(gains?|loses?) (\\d+) life(?: for each (.+))?$`, 'i'), async (m, x, p) => {
+    const l = m[2] ? [x.opp(m[2])].filter(Boolean) : m[1] ? await x.whos(m[1]) : [x.it.who || x.it.by]; let n = +m[4]; if (m[5]) { const q = await x.n(m[5]); if (q == null) return false; n *= q; } if (!l.length || !n) return false;
+    for (const s of l) x.life(p, s, /^g/i.test(m[3]) ? n : -n);
   }],
-  [new RegExp(`^(?:it|~) deals (\\d+) damage to (each (\\w+) opponent|each creature your opponents control|${TGT.slice(1, -1)})$`, 'i'), async (m, x, p) => {
-    if (m[3] && !/^creature$/i.test(m[3])) { const w = x.opp(m[3]); if (!w) return false; x.life(p, w, -m[1]); return; }
-    const ids = /^each/i.test(m[2]) ? x.all('creature an opponent controls') : await x.pick(m[2]); if (!ids.length) return false;
-    for (const id of ids) x.dmg(p, id, +m[1], x.src); x.log(p, `${m[1]} schade aan ${x.names(ids)}`);
+  [new RegExp(`^(?:it|~|he|she) deals (\\d+) damage(?: (divided as you choose among))? to (each (\\w+) opponent|each opponent|each player|you|that player|its controller|that creature's controller|each creature your opponents control|each [^,]+?|it|that creature|${TGTI})$`, 'i'), async (m, x, p) => {
+    if (/ and \d| and (?:each|you|its)\b/i.test(m[3])) return null;
+    if ((m[4] && !/^(?:creature|other|nonland|attacking|blocking|tapped)$/i.test(m[4])) || /^(each (opponent|player)|you|that player|its controller|that creature's controller)$/i.test(m[3])) { const l = m[4] ? [x.opp(m[4])].filter(Boolean) : await x.whos(m[3]); if (!l.length) return false; for (const s of l) x.deal(p, 'p:' + s, +m[1], x.src); return; }
+    const ids = await x.what(m[3].replace(/^each creature your opponents control$/i, 'each creature an opponent controls')); if (!ids.length) return false;
+    for (const id of ids) x.deal(p, id, +m[1], x.src); if (ids.some(id => !seatOfP(id))) x.log(p, `${m[1]} schade aan ${x.names(ids)}`);
   }],
-  [new RegExp(`^(it|~|that creature) fights ${TGT}$`, 'i'), async (m, x, p) => {
-    const a = /^that/i.test(m[1]) ? x.it.ref : x.it.s; if (!G.cards[a] || !onBf(G.cards[a])) return false;
+  [/^(?:it|~) deals (\d+) damage divided as you choose among (any number of targets|(?:one or two|one, two, or three|up to \w+|any number of) target creatures)$/i, async (m, x, p) => {
+    const ids = x.stored(m[2]) || []; if (!ids.length) return false; let left = +m[1];
+    for (const [i, id] of ids.entries()) { const rest = ids.length - i - 1, n = rest ? await askNum('Schade verdelen', `Hoeveel van de ${left} schade krijgt ${targetName(id)}?`, Math.max(1, Math.ceil(left / (rest + 1)))) : left, q = Math.max(0, Math.min(left - rest, n ?? 1)); left -= q; x.deal(p, id, q, x.src); x.log(p, `${q} schade aan ${targetName(id)}`); }
+  }],
+  [new RegExp(`^(~|it|that creature|target [^,]+?) deals damage equal to (?:its (power|toughness)|the number of (.+?)) to (each opponent|each player|${TGTI})$`, 'i'), async (m, x, p) => {
+    const [a] = m[1] === '~' || (/^it$/i.test(m[1]) && !x.it.ref) ? [x.src.z ? x.it.s : null] : await x.what(m[1]), A = G.cards[a] || x.src; if (!m[3] && !G.cards[a]) return false;
+    const n = m[3] ? await x.n(m[3]) : Math.max(0, (ptOf(A) || { p: 0, t: 0 })[/^p/i.test(m[2]) ? 'p' : 't']), ids = /^each /i.test(m[4]) ? (await x.whos(m[4])).map(s => 'p:' + s) : await x.pick(m[4], '', a ? [a] : []); if (!n || !ids.length) return false;
+    for (const id of ids) x.deal(p, id, n, A); x.log(p, `${cardLabel(A)} doet ${n} schade aan ${x.names(ids)}`);
+  }],
+  [new RegExp(`^(it|~|that creature|target [^,]+?) fights ${TGT}$`, 'i'), async (m, x, p) => {
+    const [a] = m[1] === '~' ? [x.it.s] : /^it$/i.test(m[1]) ? [x.it.ref || x.it.s] : await x.what(m[1]); if (!G.cards[a] || !onBf(G.cards[a])) return false;
     const [b] = await x.pick(m[2], '', [a]); if (!b) return false; const A = G.cards[a], B = G.cards[b], q = c => Math.max(0, (ptOf(c) || { p: 0 }).p);
     x.dmg(p, b, q(A), A); x.dmg(p, a, q(B), B); x.log(p, `${cardLabel(A)} vecht met ${cardLabel(B)}`);
   }],
-  [new RegExp(`^(exile|destroy) ${TGT}( until ~ leaves the battlefield)?(?:, where .+)?$`, 'i'), async (m, x, p) => {
-    if (/ from | graveyard|, then /i.test(m[0])) return null; const ids = await x.pick(m[2]); if (!ids.length) return false; const ex = /^e/i.test(m[1]);
+  [new RegExp(`^(exile|destroy) (all [^:]+?|each [^,]+?|that creature|that permanent|${TGTI})( until ~ leaves the battlefield)?(?:, where .+)?$`, 'i'), async (m, x, p) => {
+    if (/ from | graveyard|, then | at the beginning/i.test(m[0])) return null; const ids = await x.what(m[2]); if (!ids.length) return false; const ex = /^e/i.test(m[1]);
     x.log(p, `${ex ? 'exilet' : 'vernietigt'} ${x.names(ids)}`);
     for (const id of ids) { if (!ex && hasKw(G.cards[id], 'indestructible')) { x.log(p, `${x.names([id])} is indestructible en blijft liggen`); continue; } movePatch(p, id, ex ? 'ex' : 'gy', { quiet: true, actor: x.it.by }); if (m[3] && p.cards[id] && x.src.z) p.cards[id].xb = x.it.s; }
   }],
-  [new RegExp(`^return ${TGT} to (?:its|their) owner's hand$`, 'i'), async (m, x, p) => { const ids = await x.pick(m[1]); if (!ids.length) return false; x.log(p, `stuurt ${x.names(ids)} terug naar de hand van de eigenaar`); for (const id of ids) movePatch(p, id, 'hand', { quiet: true, actor: x.it.by }); }],
-  [/^return target (.+) card from your graveyard to your hand$/i, async (m, x, p) => { const l = await x.cards(zoneOf(x.it.by, 'gy'), { t: 'Kies een kaart uit je graveyard', d: m[1], min: 1, max: 1 }); if (!l.length) return false; movePatch(p, l[0], 'hand', { actor: x.it.by }); }],
+  [/^exile (?:~|this spell)$/i, async (m, x, p) => { if (x.it.sp) p.cards[x.it.sp] = { fb: true }; else if (x.src.z) movePatch(p, x.it.s, 'ex', { actor: x.it.by }); else return false; }],
+  [/^(?:exile that card|that player discards that card)$/i, async (m, x, p) => { const c = G.cards[x.it.ref]; if (!c || c.z !== 'hand') return false; x.log(p, `${cardLabel(c)} gaat naar ${/^e/i.test(m[0]) ? 'exile' : 'de graveyard'}`, c.k); movePatch(p, x.it.ref, /^e/i.test(m[0]) ? 'ex' : 'gy', { quiet: true, actor: c.o }); }],
+  [/^(?:look at (target opponent|target player)'s hand|(target opponent|target player) reveals their hand)$/i, async (m, x, p) => {
+    const who = await x.who(m[1] || m[2]); if (!who) return false; const l = zoneOf(who, 'hand'); x.it.pl = who; if (m[2]) x.log(p, `${nm(who)} laat zijn hand zien: ${l.map(([, c]) => cardLabel(c)).join(', ') || 'leeg'}`); else x.log(p, `bekijkt de hand van ${nm(who)}`);
+    if (!/^you choose/i.test(x.left)) await x.cards(l, { t: `Hand van ${nm(who)}`, look: true, done: 'Klaar' });
+  }],
+  [/^you choose an? (.*?)cards? from it$/i, async (m, x, p) => { const l = zoneOf(x.it.pl || other(x.it.by), 'hand'), [id] = await x.cards(l, { t: `Kies een ${m[1]}kaart`, d: m[1].trim() || null, min: 1, max: 1 }); if (!id) return false; x.ref(id); x.log(p, `kiest ${cardLabel(G.cards[id])}`); }],
+  [new RegExp(`^return (all [^,]+?|each [^,]+?|~|it|that creature|${TGTI}) to (?:its|their) owners?'s? hands?$`, 'i'), async (m, x, p) => { if (/graveyard/i.test(m[1])) return null; const ids = await x.what(m[1]); if (!ids.length) return false; x.log(p, `stuurt ${x.names(ids)} terug naar de hand van de eigenaar`); for (const id of ids) movePatch(p, id, 'hand', { quiet: true, actor: x.it.by }); }],
+  [/^return (?:~|this card|it) from your graveyard to (your hand|the battlefield( tapped)?)$/i, async (m, x, p) => { const c = G.cards[x.it.s]; if (!c || c.z !== 'gy') return false; movePatch(p, x.it.s, /hand/i.test(m[1]) ? 'hand' : isLand(card(c.k)) ? 'land' : 'bf', { actor: x.it.by, ctrl: x.it.by }); if (m[2]) p.cards[x.it.s].t = true; }],
+  [/^return (it|that card|~) to the battlefield( tapped)? under (your|its owner's) control$/i, async (m, x, p) => { const id = same(m[1], x.it), c = G.cards[id]; if (!c || c.z !== 'ex') return false; movePatch(p, id, isLand(card(c.k)) ? 'land' : 'bf', { quiet: true, actor: x.it.by, ctrl: /^your/i.test(m[3]) ? x.it.by : c.o }); if (m[2]) p.cards[id].t = true; x.log(p, `${cardLabel(c)} komt terug op het battlefield`, c.k); }],
+  [/^return ((?:up to \w+ |two |three |any number of )?target .+? cards?(?: with [^.]+?)?|an? .+? card) from your graveyard to (your hand|the battlefield( tapped)?)(?: under your control)?$/i, async (m, x, p) => {
+    const l = await x.gy(m[1]); if (!l.length) return false; const h0 = /hand/i.test(m[2]);
+    for (const id of l) { movePatch(p, id, h0 ? 'hand' : isLand(card(G.cards[id].k)) ? 'land' : 'bf', { quiet: true, actor: x.it.by, ctrl: x.it.by }); if (m[3]) p.cards[id].t = true; } x.log(p, `${x.names(l)}: graveyard → ${h0 ? 'hand' : 'battlefield'}`);
+  }],
+  [new RegExp(`^put (${TGTI}|it|that creature|~) (?:on (?:the )?(top|bottom) of|into) its owner's library( third from the top)?$`, 'i'), async (m, x, p) => {
+    if (!m[2] && !m[3]) return null; const ids = await x.what(m[1]); if (!ids.length) return false; x.log(p, `legt ${x.names(ids)} ${m[3] ? 'als derde in' : /^b/i.test(m[2]) ? 'onderop' : 'bovenop'} de library`);
+    for (const id of ids) { const lib = zoneOf(G.cards[id].o, 'lib').map(([, c]) => c.s); movePatch(p, id, 'lib', { quiet: true, actor: x.it.by, bottom: /^b/i.test(m[2] || '') }); if (m[3] && p.cards[id] && lib.length > 1) p.cards[id].s = (lib[1] + (lib[2] ?? lib[1] + 1)) / 2; }
+  }],
+  [/^put (?:~|it) (into your library third from the top|on the (bottom|top) of your library)$/i, async (m, x, p) => { const id = x.it.sp || x.it.s, c = G.cards[id]; if (!c || c.tok) return false; const lib = zoneOf(c.o, 'lib').map(([, y]) => y.s); movePatch(p, id, 'lib', { quiet: true, actor: x.it.by, bottom: /^b/i.test(m[2] || '') }); if (!m[2] && lib.length > 1) p.cards[id].s = (lib[1] + (lib[2] ?? lib[1] + 1)) / 2; x.log(p, `${cardLabel(c)} gaat ${!m[2] ? 'als derde in' : /^b/i.test(m[2]) ? 'onderop' : 'bovenop'} de library`); }],
+  [/^return to your hand all (.+?) cards in your graveyard( .+)?$/i, async (m, x, p) => { const l = await x.cards(zoneOf(x.it.by, 'gy'), { t: 'Welke kaarten gaan naar je hand?', sub: x.now, d: m[1], max: 99, done: 'Geen' }); if (!l.length) return false; for (const id of l) movePatch(p, id, 'hand', { quiet: true, actor: x.it.by }); x.log(p, `neemt ${x.names(l)} terug in de hand`); }],
+  [/^each player shuffles their hand and graveyard into their library(?:, then draws (\w+) cards)?$/i, async (m, x, p) => {
+    for (const s of ['a', 'b']) { const ids = ['hand', 'gy', 'lib'].flatMap(z => zoneOf(s, z).map(([id]) => id)), n = m[1] ? numWord(m[1].toLowerCase()) : 0; shuffle(ids).forEach((id, i) => { if (G.cards[id].z !== 'lib') movePatch(p, id, 'lib', { quiet: true, actor: s }); p.cards[id] = dmerge(p.cards[id] || {}, i < n ? { z: 'hand', s: nextS() } : { z: 'lib', s: i }); }); logp(p, s, `schudt hand en graveyard in de library${n ? ` en trekt ${n} kaarten` : ''}`); }
+  }],
+  [/^(each player|your|target player)(?:'s)? life total becomes (\d+)$/i, async (m, x, p) => { const l = /^your/i.test(m[1]) ? [x.it.by] : await x.whos(m[1]); for (const s of l) { p.life = { ...(p.life || {}), [s]: +m[2] }; logp(p, s, `leven wordt ${m[2]}`); } }],
+  [/^put (an?|up to \w+|one) (.*?)cards? from your graveyard on the (bottom|top) of your library(?: in any order)?$/i, async (m, x, p) => { const n = /^up/i.test(m[1]) ? numWord(m[1].slice(6).toLowerCase()) : 1, l = await x.cards(zoneOf(x.it.by, 'gy'), { t: `Kies ${n > 1 ? `tot ${n} kaarten` : 'een kaart'} uit je graveyard`, d: m[2].trim() || null, max: n, done: 'Niets kiezen' }); if (!l.length) return false; for (const [i, id] of l.entries()) { movePatch(p, id, 'lib', { quiet: true, actor: x.it.by, bottom: /^b/i.test(m[3]) }); p.cards[id].s += i / 100; } x.log(p, `legt ${x.names(l)} ${/^b/i.test(m[3]) ? 'onderop' : 'bovenop'} de library`); }],
   [/^put an? (.+) card from your hand onto the battlefield( tapped)?$/i, async (m, x, p) => { const l = await x.cards(zoneOf(x.it.by, 'hand'), { t: 'Kies een kaart uit je hand', d: m[1], min: 1, max: 1 }); if (!l.length) return false; movePatch(p, l[0], isLand(card(G.cards[l[0]].k)) ? 'land' : 'bf', { actor: x.it.by, ctrl: x.it.by }); if (m[2]) p.cards[l[0]].t = true; }],
-  [new RegExp(`^(tap|untap) (enchanted creature|${TGT.slice(1, -1)})$`, 'i'), async (m, x, p) => { const ids = await x.what(m[2]); if (!ids.length) return false; for (const id of ids) p.cards[id] = { t: /^t/i.test(m[1]) }; x.log(p, `${/^t/i.test(m[1]) ? 'tapt' : 'untapt'} ${x.names(ids)}`); }],
+  [new RegExp(`^(tap|untap) (all [^,]+?|each [^,]+?|up to (?:one|two|three|four|five) (?!target)[^,]+?|enchanted creature|it|that creature|~|${TGTI})$`, 'i'), async (m, x, p) => { const ids = await x.what(m[2]); if (!ids.length) return false; for (const id of ids) p.cards[id] = { t: /^t/i.test(m[1]) }; x.log(p, `${/^t/i.test(m[1]) ? 'tapt' : 'untapt'} ${x.names(ids)}`); }],
+  [/^counter (target .+?|that spell|it)( unless its controller pays ((?:\{[^}]+\})+))?$/i, async (m, x, p) => {
+    const [id] = /^target/i.test(m[1]) ? await x.pick(m[1]) : [x.it.ref], c = G.cards[id]; if (!c || c.z !== 'stack') return false;
+    if (m[3]) { x.later(p, c.by || c.c, `pay ${m[3]} or that spell is countered`, { ref: id }); return; } x.counter(p, id);
+  }],
+  [/^pay ((?:\{[^}]+\})+) or that spell is countered$/i, async (m, x, p) => { const id = x.it.ref; if (!G.cards[id] || G.cards[id].z !== 'stack') return false; const pay = bestPayment(x.it.by, m[1], 0); if (pay.ok && await confirmBox(x.title, `Betaal je ${m[1]}? Anders wordt ${cardLabel(G.cards[id])} gecounterd.`, 'Betalen')) { payPatch(p, x.it.by, pay); x.log(p, `${nm(x.it.by)} betaalt ${m[1]}`); } else x.counter(p, id); }],
+  [/^copy (target .+?|~|this spell)$/i, async (m, x, p) => {
+    const [id] = /^target/i.test(m[1]) ? await x.pick(m[1]) : [x.it.sp], c = G.cards[id]; if (!c || c.z !== 'stack') return false;
+    let tg = c.tg || null; if (tg && tg.length && await confirmBox(x.title, 'Wil je nieuwe doelwitten kiezen voor de kopie?', 'Nieuwe kiezen')) { const r = await chooseTargets(c.fx, { ...c, c: x.it.by }, id, cardLabel(c)); if (r && !r.miss.length) tg = r.tg; }
+    p.cards['t' + rid(6)] = { k: c.k, tok: c.ab ? c.tok || null : true, z: 'stack', s: nextS(), o: x.it.by, c: x.it.by, by: x.it.by, ...(c.ab ? { ab: c.ab, src: c.src || null } : {}), ...(c.fx ? { fx: c.fx } : {}), ...(tg ? { tg } : {}) }; x.log(p, `kopieert ${c.ab ? 'de ability van ' + card(c.k).n : cardLabel(c)}`);
+  }],
+  [/^(?:you may )?choose new targets for (?:the|that) copy$/i, async () => {}],
   [/^flip a coin$/i, async (m, x, p) => { x.it.who = Math.random() < .5 ? 'win' : 'lose'; x.log(p, `gooit een munt op: ${x.it.who === 'win' ? 'gewonnen' : 'verloren'}`); }],
   [/^add ((?:\{[WUBRGC]\})+)(?: for each (.+))?$/i, async (m, x, p) => { const n = m[2] ? countNow(m[2], x.src, x.src) ?? x.all(m[2]).length : 1; if (!n) return false; const pool = poolOf(x.it.by); for (const q of m[1].match(/[WUBRGC]/gi)) pool[q.toUpperCase()] += n; p.pool = { [x.it.by]: pool }; x.log(p, `krijgt ${n > 1 ? n + '× ' : ''}${m[1]} in de mana pool`); }],
-  [/^search your library for (an?|up to (?:one|two|three)|any number of) (.+?) cards?, (.+)$/i, async (m, x, p) => {
-    const max = /^any/i.test(m[1]) ? 99 : /^up/i.test(m[1]) ? numWord(m[1].slice(6).toLowerCase()) : 1, to = /into your hand/i.test(m[3]) ? 'hand' : /into your graveyard/i.test(m[3]) ? 'gy' : /onto the battlefield/i.test(m[3]) ? 'bf' : null; if (!to) return null;
-    const l = await x.cards(zoneOf(x.it.by, 'lib').sort((a, b) => cardLabel(a[1]).localeCompare(cardLabel(b[1]))), { t: `Zoek ${max > 1 ? (max > 9 ? 'zoveel kaarten als je wilt' : `tot ${max} kaarten`) : 'een kaart'}: ${m[2]}`, d: m[2], only: true, max, done: 'Niets nemen en schudden' });
+  [new RegExp(`^exile the top (?:${NUMRE} )?cards? of your library$`, 'i'), async (m, x, p) => { const l = zoneOf(x.it.by, 'lib').slice(0, m[1] ? num0(m[1]) : 1); if (!l.length) return false; for (const [id] of l) movePatch(p, id, 'ex', { quiet: true, actor: x.it.by }); x.it.exl = l.map(([id]) => id); x.ref(l[0][0]); x.log(p, `exilet ${l.map(([, c]) => cardLabel(c)).join(', ')} van de library`); }],
+  [/^(?:until (.+?), )?you may (?:play|cast) (?:it|them|that card|those cards)(?: (until|this turn)(.*))?$/i, async (m, x, p) => {
+    const l = (x.it.exl || [x.it.ref]).filter(id => G.cards[id] && G.cards[id].z === 'ex'), mine = G.turn.active === x.it.by; if (!l.length) return false;
+    const n = /next turn/i.test(m[0]) ? G.turn.n + (mine ? 2 : 1) : /this turn|end of turn/i.test(m[0]) ? G.turn.n : 9999; for (const id of l) p.cards[id] = { pl: n }; x.log(p, `${x.names(l)}: mag gespeeld worden vanuit exile${n < 9999 ? ` tot en met beurt ${n}` : ''}`);
+  }],
+  [/^search your library for (an?|up to (?:one|two|three)|any number of) (.+?) cards?( with [^,]+)?, (.+)$/i, async (m, x, p) => {
+    const max = /^any/i.test(m[1]) ? 99 : /^up/i.test(m[1]) ? numWord(m[1].slice(6).toLowerCase()) : 1, to = /into your hand/i.test(m[4]) ? 'hand' : /into your graveyard/i.test(m[4]) ? 'gy' : /onto the battlefield/i.test(m[4]) ? 'bf' : null, d = m[2] + (m[3] || ''); if (!to) return null;
+    const ctrl = /under target player's control/i.test(m[4]) ? await x.who('target player') : x.it.by; if (!ctrl) return false;
+    const l = await x.cards(zoneOf(x.it.by, 'lib').sort((a, b) => cardLabel(a[1]).localeCompare(cardLabel(b[1]))), { t: `Zoek ${max > 1 ? (max > 9 ? 'zoveel kaarten als je wilt' : `tot ${max} kaarten`) : 'een kaart'}: ${d}`, d, only: true, max, done: 'Niets nemen en schudden' });
     const rest = zoneOf(x.it.by, 'lib').map(([id]) => id).filter(id => !l.includes(id)); shuffle(rest).forEach((id, i) => { p.cards[id] = { s: i }; });
-    const cn = /with an? (\S+) counter on it/i.exec(m[3]);
-    for (const id of l) { const land = isLand(card(G.cards[id].k)); movePatch(p, id, to === 'bf' && land ? 'land' : to, { quiet: true, actor: x.it.by, ctrl: x.it.by }); if (to === 'bf' && / tapped/i.test(m[3])) p.cards[id].t = true; if (cn && to === 'bf') p.cards[id].cnt = { [cn[1].toLowerCase()]: 1 }; }
+    const cn = /with an? (\S+) counter on it/i.exec(m[4]);
+    for (const id of l) { const land = isLand(card(G.cards[id].k)); movePatch(p, id, to === 'bf' && land ? 'land' : to, { quiet: true, actor: x.it.by, ctrl }); if (to === 'bf' && / tapped/i.test(m[4])) p.cards[id].t = true; if (cn && to === 'bf') p.cards[id].cnt = { [cn[1].toLowerCase()]: 1 }; }
     x.log(p, l.length ? `zoekt ${x.names(l)} (naar ${ZNAME[to]}) en schudt de library` : 'vindt niets en schudt de library'); if (!l.length) return false;
+  }],
+  [/^look at the (top|bottom|top (?:\w+) or the bottom) (\w+) cards of your library\. you may reveal (an? .+?) from among them and put (?:it|them) into your hand\. (?:then )?put the rest on the bottom of your library in (?:a random|any) order$/i, async (m, x, p) => {
+    let bot = /^bottom/i.test(m[1]); if (/ or /.test(m[1])) { const i = await optionDialog(`${x.title}: waar kijk je?`, ['Bovenop de library', 'Onderop de library']); if (i < 0) return false; bot = i === 1; }
+    const all = zoneOf(x.it.by, 'lib'), n = numWord(m[2].toLowerCase()), lib = bot ? all.slice(-n) : all.slice(0, n), ds = m[3].replace(/^an? /i, '').split(/ and\/or an? /i), l = await x.cards(lib, { t: `${bot ? 'Onderste' : 'Bovenste'} ${lib.length} kaarten van je library`, sub: `Je mag nemen: ${m[3].replace(/\band\/or\b/, 'en/of')}. De rest gaat onderop.`, d: ds.length > 1 ? ds.map(q => q.replace(/ cards?\b/, '')).join(' or ') : ds[0], max: ds.length, done: 'Niets nemen' });
+    const s = Math.max(...all.map(([, c]) => c.s)); shuffle(lib.map(([id]) => id).filter(id => !l.includes(id))).forEach((id, i) => { p.cards[id] = { s: s + 1 + i }; }); for (const id of l) movePatch(p, id, 'hand', { quiet: true, actor: x.it.by }); x.log(p, l.length ? `laat ${x.names(l)} zien en neemt ${l.length > 1 ? 'ze' : 'hem'} in de hand; de rest gaat onderop` : 'neemt niets; de kaarten gaan onderop');
   }],
   [/^look at the top (\w+) cards of your library\. you may (?:put|reveal) an? (?:(.+?) )?card(?: with (\w+))? from among them (?:and )?(into your hand|put it into your hand|exile it)\. (.*?)put the rest on the bottom of your library in (?:a random|any) order$/i, async (m, x, p) => {
     const lib = zoneOf(x.it.by, 'lib').slice(0, numWord(m[1].toLowerCase())), l = await x.cards(lib, { t: `Bovenste ${lib.length} kaarten van je library`, sub: `Je mag er een nemen: ${m[2] || 'kaart'}${m[3] ? ' met ' + m[3] : ''}. De rest gaat onderop.`, d: (m[2] || 'permanent') + (m[3] ? ' with ' + m[3] : ''), max: 1, done: 'Niets nemen' });
@@ -1215,90 +1454,165 @@ const TRIG = [
     const ex = /exile/i.test(m[4]); for (const id of l) movePatch(p, id, ex ? 'ex' : 'hand', { quiet: true, actor: x.it.by }); x.log(p, l.length ? `neemt ${x.names(l)} (naar ${ex ? 'exile' : 'de hand'}); de rest gaat onderop` : `neemt niets; ${lib.length} kaarten gaan onderop`);
     if (m[5]) x.todo(p, m[5].trim());
   }],
+  [/^look at the top (\w+) cards of your library\. put (\w+) of (?:them|those cards) into your hand and the (?:rest|other) (into your graveyard|on the bottom of your library(?: in (?:a random|any) order)?)$/i, async (m, x, p) => {
+    const lib = zoneOf(x.it.by, 'lib').slice(0, numWord(m[1].toLowerCase())), n = Math.min(lib.length, numWord(m[2].toLowerCase())), l = await x.cards(lib, { t: `Kies ${n} van de bovenste ${lib.length} kaarten voor je hand`, sub: `De rest gaat ${/graveyard/i.test(m[3]) ? 'naar je graveyard' : 'onderop je library'}.`, min: n, max: n }); if (!l.length) return false;
+    const s = Math.max(...zoneOf(x.it.by, 'lib').map(([, c]) => c.s)), rest = lib.map(([id]) => id).filter(id => !l.includes(id)); for (const id of l) movePatch(p, id, 'hand', { quiet: true, actor: x.it.by });
+    if (/graveyard/i.test(m[3])) for (const id of rest) movePatch(p, id, 'gy', { quiet: true, actor: x.it.by }); else shuffle(rest).forEach((id, i) => { p.cards[id] = { s: s + 1 + i }; }); x.log(p, `neemt ${n} kaart${n > 1 ? 'en' : ''}; ${/graveyard/i.test(m[3]) ? `${x.names(rest)} naar de graveyard` : 'de rest gaat onderop'}`);
+  }],
 ];
+const RSV = () => MECHS.filter(q => q.bij_resolven), rsvOf = x => RSV().find(q => new RegExp('^\\s*' + escSrc(q.naam) + '\\s*[—-]\\s*', 'i').test(x)), rsvBody = x => String(x).replace(/^\s*[A-Z][\w' ]*?\s*[—-]\s*/i, '');
+const UNLESS = /^(?!counter )(.+?) unless (an opponent .+|you .+)$/i;
+const INSTEAD = /^((?:~|it) deals )(\d+)( damage to [^.]+)\. if ([^.]+?), (?:it|~) deals (\d+) damage(?: to [^.]+)? instead(?=\.|$)/i;
 function trigHead(x) {   // the first instruction, and what is left after it
   x = x.trim(); let m;
-  if (/^(you may |if [^,.]+, )?look at the top /i.test(x) && (m = /^([^]+? on the bottom of your library in (?:a random|any) order)\.?\s*([^]*)$/i.exec(x))) return [m[1], m[2]];
-  m = /^([^]*?)(?:\.(?=\s|$)|\n)\s*([^]*)$/.exec(x); let head = m && !/^choose one/i.test(x) ? m[1] : x, rest = m && !/^choose one/i.test(x) ? m[2] : '';
-  if (/^(choose one|if |when you do|you may |search )/i.test(head)) return [head, rest];
-  if ((m = /^(.+?)(?:, then | and )(?=(?:draws?|discard|scry|choose one|loses?|attach|mills?) )([^]+)$/i.exec(head))) { rest = m[2] + (/^choose one/i.test(m[2]) ? '\n' : '. ') + rest; head = m[1]; }
+  if (/^(you may |if [^,.]+, )?look at the (?:top|bottom) /i.test(x) && ((m = /^([^\n]+? on the bottom of your library in (?:a random|any) order)\.?\s*([^]*)$/i.exec(x)) || (m = /^(look at the top \w+ cards of your library\. put [^.\n]+)\.?\s*([^]*)$/i.exec(x)))) return [m[1], m[2]];
+  m = /^([^]*?)(?:\.(?=\s|$)|\n)\s*([^]*)$/.exec(x); const c1 = /^choose (?:one|two|three|up to|any)\b[^\n]*\n\s*[*•]/i.test(x); let head = m && !c1 ? m[1] : x, rest = m && !c1 ? m[2] : '';
+  if (c1 || /^(if |when you do|you may |search |otherwise|each player shuffles )/i.test(head) || /\bX\b.*, where X is /.test(head)) return [head, rest];
+  if ((m = /^(.+? gets? [+-]\d+\/[+-]\d+) and ((?:up to one )?(?:other )?target .+? gets? .+? until end of turn)$/i.exec(head))) return [m[1] + ' until end of turn', m[2] + '. ' + rest];
+  if ((m = /^((?:~|it) deals \d+ damage to .+?) and (\d+ damage to .+)$/i.exec(head))) return [m[1], '~ deals ' + m[2] + '. ' + rest];
+  if ((m = /^((?:destroy|exile|tap|untap|return|counter) .+?) and ((?:up to one )?(?:other )?target .+)$/i.exec(head)) && !/ from | to /.test(m[1])) return [m[1], head.split(' ')[0] + ' ' + m[2] + '. ' + rest];
+  if ((m = /^(.+?)(?:,? then |, and | and )(?=(?:(?:you )?draws?|(?:you )?discard|scry|surveil|(?:you )?gain \d|(?:you )?lose \d|creates?|choose one|loses?|attach|mills?|return it|return that|untap (?:it|that)|tap (?:it|that)|exile (?:it|~)|sacrifice|it) |(?:you )?put (?:an?|two|three|four) )([^]+)$/i.exec(head)) && !/^for each|^until|^when/i.test(m[1])) { rest = m[2] + (/^choose one/i.test(m[2]) ? '\n' : '. ') + rest; head = m[1]; }
   return [head.trim(), rest.trim()];
 }
-const trigKnown = q => { let m; q = q.trim().replace(/\.$/, ''); if (/^choose one/i.test(q)) return true; if ((m = /^(?:if [^,]+, |when you do, |you may (?!pay))([^]+)$/i.exec(q))) return trigKnown(m[1]); if (/^you may pay \{/i.test(q)) return true; if (/, then |\band (draw|scry)\b/i.test(q)) q = trigHead(q)[0]; return TRIG.some(([re]) => re.test(q)); };
-function trigParts(x) { const out = []; for (let i = 0; i < 12 && x; i++) { const [a, b] = trigHead(x); if (a) out.push({ q: a, ok: trigKnown(a) }); x = b; } return out; }
+const headNorm = q => q.trim().replace(/\.$/, '').replace(/^then (?=[a-z])/i, '').replace(/^until end of turn, (?!if |whenever |when )(.+)$/i, '$1 until end of turn').trim();
+const trigKnown = q => { let m; q = headNorm(q); if (/^choose (?:one|two|three|up to|any)\b[^\n]*\n/i.test(q)) return true; if ((m = /^(?:if [^,]+, |when you do, |otherwise, |you may (?!pay|play|cast))([^]+)$/i.exec(q))) return trigParts(m[1]).every(y => y.ok); if (/^you may pay \{/i.test(q)) return true; if ((m = UNLESS.exec(q))) return trigKnown(m[1]); if ((m = /^(.*\bX\b.*), where X is .+$/i.exec(q))) return trigKnown(m[1].replace(/\bX\b/g, '3')); const h0 = trigHead(q); if (h0[1]) return trigKnown(h0[0]); return TRIG.some(([re]) => re.test(q)); };
+function trigParts(x) { const out = []; x = String(x || ''); for (let i = 0; i < 16 && x; i++) { if (rsvOf(x)) x = rsvBody(x); x = x.replace(INSTEAD, '$1$2$3'); const [a, b] = trigHead(x); if (a) out.push({ q: a, ok: trigKnown(a) }); x = b; } return out; }
 function cardsDialog(list, o) {   // pick cards from a pile; resolves with the chosen ids
   return new Promise(res => {
-    const sel = [], src = o.src, can = ([, c]) => !o.d || fits(o.d, c, src) !== false, show = o.only ? list.filter(can) : list, max = o.max || 1; let fin = null;
+    const sel = [], src = o.src, can = q => !o.look && (!o.d || gyFits(o.d, q[1], src)), show = o.only ? list.filter(can) : list, max = o.max || 1, min = o.min || 0; let fin = null;
     const btn = h('button', { class: 'pri', onclick: () => end(sel) });
     const end = v => { fin = v.slice(); close(); };
-    const paint = () => { btn.textContent = sel.length || !o.done ? (o.under ? 'Klaar' : max > 1 ? `Kies ${sel.length}` : 'Kies') : o.done; btn.disabled = !o.under && !sel.length && !o.done; };
-    const els = show.map(q => { const [id, c] = q, ok = can(q), el = h('div', { class: 'gc' + (ok ? '' : ' no'), 'data-peek': c.art || c.k || '', 'data-pick': id }, faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null));
-      el.onclick = () => { if (!ok) return; const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else { if (sel.length >= max) { if (max > 1) return; sel.length = 0; els.forEach(e => e.classList.remove('sel', 'under')); } sel.push(id); if (max === 1 && !o.under) return end(sel); } el.classList.toggle(o.under ? 'under' : 'sel', sel.includes(id)); paint(); }; return el; });
-    const close = openModal(o.t, h('div', {}, o.sub ? h('p', { class: 'small mut', text: o.sub }) : null, h('div', { class: 'mgrid' }, els), show.length ? null : h('p', { class: 'mut', text: 'Er is geen passende kaart.' }), h('div', { class: 'row' }, btn, !o.done && !show.some(can) ? h('button', { onclick: () => close() }, 'Verder') : null)), { mid: true, onclose: () => res(fin || (o.under ? sel : [])) });
+    const paint = () => { btn.textContent = sel.length || !o.done ? (o.under ? 'Klaar' : max > 1 ? `Kies ${sel.length}` : 'Kies') : o.done; btn.disabled = !o.under && (sel.length ? sel.length < min : !o.done); };
+    const els = show.map(q => { const [id, c] = q, ok = can(q) || o.look, el = h('div', { class: 'gc' + (ok ? '' : ' no'), 'data-peek': c.art || c.k || '', 'data-pick': id }, faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null));
+      if (o.uit) el.dataset.uit = o.uit;
+      el.onclick = () => { if (!ok || o.look) return; const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else { if (sel.length >= max) { if (max > 1) return; sel.length = 0; els.forEach(e => e.classList.remove('sel', 'under')); } sel.push(id); if (max === 1 && !o.under) return end(sel); } el.classList.toggle(o.under ? 'under' : 'sel', sel.includes(id)); paint(); }; return el; });
+    const close = openModal(o.t, h('div', {}, o.sub ? h('p', { class: 'small mut', text: o.sub }) : null, h('div', { class: 'mgrid' }, els), show.length ? null : h('p', { class: 'mut', text: 'Er is geen passende kaart.' }), h('div', { class: 'row' }, btn, !o.done && !show.some(can) ? h('button', { onclick: () => close() }, 'Verder') : null)), { mid: true, onclose: () => res(fin || (o.nul ? null : o.under ? sel : [])) });
     paint();
   });
 }
 const optionDialog = (title, opts, sub) => new Promise(res => { let v = -1; const close = openModal(title, h('div', { class: 'optl' }, sub ? h('p', { class: 'small mut', text: sub }) : null, ...opts.map((o, i) => h('button', { onclick: () => { v = i; close(); } }, o))), { onclose: () => res(v) }); });
+const tgNorm = t => String(t).toLowerCase().replace(/^each of /, '').trim();
+function leaveStack(p, id) {   // a spell that has resolved goes to the graveyard, or to exile when a flashback or its own text says so
+  const c = G.cards[id]; if (!c || c.z !== 'stack') return; const q = (p.cards = p.cards || {})[id] || {}; if (q.z) return;
+  delete p.cards[id]; if (c.ab) p.cards[id] = null; else movePatch(p, id, c.fb || q.fb ? 'ex' : 'gy', { quiet: true, actor: c.by || c.c });
+}
 async function runTrig(q, t0, again) {
   const key = [S.gid, q, G.turn.step].join(); S.trigDone = S.trigDone || new Set();
   if (S.trigBusy || modalClose || S.pick || (!again && S.trigDone.has(key))) return;
   S.trigBusy = true; S.trigDone.add(key);
-  const it = { ...t0 }, gid = S.gid, alive = () => G && S.gid === gid && G.etb && G.etb[q], rest = [];
+  const it = { ...t0 }, gid = S.gid, alive = () => G && S.gid === gid && G.etb && G.etb[q], rest = []; let ahead = '';
   const x = {
-    it, get src() { const c = it.s && G.cards[it.s]; return c && onBf(c) ? c : { k: it.k, c: it.by, o: (c && c.o) || it.by, tok: c && c.tok }; },
-    names: l => [...new Set(l)].map(id => cardLabel(G.cards[id])).join(' en '),
+    it, left: '', get src() { const c = it.s && G.cards[it.s]; return c && onBf(c) ? c : { k: it.k, c: it.by, o: (c && c.o) || it.by, tok: c && c.tok }; },
+    names: l => [...new Set(l)].map(targetName).join(' en '),
     log: (p, m, k) => logp(p, it.by, `${x.title}: ${m}`, k || it.k), title: '', now: '',
-    ref: id => { it.ref = id; it.refc = (G.cards[id] || {}).c || null; },
-    all: d => liveCards().filter(([, c]) => onBf(c) && !c.f && trigFits(d.replace(/^each /i, '').replace(/^(creature|permanent)s\b/i, '$1').replace(/\btokens\b/i, 'token'), c, x.src)).map(([id]) => id),
+    ref: id => { if (seatOfP(id)) { it.pl = seatOfP(id); return; } it.ref = id; it.refc = (G.cards[id] || {}).c || null; if (it.refc) it.pl = it.refc; },
+    all: d => liveCards().filter(([id, c]) => onBf(c) && !c.f && !(/\bother\b/i.test(d) && id === it.s) && trigFits(d.replace(/^(?:each|all) /i, '').replace(/\bother /i, '').replace(/^((?:[\w,-]+ )*?)(creature|permanent|artifact|enchantment|land|planeswalker|token)s\b/i, '$1$2').replace(/\btokens\b/i, 'token'), c, x.src)).map(([id]) => id),
+    // targets that were chosen when the spell or ability went on the stack; null when there are none stored for this phrase
+    stored: txt => {
+      const w = tgNorm(txt), i = (it.tg || []).findIndex(g => !g.u && (tgNorm(g.t) === w || w.startsWith(tgNorm(g.t)) || tgNorm(g.t).startsWith(w))); if (i < 0) return null;
+      const g0 = it.tg[i], g = { ...targetGroups(g0.t)[0], mine: !!g0.m }; it.tg = it.tg.map((y, j) => j === i ? { ...y, u: true } : y);
+      const ok = g0.ids.filter(id => stillLegal(id, g, { ...x.src, c: it.by }, it.s)); if (ok.length < g0.ids.length) toast(`${x.title}: ${g0.ids.filter(id => !ok.includes(id)).map(targetName).join(', ')} is geen geldig doelwit meer.`);
+      if (ok.length) x.ref(ok[0]); return ok;
+    },
+    drop: txt => { const out = []; for (const g of targetGroups(txt)) { const i = (it.tg || []).findIndex(y => !y.u && tgNorm(y.t) === tgNorm(g.t)); if (i >= 0) { out.push(...it.tg[i].ids); it.tg = it.tg.map((y, j) => j === i ? { ...y, u: true } : y); } } return out; },   // a sentence that isn't carried out: its targets are not for a later one
+    manual: txt => { const l = x.drop(txt); rest.push(txt + (l.length ? ` [${l.map(targetName).join(', ')}]` : '')); },
     pick: async (txt, extra, not = []) => {
-      const t = trigTarget(txt); if (!t) return []; const got = [];
+      txt = txt.replace(/^each of /i, ''); const st = x.stored(txt); if (st) return st;
+      const t = trigTarget(txt); if (!t) return []; const got = [], g = { ...t, kind: t.any ? 'perm' : /\btarget\b/i.test(txt) ? tgKind(t.d) : 'perm' }, src = { ...x.src, c: it.by };
       for (let i = 0; i < t.max; i++) {
-        const ids = liveCards().filter(([id, c]) => onBf(c) && !c.f && !got.includes(id) && !not.includes(id) && !(t.other && id === it.s) && trigFits(t.d, c, x.src)).map(([id]) => id);
+        const base = /\btarget\b/i.test(txt) ? targetIds(g, src, it.s) : liveCards().filter(([id, c]) => onBf(c) && !c.f && !(t.other && id === it.s) && trigFits(t.d, c, x.src)).map(([id]) => id), ids = base.filter(id => !got.includes(id) && !not.includes(id));
         if (!ids.length) { if (!got.length) toast(`${x.title}: er is geen geldig doelwit.`); break; }
         const v = await pickCard(`${x.title}: ${extra || x.now}`, ids, i >= t.min ? (got.length ? 'Klaar' : 'Niemand kiezen') : 'Overslaan'); if (!v || v === 'stop') break; got.push(v);
       }
-      if (got.length) x.ref(got[0]); return got.filter(id => G.cards[id]);
+      if (got.length) x.ref(got[0]); return got.filter(id => seatOfP(id) || G.cards[id]);
     },
-    what: async txt => { if (txt === '~') return x.src.z ? [it.s] : []; if (/^(it|that creature)$/i.test(txt)) return [it.ref || it.s].filter(id => G.cards[id]); if (/^(enchanted|equipped)/i.test(txt)) return [x.src.att].filter(id => id && G.cards[id]); if (/^(each |creatures |creature tokens )/i.test(txt)) return x.all(txt); return x.pick(txt); },
-    counterOf: async (txt, other1) => {
-      const ids = liveCards().filter(([id, c]) => onBf(c) && !(other1 && id === it.s) && Object.values(c.cnt || {}).some(v => v > 0)).map(([id]) => id); if (!ids.length) { toast(`${x.title}: er ligt geen counter.`); return null; }
-      const id = await pickCard(`${x.title}: kies een permanent met een counter`, ids, 'Overslaan'); if (!id || id === 'stop') return null;
-      const ks = Object.entries(G.cards[id].cnt).filter(([, v]) => v > 0).map(([k]) => k), i = ks.length > 1 ? await optionDialog('Welke counter?', ks) : 0; return i < 0 ? null : { id, kind: ks[i] };
+    what: async txt => {
+      let m; if (txt === '~') return x.src.z ? [it.s] : []; if (/^(it|that creature|that permanent)$/i.test(txt)) return [it.ref || it.s].filter(id => G.cards[id] && onBf(G.cards[id])); if (/^(enchanted|equipped)/i.test(txt)) return [x.src.att].filter(id => id && G.cards[id]);
+      if ((m = /^up to (\w+) (?!target)(.+)$/i.exec(txt))) { const n = numWord(m[1].toLowerCase()), pool = x.all(m[2]), got = []; while (got.length < n) { const v = await pickCard(`${x.title}: ${x.now} (${got.length} van ${n})`, pool.filter(id => !got.includes(id)), 'Klaar'); if (!v || v === 'stop') break; got.push(v); } return got; }
+      if (/^(each (?!of )|all )/i.test(txt) || /s you control$/i.test(txt) && !/^(an?|another|target|up to|one|two|three|any)\b/i.test(txt)) return x.all(txt); return x.pick(txt);
     },
-    count: (p, id, kind, n) => { const c = G.cards[id]; p.cards[id] = dmerge(p.cards[id] || {}, { cnt: { [kind]: Math.max(0, ((c.cnt || {})[kind] || 0) + n) } }); },
-    dmg: (p, id, n, by) => { if (!n) return; const c = G.cards[id]; p.cards[id] = dmerge(p.cards[id] || {}, { dmg: (c.dmg || 0) + n, ...(hasKw(by, 'deathtouch') ? { dtd: true } : {}) }); if (hasKw(by, 'lifelink')) x.life(p, by.c, n); },
+    counterOf: async (txt, other1, kind) => {
+      const has = c => Object.entries(c.cnt || {}).filter(([k, v]) => v > 0 && (!kind || k === kind.toLowerCase())).map(([k]) => k), self = /^(~|it)$/i.test(txt) ? [x.src.z ? it.s : null].filter(Boolean) : /\btarget\b/i.test(txt) ? x.stored(txt) : null;
+      const ids = (self || liveCards().filter(([id, c]) => onBf(c) && !(other1 && id === it.s) && trigFits(txt.replace(/^(target|another) /i, ''), c, x.src)).map(([id]) => id)).filter(id => has(G.cards[id]).length); if (!ids.length) { toast(`${x.title}: er ligt geen counter.`); return null; }
+      const id = self ? ids[0] : await pickCard(`${x.title}: kies een permanent met een counter`, ids, 'Overslaan'); if (!id || id === 'stop') return null;
+      const ks = has(G.cards[id]), i = ks.length > 1 ? await optionDialog('Welke counter?', ks) : 0; if (i < 0) return null; it.kd = ks[i]; return { id, kind: ks[i] };
+    },
+    count: (p, id, kind, n) => { const now = (((p.cards[id] || {}).cnt || {})[kind]) ?? ((G.cards[id].cnt || {})[kind] || 0); p.cards[id] = dmerge(p.cards[id] || {}, { cnt: { [kind]: Math.max(0, now + n) } }); },
+    dmg: (p, id, n, by) => { if (!n) return; const c = G.cards[id]; p.cards[id] = dmerge(p.cards[id] || {}, { dmg: ((p.cards[id] || {}).dmg ?? (c.dmg || 0)) + n, ...(hasKw(by, 'deathtouch') ? { dtd: true } : {}) }); if (hasKw(by, 'lifelink')) x.life(p, by.c, n); },
+    deal: (p, id, n, by) => { const s = seatOfP(id); if (!n) return; if (s) { x.life(p, s, -n); if (hasKw(by, 'lifelink')) x.life(p, by.c, n); } else if (typeHas(G.cards[id], 'Planeswalker') && !gIsCreature(G.cards[id])) { x.count(p, id, 'loyalty', -n); if (hasKw(by, 'lifelink')) x.life(p, by.c, n); } else x.dmg(p, id, n, by); },
     life: (p, who, d) => { const v = ((p.life || {})[who] ?? (G.life || {})[who] ?? 20) + d; p.life = { ...(p.life || {}), [who]: v }; logp(p, who, `${d > 0 ? '+' : ''}${d} leven → ${v}`); },
     opp: st => { const o = other(it.by); return !st || (STATES().includes(st.toLowerCase()) ? hasState(o, st.toLowerCase()) : true) ? o : null; },
-    player: async () => { const l = [it.by, other(it.by)], i = await optionDialog(`${x.title}: kies een speler`, l.map(nm), x.now); return i < 0 ? null : l[i]; },
-    cards: (l, o) => cardsDialog(l, { ...o, src: x.src, t: `${x.title}: ${o.t}` }),
+    player: async (txt = 'target player') => {
+      const st = x.stored(txt) || (/player/i.test(txt) ? x.stored('up to one ' + txt) : null); if (st) return seatOfP(st[0] || '') || null; if (/opponent/i.test(txt)) return it.pl = other(it.by);
+      const l = [it.by, other(it.by)], i = await optionDialog(`${x.title}: kies een speler`, l.map(nm), x.now); return i < 0 ? null : it.pl = l[i];
+    },
+    who: async w => (/^target|^up to/i.test(w || '') ? x.player(w) : /^each opponent$/i.test(w || '') ? other(it.by) : seatPhrase(w, x)),
+    whos: async w => (/^each player$/i.test(w || '') ? [G.turn.active, other(G.turn.active)] : [await x.who(w)]).filter(Boolean),
+    n: async d => { const v = numOf(d.replace(/\bcounter on ~$/i, 'counters on it').replace(/~/g, 'it'), x.src) ?? (/^counters? on it$/i.test(d) ? 0 : null); return v ?? askNum(x.title, `Hoeveel is dit nu? "${d.replace(/~/g, x.title)}"`, 0); },
+    gy: async txt => { const st = x.stored(txt); if (st) return st; const t = trigTarget(txt) || { min: 1, max: 1, d: txt.replace(/^an? /i, '') }, l = zoneOf(it.by, 'gy'); return x.cards(l, { t: t.max > 1 ? `Kies tot ${t.max} kaarten uit je graveyard` : 'Kies een kaart uit je graveyard', d: t.d, min: t.min, max: t.max, done: t.min ? null : 'Niets kiezen' }); },
+    cards: (l, o) => cardsDialog(l, { ...o, src: { ...x.src, c: it.by }, t: `${x.title}: ${o.t}` }),
     token: txt => { const l = (card(it.k).tk || []).filter(t => LIB.has(t)), n = normName(txt); return l.filter(t => n.includes(normName(card(t).n))).sort((a, b) => card(b).n.length - card(a).n.length)[0] || (l.length === 1 ? l[0] : null); },
-    make: (p, k, n, tapped) => { for (let i = 0; i < n; i++) { const id = 't' + rid(6), c = { k, tok: true, o: it.by, c: it.by, z: isLand(card(k)) ? 'land' : 'bf', s: nextS(), t: !!tapped, et: G.turn.n, cnt: enterCounters({ k, o: it.by }, it.by) }; p.cards[id] = c; it.ref = id; etbPatch(p, id, c); } x.log(p, `maakt ${n > 1 ? n + '× ' : ''}${card(k).n} token`, k); },
-    todo: (p, s) => { rest.push(s); },
+    make: (p, k, n, tapped, own) => { for (let i = 0; i < n; i++) { const id = 't' + rid(6), c = { k: own ? '' : k, tok: own || true, o: it.by, c: it.by, z: !own && isLand(card(k)) ? 'land' : 'bf', s: nextS(), t: !!tapped, et: G.turn.n, cnt: own ? null : enterCounters({ k, o: it.by }, it.by) }; p.cards[id] = c; it.ref = id; etbPatch(p, id, c); } x.log(p, `maakt ${n > 1 ? n + '× ' : ''}${own ? own.n : card(k).n} token`, own ? null : k); },
+    counter: (p, id) => { const c = G.cards[id], n = c.ab ? 'de ability van ' + card(c.k).n : cardLabel(c); if (!c.ab && /can't be countered/i.test(cardText(c).replace(/’/g, "'"))) { x.log(p, `${n} kan niet gecounterd worden`); return; } x.log(p, `countert ${n}`, c.k); if (c.ab) p.cards[id] = null; else movePatch(p, id, c.fb ? 'ex' : 'gy', { quiet: true, actor: it.by }); },
+    later: (p, by, txt, more) => { (p.etb = p.etb || {})['e' + rid(6)] = { s: it.s || null, k: it.k, by, x: txt, ent: null, n: nextS(), ...(more || {}) }; },
+    todo: (p, s) => { rest.push(s); }, todo2: s => { ahead = s; },
+    cond: async txt => {   // true or false; asks the player when the app can't tell
+      let m, v = null; const c0 = /^(it|that creature|that card)\b/i.test(txt) && G.cards[it.ref] ? G.cards[it.ref] : x.src;
+      if ((m = /^you (win|lose) the flip$/i.exec(txt))) v = it.who === m[1].toLowerCase();
+      else if ((m = /^(\d+) is (\d+) or (less|greater|more)$/i.exec(txt))) v = /less/i.test(m[3]) ? +m[1] <= +m[2] : +m[1] >= +m[2];
+      else if (/^you cast this spell during your main phase$/i.test(txt)) v = G.turn.active === it.by && /^main/.test(PH[G.turn.ph].id);
+      else if ((m = /^that player is (\w+)$/i.exec(txt)) && STATES().includes(m[1].toLowerCase())) v = hasState(it.pl || other(it.by), m[1].toLowerCase());
+      else if (/^you put a card on the bottom of your library this way$/i.test(txt)) v = it.und > 0;
+      else if (/^you own (it|that creature)$/i.test(txt)) v = c0.o === it.by;
+      else if ((m = /^(?:it|that creature) has ((?:power|toughness|mana value) \d+ or (?:less|greater))$/i.exec(txt))) v = trigFits('permanent with ' + m[1], c0, x.src);
+      else if ((m = /^(?:it|that creature) has ([a-z ]+)$/i.exec(txt)) && !/counter/i.test(txt)) v = hasKw(c0, m[1].toLowerCase()) || new RegExp('(?:^|\\n)\\s*' + escSrc(m[1]) + '\\b', 'i').test(cardText(c0));
+      else if ((m = /^(?:it|that card)(?:'s| is|'s not| isn't) (an? )?(non)?(\w+) card$/i.exec(txt))) v = fits((m[2] || '') + m[3], c0, x.src);
+      else if ((m = /^you control (.+)$/i.exec(txt)) && /~/.test(txt)) v = null;
+      if (v == null) v = condNow(txt.replace(/~/g, 'this creature'), c0, x.src);
+      return v == null ? confirmBox(x.title, `Klopt dit? "${txt.replace(/~/g, x.title)}"`, 'Ja, dat klopt') : v;
+    },
   };
   const c0 = x.src; x.title = cardLabel(c0);
-  const save = (p, left) => { p.etb = { ...(p.etb || {}), [q]: left ? { x: left, ref: it.ref || null, refc: it.refc || null, who: it.who || null, did: it.did ?? null, sk: it.sk || null } : null }; it.x = left; upd(p); };
+  const save = (p, left) => {
+    p.etb = { ...(p.etb || {}), [q]: left ? { x: left, ref: it.ref || null, refc: it.refc || null, who: it.who || null, did: it.did ?? null, sk: it.sk || null, tg: it.tg || null, pl: it.pl || null, oc: it.oc ?? null, kd: it.kd || null, exl: it.exl || null, und: it.und ?? null } : null };
+    if (!left && it.sp) leaveStack(p, it.sp);
+    if (!left && rest.length) p.rx = { step: G.turn.step, seat: null };   // something is left to do by hand
+    it.x = left; upd(p);
+  };
   try {
-    for (let guard = 0; guard < 20 && alive() && it.x; guard++) {
-      const p = { cards: {} }; let [head, left] = trigHead(it.x), m; head = head.replace(/\.$/, '').trim(); x.now = head;
-      if (/^choose one/i.test(head)) {
-        const opts = head.split('\n').slice(1).map(o => o.replace(/^\s*[*•]\s*/, '').trim()).filter(Boolean), i = await optionDialog(`${x.title}: kies er een`, opts); if (!alive()) return;
-        if (i < 0) { rest.push('choose one'); save(p, left); } else save(x.log(p, `kiest "${shortTxt(opts[i], 90)}"`), opts[i] + ' ' + left); continue;
+    for (let guard = 0; guard < 40 && alive() && it.x; guard++) {
+      const p = { cards: {} }; let m;
+      const rs = rsvOf(it.x);
+      if (rs) {   // "Keyword — …" with bij_resolven: as this resolves, the player may pay for the rest of the line
+        const nl = it.x.indexOf('\n'), body = rsvBody(nl < 0 ? it.x : it.x.slice(0, nl)), left = nl < 0 ? '' : it.x.slice(nl + 1).trim();
+        const act = await askExtra(rs.bij_resolven, it.s, { ...x.src, c: it.by }, x.title, { t: `${x.title}, ${rs.naam}: ${shortTxt(body.replace(/~/g, x.title), 90)}`, skip: `Geen ${rs.naam}` }); if (!alive()) return;
+        if (!act) { if (act === null) x.log(p, `geen ${rs.naam}`); x.drop(body); save(p, left); } else { act(p); save(p, body + (left ? '\n' + left : '')); } continue;
       }
-      if (it.sk && /^(untap )?(it|its|that creature|that token)\b|^if you do\b|^target opponent gains control of (it|that token)$/i.test(head)) { if (it.sk === 'rest') rest.push(head); save(p, left); continue; }   // belongs to a sentence that was not carried out
+      if ((m = INSTEAD.exec(it.x))) { const v = await x.cond(m[4]); if (!alive()) return; it.x = it.x.replace(m[0], m[1] + (v ? m[5] : m[2]) + m[3]); }
+      let [head, left] = trigHead(it.x); head = headNorm(head); x.now = head.replace(/~/g, x.title); x.left = left; ahead = '';
+      if (/^choose (?:one|two|three|up to|any)\b[^\n]*\n/i.test(head)) {
+        const r = await chooseModes(head, x.title, { ...x.src, c: it.by }, it.s); if (!alive()) return;
+        if (r === null) { rest.push('choose one'); save(p, left); } else save(x.log(p, `kiest "${shortTxt(r.replace(/\n/g, ' '), 90)}"`), r + '\n' + left); continue;
+      }
+      if (it.sk && !/^if you don't\b/i.test(head) && /^(untap )?(it|its|that creature|that token)\b|^if you do\b|^target opponent gains control of (it|that token)$/i.test(head)) { if (it.sk === 'rest') x.manual(head); else x.drop(head); save(p, left); continue; }   // belongs to a sentence that was not carried out
       it.sk = null;
-      if (!trigKnown(head)) { const q = /^if (.+?), /i.exec(head), fl = q && /^you (win|lose) the flip$/i.exec(q[1]); it.sk = q && (fl ? it.who !== fl[1].toLowerCase() : condNow(q[1].replace(/~/g, 'this creature'), x.src, x.src) === false) ? 'skip' : 'rest'; if (it.sk === 'rest') rest.push(head); save(p, left); continue; }
-      if ((m = /^(?:if|when) you do, ([^]+)$/i.exec(head))) { if (it.did === false) it.sk = 'skip'; save(p, it.did === false ? left : m[1] + '. ' + left); continue; }
-      if ((m = /^if (.+?), ([^]+)$/i.exec(head))) { const fl = /^you (win|lose) the flip$/i.exec(m[1]); let v = fl ? it.who === fl[1].toLowerCase() : condNow(m[1].replace(/~/g, 'this creature'), x.src, x.src); if (v == null) v = await confirmBox(x.title, `Klopt dit? "${m[1].replace(/~/g, x.title)}"`, 'Ja, dat klopt'); if (!alive()) return; if (!v) it.sk = 'skip'; save(p, v ? m[2] + '. ' + left : left); continue; }
+      if ((m = /^(.*\bX\b.*), where X is (.+)$/i.exec(head)) && trigKnown(head)) { const n = await x.n(m[2]); if (!alive()) return; if (n == null) { x.manual(head); save(p, left); } else save(p, m[1].replace(/\bX\b/g, n) + '. ' + left); continue; }
+      if ((m = /^otherwise, ([^]+)$/i.exec(head)) && it.oc != null && trigKnown(m[1])) { if (it.oc) x.drop(m[1]); save(p, it.oc ? left : m[1] + '. ' + left); continue; }
+      if ((m = UNLESS.exec(head)) && trigKnown(m[1])) { const v = await x.cond(m[2]); if (!alive()) return; if (v) x.drop(m[1]); save(p, v ? left : m[1] + '. ' + left); continue; }
+      if (!trigKnown(head)) { const q1 = /^if (.+?), /i.exec(head), v = q1 && !/^you do$/i.test(q1[1]) ? condNow(q1[1].replace(/~/g, 'this creature'), x.src, x.src) : null, fl = q1 && /^you (win|lose) the flip$/i.exec(q1[1]); it.sk = q1 && (fl ? it.who !== fl[1].toLowerCase() : v === false || (/^you do$/i.test(q1[1]) && it.did === false)) ? 'skip' : 'rest'; if (it.sk === 'rest') x.manual(head); else x.drop(head); save(p, left); continue; }
+      if ((m = /^(?:if|when) you do, ([^]+)$/i.exec(head))) { if (it.did === false) { it.sk = 'skip'; x.drop(m[1]); } save(p, it.did === false ? left : m[1] + '. ' + left); continue; }
+      if ((m = /^if (.+?), ([^]+)$/i.exec(head))) { const v = /^you don't$/i.test(m[1]) ? it.did === false : await x.cond(m[1]); if (!alive()) return; it.oc = !!v; if (!v) { it.sk = 'skip'; x.drop(m[2]); } save(p, v ? m[2] + '. ' + left : left); continue; }
       if ((m = /^you may pay ((?:\{[^}]+\})+)$/i.exec(head))) {
         const pay = bestPayment(it.by, m[1], 0); it.did = pay.ok ? await confirmBox(x.title, `Wil je ${m[1]} betalen?`, 'Betalen') : (toast(`${x.title}: je hebt geen ${m[1]} om te betalen.`), false); if (!alive()) return;
         if (it.did) { payPatch(p, it.by, pay); x.log(p, `betaalt ${m[1]}`); } save(p, left); continue;
       }
-      if ((m = /^you may (?!look)([^]+)$/i.exec(head))) { const v = await confirmBox(x.title, `Wil je dit doen? "${m[1].replace(/~/g, x.title)}"`, 'Ja'); if (!alive()) return; if (!v) { it.did = false; it.sk = 'skip'; } save(p, v ? m[1] + '. ' + left : left); continue; }
+      if ((m = /^you may (?!look|play|cast|choose new)([^]+)$/i.exec(head))) { const v = await confirmBox(x.title, `Wil je dit doen? "${m[1].replace(/~/g, x.title)}"`, 'Ja'); if (!alive()) return; if (!v) { it.did = false; it.sk = 'skip'; x.drop(m[1]); } save(p, v ? m[1] + '. ' + left : left); continue; }
       let ok = null; for (const [re, fn] of TRIG) if ((m = re.exec(head))) { ok = await fn(m, x, p); if (!alive()) return; if (ok !== null) break; }
-      if (ok === null) rest.push(head); it.did = ok !== false && ok !== null;
+      if (ok === 'again') { save(p, ahead + (left ? '. ' + left : '')); continue; }
+      if (ok === null) x.manual(head); it.did = ok !== false && ok !== null;
       save(p, left);
     }
-    if (rest.length) { const txt = rest.join('. ').replace(/~/g, x.title); upd(logp({}, it.by, `${x.title}, doe dit zelf: ${shortTxt(txt, 160)}`, it.k)); toast(`${x.title}: doe dit deel zelf: "${shortTxt(txt, 120)}"`); }
+    if (rest.length) { const txt = rest.join('. ').replace(/~/g, x.title); upd(logp({}, it.by, `${x.title}, doe dit zelf: ${shortTxt(txt, 200)}`, it.k)); toast(`${x.title}: doe dit deel zelf: "${shortTxt(txt, 140)}"`); }
   } finally { S.trigBusy = false; }
   automation();
 }
@@ -1321,7 +1635,7 @@ function autoRun() {
   }
   for (let i = 0; i < 3; i++) {   // auto-pass for my seats that hold priority where they don't stop
     const t = G.turn, pr = prioOf(t);
-    if (!pr || !mine.includes(pr) || (stackCards().length ? !skipsAbility(pr, t) : wantsStop(pr, t, PH[t.ph].id)) || effWindow() || cdPending()) break;
+    if (!pr || !mine.includes(pr) || (stackCards().length ? !skipsTop(pr, t) : wantsStop(pr, t, PH[t.ph].id)) || effWindow() || cdPending()) break;
     const key = [S.gid, t.step, pr].join();   // once per step: an older snapshot can still show my pass as missing, and passing again would land on the next step
     if (S.autoPassed === key) break;
     S.autoPassed = key;
@@ -1686,17 +2000,13 @@ function ruleAsk(probs, opt = {}) {
 async function castFlow(cid, dest, opt = {}) {
   if (!canAct()) return;
   const c = G.cards[cid]; if (!c) return;
-  const k = card(c.k), from = c.z;
-  const seat = from === 'hand' ? c.o : (mySeatsOrSolo().includes(c.o) ? c.o : S.persp);
+  const k = card(c.k), from = c.z, act = isInstSorc(k), still = () => G && G.cards[cid] && G.cards[cid].z === from;
+  if (act) dest = 'stack';   // an instant or sorcery never comes onto the battlefield (307.4, 304.4)
+  const seat = from === 'hand' ? c.o : (mySeatsOrSolo().includes(c.o) ? c.o : S.persp), src = { ...c, c: seat };
   const cost = opt.cost != null ? opt.cost : (k.c || '');
-  if (isAura(c) && opt.att === undefined) {   // an Aura spell targets what it will enchant (303.4a)
-    const att = await pickCard(`Klik op de kaart die je met ${k.n} wilt enchanten`, enchantable(c, seat), 'Casten zonder te kiezen');
-    if (att === 'stop' || !G.cards[cid] || G.cards[cid].z !== from) return;
-    opt = { ...opt, att: att || null };
-  }
-  const probs = []; let X = 0, pay = null;
+  const probs = []; let X = opt.X ?? null, pay = null;
   if (rulesOn()) {
-    if (costSyms(cost).includes('X')) { X = await askNum('Waarde van X', `Hoeveel is X voor ${k.n}?`, 0); if (X == null) return; }
+    if (costSyms(cost).includes('X')) { X = await askNum('Waarde van X', `Hoeveel is X voor ${k.n}?`, X ?? 0); if (X == null) return; }
     const t = G.turn, ph = PH[t.ph].id;
     const instant = /\bInstant\b/.test(k.t || '') || kwOfText(k.x).has('flash');
     if (!instant) {
@@ -1705,28 +2015,47 @@ async function castFlow(cid, dest, opt = {}) {
       else if (ph !== 'main1' && ph !== 'main2') probs.push(why + 'casten mag alleen in een main phase (307.1).');
       else if (stackCards().length) probs.push(why + 'casten mag alleen als de stack leeg is (307.1).');
     }
-    if (from !== 'hand') probs.push(`${k.n} ligt in de ${ZNAME[from]}, niet in je hand; daaruit casten mag alleen als een kaarteffect het toestaat (601.2a).`);
+    if (from !== 'hand' && !opt.free && !(c.pl && G.turn.n <= c.pl)) probs.push(`${k.n} ligt in de ${ZNAME[from]}, niet in je hand; daaruit casten mag alleen als een kaarteffect het toestaat (601.2a).`);
     const prNow = prioOf(t);
     if (prNow && prNow !== seat && G.status === 'play') probs.push(`${nm(seat)} heeft nu geen priority; een spell cast je alleen als je priority hebt (117.1). ${nm(prNow)} is aan zet.`);
-    pay = bestPayment(seat, cost, X, null, cid);
+    pay = bestPayment(seat, cost, X || 0, null, cid);
     if (!pay.ok) probs.push({ text: `Niet genoeg mana voor ${k.n} (601.2g).`, node: h('span', {}, `Niet genoeg mana voor ${k.n}: nodig `, pips(cost.replace(/x/gi, String(X))), '.', availNode(seat)) });
   }
   const p = {};
   if (probs.length) {
     const ch = await ruleDialog(probs, { cost });
     if (ch === 'cancel') return;
-    if (ch && ch.cost != null) return castFlow(cid, dest, { ...opt, cost: ch.cost });
-    if (!G.cards[cid] || G.cards[cid].z !== from) return;
-    pay = bestPayment(seat, cost, X, null, cid);
+    if (ch && ch.cost != null) return castFlow(cid, dest, { ...opt, cost: ch.cost, X });
+    if (!still()) return;
     logOverride(p, seat, probs);
   }
-  if (rulesOn() && pay && pay.ok && pay.pick.length) {
-    const names = payPatch(p, seat, pay);
-    logp(p, seat, `betaalt voor ${k.n}` + (names.length ? `: tapt ${names.join(', ')}` : ' uit de mana pool'), c.k);
+  // 601.2b-h: modes, then targets, then the costs
+  let att = opt.att, fx = '', tg = null; const extra = [], late = [];
+  if (isAura(c) && att === undefined) {   // an Aura spell targets what it will enchant (303.4a)
+    att = await pickCard(`Klik op de kaart die je met ${k.n} wilt enchanten`, enchantable(c, seat), 'Casten zonder te kiezen');
+    if (att === 'stop' || !still()) return;
   }
-  movePatch(p, cid, dest, { ctrl: opt.ctrl || seat, actor: seat });
-  if (opt.att && G.cards[opt.att]) { p.cards[cid].att = opt.att; logp(p, seat, `kiest ${cardLabel(G.cards[opt.att])} voor ${k.n}`, G.cards[opt.att].k); }
-  if (dest === 'stack') p.rx = { step: (G.turn.step || 0) + 1, seat };   // additional costs (sacrifice, discard) may follow
+  if (rulesOn() && act) {
+    fx = await chooseModes(putX(spellText(c), X), k.n, src, cid); if (fx === null || !still()) return; fx = whereX(fx, src);
+    const r = await chooseTargets(fx, src, cid, k.n); if (!r || !still()) return;
+    if (r.miss.length) late.push(`Er is geen geldig doelwit voor "${r.miss.join('" en "')}"; zonder doelwit mag je ${k.n} niet casten (601.2c).`);
+    if (r.tg.length) tg = r.tg;
+  }
+  if (rulesOn() && !opt.free) for (const m of String(cardText(c)).matchAll(/^\s*As an additional cost to cast this spell, ([^\n]+?)\.?\s*$/gim)) {
+    const a = await askExtra(putX(m[1], X), cid, src, k.n); if (a === null || !still()) return;
+    if (a === false) late.push(`Je kunt de extra kost niet betalen: ${m[1]} (601.2h).`); else if (a) extra.push(a); else toast('Betaal nu ook: ' + m[1] + '.');
+  }
+  if (late.length) { if (await ruleDialog(late) !== 'ignore' || !still()) return; logOverride(p, seat, late); }
+  if (rulesOn()) {
+    pay = bestPayment(seat, cost, X || 0, null, cid);
+    if (pay.ok && pay.pick.length) { const names = payPatch(p, seat, pay); logp(p, seat, `betaalt voor ${k.n}` + (names.length ? `: tapt ${names.join(', ')}` : ' uit de mana pool'), c.k); }
+  }
+  p.cards = p.cards || {}; for (const f of extra) f(p);
+  movePatch(p, cid, dest, { ctrl: opt.ctrl || seat, actor: seat, X });
+  if (dest === 'stack') Object.assign(p.cards[cid], { fx: fx || null, tg: tg || (att ? [{ t: 'enchant', ids: [att] }] : null), X, to: opt.ctrl && opt.ctrl !== seat ? opt.ctrl : null, fb: opt.fb || null });
+  if (att && G.cards[att]) p.cards[cid].att = att;
+  if (tg || att) logp(p, seat, `${k.n}: ${tg && tg.some(g => g.ids.length) ? 'doelwit ' + tg.flatMap(g => g.ids).map(targetName).join(', ') : att && G.cards[att] ? 'doelwit ' + targetName(att) : 'geen doelwit gekozen'}`, c.k);
+  if (dest === 'stack') p.rx = { step: (G.turn.step || 0) + 1, seat };   // costs that the app doesn't know may follow
   upd(p); automation();
 }
 async function landFlow(cid, ctrl) {
@@ -1937,10 +2266,12 @@ function abilitiesOf(c) {
   const out = [];
   String(cardText(c)).split('\n').map(x => x.trim()).filter(Boolean).forEach((line, i) => {
     let m;
-    if ((m = /^Equip\b\s*(?:—|-)?\s*(.+)$/i.exec(line))) out.push({ i, name: 'Equip', cost: m[1], eff: 'Attach to target creature you control.', sorcery: true, zone: 'bf' });
+    if (/Planeswalker/.test(ownTypeOf(c)) && (m = /^([+−–-]?\d+):\s+(.+)$/.exec(line))) out.push({ i, name: m[1], loy: +m[1].replace(/[−–]/, '-'), cost: '', eff: m[2], sorcery: true, zone: 'bf' });
+    else if ((m = /^Flashback\s*(?:—|-)?\s*((?:\{[^}]+\})+)/i.exec(line))) out.push({ i, name: 'Flashback', cost: m[1], eff: 'Cast this card from your graveyard, then exile it.', cast: true, sorcery: !/\bInstant\b/.test(ownTypeOf(c)), zone: 'gy' });
+    else if ((m = /^Equip\b\s*(?:—|-)?\s*(.+)$/i.exec(line))) out.push({ i, name: 'Equip', cost: m[1], eff: 'Attach to target creature you control.', sorcery: true, zone: 'bf' });
     else if ((m = /^((?:basic )?\w*)cycling\s+((?:\{[^}]+\})+)/i.exec(line))) out.push({ i, cy: m[1].toLowerCase() || 'draw', name: m[1] ? m[1] + 'cycling' : 'Cycling', cost: m[2] + ', Discard this card', eff: m[1] ? `Search your library for a ${m[1]} card, reveal it, put it into your hand, then shuffle.` : 'Draw a card.', zone: 'hand' });
     else if ((m = MECHS.map(q => [q, q.regel.exec(line)]).find(([, x]) => x))) {
-      const [q, x] = m; out.push({ i, name: q.naam, cost: x[1] + (q.extra_kost ? ', ' + q.extra_kost : ''), eff: q.effect || q.naam + '.', cast: !!q.cast, link: q.koppel || null, sorcery: !!q.sorcery, once: !!q.eens_per_beurt, zone: { hand: 'hand', graveyard: 'gy' }[q.vanuit] || 'bf' });
+      const [q, x] = m; out.push({ i, name: q.naam, cost: x[1] + (q.extra_kost ? ', ' + q.extra_kost : ''), eff: (/^:\s*(.+)$/.exec(line.slice(x[0].length)) || [])[1] || q.effect || q.naam + '.', cast: !!q.cast, link: q.koppel || null, sorcery: !!q.sorcery, once: !!q.eens_per_beurt, zone: { hand: 'hand', graveyard: 'gy' }[q.vanuit] || 'bf' });
     }
     else {
       let pre = '';
@@ -2005,7 +2336,8 @@ async function activate(cid, ab, opt = {}) {
     if (!att || att === 'stop' || !G.cards[cid] || G.cards[cid].z !== from) return;
     opt = { ...opt, att };
   }
-  const cp = parseAbCost(opt.cost != null ? opt.cost : ab.cost, c);
+  let X = null; if (rulesOn() && /\bX\b/.test(String(opt.cost ?? ab.cost).replace(/\{X\}/gi, ' X '))) { X = await askNum('Waarde van X', `Hoeveel is X voor ${name}?`, 1); if (X == null || !G.cards[cid] || G.cards[cid].z !== from) return; }
+  const cp = parseAbCost(opt.cost != null ? opt.cost : ab.cost, c); cp.extra = cp.extra.map(q => putX(q, X)); const src = { ...c, c: seat };
   const probs = []; let pay = null;
   if (rulesOn()) {
     const t = G.turn, ph = PH[t.ph].id, pr = prioOf(t);
@@ -2019,7 +2351,8 @@ async function activate(cid, ab, opt = {}) {
     if (ab.once && c.au && c.au[ab.i] === t.n) probs.push('Deze ability mag maar één keer per beurt (602.5b).');
     if (cp.tap && c.t) probs.push(`${name} is al getapt; {T} betaal je alleen met een ongetapte permanent.`);
     else if (cp.tap && isSick(c)) probs.push(`${name} heeft summoning sickness; een {T}-ability van een creature mag pas vanaf je volgende beurt (302.6).`);
-    pay = bestPayment(seat, cp.mana, 0, cp.tap ? cid : null, cid);
+    if (ab.loy != null) { if (c.au && c.au.loy === t.n) probs.push('Je mag per beurt één loyalty ability van een planeswalker activeren (606.3).'); if (((c.cnt || {}).loyalty || 0) + ab.loy < 0) probs.push(`${name} heeft ${(c.cnt || {}).loyalty || 0} loyalty; dat is te weinig (606.6).`); }
+    pay = bestPayment(seat, cp.mana, X || 0, cp.tap ? cid : null, cid);
     if (!pay.ok) probs.push({ text: `Niet genoeg mana voor deze ability (602.2b).`, node: h('span', {}, 'Niet genoeg mana voor deze ability: nodig ', pips(cp.mana), '.', availNode(seat)) });
   }
   const p = {};
@@ -2028,28 +2361,40 @@ async function activate(cid, ab, opt = {}) {
     if (ch === 'cancel') return;
     if (ch && ch.cost != null) return activate(cid, ab, { ...opt, cost: ch.cost });
     if (!G.cards[cid] || G.cards[cid].z !== from) return;
-    pay = bestPayment(seat, cp.mana, 0, cp.tap ? cid : null, cid);
     logOverride(p, seat, probs);
   }
+  let fx = '', tg = null; const extra = [], ask = [], late = [], here = () => G && G.cards[cid] && G.cards[cid].z === from;
+  if (rulesOn() && !ab.cy && !ab.link && ab.name !== 'Equip') {   // modes and targets first, then the costs (602.2b)
+    fx = await chooseModes(putX(etbNorm(ab.eff, name).replace(/\s*activate only [^.]*\.?/gi, '').trim(), X), name, src, cid); if (fx === null || !here()) return;
+    const r = await chooseTargets(fx, src, cid, name); if (!r || !here()) return;
+    if (r.miss.length) late.push(`Er is geen geldig doelwit voor "${r.miss.join('" en "')}"; zonder doelwit mag je deze ability niet activeren (601.2c).`);
+    if (r.tg.length) tg = r.tg;
+  }
+  if (rulesOn()) for (const q of cp.extra) { const a = await askExtra(q, cid, src, name); if (a === null || !here()) return; if (a === false) late.push(`Je kunt de kost niet betalen: ${q} (601.2h).`); else if (a) extra.push(a); else ask.push(q); } else ask.push(...cp.extra);
+  if (late.length) { if (await ruleDialog(late) !== 'ignore' || !here()) return; logOverride(p, seat, late); }
+  if (rulesOn()) pay = bestPayment(seat, cp.mana, X || 0, cp.tap ? cid : null, cid);
   let paid = '';
   if (rulesOn() && pay && pay.ok && pay.pick.length) { const ns = payPatch(p, seat, pay); paid = ns.length ? ` (tapt ${ns.join(', ')})` : ' (uit de mana pool)'; }
   const step = (G.turn.step || 0) + 1;
   p.cards = p.cards || {};
   if (cp.tap) p.cards[cid] = dmerge(p.cards[cid] || {}, { t: true, ts: null });
   if (ab.once) p.cards[cid] = dmerge(p.cards[cid] || {}, { au: { [ab.i]: G.turn.n } });
+  if (ab.loy != null) p.cards[cid] = dmerge(p.cards[cid] || {}, { au: { loy: G.turn.n }, cnt: { loyalty: Math.max(0, ((c.cnt || {}).loyalty || 0) + ab.loy) } });
+  for (const f of extra) f(p);
   const id = 't' + rid(6);
   p.cards[id] = { k: c.k || '', ab: shortTxt((ab.name ? ab.name + ': ' : '') + (ab.name === 'Equip' && opt.att && G.cards[opt.att] ? `vastmaken aan ${cardLabel(G.cards[opt.att])}` : ab.eff), 120), z: 'stack', s: nextS(), o: seat, c: seat, by: seat };
+  Object.assign(p.cards[id], { src: cid, ...(fx ? { fx } : {}), ...(tg ? { tg } : {}) });
   if (ab.cy) p.cards[id].cy = ab.cy;
   if (opt.att) Object.assign(p.cards[id], { eq: cid, att: opt.att, ...(ab.link ? { lk: true } : {}) });
   if (isTokObj(c)) p.cards[id].tok = { n: c.tok.n, t: 'Ability', x: '' };
-  logp(p, seat, `activeert ${name}: ${opt.cost != null ? opt.cost : ab.cost}${paid}`, c.k);
+  logp(p, seat, `activeert ${name}: ${opt.cost != null ? opt.cost : ab.cost}${paid}${tg && tg.some(g => g.ids.length) ? ', doelwit ' + tg.flatMap(g => g.ids).map(targetName).join(', ') : ''}`, c.k);
   if (cp.selfSac) movePatch(p, cid, 'gy', { quiet: true, actor: seat });
   if (cp.selfExile) movePatch(p, cid, 'ex', { quiet: true, actor: seat });
   if (cp.selfDiscard) movePatch(p, cid, 'gy', { quiet: true, actor: seat });
   resetAcks(p, seat);
   p.rx = { step, seat };
   upd(p);
-  if (cp.extra.length) toast('Betaal nu ook: ' + cp.extra.join(', ') + '.');
+  if (ask.length) toast('Betaal nu ook: ' + ask.join(', ') + '.');
   automation();
 }
 // ----- state-based actions: shown in the side panel, applied with one click
@@ -2238,19 +2583,18 @@ function buildGameSkeleton() {
       h('div', { class: 'life', 'data-life': side })),
     h('div', { class: 'piles', 'data-piles': side }),
     side === 'opp' ? h('div', { class: 'ohand', 'data-drop': 'opp:hand', 'data-ohand': '1' }) : h('div', { class: 'hand', 'data-drop': 'me:hand', 'data-hand': '1' }));
-  const zone = (side, z) => h('div', { class: 'zone ' + (z === 'land' ? 'lands ' : '') + side, 'data-drop': side + ':' + z, 'data-zone': side + ':' + z }, h('span', { class: 'zl', text: z === 'land' ? 'lands en overige' : 'creatures' }));
+  const zone = (side, z) => h('div', { class: 'zone ' + (z === 'land' ? 'lands ' : 'bf ') + side, 'data-drop': side + ':' + z, 'data-zone': side + ':' + z }, h('span', { class: 'zl', text: z === 'land' ? 'lands en overige' : 'creatures' }));
   // one turn bar per player: the active player's bar shows the steps of the turn
   const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'tinfo', 'data-tinfo': side }), h('div', { class: 'phases', 'data-phases': side }),
     side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶ Ongedaan')) : null));
   v.put(
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
     h('div', { class: 'board' }, tbar('opp'), pbar('opp'), zone('opp', 'land'), zone('opp', 'bf'),
-      zone('me', 'bf'), zone('me', 'land'), pbar('me'), tbar('me'), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
+      zone('me', 'bf'), zone('me', 'land'), pbar('me'), tbar('me'), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
     h('div', { class: 'side' },
-      h('div', { class: 'preview', id: 'preview' }, h('div', { class: 'mut small', text: 'Ga met de muis over een kaart om hem groot te zien.' })),
       h('div', { class: 'cdbox', id: 'cdbox' }),
-      h('div', { class: 'sbabox', id: 'sbabox' }),
-      h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }),
+      h('div', { class: 'sbabox', id: 'sbabox' }),   // above the preview: its height changes on hover, which would move these buttons away from the mouse
+      h('div', { class: 'preview', id: 'preview' }, h('div', { class: 'mut small', text: 'Ga met de muis over een kaart om hem groot te zien.' })),
       h('div', { class: 'logbox', id: 'logbox' }),
       h('div', { class: 'sidebtns', id: 'sidebtns' })));
   $('.board svg', v).id = 'blines';
@@ -2359,11 +2703,23 @@ function drawLines() {
   const o = svg.getBoundingClientRect(), box = id => { const e = CE.get(id); if (!e || !e.isConnected) return null; const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2 - o.left, t: q.top - o.top, b: q.bottom - o.top }; };
   const mk = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); return e; };
   const seg = (x1, y1, x2, y2, cls) => { const g = mk('g', { class: cls }), at = { x1, y1, x2, y2 }; g.append(mk('line', { ...at, class: 'bg' }), mk('line', at), mk('circle', { cx: x1, cy: y1, r: 5 }), mk('circle', { cx: x2, cy: y2, r: 7 })); return g; };
+  const arrow = (x1, y1, x2, y2, cls, side) => {   // a curved line with a point at the target
+    const g = mk('g', { class: cls }), dx = x2 - x1, dy = y2 - y1, bend = side ? -46 : Math.min(60, Math.hypot(dx, dy) * .16), cx = side ? Math.min(x1, x2) + bend : (x1 + x2) / 2, cy = side ? (y1 + y2) / 2 : (y1 + y2) / 2 - bend, d = `M${x1} ${y1}Q${cx} ${cy} ${x2} ${y2}`, a = Math.atan2(y2 - cy, x2 - cx), pt = (r, w) => `${x2 + r * Math.cos(a + w)},${y2 + r * Math.sin(a + w)}`;
+    g.append(mk('path', { d, class: 'bg' }), mk('path', { d }), mk('polygon', { points: `${pt(9, 0)} ${pt(13, 2.45)} ${pt(13, -2.45)}` })); return g;
+  };
   const out = [];
   for (const [id, c] of liveCards()) {
     if (typeof c.blk !== 'string' || !G.cards[c.blk] || c.z !== 'bf') continue;
     const b = box(id), a = box(c.blk); if (!a || !b) continue;
     const up = a.t < b.t; out.push(seg(b.x, up ? b.t + 14 : b.b - 14, a.x, up ? a.b - 14 : a.t + 14, ''));
+  }
+  for (const [i, [id, c]] of stackCards().entries()) {
+    const from = $(`#stackbox .sitem[data-cid="${id}"]`); if (!from || !(c.tg || []).length) continue; const f = from.getBoundingClientRect();
+    for (const t of new Set(c.tg.flatMap(g => g.ids))) {
+      const s = seatOfP(t), q = s ? $(`.who[data-pl="p:${s}"]`) : $(`#stackbox .sitem[data-cid="${t}"]`) || CE.get(t); if (!q || !q.isConnected) continue; const r = q.getBoundingClientRect(); if (!r.width) continue;
+      const x1 = f.left - o.left + 4, y1 = f.top - o.top + (i ? 11 : f.height / 2), sib = q.classList.contains('sitem'), x2 = sib ? r.left - o.left + 4 : s ? r.right - o.left - 6 : r.left - o.left + r.width / 2, y2 = sib ? r.top - o.top + 11 : r.top - o.top + r.height / 2;
+      out.push(arrow(x1, y1, x2, y2, 'tgt' + (i ? ' dim' : ''), sib));
+    }
   }
   const s = S.bsel && box(S.bsel);
   if (s && mouseXY) { const y = mouseXY.y - o.top; out.push(seg(s.x, y < s.t ? s.t + 14 : s.b - 14, mouseXY.x - o.left, y, 'free')); }
@@ -2375,7 +2731,7 @@ document.addEventListener('scroll', e => { if (S.view === 'game' && e.target.cla
 document.addEventListener('mousemove', e => { if (S.view === 'game' && S.bsel) { mouseXY = { x: e.clientX, y: e.clientY }; drawLines(); } });
 function renderHint() {
   const el = $('#pickhint'); if (!el) return;
-  if (S.pick) el.put(h('span', { text: S.pick.label }), S.pick.skip ? h('button', { class: 'sm', onclick: () => endPick(null) }, S.pick.skip) : null, h('button', { class: 'sm', onclick: () => endPick('stop') }, 'Annuleren'));
+  if (S.pick) el.put(h('span', { text: S.pick.label }), ...[S.persp, other(S.persp)].filter(s => S.pick.ids.has('p:' + s)).map(s => h('button', { class: 'sm pri', onclick: () => endPick('p:' + s) }, nm(s) + (mySeats().includes(s) && !G.solo ? ' (jij)' : ''))), S.pick.skip ? h('button', { class: 'sm', onclick: () => endPick(null) }, S.pick.skip) : null, h('button', { class: 'sm', onclick: () => endPick('stop') }, 'Annuleren'));
   else if (S.bsel) el.put(h('span', { text: `Klik op de aanvaller die ${cardLabel(G.cards[S.bsel])} blokt` }), h('button', { class: 'sm', onclick: () => { S.bsel = null; renderGame(); } }, 'Annuleren'));
   else el.put();
 }
@@ -2408,6 +2764,7 @@ function renderGame() {
     const lf = $(`[data-life="${side}"]`);
     lf.put(h('button', { onclick: () => life(seat, -1) }, '−'), h('span', { class: 'v', title: 'Klik om in te vullen', text: (G.life || {})[seat] ?? 20, onclick: async () => { const n = await askNum('Levenstotaal', 'Leven van ' + nm(seat), (G.life || {})[seat]); if (n != null) setLife(seat, n); } }), h('button', { onclick: () => life(seat, 1) }, '+'),
       (() => { const pl = poolOf(seat); if (!MANA.some(q => pl[q])) return null; return h('span', { class: 'manapool', title: 'Mana pool: loopt leeg aan het einde van elke stap of fase (106.4). Klik om leeg te maken.', onclick: () => canAct() && upd({ pool: { [seat]: ZPOOL() } }) }, poolPips(pl)); })());
+    { const w = lf.closest('.who'); w.dataset.pl = 'p:' + seat; w.classList.toggle('cand', !!S.pick && S.pick.ids.has('p:' + seat)); }
     fillRows(side, seat);
     renderPiles(side, seat);
   }
@@ -2501,13 +2858,31 @@ function renderPresence() {
     const d = $(`[data-dot="${side}"]`); if (d) { d.classList.toggle('on', on); d.title = on ? 'online' : 'niet (zichtbaar) online'; }
   }
 }
+// The stack lies at the right of the table as a pile: the card in front resolves first, the older ones stick out behind it.
+const SE = new Map();
 function renderStack(stk) {
-  const box = $('#stackbox');
-  box.classList.toggle('has', stk.length > 0);
-  box.put(h('div', { class: 'small mut', text: stk.length ? `Stack (${stk.length}) · bovenste resolvet eerst` : 'Stack (leeg) · sleep hier een kaart heen om te casten' }),
-    ...stk.map(([id, c]) => h('div', { class: 'sitem', 'data-cid': id, 'data-peek': c.art || c.k || '' },
-      h('div', { class: 'mini' }, c.ab ? h('div', { class: 'cf fb g-C' }, h('div', { class: 'fb-n', text: '⚡' })) : faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null)),
-      h('div', { class: 't' }, h('b', { text: c.ab ? 'Ability · ' + card(c.k).n : cardLabel(c) }), h('br'), c.ab ? h('span', { text: c.ab }) : null, h('span', { class: 'mut', text: (c.ab ? ' · ' : '') + 'door ' + nm(c.by || c.c) + (c === (stackCards()[0] || [])[1] && prioOf(G.turn) ? ` · wacht op ${nm(prioOf(G.turn))}` : '') })))));
+  const box = $('#stackbox'), list = stk.slice().reverse(), n = stk.length;
+  for (const id of [...SE.keys()]) if (!stk.some(([x]) => x === id)) SE.delete(id);
+  box.classList.toggle('has', n > 0); box.style.setProperty('--n', Math.max(0, n - 1));
+  if (!n) { box.put(); $('.board').classList.remove('stkroom'); return; }
+  const items = list.map(([id, c], i) => {
+    const who = c.by || c.c, sig = [c.k, c.ab || '', who === S.persp].join('|'); let e = SE.get(id);
+    if (!e || e._sig !== sig) {
+      e = h('div', { class: 'sitem new ' + (who === S.persp ? 'me' : 'opp'), 'data-cid': id, 'data-peek': c.art || c.k || '' }, faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null), c.ab ? h('span', { class: 'sab', text: 'ability' }) : c.tok ? h('span', { class: 'sab', text: 'kopie' }) : null, h('span', { class: 'snr' }));
+      e._sig = sig; SE.set(id, e); setTimeout(() => e.classList.remove('new'), 500);
+    }
+    const nr = n - i; e.querySelector('.snr').textContent = n > 1 ? nr : ''; e.title = nr === 1 ? 'Resolvet als eerste' : `Resolvet als ${nr}e`;
+    e.classList.toggle('front', nr === 1); e.classList.toggle('cand', !!S.pick && S.pick.ids.has(id));
+    return e;
+  });
+  const [, top] = stk[0], pr = prioOf(G.turn), who = top.by || top.c, tg = (top.tg || []).flatMap(g => g.ids), busy = trigs()[0];
+  const wait = top.rs || busy ? `${nm(busy ? busy[1].by : who)} voert het effect uit` : finding().length ? `${nm(finding()[0])} zoekt een kaart` : pr ? `wacht op ${mySeats().includes(pr) && !G.solo ? 'jou' : nm(pr)}` : 'resolvet…';
+  box.put(h('div', { class: 'shead', text: n > 1 ? `Stack: ${n}, voorste eerst` : 'Stack' }), h('div', { class: 'spile' }, items),
+    h('div', { class: 'sinfo' }, h('b', { text: top.ab ? card(top.k).n || 'Ability' : cardLabel(top) }), top.ab ? h('span', { text: top.ab }) : null, h('span', { class: 'mut', text: 'van ' + nm(who) + (top.X != null ? `, X = ${top.X}` : '') }),
+      tg.length ? h('span', { class: 'stg', text: 'doelwit: ' + [...new Set(tg)].map(targetName).join(', ') }) : top.to ? h('span', { class: 'stg', text: 'naar het battlefield van ' + nm(top.to) }) : null, h('span', { class: 'swait', text: wait })));
+  // creatures move to the left only when the pile would cover them
+  const bd = $('.board'); bd.classList.remove('stkroom'); const left = box.getBoundingClientRect().left;
+  if ([...bd.querySelectorAll('.zone.bf .gc, .zone.bf .stk')].some(q => q.getBoundingClientRect().right > left - 6)) bd.classList.add('stkroom');
 }
 function renderLog() {
   const lb = $('#logbox');
@@ -2549,6 +2924,7 @@ GV.addEventListener('dblclick', e => {
 GV.addEventListener('click', e => {
   const pile = e.target.closest('[data-pile]');
   if (pile) { const [seat, z] = pile.dataset.pile.split(':'); return pileClick(seat, z, e); }
+  const pl = S.pick && e.target.closest('.who.cand'); if (pl) return endPick(pl.dataset.pl);
   const el = e.target.closest('[data-cid]'); if (!el || !canAct() || !G) return;
   const cid = el.dataset.cid, c = G.cards[cid]; if (!c) return;
   if (S.pick) { if (S.pick.ids.has(cid)) endPick(cid); else toast('Kies een van de oplichtende kaarten, of klik op Annuleren.'); return; }
@@ -2589,7 +2965,7 @@ GV.addEventListener('drop', e => {
   const fromHand = c.z === 'hand', land = isLand(card(c.k));
   if ((fromHand || z === 'stack') && land && (z === 'bf' || z === 'land' || z === 'stack')) landFlow(cid, seat);
   else if (z === 'stack') castFlow(cid, 'stack');
-  else if (fromHand && z === 'bf') castFlow(cid, 'bf', { ctrl: seat });
+  else if (fromHand && (z === 'bf' || z === 'land')) castFlow(cid, 'stack', { ctrl: seat });
   else if (z === 'bf' || z === 'land') moveCard(cid, z, { ctrl: seat });
   else moveCard(cid, z);
   S.renderPending = false; renderGame();
@@ -2615,12 +2991,12 @@ async function tapToggle(cid, e) {
     upd(p);
   };
   // an ability with {T} in its cost: activating it pays the rest of the cost too, so tapping alone is not offered as an equal choice
-  const own = rulesOn() && mySeatsOrSolo().includes(c.c) && !c.f, abs = own ? abilitiesOf(c).filter(a => a.zone === 'bf' && parseAbCost(a.cost, c).tap) : [], mabs = own ? manaAbilities(c) : [];
+  const own = rulesOn() && mySeatsOrSolo().includes(c.c) && !c.f, abs = own ? abilitiesOf(c).filter(a => a.zone === 'bf' && (a.loy != null || parseAbCost(a.cost, c).tap)) : [], mabs = own ? manaAbilities(c) : [];
   if (abs.length || mabs.length) {
     const line = (cost, txt) => h('span', {}, 'Activeer ', pips(abManaOf(cost)), ' ', h('span', { class: 'mut', text: shortTxt(txt, 60) }));
     return showMenu(e ? e.clientX : innerWidth / 2, e ? e.clientY : innerHeight / 2, cardLabel(c), [
       ...(isSick(c) ? [] : cols.map(q => [h('span', { class: 'row', style: 'gap:6px' }, pip(q), 'mana maken'), () => upd({ cards: { [cid]: { t: true, pm: q, ts: G.turn.step } }, pool: { [c.c]: { [q]: poolOf(c.c)[q] + 1 } } })])),
-      ...mabs.map(a => [line(a.cost, a.eff), () => activateMana(cid, a)]), ...abs.map(a => [line(a.cost, a.eff), () => activate(cid, a)]), null, ['Alleen tappen (door een effect)', tapOnly]]);
+      ...mabs.map(a => [line(a.cost, a.eff), () => activateMana(cid, a)]), ...abs.map(a => [a.loy != null ? h('span', {}, h('b', { text: a.name }), ' ', h('span', { class: 'mut', text: shortTxt(a.eff, 60) })) : line(a.cost, a.eff), () => activate(cid, a)]), null, ['Alleen tappen (door een effect)', tapOnly]]);
   }
   if (!cols.length) return tapOnly();
   if (isSick(c)) { toast(`${cardLabel(c)} heeft summoning sickness en maakt nog geen mana (302.6).`); return tapOnly(); }
@@ -2688,9 +3064,9 @@ function cardMenu(cid, e) {
   if (c.z === 'hand') {
     if (hidden) return;
     it.push([isLand(k) ? 'Land spelen' : 'Casten (op de stack)', () => playCard(cid)]);
-    if (!isLand(k)) it.push(['Direct op het battlefield (betalen, zonder stack)', () => castFlow(cid, 'bf', { ctrl: c.o })]);
+    if (!isLand(k) && !isInstSorc(k)) it.push(['Direct op het battlefield (betalen, zonder stack)', () => castFlow(cid, 'bf', { ctrl: c.o })]);
     for (const ab of abilitiesOf(c).filter(a => a.zone === 'hand')) it.push([h('span', {}, ab.cast ? 'Casten voor ' : 'Activeer ', h('b', { text: ab.name }), ' ', pips(abManaOf(ab.cost))), () => ab.cast ? castFlow(cid, 'stack', { cost: ab.cost }) : activate(cid, ab)]);
-    it.push(['Face down op het battlefield', () => moveCard(cid, 'bf', { ctrl: c.o, f: true })]);
+    if (!isInstSorc(k)) it.push(['Face down op het battlefield', () => moveCard(cid, 'bf', { ctrl: c.o, f: true })]);
     it.push(null); mv('Afleggen (graveyard)', 'gy'); mv('Naar exile', 'ex'); mv('Bovenop library', 'lib'); mv('Onderop library', 'lib', { bottom: true });
     it.push(['Laten zien aan tegenstander', () => upd(logp({}, c.o, `laat ${k.n} zien`, c.k))]);
   } else if (c.z === 'bf' || c.z === 'land') {
@@ -2727,19 +3103,22 @@ function cardMenu(cid, e) {
     if (c.z === 'bf' && isLand(k)) mv('Naar de lands-rij', 'land'); if (c.z === 'land') mv('Naar permanents-rij', 'bf');
   } else if (c.z === 'stack') {
     for (const tk of (c.ab ? [] : (card(c.k).tk || []))) if (LIB.has(tk)) it.push([`Token maken: ${card(tk).n}`, () => makeTokens(tk, 1, c.by || S.persp)]);
+    if (c.fx && targetGroups(c.fx).length) it.push(['Andere doelwitten kiezen…', async () => { const r = await chooseTargets(c.fx, { ...c, c: c.by || c.c }, c.src || cid, cardLabel(c)); if (r && !r.miss.length && G.cards[cid] && G.cards[cid].z === 'stack') upd(logp({ cards: { [cid]: { tg: r.tg } } }, S.persp, `nieuw doelwit voor ${c.ab ? 'de ability van ' + k.n : cardLabel(c)}: ${r.tg.flatMap(g => g.ids).map(targetName).join(', ') || 'geen'}`, c.k)); }]);
+    if (isInstSorc(k) || c.ab) it.push(['Kopiëren', () => { const id = 't' + rid(6), by = actorSeat(), q = clone(c); upd(logp(resetAcksIn({ cards: { [id]: { ...q, tok: c.ab ? c.tok || null : true, s: nextS(), by, c: by, o: by, rs: null } } }, by), by, `kopieert ${cardLabel(c)}`, c.k)); automation(); }]);
     it.push(['Nu resolven', () => { const top = stackCards()[0]; if (top && top[0] !== cid) { toast('Alleen de bovenste kaart kan resolven.'); return; } resolveTop(); }]);
     it.push(null);
-    if (!c.ab) { mv('Counteren → graveyard', 'gy'); mv('Terug naar hand', 'hand'); mv('Naar exile', 'ex'); mv('Direct op battlefield', isLand(k) ? 'land' : 'bf'); }
+    if (!c.ab) { mv('Counteren → graveyard', 'gy'); mv('Terug naar hand', 'hand'); mv('Naar exile', 'ex'); if (!isInstSorc(k)) mv('Direct op battlefield', isLand(k) ? 'land' : 'bf'); }
     else it.push(['Ability weghalen', () => upd(logp({ cards: { [cid]: null } }, S.persp, 'haalt een ability van de stack'))]);
   } else {
-    if (c.z === 'gy') for (const ab of abilitiesOf(c).filter(a => a.zone === 'gy')) it.push([h('span', {}, 'Activeer: ', pips(abManaOf(ab.cost)), ' ', h('span', { class: 'mut', text: shortTxt(ab.eff, 46) })), () => activate(cid, ab)]);
-    mv('Naar hand', 'hand'); mv(isLand(k) ? 'Op de lands-rij' : 'Op het battlefield', isLand(k) ? 'land' : 'bf', { ctrl: S.persp });
+    if (c.z === 'gy') for (const ab of abilitiesOf(c).filter(a => a.zone === 'gy')) it.push(ab.cast ? [h('span', {}, h('b', { text: ab.name }), ': casten voor ', pips(abManaOf(ab.cost))), () => castFlow(cid, 'stack', { cost: ab.cost, free: true, fb: true })] : [h('span', {}, 'Activeer: ', pips(abManaOf(ab.cost)), ' ', h('span', { class: 'mut', text: shortTxt(ab.eff, 46) })), () => activate(cid, ab)]);
+    mv('Naar hand', 'hand'); if (!isInstSorc(k)) mv(isLand(k) ? 'Op de lands-rij' : 'Op het battlefield', isLand(k) ? 'land' : 'bf', { ctrl: S.persp });
     if (!isLand(k)) it.push(['Casten (op de stack)', () => castFlow(cid, 'stack')]);
     if (c.z !== 'gy') mv('Naar graveyard', 'gy'); if (c.z !== 'ex') mv('Naar exile', 'ex');
     mv('Bovenop library', 'lib'); mv('Onderop library', 'lib', { bottom: true });
     if (c.z !== 'lib') it.push(['Face down in exile', () => upd(movePatch({}, cid, 'ex'))]);
   }
-  showMenu(e.clientX, e.clientY, title, it);
+  const own = hidden ? '' : `eigenaar: ${nm(c.o)}` + (onBf(c) && c.c !== c.o ? `, nu van ${nm(c.c)}` : '');
+  showMenu(e.clientX, e.clientY, own ? h('span', {}, title, h('span', { class: 'own' + (onBf(c) && c.c !== c.o ? ' away' : ''), text: own })) : title, it);
 }
 function libMenu(seat, e) {
   if (!canAct()) return;

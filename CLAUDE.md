@@ -12,7 +12,7 @@ Standaard staat de set in `set/` van deze map. Staat hij in een eigen map of rep
 2. Zet de kaarten om naar `set/kaarten.csv` (puntkomma als scheiding, UTF-8) of `set/kaarten.json` (een lijst met dezelfde veldnamen). Laat maar één van de twee bestaan; de csv gaat voor. Neem regelteksten letterlijk over en verzin niets bij.
 3. Regeltekst: elke ability op een eigen regel, met accolades om manasymbolen (`{T}: Add {G}.`) en `~` of de kaartnaam voor de kaart zelf. De playtest leest hieruit keywords, manabronnen en activated abilities.
 4. Zet tokens en basic lands in dezelfde lijst en koppel tokens via `maakt`.
-5. Zet keywords met een manakost in `mechanieken` in `set/set.json`.
+5. Zet keywords met een manakost, of met een kost bij het resolven (`bij_resolven`), in `mechanieken` in `set/set.json`.
 6. Draai `python kit.py check` tot er geen fouten meer zijn.
 
 ## Scores en labels invullen

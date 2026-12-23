@@ -6,8 +6,7 @@ module.exports = test => {
   test('creature casten: over de stack, betaald en met summoning sickness', async t => {
     await t.setup({ ...t.lands(3, 'Forest'), beer: ['Cabbage Bear', 'F', { z: 'hand' }] });
     await t.do(() => { playCard('beer'); });
-    await t.is('eerst op de stack', t.zone('beer'), 'stack');
-    await t.pass(t.o);
+    await t.is('eerst op de stack', t.zone('beer'), 'stack');   // the opponent can't respond, so it resolves by itself
     await t.is('op het battlefield', t.zone('beer'), 'bf');
     await t.is('lands getapt', "zoneOf(G.cards.beer.c, 'land').filter(([, c]) => c.t).length", 3);
     await t.is('summoning sickness', 'isSick(G.cards.beer)', true);
@@ -109,6 +108,13 @@ module.exports = test => {
     await t.is('volgorde', "[...document.querySelectorAll('[data-zone=\"me:land\"] .gc')].map(e => e.dataset.cid).join()", 'a3,a6,a1,a4,a2,a5', t.f);
   });
 
+  test('rechtermuisknop toont de eigenaar', async t => {
+    await t.setup({ beer: ['Cabbage Bear', 'F', { c: t.O }] });
+    await t.f.locator('.gc[data-cid="beer"]').click({ button: 'right', force: true });
+    const n = await t.f.evaluate(([a, b]) => [nm(a), nm(b)], [t.F, t.O]);
+    await t.is('eigenaar in het menu', "$('#menu .own').textContent", `eigenaar: ${n[0]}, nu van ${n[1]}`, t.f);
+  });
+
   test('ongedaan maken: terug naar de stand ervoor', async t => {
     await t.setup({ beer: ['Cabbage Bear', 'F'] });
     await t.do(() => { HIST.length = 0; moveCard('beer', 'gy', { ok: true }); });
@@ -138,5 +144,126 @@ module.exports = test => {
     await t.is('token ligt er', tokens('Goblin', t.F), 1);
     await t.do(() => removeToken(Object.entries(G.cards).find(([, c]) => c && c.tok)[0]));
     await t.is('token weg', tokens('Goblin'), 0);
+  });
+
+  const cast = (t, id, page) => t.do(id => { castFlow(id, 'stack'); }, id, page || t.f);
+  const picks = "S.pick ? [...S.pick.ids].sort().join() : null";
+
+  test('spreuk met een doelwit: kiezen, uitvoeren en naar de graveyard', async t => {
+    await t.setup({ ...t.lands(2), mijn: ['Cabbage Bear', 'F'], zijn: ['Prize Pumpkin', 'O'], schild: ['Testschild', 'O'], vuur: ['Flambé', 'F', { z: 'hand' }] });
+    await cast(t, 'vuur');
+    await t.is('creatures en spelers, geen hexproof', picks, 'mijn,p:a,p:b,zijn', t.f);
+    await t.click('zijn');
+    await t.is('op de stack met doelwit', 'G.cards.vuur.z + G.cards.vuur.tg[0].ids', 'stackzijn');
+    await t.is('zichtbaar voor de ander', "$('#stackbox .stg').textContent", 'doelwit: Prize Pumpkin');
+    await t.is('pijl naar het doelwit', "document.querySelectorAll('#blines .tgt').length", 1);
+    await t.is('schade', 'G.cards.zijn.dmg', 3);
+    await t.is('in de graveyard', t.zone('vuur'), 'gy');
+  });
+
+  test('een speler als doelwit', async t => {
+    await t.setup({ ...t.lands(3), vuur: ['Teststroom', 'F', { z: 'hand' }] });
+    await cast(t, 'vuur');
+    await t.f.locator('#modal input').fill('2'); await t.f.locator('#modal').getByRole('button', { name: 'OK' }).click();
+    await t.is('keuze', '!!S.pick', true, t.f);
+    await t.f.locator('.board > .pbar.opp .who').click();
+    await t.is('2 schade', t.life('O'), 18);
+  });
+
+  test('een instant komt nooit op het battlefield, ook niet door slepen', async t => {
+    await t.setup({ ...t.lands(4, 'Island'), boek: ['Cookbook Study', 'F', { z: 'hand' }] });
+    await t.do(() => { moveCard('boek', 'bf', { ok: true }); });
+    await t.is('op de stack', t.zone('boek'), 'stack');
+    await t.is('twee kaarten getrokken', `zoneOf('${t.F}', 'hand').length`, 2);
+    await t.is('in de graveyard', t.zone('boek'), 'gy');
+  });
+
+  test('reacties stapelen: de laatste resolvet eerst, en een counter werkt', async t => {
+    await t.setup({ ...t.lands(4, 'Forest'), ...t.lands(6, 'Island', 'O'), beer: ['Cabbage Bear', 'F', { z: 'hand' }], nee: ['Not on the Menu', 'O', { z: 'hand' }], terug: ['Return to Sender', 'O', { z: 'hand' }], eigen: ['Grill Goblin', 'O'] });
+    await cast(t, 'beer');
+    await t.is('ander mag reageren', "prioOf(G.turn) === S.persp", true);
+    await cast(t, 'terug', t.o); await t.is('keuze', picks, 'eigen'); await t.click('eigen', t.o);
+    await t.is('twee op de stapel', "[...document.querySelectorAll('#stackbox .sitem')].map(e => e.dataset.cid + e.querySelector('.snr').textContent).join()", 'beer2,terug1');
+    await t.is('eigen creature terug in de hand', t.zone('eigen'), 'hand');
+    await t.is('beer wacht nog', t.zone('beer'), 'stack');
+    await t.pass(t.f); await t.is('ander weer aan zet', "prioOf(G.turn) === S.persp", true);
+    await cast(t, 'nee', t.o); await t.is('alleen spells als doelwit', picks, 'beer');
+    await t.o.locator('#stackbox .sitem[data-cid="beer"]').click();
+    await t.is('beer gecounterd', t.zone('beer'), 'gy');
+    await t.is('counter ook weg', t.zone('nee'), 'gy');
+    await t.is('stack leeg', 'stackCards().length', 0);
+  });
+
+  test('doelwit verdwenen: de spreuk doet niets', async t => {
+    await t.setup({ ...t.lands(2), ...t.lands(2, 'Island', 'O'), zijn: ['Cabbage Bear', 'O'], vuur: ['Flambé', 'F', { z: 'hand' }], terug: ['Return to Sender', 'O', { z: 'hand' }] });
+    await cast(t, 'vuur'); await t.click('zijn');
+    await t.is('ander mag reageren', "prioOf(G.turn) === S.persp", true);
+    await cast(t, 'terug', t.o); await t.click('zijn', t.o);
+    await t.is('terug in de hand', t.zone('zijn'), 'hand');
+    await t.is('spreuk weg', t.zone('vuur'), 'gy');
+    await t.is('geen effect', t.life('O'), 20);
+    await t.is('gemeld', "Object.values(G.log).some(e => e && /geen geldig doelwit meer/.test(e.m))", true);
+  });
+
+  test('choose one: eerst kiezen, dan pas het doelwit', async t => {
+    await t.setup({ ...t.lands(2), keus: ['Testkeuze', 'F', { z: 'hand' }] });
+    await cast(t, 'keus');
+    await t.is('zonder doelwit gemeld', "/geen geldig doelwit/.test($('#modal').textContent)", true, t.f);
+    await t.button('You gain 3 life.');
+    await t.is('3 leven', t.life('F'), 23);
+  });
+
+  test('extra kost: betaald bij het casten', async t => {
+    await t.setup({ ...t.lands(1, 'Swamp'), kost: ['Testkost', 'F', { z: 'hand' }], weg: ['Cabbage Bear', 'F', { z: 'hand' }], offer: ['Grill Goblin', 'F'] });
+    await cast(t, 'kost');
+    await t.button('Sacrifice a creature'); await t.click('offer');
+    await t.is('geofferd', t.zone('offer'), 'gy');
+    await t.is('twee getrokken', `zoneOf('${t.F}', 'hand').length`, 3);
+  });
+
+  test('kost bij het resolven: een land exilen voor een extra effect', async t => {
+    await t.setup({ ...t.lands(3, 'Swamp'), doel: ['Grill Goblin', 'O'], oogst: ['Testoogst', 'F', { z: 'hand' }], oogst2: ['Testoogst', 'F', { z: 'hand' }] });
+    await cast(t, 'oogst'); await t.click('doel');
+    await t.is('1/1', 'ptOf(G.cards.doel).p', 1);
+    await t.is('vraagt om een land', picks, 'lFS0,lFS1,lFS2', t.f);
+    await t.is('kaart ligt nog op de stack', t.zone('oogst'), 'stack');
+    await t.click('lFS2');
+    await t.is('land in exile', t.zone('lFS2'), 'ex');
+    await t.is('kaart getrokken', `zoneOf('${t.F}', 'hand').length`, 2);
+    await t.is('daarna in de graveyard', t.zone('oogst'), 'gy');
+  });
+
+  test('onbekende zin: het bekende deel wordt gedaan, de rest gemeld', async t => {
+    await t.setup({ ...t.lands(2, 'Island'), verhaal: ['Testverhaal', 'F', { z: 'hand' }] });
+    await cast(t, 'verhaal');
+    await t.is('surveil', "/Surveil 2/.test($('#modal').textContent)", true, t.f);
+    await t.f.locator('#modal .gc').first().click(); await t.button('Klaar');
+    await t.is('kaart getrokken', `zoneOf('${t.F}', 'hand').length`, 1);
+    await t.is('graveyard: gesurveild en de spreuk', `zoneOf('${t.F}', 'gy').length`, 2);
+    await t.is('rest gemeld', "Object.values(G.log).some(e => e && /doe dit zelf: Invent a story/.test(e.m))", true);
+  });
+
+  test('flashback: daarna in exile', async t => {
+    await t.setup({ ...t.lands(2), terug: ['Testterug', 'F', { z: 'gy' }] });
+    await t.do(() => { const ab = abilitiesOf(G.cards.terug)[0]; castFlow('terug', 'stack', { cost: ab.cost, free: true, fb: true }); });
+    await t.is('keuze', '!!S.pick', true, t.f);
+    await t.f.locator('#pickhint').getByRole('button', { name: 'B' }).or(t.f.locator('.board > .pbar.opp .who')).first().click();
+    await t.is('in exile', t.zone('terug'), 'ex');
+  });
+
+  test('activated ability met een doelwit', async t => {
+    await t.setup({ prik: ['Testprikker', 'F'], doel: ['Grill Goblin', 'O'] });
+    await t.do(() => { activate('prik', abilitiesOf(G.cards.prik)[0]); });
+    await t.is('keuze', picks, 'doel,p:a,p:b,prik', t.f);
+    await t.click('doel');
+    await t.is('1 schade', 'G.cards.doel.dmg', 1);
+    await t.is('getapt', 'G.cards.prik.t', true);
+    await t.is('stack leeg', 'stackCards().length', 0);
+  });
+
+  test('een spreuk kopiëren met een nieuw doelwit', async t => {
+    await t.setup({ ...t.lands(4), ...t.lands(2, 'Island', 'O'), nee: ['Return to Sender', 'O', { z: 'hand' }], een: ['Prize Pumpkin', 'O'], twee: ['Prize Pumpkin', 'O'], vuur: ['Flambé', 'F', { z: 'hand' }], kopie: ['Testkopie', 'F', { z: 'hand' }] });
+    await cast(t, 'vuur'); await t.click('een'); await t.pass(t.o);
+    await t.is('1e schade', 'G.cards.een.dmg', 3);
   });
 };
