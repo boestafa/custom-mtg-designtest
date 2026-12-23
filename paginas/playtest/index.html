@@ -204,6 +204,14 @@ table.rev img{height:70px;border-radius:4px}
 .ph.cur{background:var(--acc);color:#1a1205;font-weight:700}
 .ph.stop::after{content:"";position:absolute;top:-2px;right:-1px;width:6px;height:6px;border-radius:50%;background:var(--acc2)}
 #okbtn{min-width:120px}
+#v-game .board{position:relative}
+.board::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:20;opacity:0;transition:opacity .25s;box-shadow:inset 0 0 0 3px var(--acc2),inset 0 -90px 90px -50px var(--acc2)}
+.board.myprio::after{opacity:.6;animation:prio 2.4s ease-in-out infinite}
+.board.myprio.gain::after{animation:priogain .7s ease-out,prio 2.4s ease-in-out .7s infinite}
+@keyframes prio{0%,100%{opacity:.6}50%{opacity:.3}}@keyframes priogain{0%{opacity:0}35%{opacity:1}100%{opacity:.6}}
+.tbar.me .tin{position:relative;z-index:21}.pbar.me{position:relative}.pbar.me>*{position:relative;z-index:21}.board.myprio .tbar.idle.me .tl{color:var(--fg);font-weight:700}
+.board.myprio .tbar.me .prio{font-size:13px;padding:3px 11px;box-shadow:0 0 12px var(--acc2)}
+@media (prefers-reduced-motion:reduce){.board.myprio::after,.board.myprio.gain::after{animation:none}}
 #passbtn{min-width:124px}#passbtn.on{background:var(--acc2);border-color:var(--acc2);color:#0a1218;font-weight:700}
 .ph.can{cursor:pointer}.ph.can:hover{outline:1px solid var(--acc2)}
 .tbanner{position:absolute;left:calc((100% - 300px) / 2);top:45%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(10,14,17,.93);border:1px solid var(--line);border-radius:12px;padding:12px 26px;text-align:center;display:flex;flex-direction:column;gap:2px}
@@ -881,6 +889,7 @@ function wantsStop(seat, t, id, cards) {
   if (mine && id === 'main1') return true;
   if (mine && id === 'end' && Object.values(cards || G.cards).filter(c => c && c.z === 'hand' && c.o === seat).length > 7) return true;
   const hasAtk = Object.values(cards || G.cards).some(c => c && c.atk);
+  if (mine && id === 'attack' && !hasAtk && !Object.values(cards || G.cards).some(c => c && c.z === 'bf' && c.c === seat && !c.t && gIsCreature(c))) return false;   // nothing to attack with
   if ((id === 'block' || id === 'damage' || (id === 'attack' && !mine)) && !hasAtk) return false;
   return stopsOf(seat, mine ? 'mine' : 'opp').includes(id);
 }
@@ -1550,6 +1559,11 @@ function fillZone(el, items, small) {
   cur.forEach(x => { if (!want.includes(x)) x.remove(); });
   want.forEach(x => el.append(x));
 }
+function priorityGlow(on) {   // the board lights up while this player has to decide; a short flash when priority arrives
+  const b = $('#v-game .board'); if (!b) return;
+  if (on && !b.classList.contains('myprio') && !G.solo) { b.classList.remove('gain'); void b.offsetWidth; b.classList.add('gain'); }
+  b.classList.toggle('myprio', on);
+}
 let bannerT;
 function turnBanner() {   // a short announcement when the turn changes, so untapping and drawing do not go unnoticed
   const own = !G.solo && G.turn.active === S.persp && !S.spect, b = $('#tbanner'); if (!b) return;
@@ -1599,7 +1613,7 @@ function renderGame() {
     }) : []));
     if (G.status === 'done') parts.push(h('span', { class: 'tl', text: side === 'me' ? 'Spel afgelopen' : nm(seat) }));
     else if (act) parts.push(h('span', { class: 'tl', text: `Beurt ${t.n} · ${you ? 'jouw beurt' : nm(seat)}` }));
-    else parts.push(h('span', { class: 'tl', text: you ? 'Jij · wacht' : nm(seat) + ' · wacht' }), h('span', { class: 'wait', text: `beurt van ${nm(t.active)}` }));
+    else parts.push(h('span', { class: 'tl', text: you ? (pr === seat ? 'Jij mag reageren' : 'Jij · wacht') : nm(seat) + ' · wacht' }), h('span', { class: 'wait', text: `beurt van ${nm(t.active)}` }));
     if (G.status === 'play' && pr === seat) parts.push(h('span', { class: 'prio', text: you ? 'jij hebt priority' : 'priority' }));
     if (G.status === 'play' && cdp && act && !(G.solo || mySeats().includes(seat))) parts.push(h('span', { class: 'wait', text: 'verdeelt de gevechtsschade…' }));
     if (G.status === 'play' && side === 'me' && !S.spect && isPassing(seat)) parts.push(h('span', { class: 'passing' }, act ? 'past tot het einde van je beurt' : 'je slaat deze beurt over', h('span', { class: 'hint', text: act ? ' · klik nog eens om te stoppen' : ' · klik nog eens om weer mee te doen' })));
@@ -1622,7 +1636,9 @@ function renderGame() {
   ok.disabled = G.status !== 'play' || !myPrio;
   ok.classList.toggle('want', !ok.disabled);
   const who = G.solo && pr ? ` (${nm(pr)})` : '';
-  ok.textContent = !pr ? 'Even wachten…' : !myPrio ? 'Wacht op ' + nm(pr) : cdp && (G.solo || mySeats().includes(t.active)) ? 'Gevechtsschade…' : stk.length ? 'OK · resolve' + who : 'OK → ' + nextPhaseName() + who;
+  ok.textContent = !pr ? 'Even wachten…' : !myPrio ? 'Wacht op ' + nm(pr) : cdp && (G.solo || mySeats().includes(t.active)) ? 'Gevechtsschade…' : okLabel(pr) + who;
+  ok.title = (stk.length ? `${cardLabel(stk[0][1])} resolvet als je tegenstander ook past` : t.active === pr ? 'Klaar met deze stap' : 'Je doet nu niets') + ' (spatiebalk)';
+  priorityGlow(G.status === 'play' && !S.spect && pr === me && (G.solo || mySeats().includes(me)));
   renderSba();
   renderStack(stk);
   renderLog();
@@ -1633,7 +1649,17 @@ function wantsStopDisplay(seat, id) {
   const st = stopsOf(seat, G.turn.active === seat ? 'mine' : 'opp');
   return st.includes(id) || (G.turn.active === seat && id === 'main1');
 }
-function nextPhaseName() { const i = G.turn.ph + 1; return i >= PH.length - 1 ? 'volgende beurt' : PH[i].n; }
+// what the main button does right now, named after the decision (as in MTG Arena: To Combat, No Attacks, No Blocks, Resolve, Pass)
+function okLabel(seat) {
+  const t = G.turn, id = PH[t.ph].id, own = t.active === seat, cs = Object.values(G.cards), n = f => cs.filter(c => c && f(c)).length;
+  if (stackCards().length) return 'Laat resolven';
+  const atk = n(c => c.atk), blk = n(c => c.blk && c.c === seat);
+  if (!own) return id === 'block' && atk ? (blk ? `Blok met ${blk}` : 'Niet blokken') : 'Passen';
+  if (id === 'attack') return atk ? `Val aan met ${atk}` : 'Niet aanvallen';
+  if (id === 'block' && atk) return 'Naar damage';
+  const next = PH.slice(t.ph + 1).find(p => wantsStop(seat, t, p.id));
+  return !next ? 'Beurt eindigen' : next.id === 'attack' || next.id === 'bcombat' ? 'Naar combat' : 'Naar ' + next.n.toLowerCase();
+}
 function renderPiles(side, seat) {
   const el = $(`[data-piles="${side}"]`);
   const pile = (z, lab) => {
