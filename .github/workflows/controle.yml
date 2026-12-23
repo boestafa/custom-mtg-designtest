@@ -1,0 +1,50 @@
+name: Controle
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.13"]   # 3.9 is de oudste versie die de README belooft
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Python ${{ matrix.python }}
+        run: uv python install && uv run --no-project python --version
+      - name: Kaartlijst van de voorbeeldset
+        run: uv run --no-project python kit.py check
+      - name: Bouwen met een korte simulatie
+        run: uv run --no-project python kit.py bouw --versie proef --drafts 2 --statistiek 20
+      - name: Bouwen in een eigen map
+        run: |
+          mkdir -p /tmp/eigen && cp -r set /tmp/eigen/
+          uv run --no-project python kit.py --map /tmp/eigen bouw --zonder-sim
+          test -f /tmp/eigen/build/playtest/cards.json
+      - name: JavaScript van de pagina's
+        run: |
+          python - <<'PY'
+          import pathlib, re, subprocess, sys
+          bad = 0
+          for f in sorted(pathlib.Path("paginas").glob("*/index.html")) + [pathlib.Path("paginas/lokaal.js")]:
+              text = f.read_text(encoding="utf-8")
+              parts = [text] if f.suffix == ".js" else re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", text, re.S)
+              for i, code in enumerate(parts):
+                  out = pathlib.Path(f"/tmp/check-{f.parent.name}-{i}.js")
+                  out.write_text(code, encoding="utf-8")
+                  r = subprocess.run(["node", "--check", str(out)], capture_output=True, text=True)
+                  if r.returncode:
+                      bad += 1
+                      print(f"{f} script {i}:\n{r.stderr}")
+          sys.exit(1 if bad else 0)
+          PY

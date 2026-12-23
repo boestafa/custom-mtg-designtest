@@ -2,6 +2,10 @@
 
 Deze map is een kit om een zelfgemaakte Magic-set te draften en te playtesten. Lees eerst `README.md`: daar staan de kolommen van `set/kaarten.csv`, `set/set.json`, het labelsysteem en alle opdrachten. Hieronder staat wat jij daarnaast moet weten.
 
+## Waar de set staat
+
+Standaard staat de set in `set/` van deze map. Staat hij in een eigen map of repository, geef die dan mee met `--map <map>` of `KIT_MAP=<map>`; in die map staan `set/`, `data/`, `archief/` en `build/`. Zet nooit kaarten, afbeeldingen of databases van een eigen set in deze openbare repository.
+
 ## Een set omzetten
 
 1. Vraag de gebruiker om zijn kaartlijst (export uit zijn kaartmaker, spreadsheet, tekst of afbeeldingen) en draai `python kit.py nieuw "<naam>"` als `set/` nog de voorbeeldset bevat.
@@ -51,3 +55,12 @@ De pagina's werken ook als Claude-artifact. Ze gebruiken dan de opslag van het a
   - `python kit.py stemmen --bestand votes.json`, en wis daarna de verwerkte stemmen in het artifact;
   - `python kit.py naspelen --bestand feedback.json`;
   - zet rangschikkingen in `set/rankings.json`; `bouw` leest ze vanzelf.
+
+## Werken aan de kit zelf
+
+Deze repository is openbaar. Verbeteringen gaan zo:
+
+1. Maak een branch en houd elke wijziging algemeen: wat alleen voor één set geldt, hoort in die set (`set.json`, `mechanieken`, kaarttekst), niet in de code.
+2. Test met de voorbeeldset: `python kit.py check` en `python kit.py bouw --versie proef --drafts 2 --statistiek 20`. Test de pagina's in een browser als je ze verandert (`python kit.py start`).
+3. Open een pull request en beschrijf wat er verandert. De eigenaar merget zelf. Op GitHub draait bij elke pull request dezelfde controle (`.github/workflows/controle.yml`).
+4. Pas `README.md` en dit bestand aan als een opdracht, kolom of instelling verandert.

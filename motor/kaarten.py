@@ -13,7 +13,7 @@ from pathlib import Path
 from . import draftsim as ds
 
 FIELDS = ["nr", "naam", "kost", "type", "pt", "r", "tekst", "score", "score_arch", "archetypes", "removal", "bomb",
-          "fixing", "build_around", "sideboard", "labels", "maakt", "kleuren", "oordeel", "flavor", "afbeelding"]
+          "fixing", "build_around", "sideboard", "labels", "maakt", "kleuren", "oordeel", "flavor", "afbeelding", "sleutel"]
 BASIC_COLOR = {"plains": "W", "island": "U", "swamp": "B", "mountain": "R", "forest": "G"}
 YES = {"ja", "j", "x", "1", "true", "waar", "yes", "y"}
 NO = {"nee", "n", "0", "false", "onwaar", "no"}
@@ -134,9 +134,17 @@ def load(setdir):
         seen_nr[c["nr"]] = name
         if c["r"] not in "CURMLT":
             err.append(f"{where}: rarity '{x.get('r')}' is niet C, U, R of M")
-        key = ("t_" if c["r"] == "T" else "c_") + slug(name)
-        if key in seen_key:
-            key += "_" + slug(c["nr"])
+        own = str(x.get("sleutel") or "").strip()   # vaste sleutel, zodat bestaande decks en spellen blijven kloppen
+        if own:
+            key = own
+            if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", own):
+                err.append(f"{where}: sleutel '{own}' mag alleen letters, cijfers, _ en - bevatten")
+            elif own in seen_key or own.startswith("basic_"):
+                err.append(f"{where}: sleutel '{own}' komt dubbel voor of is gereserveerd")
+        else:
+            key = ("t_" if c["r"] == "T" else "c_") + slug(name)
+            if key in seen_key:
+                key += "_" + slug(c["nr"])
         seen_key.add(key)
         c["k"] = key
         mono, hyb = ds.parse_cost(c["kost"])

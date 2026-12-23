@@ -105,8 +105,8 @@ def own_address(host):
         return False
 
 
-def make_handler(root, name, lan, code):
-    build, data = root / "build", root / "data"
+def make_handler(root, proj, name, lan, code):
+    build, data = proj / "build", proj / "data"
     stores = {a: Store(data / f"{a}.json") for a in APPS}
     shim = (root / "paginas" / "lokaal.js").read_bytes()
 
@@ -266,12 +266,12 @@ def lan_ip():
         s.close()
 
 
-def serve(root, name, port, lan):
+def serve(root, proj, name, port, lan):
     code = secrets.token_hex(8)  # waaraan kit.py zijn eigen server herkent
-    handler, stores = make_handler(root, name, lan, code)
+    handler, stores = make_handler(root, proj, name, lan, code)
     srv = ThreadingHTTPServer(("0.0.0.0" if lan else "127.0.0.1", port), handler)
     srv.daemon_threads = True
-    mark = root / "data" / "server.json"
+    mark = proj / "data" / "server.json"
     mark.parent.mkdir(exist_ok=True)
     mark.write_text(json.dumps({"poort": port, "code": code}))
     stop = threading.Event()

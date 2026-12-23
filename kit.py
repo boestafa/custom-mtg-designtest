@@ -8,6 +8,10 @@
   python kit.py stemmen             stemmen uit Powerlevels in de kaartscores verwerken
   python kit.py naspelen            feedback op picks testen met het huidige model
 
+Staat je set in een andere map (bijvoorbeeld een eigen repository), geef die dan mee:
+  python kit.py --map ../mijn-set bouw     (of zet KIT_MAP=../mijn-set)
+In die map staan dan set/, data/, archief/ en build/.
+
 Alleen Python 3.9 of nieuwer is nodig. Met Pillow (pip install pillow) worden afbeeldingen ook verkleind.
 """
 import argparse
@@ -28,7 +32,16 @@ from motor import kaarten as kl
 from motor import naspelen, server, synergie
 
 ROOT = Path(__file__).resolve().parent
-SET, BUILD, DATA, ARCHIVE = ROOT / "set", ROOT / "build", ROOT / "data", ROOT / "archief"
+
+
+def use_map(folder=None):
+    """Kies de map met set/, data/, archief/ en build/. Standaard is dat de map van de kit zelf."""
+    global MAP, SET, BUILD, DATA, ARCHIVE
+    MAP = Path(folder).expanduser().resolve() if folder else ROOT
+    SET, BUILD, DATA, ARCHIVE = MAP / "set", MAP / "build", MAP / "data", MAP / "archief"
+
+
+use_map(os.environ.get("KIT_MAP") or None)
 
 
 def dump(path, obj):
@@ -39,7 +52,7 @@ def dump(path, obj):
 def read_set():
     p = SET / "set.json"
     if not p.exists():
-        sys.exit("set/set.json ontbreekt. Begin met: python kit.py nieuw \"Naam van je set\"")
+        sys.exit(f"{p} ontbreekt. Begin met: python kit.py nieuw \"Naam van je set\"")
     try:
         cfg = json.loads(p.read_text(encoding="utf-8-sig"))
     except json.JSONDecodeError as e:
@@ -265,7 +278,7 @@ def cmd_start(a):
     if not a.geen_browser:
         threading.Timer(0.8, lambda: webbrowser.open(f"http://localhost:{a.poort}/")).start()
     try:
-        server.serve(ROOT, read_set().get("naam", "Mijn set"), a.poort, a.netwerk)
+        server.serve(ROOT, MAP, read_set().get("naam", "Mijn set"), a.poort, a.netwerk)
     except OSError as e:
         sys.exit(f"Poort {a.poort} is niet beschikbaar ({e.strerror}). Probeer: python kit.py start --poort {a.poort + 1}")
 
@@ -339,9 +352,11 @@ def cmd_nieuw(a):
         sys.exit("Stop eerst de server (Ctrl+C in het andere venster).")
     dst = ROOT / "voorbeeldset"
     if SET.exists():
-        if dst.exists() or not read_set().get("voorbeeld"):
-            sys.exit("Er staat al een eigen set in set/. Verplaats set/, data/ en archief/ eerst als je opnieuw wilt beginnen.")
+        if MAP != ROOT or dst.exists() or not read_set().get("voorbeeld"):
+            sys.exit(f"Er staat al een eigen set in {SET}. Verplaats set/, data/ en archief/ eerst als je opnieuw wilt beginnen.")
         SET.rename(dst)
+    elif MAP != ROOT and (ROOT / "set" / "set.json").exists():
+        dst = ROOT / "set"
     for d in (BUILD, DATA, ARCHIVE):
         if d.exists():
             shutil.rmtree(d)
@@ -352,13 +367,15 @@ def cmd_nieuw(a):
     (SET / "set.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
     (SET / "synergie.json").write_text(json.dumps({"drempel": 2, "themas": {}, "paren": []}, ensure_ascii=False, indent=2), encoding="utf-8")
     kl.write_csv(SET / "kaarten.csv", [])
-    print(f"Lege set \"{a.naam}\" staat klaar in set/. Vul set/kaarten.csv en draai: python kit.py check\nDe voorbeeldset staat in voorbeeldset/.")
+    print(f"Lege set \"{a.naam}\" staat klaar in {SET}. Vul kaarten.csv en draai: python kit.py check"
+          + ("\nDe voorbeeldset staat in voorbeeldset/." if MAP == ROOT else ""))
 
 
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--map", help="map met je eigen set/, data/, archief/ en build/ (standaard: deze map, of KIT_MAP)")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("start", help="pagina's openen")
     s.add_argument("--poort", type=int, default=8000)
@@ -385,6 +402,10 @@ def main():
     s.add_argument("--markeer", action="store_true", help="zet het resultaat bij de feedback op de pagina")
     s.set_defaults(f=cmd_naspelen)
     a = p.parse_args()
+    if a.map:
+        use_map(a.map)
+    if MAP != ROOT and not MAP.is_dir():
+        sys.exit(f"De map {MAP} bestaat niet.")
     a.f(a)
 
 
