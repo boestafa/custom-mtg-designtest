@@ -1290,7 +1290,7 @@ async function runTrig(q, t0, again) {
       if ((m = /^(?:if|when) you do, ([^]+)$/i.exec(head))) { if (it.did === false) it.sk = 'skip'; save(p, it.did === false ? left : m[1] + '. ' + left); continue; }
       if ((m = /^if (.+?), ([^]+)$/i.exec(head))) { const fl = /^you (win|lose) the flip$/i.exec(m[1]); let v = fl ? it.who === fl[1].toLowerCase() : condNow(m[1].replace(/~/g, 'this creature'), x.src, x.src); if (v == null) v = await confirmBox(x.title, `Klopt dit? "${m[1].replace(/~/g, x.title)}"`, 'Ja, dat klopt'); if (!alive()) return; if (!v) it.sk = 'skip'; save(p, v ? m[2] + '. ' + left : left); continue; }
       if ((m = /^you may pay ((?:\{[^}]+\})+)$/i.exec(head))) {
-        const pay = findPayment(it.by, m[1], 0); it.did = pay.ok ? await confirmBox(x.title, `Wil je ${m[1]} betalen?`, 'Betalen') : (toast(`${x.title}: je hebt geen ${m[1]} om te betalen.`), false); if (!alive()) return;
+        const pay = bestPayment(it.by, m[1], 0); it.did = pay.ok ? await confirmBox(x.title, `Wil je ${m[1]} betalen?`, 'Betalen') : (toast(`${x.title}: je hebt geen ${m[1]} om te betalen.`), false); if (!alive()) return;
         if (it.did) { payPatch(p, it.by, pay); x.log(p, `betaalt ${m[1]}`); } save(p, left); continue;
       }
       if ((m = /^you may (?!look)([^]+)$/i.exec(head))) { const v = await confirmBox(x.title, `Wil je dit doen? "${m[1].replace(/~/g, x.title)}"`, 'Ja'); if (!alive()) return; if (!v) { it.did = false; it.sk = 'skip'; } save(p, v ? m[1] + '. ' + left : left); continue; }
@@ -1588,11 +1588,7 @@ function parseCost(cost, X) {
   }
   return { reqs: reqs.sort((a, b) => (a.alt - b.alt) || (a.cols.size - b.cols.size)), generic };
 }
-function findPayment(seat, cost, X, skip) {   // pool first, then untapped sources with the fewest colours
-  const { reqs, generic } = parseCost(cost, X);
-  const pool = poolOf(seat), res = [];
-  for (const q of MANA) for (let i = 0; i < pool[q]; i++) res.push({ pool: q, cols: [q] });
-  res.push(...manaSources(seat).filter(r => r.cid !== skip).sort((a, b) => (a.cols.length - b.cols.length) || ((b.cols[0] === 'C') - (a.cols[0] === 'C'))));
+function solvePayment(res, reqs, generic) {   // can these sources pay? pick = the ones used
   const used = res.map(() => false); let extra = 0, steps = 0, gen = null;
   const tryGeneric = () => { const free = res.map((r, i) => i).filter(i => !used[i]); const need = generic + extra; if (free.length < need) return false; gen = free.slice(0, need); return true; };
   function dfs(i) {
@@ -1610,6 +1606,34 @@ function findPayment(seat, cost, X, skip) {   // pool first, then untapped sourc
   }
   const ok = dfs(0);
   return { ok, pick: ok ? res.filter((r, j) => used[j] || gen.includes(j)) : [] };
+}
+function payables(seat, skip) {   // pool first, then untapped sources with the fewest colours
+  const pool = poolOf(seat), res = [];
+  for (const q of MANA) for (let i = 0; i < pool[q]; i++) res.push({ pool: q, cols: [q] });
+  return res.concat(manaSources(seat).filter(r => r.cid !== skip).sort((a, b) => (a.cols.length - b.cols.length) || ((b.cols[0] === 'C') - (a.cols[0] === 'C'))));
+}
+function findPayment(seat, cost, X, skip) { const { reqs, generic } = parseCost(cost, X); return solvePayment(payables(seat, skip), reqs, generic); }
+// The payment that leaves the most useful mana untapped: first as many other spells in hand as possible stay castable,
+// then as many colours as possible stay open. Mana from the pool goes first, creatures are tapped last.
+function bestPayment(seat, cost, X, skip, casting) {
+  const first = findPayment(seat, cost, X, skip); if (!first.ok || !first.pick.some(r => !r.pool)) return first;
+  const { reqs, generic } = parseCost(cost, X), res = payables(seat, skip), n = first.pick.length, groups = new Map();
+  for (const r of res) { const c = r.cid && G.cards[r.cid], k = r.pool ? 'p' + r.pool : [r.cols.join(''), gIsCreature(c) ? 1 : 0, abilitiesOf(c).some(a => a.zone === 'bf') ? 1 : 0].join(); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
+  const hand = zoneOf(seat, 'hand').filter(([id, c]) => id !== casting && !isLand(card(c.k)) && card(c.k).c).map(([, c]) => parseCost(card(c.k).c, 0));
+  const gs = [...groups.values()]; let best = null, seen = 0;
+  const rate = take => {
+    const left = res.filter(r => !take.includes(r)), colours = {}; for (const r of left) for (const q of r.cols) if (q !== 'C') colours[q] = (colours[q] || 0) + 1 / r.cols.length;
+    return [take.filter(r => r.pool).length, hand.filter(q => solvePayment(left, q.reqs, q.generic).ok).length, -take.filter(r => r.cid && gIsCreature(G.cards[r.cid])).length,
+      Object.keys(colours).length, Object.values(colours).reduce((a, v) => a + Math.sqrt(v), 0), -take.filter(r => r.cid && abilitiesOf(G.cards[r.cid]).some(a => a.zone === 'bf')).length];
+  };
+  const go = (i, take) => {
+    if (seen > 1500) return;
+    if (take.length === n) { seen++; const sol = solvePayment(take, reqs, generic); if (!sol.ok || sol.pick.length !== n) return; const v = rate(take), d = best && v.map((q, x) => q - best.v[x]).find(q => Math.abs(q) > 1e-9); if (!best || d > 0) best = { v, take }; return; }
+    if (i === gs.length || take.length + gs.slice(i).reduce((a, g) => a + g.length, 0) < n) return;
+    for (let q = Math.min(gs[i].length, n - take.length); q >= 0; q--) go(i + 1, take.concat(gs[i].slice(0, q)));
+  };
+  go(0, []);
+  return best ? { ok: true, pick: best.take } : first;
 }
 function payPatch(patch, seat, pay) {
   patch.cards = patch.cards || {}; const pool = {}, names = [];
@@ -1684,7 +1708,7 @@ async function castFlow(cid, dest, opt = {}) {
     if (from !== 'hand') probs.push(`${k.n} ligt in de ${ZNAME[from]}, niet in je hand; daaruit casten mag alleen als een kaarteffect het toestaat (601.2a).`);
     const prNow = prioOf(t);
     if (prNow && prNow !== seat && G.status === 'play') probs.push(`${nm(seat)} heeft nu geen priority; een spell cast je alleen als je priority hebt (117.1). ${nm(prNow)} is aan zet.`);
-    pay = findPayment(seat, cost, X);
+    pay = bestPayment(seat, cost, X, null, cid);
     if (!pay.ok) probs.push({ text: `Niet genoeg mana voor ${k.n} (601.2g).`, node: h('span', {}, `Niet genoeg mana voor ${k.n}: nodig `, pips(cost.replace(/x/gi, String(X))), '.', availNode(seat)) });
   }
   const p = {};
@@ -1693,7 +1717,7 @@ async function castFlow(cid, dest, opt = {}) {
     if (ch === 'cancel') return;
     if (ch && ch.cost != null) return castFlow(cid, dest, { ...opt, cost: ch.cost });
     if (!G.cards[cid] || G.cards[cid].z !== from) return;
-    pay = findPayment(seat, cost, X);
+    pay = bestPayment(seat, cost, X, null, cid);
     logOverride(p, seat, probs);
   }
   if (rulesOn() && pay && pay.ok && pay.pick.length) {
@@ -1977,7 +2001,7 @@ async function activate(cid, ab, opt = {}) {
     if (ab.once && c.au && c.au[ab.i] === t.n) probs.push('Deze ability mag maar één keer per beurt (602.5b).');
     if (cp.tap && c.t) probs.push(`${name} is al getapt; {T} betaal je alleen met een ongetapte permanent.`);
     else if (cp.tap && isSick(c)) probs.push(`${name} heeft summoning sickness; een {T}-ability van een creature mag pas vanaf je volgende beurt (302.6).`);
-    pay = findPayment(seat, cp.mana, 0, cp.tap ? cid : null);
+    pay = bestPayment(seat, cp.mana, 0, cp.tap ? cid : null, cid);
     if (!pay.ok) probs.push({ text: `Niet genoeg mana voor deze ability (602.2b).`, node: h('span', {}, 'Niet genoeg mana voor deze ability: nodig ', pips(cp.mana), '.', availNode(seat)) });
   }
   const p = {};
@@ -1986,7 +2010,7 @@ async function activate(cid, ab, opt = {}) {
     if (ch === 'cancel') return;
     if (ch && ch.cost != null) return activate(cid, ab, { ...opt, cost: ch.cost });
     if (!G.cards[cid] || G.cards[cid].z !== from) return;
-    pay = findPayment(seat, cp.mana, 0, cp.tap ? cid : null);
+    pay = bestPayment(seat, cp.mana, 0, cp.tap ? cid : null, cid);
     logOverride(p, seat, probs);
   }
   let paid = '';
