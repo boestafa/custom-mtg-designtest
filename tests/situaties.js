@@ -94,6 +94,21 @@ module.exports = test => {
     await t.is('terug', t.zone('beer'), 'bf');
   });
 
+  test('een token die doodgaat, verdwijnt en komt niet in de graveyard', async t => {
+    await t.setup({ blok: ['Prize Pumpkin', 'O'] });
+    await t.do(F => makeTokens([...LIB.values()].find(c => c.n === 'Goblin').k, 4, F), t.F);
+    await t.is('vier tokens', tokens('Goblin', t.F), 4);
+    const ids = await t.o.evaluate(() => Object.entries(G.cards).filter(([, c]) => c && c.tok).map(([id]) => id));
+    await t.do(id => moveCard(id, 'gy', { ok: true }), ids[0]);
+    await t.do(id => moveCard(id, 'ex', { ok: true }), ids[1]);
+    await t.do(id => upd({ cards: { [id]: { dmg: 1 } } }), ids[2]);
+    await t.f.locator('#sbabox').getByRole('button', { name: 'Token weghalen' }).click();
+    await t.do(id => upd({ cards: { [id]: { atk: true, et: -3 }, blok: { blk: id } }, turn: { ph: PHIDX.block, ack: { a: false, b: false }, pr: G.turn.active, step: G.turn.step + 1 } }), ids[3]);
+    await t.pass(t.f); await t.pass(t.o);
+    await t.is('alle tokens weg', tokens('Goblin'), 0);
+    await t.is('niets in graveyard of exile', `[...zoneOf('${t.F}', 'gy'), ...zoneOf('${t.F}', 'ex')].length`, 0);
+  });
+
   test('token verwijderen', async t => {
     await t.setup({});
     await t.do(F => makeTokens([...LIB.values()].find(c => c.n === 'Goblin').k, 1, F), t.F);

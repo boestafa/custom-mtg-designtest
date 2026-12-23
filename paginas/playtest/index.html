@@ -2045,8 +2045,8 @@ function renderSba() {
       const sb = sbaOf(cid, c); if (!sb) continue;
       const key = [cid, c.dmg || 0, c.dtd ? 1 : 0, JSON.stringify(c.cnt || 0), c.note || ''].join('|');
       if (S.sbaIgn.has(key)) continue;
-      items.push(h('div', { class: 'it', 'data-peek': c.art || c.k || '' }, h('span', { text: sb.why + ' en gaat naar de graveyard.' }),
-        h('div', { class: 'row' }, h('button', { class: 'sm pri', onclick: () => { const p = movePatch({}, cid, 'gy', { quiet: true, actor: seat }); upd(logp(p, seat, `${sb.why}: naar de graveyard`, c.k)); automation(); } }, 'Naar graveyard'),
+      items.push(h('div', { class: 'it', 'data-peek': c.art || c.k || '' }, h('span', { text: sb.why + (c.tok ? ' en verdwijnt.' : ' en gaat naar de graveyard.') }),
+        h('div', { class: 'row' }, h('button', { class: 'sm pri', onclick: () => { const p = movePatch({}, cid, 'gy', { quiet: true, actor: seat }); upd(logp(p, seat, `${sb.why}: ${c.tok ? 'de token verdwijnt' : 'naar de graveyard'}`, c.k)); automation(); } }, c.tok ? 'Token weghalen' : 'Naar graveyard'),
           h('button', { class: 'sm', title: 'Bijvoorbeeld omdat een ander effect hem groter maakt', onclick: () => { S.sbaIgn.add(key); renderSba(); } }, 'Klopt niet'))));
     }
     for (const [n, list] of legendDups(seat)) {
@@ -2695,7 +2695,7 @@ function cardMenu(cid, e) {
     if (!c.f && trigsOf(c).length) it.push(['Enters-effect uitvoeren', () => { const p = {}; for (const [x, line] of trigsOf(c)) trigPatch(p, cid, c, x, cid, line); upd(p); automation(); }]);
     it.push(['Kopie maken (token)', () => { const id = 't' + rid(6), t = { k: c.k, tok: true, o: S.persp, c: S.persp, z: c.z, s: nextS(), et: G.turn.n, cnt: enterCounters({ k: c.k, o: S.persp }, S.persp) }, p = { cards: { [id]: t } }; etbPatch(p, id, t); upd(logp(p, S.persp, `maakt een token-kopie van ${cardLabel(c)}`, c.k)); automation(); }]);
     it.push([`Controle naar ${nm(other(c.c))}`, () => moveCard(cid, c.z, { ctrl: other(c.c) })]);
-    if (c.tok) { it.push(null); it.push(['Token verwijderen', () => removeToken(cid)]); mv('Token gaat dood (naar graveyard)', 'gy'); mv('Token exilen', 'ex'); }
+    if (c.tok) { it.push(null); it.push(['Token verwijderen', () => removeToken(cid)]); mv('Token gaat dood (verdwijnt)', 'gy'); mv('Token exilen (verdwijnt)', 'ex'); }
     else { it.push(null); mv('Naar hand (bounce)', 'hand'); mv('Naar graveyard (dies/destroy)', 'gy'); mv('Naar exile', 'ex'); mv('Bovenop library', 'lib'); mv('Onderop library', 'lib', { bottom: true }); }
     if (c.z === 'bf' && isLand(k)) mv('Naar de lands-rij', 'land'); if (c.z === 'land') mv('Naar permanents-rij', 'bf');
   } else if (c.z === 'stack') {
