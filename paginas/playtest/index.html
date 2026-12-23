@@ -157,7 +157,7 @@ table.rev td,table.rev th{border-bottom:1px solid var(--line);padding:5px;text-a
 table.rev img{height:70px;border-radius:4px}
 
 /* --- game --- */
-#v-game{grid-template-columns:minmax(0,1fr) 300px}
+#v-game{position:relative;grid-template-columns:minmax(0,1fr) 300px}
 .board{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr 1fr auto auto auto;min-height:0;min-width:0;
   background:radial-gradient(ellipse at 50% 50%,#1f3a37 0%,#14231f 55%,#0c1513 100%)}
 .pbar{display:flex;align-items:center;gap:12px;padding:5px 10px;background:rgba(0,0,0,.35)}
@@ -195,7 +195,7 @@ table.rev img{height:70px;border-radius:4px}
 .tbar .phases::-webkit-scrollbar{display:none}
 .tbar .ph{flex:none}
 .tbar .tbtns{display:flex;gap:6px;flex:none;margin-left:auto}
-@container (max-width: 900px){.tbar .phases{order:9;flex-basis:100%}}
+@container (max-width: 900px){.tbar .phases{order:9;flex-basis:100%}.tbar .passing .hint{display:none}}
 .tbar .prio{font-size:11px;font-weight:700;color:#1a1205;background:var(--acc2);border-radius:10px;padding:2px 8px;white-space:nowrap}
 .tbar .wait{font-size:12px;color:var(--mut)}
 .zone.bf.opp{border-bottom:1px dashed rgba(255,255,255,.12)}
@@ -204,6 +204,11 @@ table.rev img{height:70px;border-radius:4px}
 .ph.cur{background:var(--acc);color:#1a1205;font-weight:700}
 .ph.stop::after{content:"";position:absolute;top:-2px;right:-1px;width:6px;height:6px;border-radius:50%;background:var(--acc2)}
 #okbtn{min-width:120px}
+#passbtn{min-width:124px}#passbtn.on{background:var(--acc2);border-color:var(--acc2);color:#0a1218;font-weight:700}
+.ph.can{cursor:pointer}.ph.can:hover{outline:1px solid var(--acc2)}
+.tbanner{position:absolute;left:calc((100% - 300px) / 2);top:45%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(10,14,17,.93);border:1px solid var(--line);border-radius:12px;padding:12px 26px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.tbanner b{font-size:24px}.tbanner span{font-size:13px;color:var(--mut)}.tbanner.own{border-color:var(--acc)}.tbanner.own b{color:var(--acc)}.tbanner.show{opacity:1}
+.tbar .passing{font-size:12px;color:var(--acc2)}
 #okbtn.want{animation:pulse 1.6s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,168,74,.6)}50%{box-shadow:0 0 0 6px rgba(224,168,74,0)}}
 .hand{display:flex;align-items:flex-end;flex:1;min-width:0;padding:4px 6px 0;overflow-x:auto;overflow-y:visible;min-height:calc(var(--ch) * 1.12 + 8px)}
@@ -451,6 +456,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') { hideMenu(); if (modalClose) modalClose(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && S.view === 'game' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); undo(); }
   if (e.key === ' ' && S.view === 'game' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); okClick(); }
+  if (e.key === 'Enter' && S.view === 'game' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); passTurn(); }
 });
 function ask(title, label, def = '', type = 'text') {
   return new Promise(res => {
@@ -866,7 +872,10 @@ function stopsOf(seat, role) {
 }
 function wantsStop(seat, t, id, cards) {
   const mine = t.active === seat;
-  if (G.pass && G.pass[seat] === t.n) return false;
+  if (G.pass && G.pass[seat] === t.n) {   // passing the turn: only blocking still asks for a decision
+    const cs = Object.values(cards || G.cards);
+    return !mine && id === 'block' && cs.some(c => c && c.atk) && cs.some(c => c && c.z === 'bf' && c.c === seat && !c.t && gIsCreature(c));
+  }
   if (id === 'untap' || id === 'cleanup') return false;
   if (mine && id === 'main1') return true;
   if (mine && id === 'end' && Object.values(cards || G.cards).filter(c => c && c.z === 'hand' && c.o === seat).length > 7) return true;
@@ -967,10 +976,14 @@ async function okClick() {
   upd(passPatch(pr));
   automation();
 }
+const isPassing = seat => !!(G && G.pass && G.pass[seat] === G.turn.n);
 function passTurn() {
   if (!G || S.spect) return;
-  const pass = {}; (G.solo ? [S.persp] : mySeats()).forEach(x => pass[x] = G.turn.n);
-  upd({ pass }); okClick();
+  if (G.status !== 'play') return;
+  const seats = G.solo ? [S.persp] : mySeats(), off = seats.some(isPassing), pass = {};
+  seats.forEach(x => pass[x] = off ? 0 : G.turn.n);
+  upd({ pass });
+  if (!off) okClick();   // pressed again: only stop passing, from here on the player gets priority as usual
 }
 
 /* ================= RULES (soft checks) ================= */
@@ -1472,6 +1485,7 @@ function buildGameSkeleton() {
   const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'tinfo', 'data-tinfo': side }), h('div', { class: 'phases', 'data-phases': side }),
     side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶ Ongedaan')) : null));
   v.put(
+    h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
     h('div', { class: 'board' }, tbar('opp'), pbar('opp'), zone('opp', 'land'), zone('opp', 'bf'),
       zone('me', 'bf'), zone('me', 'land'), pbar('me'), tbar('me')),
     h('div', { class: 'side' },
@@ -1519,6 +1533,12 @@ function fillZone(el, items, small) {
   cur.forEach(x => { if (!want.includes(x)) x.remove(); });
   want.forEach(x => el.append(x));
 }
+let bannerT;
+function turnBanner() {   // a short announcement when the turn changes, so untapping and drawing do not go unnoticed
+  const own = !G.solo && G.turn.active === S.persp && !S.spect, b = $('#tbanner'); if (!b) return;
+  b.put(h('b', { text: own ? 'Jouw beurt' : `Beurt van ${nm(G.turn.active)}` }), G.turn.n > 1 ? h('span', { text: own ? 'je permanents zijn ontapt en je hebt een kaart getrokken' : `permanents van ${nm(G.turn.active)} zijn ontapt` }) : null);
+  b.classList.toggle('own', own); b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 2200);
+}
 function renderGame() {
   if (S.view !== 'game') return;
   if (!G) { const ti = $('[data-tinfo="me"]'); if (ti) ti.textContent = 'Spel laden…'; return; }
@@ -1528,6 +1548,7 @@ function renderGame() {
     if (S.persp !== G.turn.active) { S.persp = G.turn.active; hideMenu(); CE.clear(); buildGameSkeleton(); }
   }
   const me = S.persp, op = other(me);
+  if (G.status === 'play' && S.bannerKey !== S.gid + ':' + G.turn.n) { const first = !String(S.bannerKey || '').startsWith(S.gid + ':'); S.bannerKey = S.gid + ':' + G.turn.n; if (!first || G.turn.n === 1) turnBanner(); }
   // live set of card ids, drop stale cache
   for (const id of [...CE.keys()]) if (!G.cards[id]) { CE.get(id).remove(); CE.delete(id); }
   for (const [side, seat] of [['me', me], ['opp', op]]) {
@@ -1556,13 +1577,15 @@ function renderGame() {
     const parts = [], strip = $(`[data-phases="${side}"]`);
     strip.put(...(act ? PH.filter(p => p.id !== 'untap' && p.id !== 'cleanup').map(p => {
       const stop = !S.spect && wantsStopDisplay(me, p.id);
-      return h('span', { class: 'ph' + (PH[t.ph].id === p.id ? ' cur' : '') + (stop ? ' stop' : ''), title: stop ? 'Je stopt hier' : '', text: p.n });
+      const fixed = S.spect || (act && seat === me && p.id === 'main1');   // you always stop in your own first main phase
+      return h('span', { class: 'ph' + (PH[t.ph].id === p.id ? ' cur' : '') + (stop ? ' stop' : '') + (fixed ? '' : ' can'), title: fixed ? (stop ? 'Je stopt hier altijd' : '') : stop ? 'Je stopt hier. Klik om deze stap voortaan over te slaan.' : 'Klik om hier voortaan te stoppen.', onclick: fixed ? null : () => toggleStop(p.id), text: p.n });
     }) : []));
     if (G.status === 'done') parts.push(h('span', { class: 'tl', text: side === 'me' ? 'Spel afgelopen' : nm(seat) }));
     else if (act) parts.push(h('span', { class: 'tl', text: `Beurt ${t.n} · ${you ? 'jouw beurt' : nm(seat)}` }));
     else parts.push(h('span', { class: 'tl', text: you ? 'Jij · wacht' : nm(seat) + ' · wacht' }), h('span', { class: 'wait', text: `beurt van ${nm(t.active)}` }));
     if (G.status === 'play' && pr === seat) parts.push(h('span', { class: 'prio', text: you ? 'jij hebt priority' : 'priority' }));
     if (G.status === 'play' && cdp && act && !(G.solo || mySeats().includes(seat))) parts.push(h('span', { class: 'wait', text: 'verdeelt de gevechtsschade…' }));
+    if (G.status === 'play' && side === 'me' && !S.spect && isPassing(seat)) parts.push(h('span', { class: 'passing' }, act ? 'past tot het einde van je beurt' : 'je slaat deze beurt over', h('span', { class: 'hint', text: act ? ' · klik nog eens om te stoppen' : ' · klik nog eens om weer mee te doen' })));
     if (lostWhy) parts.push(h('span', { class: 'alert', text: `${nm(seat)} ${lostWhy}` }));
     $(`[data-tinfo="${side}"]`).put(...parts);
     const cur = strip.querySelector('.cur');
@@ -1570,10 +1593,13 @@ function renderGame() {
   }
   const pb = $('#passbtn');
   if (pb) {
-    const own = G.turn.active === S.persp;
-    pb.textContent = own ? 'Pas beurt' : 'Niet reageren';
-    pb.title = own ? 'Pas automatisch tot het einde van deze beurt (stopt wel als er iets op de stack komt)'
-      : 'Laat de rest van deze beurt van je tegenstander doorlopen: je blokt niet en speelt niets (stopt wel als er iets op de stack komt)';
+    const own = G.turn.active === S.persp, on = isPassing(S.persp);
+    pb.textContent = own ? (on ? '✓ Beurt gepast' : 'Pas beurt') : on ? '✓ Je reageert niet' : 'Niet reageren';
+    pb.classList.toggle('on', on); pb.setAttribute('aria-pressed', String(on));
+    pb.disabled = G.status !== 'play' || S.spect;
+    pb.title = on ? 'Klik nog een keer om dit uit te zetten (Enter)'
+      : own ? 'Pas automatisch tot het einde van deze beurt (stopt wel als er iets op de stack komt). Nog een keer klikken zet het uit. (Enter)'
+      : 'Laat de rest van deze beurt van je tegenstander doorlopen: je speelt niets. Je krijgt wel de kans om te blokken, en om te reageren als er iets op de stack komt. Nog een keer klikken zet het uit. (Enter)';
   }
   const ok = $('#okbtn');
   ok.disabled = G.status !== 'play' || !myPrio;
@@ -1903,6 +1929,12 @@ function tokenDialog() {
     h('h3', { text: 'Of kies een kaart als token (ook voor kopieën)' }), q, list), { wide: true });
   fill();
 }
+function toggleStop(id) {   // click a step in the turn bar: stop there or not, for this kind of turn (own or opponent's)
+  const seat = S.persp, role = G.turn.active === seat ? 'mine' : 'opp', cur = new Set(stopsOf(seat, role));
+  cur.has(id) ? cur.delete(id) : cur.add(id);
+  upd({ stops: { [seat]: { mine: stopsOf(seat, 'mine'), opp: stopsOf(seat, 'opp'), [role]: STOPPABLE.filter(x => cur.has(x)) } } });
+  automation();
+}
 function stopsDialog() {
   const seat = S.persp;
   const cur = { mine: new Set(stopsOf(seat, 'mine')), opp: new Set(stopsOf(seat, 'opp')) };
@@ -1915,7 +1947,7 @@ function stopsDialog() {
     h('p', { class: 'small mut', text: 'Controleert onder meer: één land per beurt, timing van spells en abilities, priority, genoeg mana van de juiste kleur, kaarten verplaatsen of trekken zonder effect, tappen en untappen, summoning sickness, defender, flying/reach, menace, "can\'t attack/block", gevechtsschade, state-based actions en de maximale handgrootte. Bij een overtreding krijg je een waarschuwing en kies je zelf.' }),
     G.solo ? h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:4px 0;color:var(--fg)' }, swapI, 'Solo-test: bij een nieuwe beurt automatisch naar de kant van de actieve speler') : null,
     h('h3', { text: 'Waar wil je stoppen?' }),
-    h('p', { class: 'small mut', text: 'In fases zonder vinkje geef je automatisch akkoord, zolang de stack leeg is. Blockers en Damage worden overgeslagen als er niemand aanvalt.' }),
+    h('p', { class: 'small mut', text: 'Je kunt ook tijdens het spel op een stap in de beurtbalk klikken. In fases zonder vinkje geef je automatisch akkoord, zolang de stack leeg is. Blockers en Damage worden overgeslagen als er niemand aanvalt.' }),
     h('table', { class: 'stopgrid' }, h('tr', {}, h('th', { text: 'Fase' }), h('th', { text: 'Mijn beurt' }), h('th', { text: 'Beurt tegenstander' })),
       STOPPABLE.map(id => h('tr', {}, h('td', { text: PH[PHIDX[id]].n }), h('td', {}, cb('mine', id)), h('td', {}, cb('opp', id))))),
     h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, autoOwn, 'Na het casten van mijn eigen spell automatisch passen'),
