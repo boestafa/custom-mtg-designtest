@@ -2221,12 +2221,12 @@ function sealedDialog() {
       } }, 'Open de boosters'))));
 }
 function showPacks(D) {
-  const rc = { C: '#9aa4ab', U: '#b7c7d6', R: '#e0b64a', M: '#e2733a', L: '#666' };
+  const rc = { C: '#111', U: '#c3ccd4', R: '#d4a63c', M: '#e2561c', L: '#111' };   // the colours of the expansion symbol in Magic
   openModal(`Je ${(D.packs || []).length} boosters · code ${D.seed}`, h('div', {},
     (D.packs || []).map((b, i) => h('div', { style: 'margin-bottom:14px' },
       h('div', { class: 'small mut', style: 'margin-bottom:4px', text: `Booster ${i + 1}` + (() => { const rm = b.map(card).filter(c => 'RM'.includes(c.r)); return rm.length ? ' · ' + rm.map(c => `${c.n} (${c.r === 'M' ? 'mythic' : 'rare'})`).join(', ') : ''; })() }),
-      h('div', { style: `display:grid;grid-template-columns:repeat(${b.length},minmax(0,1fr));gap:4px` }, b.map(k => h('div', { 'data-peek': k, style: `aspect-ratio:5/7;border-radius:5px;box-shadow:0 0 0 2px ${rc[card(k).r] || '#666'}` }, faceEl(k)))))),
-    h('p', { class: 'small mut', text: 'De rand geeft de rarity aan: grijs common, lichtblauw uncommon, goud rare, oranje mythic. Sluit dit venster om je deck te bouwen; de deckbouwer toont nu alleen je pool.' })), { wide: true });
+      h('div', { style: `display:grid;grid-template-columns:repeat(${b.length},minmax(0,1fr));gap:4px` }, b.map(k => h('div', { 'data-peek': k, style: `aspect-ratio:5/7;border-radius:5px;box-shadow:0 0 0 3px ${rc[card(k).r] || '#111'}, 0 0 0 4px rgba(255,255,255,.28)` }, faceEl(k)))))),
+    h('p', { class: 'small mut', text: 'De rand heeft de kleur van het setsymbool: zwart common, zilver uncommon, goud rare, oranjerood mythic. Sluit dit venster om je deck te bouwen; de deckbouwer toont nu alleen je pool.' })), { wide: true });
 }
 
 /* ================= CARDS / IMPORT ================= */
