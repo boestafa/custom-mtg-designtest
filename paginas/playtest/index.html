@@ -238,6 +238,8 @@ table.rev img{height:70px;border-radius:4px}
 .stk.turned{padding-top:0;padding-right:calc(var(--n) * var(--off))}
 .stk.turned>.under{top:0;left:calc((var(--i) + 1) * var(--off))}
 .zone.lands .sp~.gc,.zone.lands .sp~.stk,.zone.lands .sp~.stk .gc{--ch:clamp(78px, calc((100vh - 190px) / var(--dv, 5.7)), 170px);--cw:calc(var(--ch) / 1.4)}
+.zone:not(.lands){justify-content:center}
+.hf{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px}.hf.l{justify-content:flex-end}
 .cg{display:flex;gap:6px;justify-content:center;flex:none}
 .zone .sp{flex:1 1 0;min-width:0}
 #blines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:19}
@@ -1024,7 +1026,12 @@ function resolveTop() {
   const top = stackCards()[0]; if (!top) return;
   const [cid, c] = top; const k = card(c.k);
   const p = {};
-  if (c.ab) { p.cards = { [cid]: null }; if (c.eq && c.att && [c.eq, c.att].every(x => G.cards[x] && onBf(G.cards[x])) && !(c.lk && riderOf(G.cards[c.att]))) { if (c.lk) linkPatch(p, c.eq, c.att, c.by); else p.cards[c.eq] = { att: c.att }; } else if (c.lk) logp(p, c.by, 'het doelwit is er niet meer: er gebeurt niets'); logp(p, c.by, `ability resolvet: ${c.ab}`, c.k); }
+  if (c.ab) { p.cards = { [cid]: null }; if (c.eq && c.att && [c.eq, c.att].every(x => G.cards[x] && onBf(G.cards[x])) && !(c.lk && riderOf(G.cards[c.att]))) { if (c.lk) linkPatch(p, c.eq, c.att, c.by); else p.cards[c.eq] = { att: c.att }; } else if (c.lk) logp(p, c.by, 'het doelwit is er niet meer: er gebeurt niets'); logp(p, c.by, `ability resolvet: ${c.ab}`, c.k);
+    if (c.cy) {   // cycling: draw, or search for a card of the given type
+      if (c.cy === 'draw') drawPatch(p, c.by, 1); else p.find = { [c.by]: { type: c.cy, step: G.turn.step } };
+      for (const line of String(k.x || '').split('\n')) if (/^when you cycle this card/i.test(line.trim())) logp(p, c.by, `trigger van ${k.n}: ${shortTxt(line.trim(), 110)}`, c.k);
+    }
+  }
   else {
     const dest = isInstSorc(k) && !c.tok ? 'gy' : isLand(k) ? 'land' : 'bf';
     movePatch(p, cid, dest, { quiet: true, ctrl: c.by || c.c, actor: c.by });
@@ -1040,8 +1047,30 @@ function automation() {
   AUTO++;
   try { autoRun(); } finally { AUTO--; }
 }
+// ----- searching the library for an ability that resolved; the game waits until that player has chosen
+const finding = () => ['a', 'b'].filter(s => G.find && G.find[s]);
+function openFind(seat) {
+  const q = G.find && G.find[seat]; if (!q || modalClose) return;
+  const words = q.type.split(' '), label = q.type.replace(/\b\w/g, x => x.toUpperCase()), key = [S.gid, seat, q.step].join(); let done = false;
+  const seen = new Map(); for (const [id, c] of zoneOf(seat, 'lib')) if (words.every(w => typeHas(c, w))) { const e = seen.get(c.k); if (e) e.n++; else seen.set(c.k, { id, c, n: 1 }); }
+  const finish = id => {
+    if (done || !(G.find && G.find[seat])) return; done = true; S.findDone = key; close();
+    const p = { find: { [seat]: null }, cards: {} };
+    if (id && G.cards[id] && G.cards[id].z === 'lib') { const tmp = zoneOf(seat, 'lib').map(([x]) => x).filter(x => x !== id); shuffle(tmp).forEach((x, i) => { p.cards[x] = { s: i }; }); p.cards[id] = { z: 'hand', s: nextS() }; logp(p, seat, `zoekt ${card(G.cards[id].k).n}, laat hem zien, neemt hem in de hand en schudt de library`, G.cards[id].k); }
+    else logp(shufflePatch(p, seat, true), seat, `vindt geen ${label} en schudt de library`);
+    upd(p); automation();
+  };
+  const close = openModal(`Zoek een ${label}`, h('div', {},
+    h('p', { class: 'small mut', text: seen.size ? 'Klik op een kaart om hem te laten zien en in je hand te nemen. Daarna wordt je library geschud.' : `Er zit geen ${label} meer in je library.` }),
+    h('div', { class: 'mgrid' }, [...seen.values()].sort((x, y) => card(x.c.k).n.localeCompare(card(y.c.k).n)).map(({ id, c, n }) => { const el = h('div', { class: 'gc', 'data-peek': c.art || c.k }, faceEl(c.art || c.k), n > 1 ? h('span', { class: 'tokb', text: n + '×' }) : null); el.onclick = () => finish(id); return el; })),
+    h('div', { class: 'row' }, h('button', { onclick: () => finish(null) }, seen.size ? 'Niets nemen en schudden' : 'Schudden'))), { mid: true });
+}
 function autoRun() {
   const mine = mySeats();
+  if (finding().length) {
+    for (const s of finding()) { const key = [S.gid, s, G.find[s].step].join(); if (mine.includes(s) && S.findDone !== key && S.findOpen !== key && !modalClose) { S.findOpen = key; openFind(s); } }
+    return;
+  }
   if (S.askSync !== S.gid) {   // bring this player's setting into the game, once per game
     S.askSync = S.gid;
     const off = mine.filter(s => asksAlways(s) !== wantsAsk());
@@ -1071,6 +1100,7 @@ async function okClick() {
   const pr = prioOf(G.turn);
   if (!pr || !(G.solo || mySeats().includes(pr))) return;
   if (S.pick) return toast('Kies eerst een kaart, of klik op Annuleren.');
+  if (finding().length) { const s = finding().find(x => G.solo || mySeats().includes(x)); return s ? openFind(s) : toast(`${nm(finding()[0])} zoekt nog een kaart in de library.`); }
   S.bsel = null;
   if (cdPending()) { if (G.solo || mySeats().includes(cdWho())) combatDialog(); else toast(`${nm(cdWho())} vult eerst de gevechtsschade in.`); return; }
   if (rulesOn() && !stackCards().length) {
@@ -1644,7 +1674,7 @@ function abilitiesOf(c) {
   String(cardText(c)).split('\n').map(x => x.trim()).filter(Boolean).forEach((line, i) => {
     let m;
     if ((m = /^Equip\s*(?:—|-)?\s*(.+)$/i.exec(line))) out.push({ i, name: 'Equip', cost: m[1], eff: 'Attach to target creature you control.', sorcery: true, zone: 'bf' });
-    else if ((m = /^(\w*)cycling\s+((?:\{[^}]+\})+)/i.exec(line))) out.push({ i, name: m[1] ? m[1] + 'cycling' : 'Cycling', cost: m[2] + ', Discard this card', eff: m[1] ? `Search your library for a ${m[1]} card, reveal it, put it into your hand, then shuffle.` : 'Draw a card.', zone: 'hand' });
+    else if ((m = /^((?:basic )?\w*)cycling\s+((?:\{[^}]+\})+)/i.exec(line))) out.push({ i, cy: m[1].toLowerCase() || 'draw', name: m[1] ? m[1] + 'cycling' : 'Cycling', cost: m[2] + ', Discard this card', eff: m[1] ? `Search your library for a ${m[1]} card, reveal it, put it into your hand, then shuffle.` : 'Draw a card.', zone: 'hand' });
     else if ((m = MECHS.map(q => [q, q.regel.exec(line)]).find(([, x]) => x))) {
       const [q, x] = m; out.push({ i, name: q.naam, cost: x[1] + (q.extra_kost ? ', ' + q.extra_kost : ''), eff: q.effect || q.naam + '.', cast: !!q.cast, link: q.koppel || null, sorcery: !!q.sorcery, once: !!q.eens_per_beurt, zone: { hand: 'hand', graveyard: 'gy' }[q.vanuit] || 'bf' });
     }
@@ -1726,6 +1756,7 @@ async function activate(cid, ab, opt = {}) {
   if (ab.once) p.cards[cid] = dmerge(p.cards[cid] || {}, { au: { [ab.i]: G.turn.n } });
   const id = 't' + rid(6);
   p.cards[id] = { k: c.k || '', ab: shortTxt((ab.name ? ab.name + ': ' : '') + ab.eff, 120), z: 'stack', s: nextS(), o: seat, c: seat, by: seat };
+  if (ab.cy) p.cards[id].cy = ab.cy;
   if (opt.att) Object.assign(p.cards[id], { eq: cid, att: opt.att, ...(ab.link ? { lk: true } : {}) });
   if (isTokObj(c)) p.cards[id].tok = { n: c.tok.n, t: 'Ability', x: '' };
   logp(p, seat, `activeert ${name}: ${opt.cost != null ? opt.cost : ab.cost}${paid}`, c.k);
@@ -2016,7 +2047,11 @@ function fillRows(side, seat) {
     g.forEach(([id]) => used.add(id));
     const w = wrapEl(`cg:${side}:${a}`, 'cg'); w.dataset.g = a; syncKids(w, g.map(([id, c]) => unitEl(id, c))); groups.push(w);
   }
-  syncKids($(`[data-zone="${side}:bf"]`), [...groups, ...front.filter(([id]) => !used.has(id)).map(([id, c]) => unitEl(id, c))]);
+  const rest0 = front.filter(([id]) => !used.has(id)).map(([id, c]) => unitEl(id, c));
+  if (groups.length) {   // the groups stand in the middle on both sides, with the other creatures equally divided left and right of them
+    const half = Math.ceil(rest0.length / 2), l = wrapEl('hl:' + side, 'hf l'), q = wrapEl('hr:' + side, 'hf');
+    syncKids(l, rest0.slice(0, half)); syncKids(q, rest0.slice(half)); syncKids($(`[data-zone="${side}:bf"]`), [l, ...groups, q]);
+  } else syncKids($(`[data-zone="${side}:bf"]`), rest0);
   syncKids($(`[data-zone="${side}:land"]`), [...land.filter(([, c]) => !other(c)).map(([id, c]) => unitEl(id, c)), ...(rest.length ? [wrapEl('sp:' + side, 'sp')] : []), ...rest.map(([id, c]) => unitEl(id, c))]);
 }
 function fitRows() {   // full-size cards beside the lands and stacks of attached cards need height: then all cards get a little smaller
@@ -2138,7 +2173,7 @@ function renderGame() {
   ok.disabled = G.status !== 'play' || !myPrio;
   ok.classList.toggle('want', !ok.disabled);
   const who = G.solo && pr ? ` (${nm(pr)})` : '';
-  ok.textContent = !pr ? 'Even wachten…' : !myPrio ? 'Wacht op ' + nm(pr) : cdp && (G.solo || mySeats().includes(cdWho())) ? 'Gevechtsschade…' : okLabel(pr) + who;
+  ok.textContent = finding().length ? (finding().some(x => G.solo || mySeats().includes(x)) ? 'Zoek een kaart…' : `${nm(finding()[0])} zoekt…`) : !pr ? 'Even wachten…' : !myPrio ? 'Wacht op ' + nm(pr) : cdp && (G.solo || mySeats().includes(cdWho())) ? 'Gevechtsschade…' : okLabel(pr) + who;
   ok.title = (stk.length ? `${cardLabel(stk[0][1])} resolvet als je tegenstander ook past` : t.active === pr ? 'Klaar met deze stap' : 'Je doet nu niets') + ' (spatiebalk)';
   priorityGlow(G.status === 'play' && !S.spect && pr === me && (G.solo || mySeats().includes(me)));
   renderSba();
