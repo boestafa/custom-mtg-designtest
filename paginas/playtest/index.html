@@ -1924,6 +1924,7 @@ function tapProbs(c, actor) {   // tapping without mana: for a {T} cost, a "tap 
   if (effWindow(actor)) return [];
   if (c.c !== actor) return [`${n} is van ${nm(c.c)}; tappen doe je alleen met je eigen permanents, of door een effect.`];
   if (ownText(actor, /\btap (an?|two|three|x|one|any number of) untapped\b/i)) return [];
+  if (/\{T\}/i.test(cardText(c)) && abilitiesOf(c).some(a => a.zone === 'bf' && parseAbCost(a.cost, c).tap) && !manaColors(c).length) return [`${n} tapt alleen als je zijn ability activeert en de kosten betaalt (602.2b). Klik daarvoor op de kaart en kies de ability.`];
   if (/\{T\}/i.test(cardText(c))) return isSick(c) ? [`${n} heeft summoning sickness; een {T}-ability van een creature mag pas vanaf je volgende beurt (302.6).`] : [];
   return [`${n} heeft geen {T}-ability. Tappen kan alleen voor mana, om aan te vallen, als kost of door een effect.`];
 }
@@ -1953,6 +1954,23 @@ function abilitiesOf(c) {
     }
   });
   return out;
+}
+function manaAbilities(c) {   // mana abilities that cost more than {T}: "{1}, {T}: Add …", "{T}, Sacrifice this token: Add …"
+  return cardText(c).split('\n').map(l => /^\s*([^:“"]{1,90}?):\s*(add .+)$/i.exec(l)).filter(m => m && !/^\{t\}$/i.test(m[1].trim())).map(m => ({ cost: m[1], eff: m[2] })).filter(a => parseAbCost(a.cost, c).tap);
+}
+async function activateMana(cid, ab) {   // pays the cost and fills the mana pool; a mana ability doesn't use the stack (605.3b)
+  const c = G.cards[cid], seat = c.c, cp = parseAbCost(ab.cost, c), probs = [], pay = bestPayment(seat, cp.mana, 0, cid);
+  if (c.t) probs.push(`${cardLabel(c)} is al getapt; {T} betaal je alleen met een ongetapte permanent.`); else if (isSick(c)) probs.push(`${cardLabel(c)} heeft summoning sickness; een {T}-ability van een creature mag pas vanaf je volgende beurt (302.6).`);
+  if (!pay.ok) probs.push({ text: 'Niet genoeg mana voor deze ability (602.2b).', node: h('span', {}, 'Niet genoeg mana voor deze ability: nodig ', pips(cp.mana), '.', availNode(seat)) });
+  const syms = /any colou?r/i.test(ab.eff) ? 'WUBRG'.split('') : [...new Set((ab.eff.match(/\{([WUBRGC])\}/gi) || []).map(y => y[1].toUpperCase()))], all = / or /i.test(ab.eff) || /any colou?r/i.test(ab.eff) ? null : (ab.eff.match(/\{([WUBRGC])\}/gi) || []).map(y => y[1].toUpperCase());
+  const p = { cards: {} }; if (probs.length) { if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, seat, probs); }
+  let get = all; if (!get || !get.length) { const i = syms.length > 1 ? await optionDialog(`${cardLabel(c)}: welke mana?`, syms.map(q => q === 'C' ? 'kleurloos' : COLNAME[q])) : 0; if (i < 0 || !syms.length) return; get = [syms[i]]; }
+  if (!G.cards[cid] || !onBf(G.cards[cid])) return;
+  if (pay.ok && pay.pick.length) payPatch(p, seat, pay);
+  const pool = Object.assign(poolOf(seat), (p.pool || {})[seat] || {}); for (const q of get) pool[q]++; p.pool = { [seat]: pool };
+  if (cp.selfSac) movePatch(p, cid, 'gy', { quiet: true, actor: seat }); else p.cards[cid] = dmerge(p.cards[cid] || {}, { t: true, ts: null });
+  upd(logp(p, seat, `activeert ${cardLabel(c)}: ${ab.cost} (${get.map(q => `{${q}}`).join('')} in de mana pool)`, c.k));
+  if (cp.extra.length) toast('Betaal nu ook: ' + cp.extra.join(', ') + '.');
 }
 function parseAbCost(cost, c) {
   const out = { mana: '', tap: false, selfSac: false, selfExile: false, selfDiscard: false, extra: [] }, name = cardLabel(c).toLowerCase();
@@ -2017,7 +2035,7 @@ async function activate(cid, ab, opt = {}) {
   if (rulesOn() && pay && pay.ok && pay.pick.length) { const ns = payPatch(p, seat, pay); paid = ns.length ? ` (tapt ${ns.join(', ')})` : ' (uit de mana pool)'; }
   const step = (G.turn.step || 0) + 1;
   p.cards = p.cards || {};
-  if (cp.tap) p.cards[cid] = dmerge(p.cards[cid] || {}, { t: true, ts: step });
+  if (cp.tap) p.cards[cid] = dmerge(p.cards[cid] || {}, { t: true, ts: null });
   if (ab.once) p.cards[cid] = dmerge(p.cards[cid] || {}, { au: { [ab.i]: G.turn.n } });
   const id = 't' + rid(6);
   p.cards[id] = { k: c.k || '', ab: shortTxt((ab.name ? ab.name + ': ' : '') + (ab.name === 'Equip' && opt.att && G.cards[opt.att] ? `vastmaken aan ${cardLabel(G.cards[opt.att])}` : ab.eff), 120), z: 'stack', s: nextS(), o: seat, c: seat, by: seat };
@@ -2300,8 +2318,9 @@ function unitEl(cid, c) {   // a card with everything attached to it
   syncKids(w, [...under.reverse(), el]);
   return w;
 }
+const landRank = c => { const k = card(c.k), i = 'WUBRG'.indexOf(k.basic || k.basicOf || (/\bBasic\b/.test(k.t || '') && (BASICS.find(([, n]) => k.t.includes(n)) || [])[0]) || '-'); return (i < 0 ? '9' : i) + cardLabel(c).toLowerCase(); };   // the same lands side by side, basics first
 function fillRows(side, seat) {
-  const free = zoneOf(seat, 'bf').filter(([, c]) => !hostOf(c)), land = zoneOf(seat, 'land').filter(([, c]) => !hostOf(c));
+  const free = zoneOf(seat, 'bf').filter(([, c]) => !hostOf(c)), land = zoneOf(seat, 'land').filter(([, c]) => !hostOf(c)).sort((x, y) => landRank(x[1]).localeCompare(landRank(y[1])) || x[1].s - y[1].s);
   const other = c => !c.f && !gIsCreature(c) && !/\bLand\b/.test(cardType(c));
   const front = free.filter(([, c]) => !other(c)), rest = [...land.filter(([, c]) => other(c)), ...free.filter(([, c]) => other(c))];
   // groups: each blocked attacker with its blockers, in the same order on both sides of the table
@@ -2595,6 +2614,14 @@ async function tapToggle(cid, e) {
     if (rulesOn()) { const probs = tapProbs(c, actor); if (probs.length) { if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, actor, probs); } }
     upd(p);
   };
+  // an ability with {T} in its cost: activating it pays the rest of the cost too, so tapping alone is not offered as an equal choice
+  const own = rulesOn() && mySeatsOrSolo().includes(c.c) && !c.f, abs = own ? abilitiesOf(c).filter(a => a.zone === 'bf' && parseAbCost(a.cost, c).tap) : [], mabs = own ? manaAbilities(c) : [];
+  if (abs.length || mabs.length) {
+    const line = (cost, txt) => h('span', {}, 'Activeer ', pips(abManaOf(cost)), ' ', h('span', { class: 'mut', text: shortTxt(txt, 60) }));
+    return showMenu(e ? e.clientX : innerWidth / 2, e ? e.clientY : innerHeight / 2, cardLabel(c), [
+      ...(isSick(c) ? [] : cols.map(q => [h('span', { class: 'row', style: 'gap:6px' }, pip(q), 'mana maken'), () => upd({ cards: { [cid]: { t: true, pm: q, ts: G.turn.step } }, pool: { [c.c]: { [q]: poolOf(c.c)[q] + 1 } } })])),
+      ...mabs.map(a => [line(a.cost, a.eff), () => activateMana(cid, a)]), ...abs.map(a => [line(a.cost, a.eff), () => activate(cid, a)]), null, ['Alleen tappen (door een effect)', tapOnly]]);
+  }
   if (!cols.length) return tapOnly();
   if (isSick(c)) { toast(`${cardLabel(c)} heeft summoning sickness en maakt nog geen mana (302.6).`); return tapOnly(); }
   const add = q => upd({ cards: { [cid]: { t: true, pm: q, ts: G.turn.step } }, pool: { [c.c]: { [q]: poolOf(c.c)[q] + 1 } } });

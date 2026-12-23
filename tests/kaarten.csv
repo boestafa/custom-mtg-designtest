@@ -4,3 +4,4 @@ nr;naam;kost;type;pt;r;tekst;maakt
 903;Testmentor;{2}{W};Creature — Human;2/2;C;When this creature enters, put a +1/+1 counter on up to one target creature you control.;
 904;Teststroom;{X}{R};Sorcery;;C;Teststroom deals X damage to any target.;
 905;Testprikker;{1}{R};Creature — Goblin;1/1;C;{T}: This creature deals 1 damage to any target.;
+906;Testkok;{2}{G};Creature — Human Cook;2/2;C;{2}, {T}: Draw a card.;

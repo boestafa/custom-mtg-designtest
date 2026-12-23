@@ -86,6 +86,29 @@ module.exports = test => {
     await t.do(() => upd({ pass: { a: 0, b: 0 } }));
   });
 
+  test('tappen voor een ability kan alleen met de manabetaling erbij', async t => {
+    await t.setup({ ...t.lands(2), chef: ['Testkok', 'F'], keuken: ['Community Kitchen', 'F', { z: 'land' }], munt: ['Treasure', 'F', { tok: true }] });
+    await t.click('chef');
+    await t.f.locator('#menu').getByText('Draw a card').click();
+    await t.is('chef getapt', 'G.cards.chef.t', true);
+    await t.is('mana betaald', "['lFM0', 'lFM1', 'keuken'].filter(i => G.cards[i].t).length", 2);
+    await t.setup({ chef: ['Testkok', 'F'], keuken: ['Community Kitchen', 'F', { z: 'land' }], munt: ['Treasure', 'F', { tok: true }] });
+    await t.click('chef');
+    await t.f.getByText('Alleen tappen').click();
+    await t.is('waarschuwing', "/activeert en de kosten betaalt/.test($('#modal').textContent)", true, t.f);
+    await t.do(() => { modalClose(); });
+    await t.is('chef niet getapt', 'G.cards.chef.t', false);
+    await t.click('munt');
+    await t.f.locator('#menu').getByText('one mana of any color').click();
+    await t.button('groen');
+    await t.is('Treasure weg, groene mana in de pool', `!G.cards.munt && G.pool.${t.F}.G`, 1);
+  });
+
+  test('dezelfde lands liggen naast elkaar', async t => {
+    await t.setup({ a1: ['Forest', 'F', { z: 'land' }], a2: ['Community Kitchen', 'F', { z: 'land' }], a3: ['Island', 'F', { z: 'land' }], a4: ['Forest', 'F', { z: 'land' }], a5: ['Community Kitchen', 'F', { z: 'land' }], a6: ['Island', 'F', { z: 'land' }] });
+    await t.is('volgorde', "[...document.querySelectorAll('[data-zone=\"me:land\"] .gc')].map(e => e.dataset.cid).join()", 'a3,a6,a1,a4,a2,a5', t.f);
+  });
+
   test('ongedaan maken: terug naar de stand ervoor', async t => {
     await t.setup({ beer: ['Cabbage Bear', 'F'] });
     await t.do(() => { HIST.length = 0; moveCard('beer', 'gy', { ok: true }); });
