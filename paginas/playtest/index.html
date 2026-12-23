@@ -130,6 +130,12 @@ section.on{display:block}
 .tile:hover{transform:translateY(-2px)}
 .tile .cnt{position:absolute;top:-5px;right:-5px;background:var(--acc);color:#1a1205;font-weight:700;border-radius:12px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 1px 4px #000}
 .tile.dim{opacity:.55}
+.tile.off{filter:grayscale(1);opacity:.35}
+.tile.off::after{content:'uit';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#000c;color:#fff;font-size:12px;font-weight:700;padding:2px 8px;border-radius:8px}
+.tile .offb{position:absolute;top:4px;left:4px;display:none;width:22px;height:22px;padding:0;border-radius:50%;font-size:13px;line-height:1;align-items:center;justify-content:center;background:#000b;color:#fff;border:1px solid #fff5;z-index:2}
+.tile:hover .offb{display:flex}
+.tile.off .offb{display:flex;filter:none}
+.offlist{display:flex;flex-wrap:wrap;gap:6px}
 .deckpane{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:8px}
 .deckpane > *{flex:none}
 .dl-row{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:13px}
@@ -522,6 +528,10 @@ document.addEventListener('mousedown', e => {
   db.collection('decks').onSnapshot(snap => {
     S.decks = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
     if (S.view === 'decks') renderDeckSide(); if (S.view === 'play') renderPlay();
+  }, onErr);
+  db.collection('uit').onSnapshot(snap => {
+    S.off = new Set(snap.docs.map(d => d.id));
+    if (S.view !== 'game') renderView();
   }, onErr);
   db.collection('cards').onSnapshot(snap => {
     S.imported = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
@@ -1948,16 +1958,26 @@ function renderPool() {
   POOLT.clear();
   el.put(...cs.map(c => {
     const n = S.deck.cards[c.k] || 0;
-    const t = h('div', { class: 'tile' + (sp && !c.basic && n >= sp[c.k] ? ' dim' : ''), 'data-peek': c.k }, faceEl(c.k), (n || (sp && !c.basic)) ? h('span', { class: 'cnt', text: cntText(c.k) }) : null);
+    const off = isOff(c.k);
+    const t = h('div', { class: 'tile' + (sp && !c.basic && n >= sp[c.k] ? ' dim' : '') + (off ? ' off' : ''), 'data-peek': c.k }, faceEl(c.k), (n || (sp && !c.basic)) ? h('span', { class: 'cnt', text: cntText(c.k) }) : null,
+      S.owner === true && !c.basic ? h('button', { class: 'offb', title: off ? 'Weer aanzetten' : 'Tijdelijk uitzetten: niet in decks en niet in nieuwe boosters', onclick: e => { e.stopPropagation(); toggleOff(c.k); } }, off ? '↺' : '⦸') : null);
     t.onclick = () => addToDeck(c.k, 1);
     t.oncontextmenu = e => { e.preventDefault(); addToDeck(c.k, -1); };
     POOLT.set(c.k, t);
     return t;
   }));
 }
+const isOff = k => !!(S.off && S.off.has(k)) && !card(k).basic;
+async function toggleOff(k) {
+  if (S.owner !== true || !S.db) return;
+  const ref = S.db.doc('uit/' + k);
+  try { if (isOff(k)) { await ref.delete(); toast(`${card(k).n} staat weer aan.`); } else { await ref.set({ n: card(k).n, at: Date.now() }); toast(`${card(k).n} staat uit: niet in decks en niet in nieuwe boosters.`); } }
+  catch (e) { toast('Opslaan mislukt: ' + (e && e.code || e)); }
+}
 function cntText(k) { const sp = S.deck.pool, n = S.deck.cards[k] || 0; return sp && !card(k).basic ? `${n}/${sp[k] || 0}` : String(n); }
 function addToDeck(k, d) {
   const sp = S.deck.pool;
+  if (d > 0 && isOff(k)) { toast(`${card(k).n} staat tijdelijk uit.`); return; }
   if (sp && d > 0 && !card(k).basic && (S.deck.cards[k] || 0) >= (sp[k] || 0)) { toast(`Je sealed pool heeft ${sp[k] || 0}× ${card(k).n}.`); return; }
   const n = Math.max(0, (S.deck.cards[k] || 0) + d);
   if (n) S.deck.cards[k] = n; else delete S.deck.cards[k];
@@ -2054,7 +2074,7 @@ function quickDeck(cols) {
 const SL_ROWS = [['W', 'Wit'], ['U', 'Blauw'], ['B', 'Zwart'], ['R', 'Rood'], ['G', 'Groen'], ['M', 'Meerkleurig'], ['C', 'Kleurloos'], ['L', 'Lands']];
 const colorGroup = c => isLand(c) ? 'L' : (c.cols || '').length > 1 ? 'M' : (c.cols || '') || 'C';
 function slCard(k, n, where) {
-  const e = h('div', { class: 'sc', 'data-peek': k, draggable: 'true', title: where === 'pool' ? 'Klik of sleep naar je deck' : 'Klik of sleep terug naar je pool' }, faceEl(k), n > 1 ? h('span', { class: 'xn', text: '×' + n }) : null);
+  const e = h('div', { class: 'sc', 'data-peek': k, draggable: 'true', style: isOff(k) ? 'filter:grayscale(1);opacity:.4' : '', title: where === 'pool' ? 'Klik of sleep naar je deck' : 'Klik of sleep terug naar je pool' }, faceEl(k), n > 1 ? h('span', { class: 'xn', text: '×' + n }) : null);
   e.onclick = () => addToDeck(k, where === 'pool' ? 1 : -1);
   e.ondragstart = ev => { ev.dataTransfer.setData('text/plain', where + ':' + k); ev.dataTransfer.effectAllowed = 'move'; };
   return e;
@@ -2181,7 +2201,7 @@ function useSet(s) {
 }
 function rngFrom(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function boosterPools() {
-  const set = [...LIB.values()].filter(c => !c.basic && !c.basicOf && !/Token/i.test(c.t) && !c.k.startsWith('u_') && 'CURM'.includes(c.r || '-'));
+  const set = [...LIB.values()].filter(c => !c.basic && !c.basicOf && !/Token/i.test(c.t) && !c.k.startsWith('u_') && 'CURM'.includes(c.r || '-') && !isOff(c.k));
   const nl = r => set.filter(c => c.r === r && !isLand(c)).map(c => c.k);
   return { C: nl('C'), U: nl('U'), R: set.filter(c => c.r === 'R').map(c => c.k), M: set.filter(c => c.r === 'M').map(c => c.k),
     landCU: set.filter(c => isLand(c) && 'CU'.includes(c.r)).map(c => c.k), landAll: set.filter(c => isLand(c)).map(c => c.k),
@@ -2230,12 +2250,15 @@ function sealedDialog() {
   const seedI = h('input', { type: 'number', placeholder: 'leeg = willekeurig' });
   const DOT = { C: '#111', U: '#c3ccd4', RM: '#d4a63c', landCU: '#8a7a5a', landAll: '#8a7a5a', basic: '#111' };
   const main = sl => sl.from.slice().sort((a, b) => b[1] - a[1])[0][0];
+  // land slots green, slots with several rarities a rainbow, otherwise the colour of the set symbol
+  const dotBg = sl => sl.from.some(([f]) => /^land|^basic/.test(f)) ? '#3da35d'
+    : sl.from.length > 1 ? 'conic-gradient(#e8453c, #f39c25, #f2d43a, #4cc35f, #2f9fe0, #8e5cd9, #e8453c)' : (DOT[main(sl)] || '#888');
   const total = BOOSTER.reduce((a, sl) => a + sl.n, 0);
   const every = typeof EVERY_COLOR === 'undefined' || EVERY_COLOR;
   const close = openModal('Sealed openen', h('div', { class: 'sealdlg' },
     h('p', { class: 'lead', text: `${SEALED_PACKS} boosters van ${total} kaarten` }),
     h('div', { class: 'slots' }, BOOSTER.map(sl => { const ds = slotWords(sl.from); return h('div', { class: 'slot' },
-      h('span', { class: 'n', text: sl.n + '×' }), h('i', { class: 'dot', style: `background:${DOT[main(sl)] || '#888'}` }),
+      h('span', { class: 'n', text: sl.n + '×' }), h('i', { class: 'dot', style: `background:${dotBg(sl)}` }),
       h('span', { class: 'tx' }, h('b', { text: sl.slot }), ds && ds.toLowerCase() !== sl.slot.toLowerCase() ? h('span', { text: ds }) : null)); })),
     h('ul', { class: 'rules' }, h('li', { text: 'Geen dubbele kaarten binnen een booster' }), every ? h('li', { text: 'Elke kleur minstens één keer bij de commons en uncommons' }) : null, h('li', { text: 'Basic lands voeg je onbeperkt toe' })),
     h('div', { class: 'go' }, h('label', {}, 'Poolcode', seedI), h('span', { class: 'small mut', text: 'Dezelfde code geeft precies dezelfde boosters.' }),
@@ -2271,8 +2294,13 @@ function renderCards() {
     drop.ondragleave = () => drop.classList.remove('over');
     drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); reviewFiles([...e.dataTransfer.files].filter(f => f.type.startsWith('image/'))); };
   }
+  const offs = [...(S.off || [])].filter(k => LIB.has(k)).sort((a, b) => String(card(a).nr).localeCompare(String(card(b).nr)));
   v.put(
-    h('h2', { text: 'Kaarten' }),
+    h('h2', { text: 'Admin' }),
+    h('h3', { text: 'Tijdelijk uitgezette kaarten' }),
+    h('p', { class: 'small mut', text: 'Uitgezette kaarten komen niet in nieuwe boosters en kunnen niet in een deck. Pools en decks die ze al hebben, houden ze. Uitzetten doe je in het tabblad Kaarten: ga met de muis over een kaart en klik op ⦸.' }),
+    offs.length ? h('div', { class: 'offlist' }, offs.map(k => h('button', { class: 'sm', 'data-peek': k, title: 'Weer aanzetten', onclick: () => toggleOff(k) }, `${card(k).nr} ${card(k).n} ↺`))) : h('p', { class: 'small mut', text: 'Geen.' }),
+    h('h3', { text: 'Kaarten toevoegen' }),
     h('p', { class: 'intro' }, `De ${BUNDLE.length} kaarten van ${SET.naam || 'de set'} zijn al geladen. Importeer hier nieuwe kaarten, tokens of vernieuwde renders. De bestandsnaam wordt de kaartnaam (een nummer vooraan, zoals "057 Kaartnaam.png", mag). Heeft een kaart al dezelfde naam, dan vervangt de nieuwe afbeelding de oude. Basic lands zonder afbeelding krijgen een eenvoudige kaart; importeer "Plains", "Island" enz. om ze te vervangen.`),
     drop, h('div', { id: 'review' }),
     h('h3', { text: `Geïmporteerd (${imp.length})` }),
