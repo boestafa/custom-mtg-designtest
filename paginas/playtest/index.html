@@ -996,6 +996,9 @@ function autoRun() {
   for (let i = 0; i < 3; i++) {   // auto-pass for my seats that hold priority where they don't stop
     const t = G.turn, pr = prioOf(t);
     if (!pr || !mine.includes(pr) || stackCards().length || wantsStop(pr, t, PH[t.ph].id) || effWindow() || cdPending()) break;
+    const key = [S.gid, t.step, pr].join();   // once per step: an older snapshot can still show my pass as missing, and passing again would land on the next step
+    if (S.autoPassed === key) break;
+    S.autoPassed = key;
     upd(passPatch(pr));
   }
   // authority: the active player's tab moves the game forward
@@ -1691,6 +1694,7 @@ function okLabel(seat) {
   const t = G.turn, id = PH[t.ph].id, own = t.active === seat, cs = Object.values(G.cards), n = f => cs.filter(c => c && f(c)).length;
   if (stackCards().length) return 'Laat resolven';
   const atk = n(c => c.atk), blk = n(c => c.blk && c.c === seat);
+  if (!own && id === 'attack' && atk && wantsStop(seat, t, 'block')) return 'Ga naar blockers';
   if (!own) return id === 'block' && atk ? (blk ? `Blok met ${blk}` : 'Niet blokken') : 'Passen';
   if (id === 'attack') return atk ? `Val aan met ${atk}` : 'Niet aanvallen';
   if (id === 'block' && atk) return 'Naar damage';
