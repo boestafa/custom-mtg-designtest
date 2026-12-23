@@ -227,6 +227,27 @@ table.rev img{height:70px;border-radius:4px}
 .gc.atk{box-shadow:0 0 0 3px var(--red),0 0 12px var(--red)}
 .gc.blk{box-shadow:0 0 0 3px var(--acc2),0 0 12px var(--acc2)}
 .gc.sel{box-shadow:0 0 0 3px var(--acc)}
+.gc.sel{z-index:4}.gc.cand{box-shadow:0 0 0 3px var(--acc),0 0 14px var(--acc);cursor:pointer}
+.gc.fly{animation:fly 3.6s ease-in-out infinite}
+.gc.fly>.cf{box-shadow:0 9px 12px -3px rgba(0,0,0,.75)}
+@keyframes fly{0%,100%{translate:0 0}50%{translate:0 -5px}}
+@media (prefers-reduced-motion:reduce){.gc.fly{animation:none}}
+.stk{--off:calc(var(--ch) * .13);position:relative;flex:none;display:flex;padding-top:calc(var(--n) * var(--off))}
+.zone.lands .stk{--ch:calc((clamp(78px, calc((100vh - 190px) / 5.7), 170px)) * .8);--cw:calc(var(--ch) / 1.4)}
+.stk>.under{position:absolute;left:0;top:calc((var(--n) - 1 - var(--i)) * var(--off))}
+.stk.turned{padding-top:0;padding-right:calc(var(--n) * var(--off))}
+.stk.turned>.under{top:0;left:calc((var(--i) + 1) * var(--off))}
+.cg{display:flex;gap:6px;justify-content:center;flex:none}
+.zone .sp{flex:1 1 0;min-width:0}
+#blines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:19}
+#blines line{stroke:var(--acc2);stroke-width:4;stroke-linecap:round}#blines line.bg{stroke:#000a;stroke-width:8}#blines circle{fill:var(--acc2);stroke:#000a;stroke-width:2}
+#blines .free line{stroke-dasharray:8 8}#blines .free line.bg{stroke:none}
+.pickhint{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:10px;background:rgba(10,14,17,.95);border:1px solid var(--acc);border-radius:10px;padding:7px 14px;font-weight:600;white-space:nowrap}
+.pickhint:empty{display:none}
+.gc .kws{position:absolute;right:-5px;top:17%;display:flex;flex-direction:column;gap:2px}
+.gc .kws span{width:clamp(18px,calc(var(--cw) * .25),26px);aspect-ratio:1;border-radius:50%;background:#0d1418;border:1px solid var(--acc);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #000}
+.gc .kws svg{width:70%;height:70%;fill:#ffe9bd}.gc .kws .ln{fill:none;stroke:#ffe9bd;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gc.tapped .kws svg{transform:rotate(-90deg)}
 .gc .cnts{position:absolute;left:3px;bottom:3px;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
 .gc .cnts span{background:rgba(0,0,0,.8);border:1px solid var(--acc);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:0 5px}
 .gc .note{position:absolute;left:2px;right:2px;top:35%;background:rgba(10,20,30,.85);font-size:10px;padding:2px 4px;border-radius:4px;text-align:center}
@@ -462,7 +483,7 @@ function openModal(title, body, opt = {}) {
 }
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal' && modalClose) modalClose(); });
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { hideMenu(); if (modalClose) modalClose(); }
+  if (e.key === 'Escape') { hideMenu(); if (modalClose) modalClose(); else if (S.pick) endPick('stop'); else if (S.bsel) { S.bsel = null; renderGame(); } }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && S.view === 'game' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); undo(); }
   if (e.key === ' ' && S.view === 'game' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); okClick(); }
   if (e.key === 'Enter' && S.view === 'game' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); passTurn(); }
@@ -689,7 +710,7 @@ async function startGame(id) {
 function openGame(id) {
   if (!S.db) return;
   if (S.unsubGame) S.unsubGame();
-  S.gid = id; S.lastActive = null; S.entered.add(id); store.set('mtgkit.gid', id, true); G = null; CE.clear(); WQ = null; S.lastStep = -1; S.pileModal = null;
+  S.gid = id; S.lastActive = null; S.entered.add(id); store.set('mtgkit.gid', id, true); G = null; CE.clear(); WRAP.clear(); S.pick = S.bsel = null; WQ = null; S.lastStep = -1; S.pileModal = null;
   S.view = 'game';
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-game'));
   document.querySelectorAll('header nav button').forEach(b => b.classList.remove('on'));
@@ -781,6 +802,7 @@ function movePatch(patch, cid, z, opt = {}) {
   const c = G.cards[cid]; if (!c) return patch;
   patch.cards = patch.cards || {};
   const actor = opt.actor || S.persp;
+  if (onBf(c) && z !== 'bf' && z !== 'land') for (const [id, x] of liveCards()) if (x.att === cid) patch.cards[id] = dmerge(patch.cards[id] || {}, { att: isAura(x) ? 'weg' : null });   // what was attached comes loose
   if ((c.tok || c.ab) && !['bf', 'land', 'stack'].includes(z)) {
     patch.cards[cid] = null;
     if (!opt.quiet) logp(patch, actor, `${cardLabel(c)} verdwijnt`, c.k);
@@ -795,7 +817,7 @@ function movePatch(patch, cid, z, opt = {}) {
   if (z === 'bf' || z === 'land') np.c = opt.ctrl || ((c.z === 'bf' || c.z === 'land' || c.z === 'stack') ? c.c : c.o);
   else if (z === 'stack') { np.c = actor; np.by = actor; }
   else np.c = c.o;
-  if (!(z === 'bf' || z === 'land')) { np.cnt = null; np.note = null; np.pm = null; np.et = null; np.dmg = null; np.dtd = null; np.ts = null; np.au = null; }
+  if (!(z === 'bf' || z === 'land')) { np.cnt = null; np.note = null; np.pm = null; np.et = null; np.dmg = null; np.dtd = null; np.ts = null; np.au = null; np.att = null; }
   else if (!(c.z === 'bf' || c.z === 'land') || np.c !== c.c) np.et = G.turn.n;
   patch.cards[cid] = np;
   if (!opt.quiet) {
@@ -969,7 +991,7 @@ function resolveTop() {
   const top = stackCards()[0]; if (!top) return;
   const [cid, c] = top; const k = card(c.k);
   const p = {};
-  if (c.ab) { p.cards = { [cid]: null }; logp(p, c.by, `ability resolvet: ${c.ab}`, c.k); }
+  if (c.ab) { p.cards = { [cid]: null }; if (c.eq && c.att && [c.eq, c.att].every(x => G.cards[x] && onBf(G.cards[x]))) p.cards[c.eq] = { att: c.att }; logp(p, c.by, `ability resolvet: ${c.ab}`, c.k); }
   else {
     const dest = isInstSorc(k) && !c.tok ? 'gy' : isLand(k) ? 'land' : 'bf';
     movePatch(p, cid, dest, { quiet: true, ctrl: c.by || c.c, actor: c.by });
@@ -1011,6 +1033,8 @@ async function okClick() {
   if (!G || S.spect || G.status !== 'play') return;
   const pr = prioOf(G.turn);
   if (!pr || !(G.solo || mySeats().includes(pr))) return;
+  if (S.pick) return toast('Kies eerst een kaart, of klik op Annuleren.');
+  S.bsel = null;
   if (cdPending()) { if (G.solo || mySeats().includes(G.turn.active)) combatDialog(); else toast(`${nm(G.turn.active)} handelt eerst de gevechtsschade af.`); return; }
   if (rulesOn() && !stackCards().length) {
     const probs = [], id = PH[G.turn.ph].id, act = G.turn.active, def = other(act);
@@ -1053,7 +1077,43 @@ function kwOfText(x) {   // keyword lines such as "Flying, vigilance" or "Ward 2
   }
   return out;
 }
-function hasKw(c, w) { return kwOfText(cardText(c)).has(w) || new RegExp('\\b' + w + '\\b', 'i').test(c.note || '') || !!(c.cnt && c.cnt[w] > 0); }
+function attachedKw(c) {   // what attached cards say about this one: "Enchanted creature gets +1/+1 and has flying", "loses all abilities"
+  const out = { has: '', bare: false };
+  if (!G || !G.cards) return out;
+  for (const x of Object.values(G.cards)) if (x && x.att && G.cards[x.att] === c && onBf(x)) for (const line of cardText(x).replace(/["“][^"”]*["”]/g, '').split(/[.\n]/)) {
+    if (!/\b(enchanted|equipped) creature\b/i.test(line) || /\bas long as\b|\bif\b|\bwhen(ever)?\b/i.test(line)) continue;
+    if (/loses all abilities/i.test(line)) out.bare = true;
+    const m = /\b(?:has|gains) (.+)$/i.exec(line); if (m) out.has += ' ' + m[1];
+  }
+  return out;
+}
+// keyword badges on creatures: own line drawings on a 16×16 grid
+const KWICON = {
+  flying: ['Flying', 'M2 12C2 6 7 3 14 3c-1 2-2 3-4 3 1 0 2 .3 3 .3-1 1.7-2.500 2.400-4.500 2.400.8.300 1.500.4 2.300.4C9 12 6 12.500 2 12z'],
+  'first strike': ['First strike', 'M13.500 2.500 6 10M4 8l4 4M5.800 10.200 2.800 13.200', 1],
+  'double strike': ['Double strike', 'M13 3 5 11M3.500 9.500l3 3M3 3l8 8M12.500 9.500l-3 3', 1],
+  deathtouch: ['Deathtouch', 'M8 2C4.700 2 2.500 4.200 2.500 7c0 1.900 1 3.200 2.300 4v2.500h6.400V11c1.300-.8 2.300-2.100 2.300-4 0-2.800-2.200-5-5.500-5zM5.900 6a1.300 1.300 0 1 1 0 2.600 1.300 1.300 0 0 1 0-2.600zm4.200 0a1.300 1.300 0 1 1 0 2.600 1.300 1.300 0 0 1 0-2.600zM8 9l.9 1.600H7.100z'],
+  lifelink: ['Lifelink', 'M8 13.800C3.500 10.500 2 8.400 2 6a3.200 3.200 0 0 1 6-1.500A3.200 3.200 0 0 1 14 6c0 2.400-1.500 4.500-6 7.800z'],
+  trample: ['Trample', 'M2 13 8 3l6 10M5.500 13 8 8.800 10.500 13', 1],
+  vigilance: ['Vigilance', 'M8 3.500C4.800 3.500 2.400 5.500 1 8c1.400 2.500 3.800 4.500 7 4.500S13.600 10.500 15 8c-1.400-2.500-3.800-4.500-7-4.500zM8 5.200a2.800 2.800 0 1 1 0 5.600 2.800 2.800 0 0 1 0-5.600zm0 1.600a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400z'],
+  haste: ['Haste', 'M9.500 1 3 9h4l-1 6 7-8.500H9z'],
+  reach: ['Reach', 'M4 2c6 2 6 10 0 12M4 2v12M4 8h10M11.500 5.500 14 8l-2.500 2.500', 1],
+  menace: ['Menace', 'M2 2c.3 3 1.500 4.500 3.500 5h5c2-.5 3.200-2 3.500-5 1.500 4 .5 7-2 8.500L8 14.500 4 10.500C1.500 9 .5 6 2 2z'],
+  defender: ['Defender', 'M8 1.500 13.500 3.500V8c0 3-2.200 5.200-5.500 6.500C4.700 13.200 2.500 11 2.500 8V3.500z'],
+  ward: ['Ward', 'M8 1.500 13.500 3.500V8c0 3-2.200 5.200-5.500 6.500C4.700 13.200 2.500 11 2.500 8V3.500zM8 5v3.500M8 10.800v.4', 1],
+  hexproof: ['Hexproof', 'M8 1.500 13.600 4.800v6.400L8 14.500 2.400 11.200V4.800zM5.200 8.200l2 2 3.600-4', 1],
+  indestructible: ['Indestructible', 'M8 1.500 14.500 8 8 14.500 1.500 8zM8 5 11 8 8 11 5 8z', 1],
+};
+const kwBadges = c => Object.keys(KWICON).filter(w => hasKw(c, w));
+function kwIcon(w) {
+  const [name, d, line] = KWICON[w], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  s.setAttribute('viewBox', '0 0 16 16'); p.setAttribute('d', d); p.setAttribute('fill-rule', 'evenodd'); if (line) p.setAttribute('class', 'ln'); s.append(p);
+  return h('span', { title: name, 'aria-label': name }, s);
+}
+function hasKw(c, w) {
+  const at = attachedKw(c);
+  return (!at.bare && kwOfText(cardText(c)).has(w)) || new RegExp('\\b' + w + '\\b', 'i').test(at.has) || new RegExp('\\b' + w + '\\b', 'i').test(c.note || '') || !!(c.cnt && c.cnt[w] > 0);
+}
 function isSick(c) {   // 302.6: controlled continuously since the start of its controller's most recent turn?
   if (c.et == null || !gIsCreature(c) || hasKw(c, 'haste')) return false;
   return c.et >= (G.turn.active === c.c ? G.turn.n : G.turn.n - 1);
@@ -1161,6 +1221,11 @@ async function castFlow(cid, dest, opt = {}) {
   const k = card(c.k), from = c.z;
   const seat = from === 'hand' ? c.o : (mySeatsOrSolo().includes(c.o) ? c.o : S.persp);
   const cost = opt.cost != null ? opt.cost : (k.c || '');
+  if (isAura(c) && opt.att === undefined) {   // an Aura spell targets what it will enchant (303.4a)
+    const att = await pickCard(`Klik op de kaart die je met ${k.n} wilt enchanten`, enchantable(c, seat), 'Casten zonder te kiezen');
+    if (att === 'stop' || !G.cards[cid] || G.cards[cid].z !== from) return;
+    opt = { ...opt, att: att || null };
+  }
   const probs = []; let X = 0, pay = null;
   if (rulesOn()) {
     if (costSyms(cost).includes('X')) { X = await askNum('Waarde van X', `Hoeveel is X voor ${k.n}?`, 0); if (X == null) return; }
@@ -1192,6 +1257,7 @@ async function castFlow(cid, dest, opt = {}) {
     logp(p, seat, `betaalt voor ${k.n}` + (names.length ? `: tapt ${names.join(', ')}` : ' uit de mana pool'), c.k);
   }
   movePatch(p, cid, dest, { ctrl: opt.ctrl || seat, actor: seat });
+  if (opt.att && G.cards[opt.att]) { p.cards[cid].att = opt.att; logp(p, seat, `kiest ${cardLabel(G.cards[opt.att])} voor ${k.n}`, G.cards[opt.att].k); }
   if (dest === 'stack') p.rx = { step: (G.turn.step || 0) + 1, seat };   // additional costs (sacrifice, discard) may follow
   upd(p); automation();
 }
@@ -1222,6 +1288,29 @@ async function landFlow(cid, ctrl) {
 /* ================= RULES: zones, tapping, abilities, SBA ================= */
 const actorSeat = () => G.solo ? S.persp : (mySeats()[0] || S.persp);
 const onBf = c => c.z === 'bf' || c.z === 'land';
+const isAura = c => /\bAura\b/.test(cardType(c));
+const hostOf = c => (c.att && G.cards[c.att] && onBf(c) && onBf(G.cards[c.att]) && !G.cards[c.att].att ? c.att : null);
+// ----- choosing a card on the table by clicking it: the possible cards light up, Esc or the button cancels
+function pickCard(label, ids, skip) {
+  endPick(null);
+  if (!ids.length) return Promise.resolve(null);
+  return new Promise(res => { S.pick = { label, ids: new Set(ids), skip, res }; renderGame(); });
+}
+function endPick(v) { const q = S.pick; if (!q) return; S.pick = null; renderGame(); q.res(v); }
+function enchantable(c, seat) {   // what the "Enchant …" line allows; null when it does not enchant a permanent
+  const m = /(?:^|\n)\s*Enchant ([^\n]+)/i.exec(cardText(c)), txt = m ? m[1] : '';
+  const types = ['Creature', 'Land', 'Artifact', 'Enchantment', 'Planeswalker'].filter(x => new RegExp('\\b' + x + '\\b', 'i').test(txt));
+  if (!types.length && /player|opponent/i.test(txt)) return [];
+  return liveCards().filter(([, x]) => onBf(x) && !x.f && (!types.length || types.some(q => cardType(x).includes(q))) && (!/you control/i.test(txt) || x.c === seat)).map(([id]) => id);
+}
+async function attachTo(cid) {
+  const c = G.cards[cid]; if (!c) return;
+  const host = await pickCard(`Klik op de kaart waaraan ${cardLabel(c)} vastzit`, liveCards().filter(([id, x]) => id !== cid && onBf(x) && !x.att).map(([id]) => id));
+  if (!host || !G.cards[cid] || !G.cards[host]) return;
+  const p = { cards: { [cid]: { att: host } } };
+  for (const [id, x] of liveCards()) if (x.att === cid) p.cards[id] = { att: null };
+  upd(logp(p, actorSeat(), `maakt ${cardLabel(c)} vast aan ${cardLabel(G.cards[host])}`, c.k));
+}
 const ownPerms = seat => liveCards().filter(([, x]) => x.c === seat && onBf(x));
 const ownText = (seat, re) => ownPerms(seat).some(([, x]) => re.test(cardText(x)));
 const shortTxt = (x, n) => { x = String(x || ''); return x.length > n ? x.slice(0, n - 1) + '…' : x; };
@@ -1244,6 +1333,7 @@ function ptOf(c) {   // printed P/T + counters + "+X/+Y" in the note; null when 
 function sbaOf(cid, c) {   // state-based actions that would put this permanent into the graveyard (704.5)
   if (!onBf(c)) return null;
   const ty = cardType(c);
+  if (c.att === 'weg' && isAura(c)) return { why: `${cardLabel(c)} zit nergens meer aan vast (704.5m)` };
   if (/Planeswalker/.test(ty) && c.cnt && c.cnt.loyalty === 0) return { why: `${cardLabel(c)} heeft 0 loyalty (704.5i)` };
   if (!gIsCreature(c)) return null;
   const pt = ptOf(c); if (!pt) return null;
@@ -1267,7 +1357,7 @@ function whyMove(cid, c, z, opt, actor) {
     if (sbaOf(cid, c)) return 'sba';
     if (gIsCreature(c) && (ph === 'damage' || ph === 'ecombat') && (c.atk || c.blk || c.dmg)) return 'combat';
     if (legendDups(c.c).some(([n]) => n === cardLabel(c))) return 'legend';
-    if (/\bAura\b/.test(cardType(c))) return 'aura';   // 704.5m; attachments are not tracked
+    if (/\bAura\b/.test(cardType(c))) return 'aura';   // 704.5m; the player may know better than the app what it was attached to
     if (mine) {
       if (/\bsacrifice (this|~|it\b|that)/i.test(txt) || new RegExp('sacrifice ' + escRe(cardLabel(c)), 'i').test(txt)) return 'self';
       if (ownText(actor, /\bsacrifices? (a|an|another|two|three|x|one)\b/i)) return 'cost';
@@ -1377,6 +1467,11 @@ async function activate(cid, ab, opt = {}) {
   if (!canAct()) return;
   const c = G.cards[cid]; if (!c) return;
   const seat = onBf(c) ? c.c : c.o, name = cardLabel(c), from = c.z;
+  if (ab.name === 'Equip' && opt.att === undefined) {
+    const att = await pickCard(`Klik op het creature dat ${name} krijgt`, liveCards().filter(([id, x]) => id !== cid && onBf(x) && x.c === seat && gIsCreature(x)).map(([id]) => id), 'Activeren zonder te kiezen');
+    if (att === 'stop' || !G.cards[cid] || G.cards[cid].z !== from) return;
+    opt = { ...opt, att: att || null };
+  }
   const cp = parseAbCost(opt.cost != null ? opt.cost : ab.cost, c);
   const probs = []; let pay = null;
   if (rulesOn()) {
@@ -1396,7 +1491,7 @@ async function activate(cid, ab, opt = {}) {
   if (probs.length) {
     const ch = await ruleDialog(probs, { cost: ab.cost });
     if (ch === 'cancel') return;
-    if (ch && ch.cost != null) return activate(cid, ab, { cost: ch.cost });
+    if (ch && ch.cost != null) return activate(cid, ab, { ...opt, cost: ch.cost });
     if (!G.cards[cid] || G.cards[cid].z !== from) return;
     pay = findPayment(seat, cp.mana, 0, cp.tap ? cid : null);
     logOverride(p, seat, probs);
@@ -1409,6 +1504,7 @@ async function activate(cid, ab, opt = {}) {
   if (ab.once) p.cards[cid] = dmerge(p.cards[cid] || {}, { au: { [ab.i]: G.turn.n } });
   const id = 't' + rid(6);
   p.cards[id] = { k: c.k || '', ab: shortTxt((ab.name ? ab.name + ': ' : '') + ab.eff, 120), z: 'stack', s: nextS(), o: seat, c: seat, by: seat };
+  if (opt.att) Object.assign(p.cards[id], { eq: cid, att: opt.att });
   if (isTokObj(c)) p.cards[id].tok = { n: c.tok.n, t: 'Ability', x: '' };
   logp(p, seat, `activeert ${name}: ${opt.cost != null ? opt.cost : ab.cost}${paid}`, c.k);
   if (cp.selfSac) movePatch(p, cid, 'gy', { quiet: true, actor: seat });
@@ -1546,20 +1642,21 @@ function buildGameSkeleton() {
       h('div', { class: 'life', 'data-life': side })),
     h('div', { class: 'piles', 'data-piles': side }),
     side === 'opp' ? h('div', { class: 'ohand', 'data-drop': 'opp:hand', 'data-ohand': '1' }) : h('div', { class: 'hand', 'data-drop': 'me:hand', 'data-hand': '1' }));
-  const zone = (side, z) => h('div', { class: 'zone ' + (z === 'land' ? 'lands ' : '') + side, 'data-drop': side + ':' + z, 'data-zone': side + ':' + z }, h('span', { class: 'zl', text: z === 'land' ? 'lands' : 'permanents' }));
+  const zone = (side, z) => h('div', { class: 'zone ' + (z === 'land' ? 'lands ' : '') + side, 'data-drop': side + ':' + z, 'data-zone': side + ':' + z }, h('span', { class: 'zl', text: z === 'land' ? 'lands en overige' : 'creatures' }));
   // one turn bar per player: the active player's bar shows the steps of the turn
   const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'tinfo', 'data-tinfo': side }), h('div', { class: 'phases', 'data-phases': side }),
     side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶ Ongedaan')) : null));
   v.put(
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
     h('div', { class: 'board' }, tbar('opp'), pbar('opp'), zone('opp', 'land'), zone('opp', 'bf'),
-      zone('me', 'bf'), zone('me', 'land'), pbar('me'), tbar('me')),
+      zone('me', 'bf'), zone('me', 'land'), pbar('me'), tbar('me'), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
     h('div', { class: 'side' },
       h('div', { class: 'preview', id: 'preview' }, h('div', { class: 'mut small', text: 'Ga met de muis over een kaart om hem groot te zien.' })),
       h('div', { class: 'sbabox', id: 'sbabox' }),
       h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }),
       h('div', { class: 'logbox', id: 'logbox' }),
       h('div', { class: 'sidebtns', id: 'sidebtns' })));
+  $('.board svg', v).id = 'blines';
 }
 function sideSeat(side) { return side === 'me' ? S.persp : other(S.persp); }
 function isHiddenToMe(c) {
@@ -1571,7 +1668,8 @@ function isHiddenToMe(c) {
 }
 function gameCardEl(cid, c, small) {
   const hidden = isHiddenToMe(c);
-  const sig = [hidden ? 'H' : 'F', c.k || '', c.f ? 1 : 0, JSON.stringify(c.tok || 0), JSON.stringify(c.cnt || 0), c.note || '', c.ab || '', typeof c.blk === 'string' ? c.blk : '', c.dmg || 0, small ? 's' : ''].join('|');
+  const kws = !hidden && !c.f && c.z === 'bf' && gIsCreature(c) ? kwBadges(c) : [];
+  const sig = [hidden ? 'H' : 'F', kws.join(), c.k || '', c.f ? 1 : 0, JSON.stringify(c.tok || 0), JSON.stringify(c.cnt || 0), c.note || '', c.ab || '', typeof c.blk === 'string' ? c.blk : '', c.dmg || 0, small ? 's' : ''].join('|');
   let e = CE.get(cid);
   if (!e || e._sig !== sig) {
     const ne = h('div', { class: 'gc', 'data-cid': cid, draggable: hidden && c.z !== 'lib' && c.z !== 'hand' ? 'false' : 'true' });
@@ -1580,6 +1678,7 @@ function gameCardEl(cid, c, small) {
     if (!hidden && c.f) ne.append(h('span', { class: 'fdb', text: 'face down' }));
     if (!hidden && c.tok) ne.append(h('span', { class: 'tokb', text: 'token' }));
     if (c.cnt) { const cs = Object.entries(c.cnt).filter(([, v]) => v); if (cs.length) ne.append(h('div', { class: 'cnts' }, cs.map(([k, v]) => h('span', { text: k === '+1/+1' || k === '-1/-1' ? (v > 1 ? v + '× ' : '') + k : `${k}: ${v}` })))); }
+    if (kws.length) ne.append(h('div', { class: 'kws' }, kws.map(kwIcon)));
     if (c.note) ne.append(h('div', { class: 'note', text: c.note }));
     if (c.dmg) ne.append(h('span', { class: 'dmgb', title: 'schade tot de cleanup (514.2)', text: c.dmg + ' schade' }));
     if (typeof c.blk === 'string' && G.cards[c.blk]) ne.append(h('div', { class: 'blkb', text: 'blokt ' + cardLabel(G.cards[c.blk]) }));
@@ -1589,15 +1688,80 @@ function gameCardEl(cid, c, small) {
   }
   e.classList.toggle('tapped', !!c.t && (c.z === 'bf' || c.z === 'land'));
   e.classList.toggle('atk', !!c.atk); e.classList.toggle('blk', !!c.blk);
+  e.classList.toggle('sel', S.bsel === cid);
+  e.classList.toggle('cand', S.pick ? S.pick.ids.has(cid) : !!S.bsel && !!c.atk && !!G.cards[S.bsel] && c.c !== G.cards[S.bsel].c);
+  const fly = kws.includes('flying');
+  if (fly !== e.classList.contains('fly')) { e.classList.toggle('fly', fly); e.style.animationDelay = fly ? -(parseInt(cid.slice(-3), 36) % 36) / 10 + 's' : ''; }   // out of step with each other
   e.classList.toggle('sick', !hidden && c.z === 'bf' && rulesOn() && isSick(c));
   return e;
 }
-function fillZone(el, items, small) {
-  const want = items.map(([id, c]) => gameCardEl(id, c, small));
-  const cur = [...el.querySelectorAll(':scope > .gc')];
+const fillZone = (el, items, small) => syncKids(el, items.map(([id, c]) => gameCardEl(id, c, small)));
+function syncKids(el, want) {   // only touch the page when something changed
+  const cur = [...el.children].filter(x => !x.classList.contains('zl'));
   if (cur.length === want.length && cur.every((x, i) => x === want[i])) return;
   cur.forEach(x => { if (!want.includes(x)) x.remove(); });
   want.forEach(x => el.append(x));
+}
+// ----- the rows on the battlefield: creatures in one row, lands with the other permanents at the far right in the other.
+// Attached cards lie under the card they are attached to; a blocker stands opposite the attacker it blocks.
+const WRAP = new Map();
+function wrapEl(key, cls) { let e = WRAP.get(key); if (!e) WRAP.set(key, e = h('div', { class: cls })); return e; }
+function unitEl(cid, c) {   // a card with everything attached to it
+  const att = liveCards().filter(([, x]) => hostOf(x) === cid).sort((x, y) => x[1].s - y[1].s), el = gameCardEl(cid, c);
+  if (!att.length) return el;
+  const w = wrapEl('stk:' + cid, 'stk');
+  w.style.setProperty('--n', att.length); w.classList.toggle('turned', !!c.t);
+  const under = att.map(([id, x], i) => { const e = gameCardEl(id, x); e.classList.add('under'); e.classList.toggle('tapped', !!c.t); e.style.setProperty('--i', i); return e; });
+  syncKids(w, [...under.reverse(), el]);
+  return w;
+}
+function fillRows(side, seat) {
+  const free = zoneOf(seat, 'bf').filter(([, c]) => !hostOf(c)), land = zoneOf(seat, 'land').filter(([, c]) => !hostOf(c));
+  const other = c => !c.f && !gIsCreature(c) && !/\bLand\b/.test(cardType(c));
+  const front = free.filter(([, c]) => !other(c)), rest = [...land.filter(([, c]) => other(c)), ...free.filter(([, c]) => other(c))];
+  // groups: each blocked attacker with its blockers, in the same order on both sides of the table
+  const atks = liveCards().filter(([, c]) => c.atk && onBf(c)).sort((x, y) => x[1].s - y[1].s).map(([id]) => id)
+    .filter(id => liveCards().some(([, b]) => b.blk === id && b.z === 'bf')), used = new Set(), groups = [];
+  for (const a of atks) {
+    const g = front.filter(([id, c]) => id === a || c.blk === a); if (!g.length) continue;
+    g.forEach(([id]) => used.add(id));
+    const w = wrapEl(`cg:${side}:${a}`, 'cg'); w.dataset.g = a; syncKids(w, g.map(([id, c]) => unitEl(id, c))); groups.push(w);
+  }
+  syncKids($(`[data-zone="${side}:bf"]`), [...groups, ...front.filter(([id]) => !used.has(id)).map(([id, c]) => unitEl(id, c))]);
+  syncKids($(`[data-zone="${side}:land"]`), [...land.filter(([, c]) => !other(c)).map(([id, c]) => unitEl(id, c)), ...(rest.length ? [wrapEl('sp:' + side, 'sp')] : []), ...rest.map(([id, c]) => unitEl(id, c))]);
+}
+function alignGroups() {   // both halves of a group equally wide, so they end up opposite each other
+  const by = {};
+  document.querySelectorAll('#v-game .cg').forEach(w => { w.style.minWidth = ''; (by[w.dataset.g] = by[w.dataset.g] || []).push(w); });
+  for (const l of Object.values(by)) { const m = Math.max(...l.map(w => w.offsetWidth)); l.forEach(w => w.style.minWidth = m + 'px'); }
+}
+// ----- lines from each blocker to the attacker it blocks; while choosing, a dashed line follows the pointer
+const SVGNS = 'http://www.w3.org/2000/svg';
+let lineT = 0, mouseXY = null;
+function drawLines() {
+  const svg = $('#blines'); if (!svg || !G) return;
+  const o = svg.getBoundingClientRect(), box = id => { const e = CE.get(id); if (!e || !e.isConnected) return null; const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2 - o.left, t: q.top - o.top, b: q.bottom - o.top }; };
+  const mk = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, v); return e; };
+  const seg = (x1, y1, x2, y2, cls) => { const g = mk('g', { class: cls }), at = { x1, y1, x2, y2 }; g.append(mk('line', { ...at, class: 'bg' }), mk('line', at), mk('circle', { cx: x1, cy: y1, r: 5 }), mk('circle', { cx: x2, cy: y2, r: 7 })); return g; };
+  const out = [];
+  for (const [id, c] of liveCards()) {
+    if (typeof c.blk !== 'string' || !G.cards[c.blk] || c.z !== 'bf') continue;
+    const b = box(id), a = box(c.blk); if (!a || !b) continue;
+    const up = a.t < b.t; out.push(seg(b.x, up ? b.t + 14 : b.b - 14, a.x, up ? a.b - 14 : a.t + 14, ''));
+  }
+  const s = S.bsel && box(S.bsel);
+  if (s && mouseXY) { const y = mouseXY.y - o.top; out.push(seg(s.x, y < s.t ? s.t + 14 : s.b - 14, mouseXY.x - o.left, y, 'free')); }
+  svg.replaceChildren(...out);
+}
+function linesLater() { drawLines(); clearTimeout(lineT); lineT = setTimeout(drawLines, 190); }   // again when cards have finished turning
+addEventListener('resize', () => { if (S.view === 'game' && G) { alignGroups(); linesLater(); } });
+document.addEventListener('scroll', e => { if (S.view === 'game' && e.target.classList && e.target.classList.contains('zone')) drawLines(); }, true);
+document.addEventListener('mousemove', e => { if (S.view === 'game' && S.bsel) { mouseXY = { x: e.clientX, y: e.clientY }; drawLines(); } });
+function renderHint() {
+  const el = $('#pickhint'); if (!el) return;
+  if (S.pick) el.put(h('span', { text: S.pick.label }), S.pick.skip ? h('button', { class: 'sm', onclick: () => endPick(null) }, S.pick.skip) : null, h('button', { class: 'sm', onclick: () => endPick('stop') }, 'Annuleren'));
+  else if (S.bsel) el.put(h('span', { text: `Klik op de aanvaller die ${cardLabel(G.cards[S.bsel])} blokt` }), h('button', { class: 'sm', onclick: () => { S.bsel = null; renderGame(); } }, 'Annuleren'));
+  else el.put();
 }
 function priorityGlow(on) {   // the board lights up while this player has to decide; a short flash when priority arrives
   const b = $('#v-game .board'); if (!b) return;
@@ -1620,6 +1784,7 @@ function renderGame() {
   }
   const me = S.persp, op = other(me);
   if (G.status === 'play' && S.bannerKey !== S.gid + ':' + G.turn.n) { const first = !String(S.bannerKey || '').startsWith(S.gid + ':'); S.bannerKey = S.gid + ':' + G.turn.n; if (!first || G.turn.n === 1) turnBanner(); }
+  if (S.bsel && !(G.cards[S.bsel] && G.cards[S.bsel].z === 'bf' && !G.cards[S.bsel].blk && PH[G.turn.ph].id === 'block')) S.bsel = null;
   // live set of card ids, drop stale cache
   for (const id of [...CE.keys()]) if (!G.cards[id]) { CE.get(id).remove(); CE.delete(id); }
   for (const [side, seat] of [['me', me], ['opp', op]]) {
@@ -1627,12 +1792,12 @@ function renderGame() {
     const lf = $(`[data-life="${side}"]`);
     lf.put(h('button', { onclick: () => life(seat, -1) }, '−'), h('span', { class: 'v', title: 'Klik om in te vullen', text: (G.life || {})[seat] ?? 20, onclick: async () => { const n = await askNum('Levenstotaal', 'Leven van ' + nm(seat), (G.life || {})[seat]); if (n != null) setLife(seat, n); } }), h('button', { onclick: () => life(seat, 1) }, '+'),
       (() => { const pl = poolOf(seat); if (!MANA.some(q => pl[q])) return null; return h('span', { class: 'manapool', title: 'Mana pool: loopt leeg aan het einde van elke stap of fase (106.4). Klik om leeg te maken.', onclick: () => canAct() && upd({ pool: { [seat]: ZPOOL() } }) }, poolPips(pl)); })());
-    fillZone($(`[data-zone="${side}:bf"]`), zoneOf(seat, 'bf'));
-    fillZone($(`[data-zone="${side}:land"]`), zoneOf(seat, 'land'));
+    fillRows(side, seat);
     renderPiles(side, seat);
   }
   fillZone($('[data-hand]'), zoneOf(me, 'hand'));
   fillZone($('[data-ohand]'), zoneOf(op, 'hand'), true);
+  alignGroups(); renderHint(); linesLater();
   renderPresence();
   // turn bars: the active player's bar (top or bottom) shows the steps of the turn
   const t = G.turn;
@@ -1770,11 +1935,16 @@ GV.addEventListener('click', e => {
   if (pile) { const [seat, z] = pile.dataset.pile.split(':'); return pileClick(seat, z, e); }
   const el = e.target.closest('[data-cid]'); if (!el || !canAct() || !G) return;
   const cid = el.dataset.cid, c = G.cards[cid]; if (!c) return;
+  if (S.pick) { if (S.pick.ids.has(cid)) endPick(cid); else toast('Kies een van de oplichtende kaarten, of klik op Annuleren.'); return; }
   if (el.classList.contains('sitem')) return cardMenu(cid, e);
   if (c.z === 'bf' || c.z === 'land') {
     const ph = PH[G.turn.ph].id;
     if (c.z === 'bf' && ph === 'attack' && c.c === G.turn.active && mySeatsOrSolo().includes(c.c) && (!c.t || c.atk)) return toggleAttack(cid);
-    if (c.z === 'bf' && ph === 'block' && c.c !== G.turn.active && mySeatsOrSolo().includes(c.c) && (!c.t || c.blk)) return toggleBlock(cid, e);
+    if (c.z === 'bf' && ph === 'block' && c.c !== G.turn.active && mySeatsOrSolo().includes(c.c) && (c.blk || !c.t && gIsCreature(c))) return toggleBlock(cid, e);
+    if (ph === 'block' && c.atk && mySeatsOrSolo().includes(other(c.c))) {
+      if (S.bsel) return toggleBlock(S.bsel, e, cid);
+      if (!G.solo) return toast('Klik eerst op je eigen creature dat moet blokken, en daarna op deze aanvaller.');
+    }
     return tapToggle(cid, e);
   }
 });
@@ -1851,12 +2021,12 @@ async function toggleAttack(cid) {
   const t = vig ? !!c.t : on;
   upd(logp({ cards: { [cid]: { atk: on, t } } }, c.c, on ? `valt aan met ${cardLabel(c)}` : `trekt ${cardLabel(c)} terug uit de aanval`, c.k));
 }
-async function toggleBlock(cid, e) {
+async function toggleBlock(cid, e, target) {   // first the blocker, then the attacker it blocks
   const c = G.cards[cid]; if (!c) return;
   if (c.blk) return upd(logp({ cards: { [cid]: { blk: false } } }, c.c, `blokkeert niet meer met ${cardLabel(c)}`, c.k));
   const attackers = liveCards().filter(([, x]) => x.atk && x.c !== c.c);
-  const target = attackers.length <= 1 ? (attackers[0] ? attackers[0][0] : null) : await new Promise(res =>
-    showMenu(e ? e.clientX : innerWidth / 2, e ? e.clientY : innerHeight / 2, 'Welke aanvaller blokkeer je?', attackers.map(([aid, a]) => [cardLabel(a), () => res(aid)])));
+  if (!target && attackers.length) { S.bsel = S.bsel === cid ? null : cid; mouseXY = e ? { x: e.clientX, y: e.clientY } : null; return renderGame(); }
+  S.bsel = null;
   const a = target ? G.cards[target] : null;
   if (rulesOn()) {
     const probs = [], ph = PH[G.turn.ph].id, n = cardLabel(c);
@@ -1866,7 +2036,7 @@ async function toggleBlock(cid, e) {
     if (c.t) probs.push(`${n} is getapt en kan niet blokkeren (509.1a).`);
     if (cantDo(c, 'block')) probs.push(`Op ${n} staat dat hij niet kan blokkeren.`);
     if (a && hasKw(a, 'flying') && !hasKw(c, 'flying') && !hasKw(c, 'reach')) probs.push(`${cardLabel(a)} heeft flying en kan alleen geblokkeerd worden door een creature met flying of reach (702.9b, 702.17b).`);
-    if (probs.length) { const ch = await ruleDialog(probs); if (ch !== 'ignore' || !G.cards[cid]) return; upd(logOverride({}, c.c, probs)); }
+    if (probs.length) { const ch = await ruleDialog(probs); if (ch !== 'ignore' || !G.cards[cid]) return renderGame(); upd(logOverride({}, c.c, probs)); }
   }
   upd(logp({ cards: { [cid]: { blk: target || true } } }, c.c, a ? `blokkeert ${cardLabel(a)} met ${cardLabel(c)}` : `blokkeert met ${cardLabel(c)}`, c.k));
 }
@@ -1896,7 +2066,9 @@ function cardMenu(cid, e) {
     it.push(['Laten zien aan tegenstander', () => upd(logp({}, c.o, `laat ${k.n} zien`, c.k))]);
   } else if (c.z === 'bf' || c.z === 'land') {
     it.push([c.t ? 'Untap' : 'Tap', () => tapToggle(cid, e)]);
-    if (c.z === 'bf') { it.push([c.atk ? 'Niet aanvallen' : 'Aanvallen', () => toggleAttack(cid)]); it.push([c.blk ? 'Niet blokkeren' : 'Blokkeren', () => toggleBlock(cid, e)]); }
+    if (c.z === 'bf') { it.push([c.atk ? 'Niet aanvallen' : 'Aanvallen', () => toggleAttack(cid)]); it.push([c.blk ? 'Niet blokkeren' : 'Blokkeren', () => toggleBlock(cid)]); }
+    if (!gIsCreature(c) && !isLand(k)) it.push([hostOf(c) ? 'Verplaatsen naar een andere kaart…' : 'Vastmaken aan…', () => attachTo(cid)]);
+    if (hostOf(c)) it.push(['Losmaken', () => upd(logp({ cards: { [cid]: { att: null } } }, S.persp, `maakt ${cardLabel(c)} los`, c.k))]);
     it.push(null);
     it.push(['+1/+1 counter erbij', () => counter(cid, '+1/+1', 1)]);
     if (c.cnt && c.cnt['+1/+1']) it.push(['+1/+1 counter eraf', () => counter(cid, '+1/+1', -1)]);
