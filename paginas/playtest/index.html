@@ -891,7 +891,38 @@ function wantsStop(seat, t, id, cards) {
   const hasAtk = Object.values(cards || G.cards).some(c => c && c.atk);
   if (mine && id === 'attack' && !hasAtk && !Object.values(cards || G.cards).some(c => c && c.z === 'bf' && c.c === seat && !c.t && gIsCreature(c))) return false;   // nothing to attack with
   if ((id === 'block' || id === 'damage' || (id === 'attack' && !mine)) && !hasAtk) return false;
-  return stopsOf(seat, mine ? 'mine' : 'opp').includes(id);
+  if (!stopsOf(seat, mine ? 'mine' : 'opp').includes(id)) return false;
+  if (mine || asksAlways(seat) || !DEFSTOPS.opp.includes(id)) return true;   // a stop the player added always counts
+  if (id === 'block' && Object.values(cards || G.cards).some(c => c && c.z === 'bf' && c.c === seat && !c.t && gIsCreature(c))) return true;
+  return canRespond(seat, t.n);
+}
+// In the opponent's turn a player who can't play anything isn't asked to pass. The active player's tab decides this for both
+// seats, so the choice to be asked anyway is stored in the game.
+const asksAlways = seat => !!(G.stops && G.stops[seat] && G.stops[seat].ask);
+const wantsAsk = () => S.prefs.skipIdle === false || !rulesOn();
+function canRespond(seat, turnNo) {   // could this seat cast or activate something at instant speed? In doubt: yes
+  const has = liveCards().filter(([, c]) => c.z === 'bf' || c.z === 'land' ? c.c === seat : c.o === seat && (c.z === 'hand' || c.z === 'gy'));
+  const perms = has.filter(([, c]) => onBf(c)), hand = has.filter(([, c]) => c.z === 'hand');
+  const pool = poolOf(seat), anyMana = MANA.some(q => pool[q] > 0) || manaSources(seat).length > 0;
+  const cheaper = perms.some(([, c]) => /\bless to (cast|activate)\b|without paying|rather than pay/i.test(cardText(c)));
+  if (hand.length && perms.some(([, c]) => /\b(had|have|has|gains?) flash\b/i.test(cardText(c)))) return true;
+  const pays = (cost, skip) => findPayment(seat, cost, 0, skip).ok || (cheaper && anyMana);
+  for (const [, c] of has) {
+    if (onBf(c)) continue;
+    const k = card(c.k), text = String(k.x || '');
+    const instant = /\bInstant\b/.test(k.t || '') || kwOfText(text).has('flash');
+    if (c.z === 'gy') { if (instant && /flashback|cast (this card|~) from your graveyard/i.test(text) && anyMana) return true; continue; }
+    if (instant && pays(k.c || '')) return true;
+    if (/without paying|rather than pay/i.test(text) && (instant || /\bflash\b/i.test(text))) return true;
+    if (anyMana && (instant ? /\bless to cast\b/i : /\bflash\b/i).test(text)) return true;   // cheaper or flash under a condition
+  }
+  return has.some(([cid, c]) => abilitiesOf(c).some(ab => {
+    if (ab.sorcery || (onBf(c) ? ab.zone !== 'bf' : ab.zone !== c.z)) return false;
+    if (ab.cast && !/\bInstant\b/.test(cardType(c)) && !hasKw(c, 'flash')) return false;
+    if (ab.once && c.au && c.au[ab.i] === turnNo) return false;
+    const cp = parseAbCost(ab.cost, c);
+    return !(cp.tap && (c.t || isSick(c))) && pays(cp.mana, cp.tap ? cid : null);
+  }));
 }
 // 117.3: the active player gets priority first; when both pass in a row, the top of the stack resolves or the step ends
 function prioOf(t) {
@@ -956,6 +987,11 @@ function automation() {
 }
 function autoRun() {
   const mine = mySeats();
+  if (S.askSync !== S.gid) {   // bring this player's setting into the game, once per game
+    S.askSync = S.gid;
+    const off = mine.filter(s => asksAlways(s) !== wantsAsk());
+    if (off.length) upd({ stops: Object.fromEntries(off.map(s => [s, { ask: wantsAsk() }])) });
+  }
   if (cdPending() && mine.includes(G.turn.active) && S.cdOpen !== G.turn.step) { S.cdOpen = G.turn.step; combatDialog(); return; }
   for (let i = 0; i < 3; i++) {   // auto-pass for my seats that hold priority where they don't stop
     const t = G.turn, pr = prioOf(t);
@@ -1310,10 +1346,11 @@ function abilitiesOf(c) {
       let pre = '';
       const body = line.replace(/^[A-Z][\w’' ]{0,30}\s+[—-]\s+/, x => { pre = x.replace(/\s+[—-]\s+$/, ''); return ''; });
       m = /^([^:“"]{1,90}?):\s+(.+)$/.exec(body); if (!m) return;
+      const mech = pre && MECHS.find(q => q.naam.toLowerCase() === pre.toLowerCase());   // "Keyword — other cost: effect" keeps the keyword's timing
       const cost = m[1], eff = m[2];
       if (/^(when|whenever|at|as|if|each|enchanted|equipped|creatures|other|you may|choose|this (creature|spell) (gets|has|costs))\b/i.test(cost)) return;
       if (!/\{|sacrifice|tap|exile|discard|pay|mill|remove|return/i.test(cost) || /^add\b/i.test(eff)) return;
-      out.push({ i, name: pre, cost, eff, sorcery: /activate only as a sorcery/i.test(eff), once: /activate only once each turn/i.test(eff), zone: /from your graveyard/i.test(cost) ? 'gy' : 'bf' });
+      out.push({ i, name: pre, cost, eff, sorcery: !!(mech && mech.sorcery) || /activate only as a sorcery/i.test(eff), once: !!(mech && mech.eens_per_beurt) || /activate only once each turn/i.test(eff), zone: /from your graveyard/i.test(cost) ? 'gy' : 'bf' });
     }
   });
   return out;
@@ -1985,6 +2022,7 @@ function stopsDialog() {
   const autoOwn = h('input', { type: 'checkbox' }); autoOwn.checked = S.prefs.autoOwn;
   const rulesI = h('input', { type: 'checkbox' }); rulesI.checked = rulesOn();
   const swapI = h('input', { type: 'checkbox' }); swapI.checked = S.prefs.soloSwap !== false;
+  const skipI = h('input', { type: 'checkbox' }); skipI.checked = S.prefs.skipIdle !== false;
   const close = openModal('Instellingen', h('div', {},
     h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:0 0 4px;color:var(--fg)' }, rulesI, 'Regels controleren en mana automatisch betalen'),
     h('p', { class: 'small mut', text: 'Controleert onder meer: één land per beurt, timing van spells en abilities, priority, genoeg mana van de juiste kleur, kaarten verplaatsen of trekken zonder effect, tappen en untappen, summoning sickness, defender, flying/reach, menace, "can\'t attack/block", gevechtsschade, state-based actions en de maximale handgrootte. Bij een overtreding krijg je een waarschuwing en kies je zelf.' }),
@@ -1994,7 +2032,9 @@ function stopsDialog() {
     h('table', { class: 'stopgrid' }, h('tr', {}, h('th', { text: 'Fase' }), h('th', { text: 'Mijn beurt' }), h('th', { text: 'Beurt tegenstander' })),
       STOPPABLE.map(id => h('tr', {}, h('td', { text: PH[PHIDX[id]].n }), h('td', {}, cb('mine', id)), h('td', {}, cb('opp', id))))),
     h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, autoOwn, 'Na het casten van mijn eigen spell automatisch passen'),
-    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { S.prefs.autoOwn = autoOwn.checked; S.prefs.rules = rulesI.checked; S.prefs.soloSwap = swapI.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); CE.clear(); const seats = G.solo ? ['a', 'b'] : [seat]; const p = { stops: {} }; seats.forEach(s => p.stops[s] = { mine: [...cur.mine], opp: [...cur.opp] }); upd(p); close(); automation(); } }, 'Opslaan'))));
+    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0 0;color:var(--fg)' }, skipI, 'In de beurt van je tegenstander overslaan als je niets kunt spelen'),
+    h('p', { class: 'small mut', text: 'Je tegenstander kan daaraan merken dat je niets hebt. Zet dit uit als je wilt bluffen. Je krijgt nog wel de beurt om te blokkeren, bij een spell op de stack en op stappen die je zelf hebt aangevinkt. Zonder regelcontrole wordt er niets overgeslagen.' }),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { S.prefs.autoOwn = autoOwn.checked; S.prefs.rules = rulesI.checked; S.prefs.soloSwap = swapI.checked; S.prefs.skipIdle = skipI.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); CE.clear(); const seats = G.solo ? ['a', 'b'] : [seat]; const p = { stops: {} }; seats.forEach(s => p.stops[s] = { mine: [...cur.mine], opp: [...cur.opp], ask: wantsAsk() }); upd(p); close(); automation(); } }, 'Opslaan'))));
 }
 
 /* ================= DECKS ================= */
