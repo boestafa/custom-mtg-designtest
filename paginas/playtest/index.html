@@ -956,6 +956,8 @@ function wantsStop(seat, t, id, cards) {
 // seats, so the choice to be asked anyway is stored in the game.
 const asksAlways = seat => !!(G.stops && G.stops[seat] && G.stops[seat].ask);
 const wantsAsk = () => S.prefs.skipIdle === false || !rulesOn();
+// an ability of the other player resolves at once when this seat has nothing to respond with; spells always wait, so that they are seen
+const skipsAbility = (seat, t) => { const [, c] = stackCards()[0]; return !!c.ab && (c.by || c.c) !== seat && !asksAlways(seat) && !canRespond(seat, t.n); };
 function canRespond(seat, turnNo) {   // could this seat cast or activate something at instant speed? In doubt: yes
   const has = liveCards().filter(([, c]) => c.z === 'bf' || c.z === 'land' ? c.c === seat : c.o === seat && (c.z === 'hand' || c.z === 'gy'));
   const perms = has.filter(([, c]) => onBf(c)), hand = has.filter(([, c]) => c.z === 'hand');
@@ -1026,7 +1028,7 @@ function resolveTop() {
   const top = stackCards()[0]; if (!top) return;
   const [cid, c] = top; const k = card(c.k);
   const p = {};
-  if (c.ab) { p.cards = { [cid]: null }; if (c.eq && c.att && [c.eq, c.att].every(x => G.cards[x] && onBf(G.cards[x])) && !(c.lk && riderOf(G.cards[c.att]))) { if (c.lk) linkPatch(p, c.eq, c.att, c.by); else p.cards[c.eq] = { att: c.att }; } else if (c.lk) logp(p, c.by, 'het doelwit is er niet meer: er gebeurt niets'); logp(p, c.by, `ability resolvet: ${c.ab}`, c.k);
+  if (c.ab) { p.cards = { [cid]: null }; if (c.eq && c.att && [c.eq, c.att].every(x => G.cards[x] && onBf(G.cards[x])) && !(c.lk && riderOf(G.cards[c.att]))) { if (c.lk) linkPatch(p, c.eq, c.att, c.by); else p.cards[c.eq] = { att: c.att }; } else if (c.eq) logp(p, c.by, 'het doelwit is er niet meer: er gebeurt niets'); logp(p, c.by, `ability resolvet: ${c.ab}`, c.k);
     if (c.cy) {   // cycling: draw, or search for a card of the given type
       if (c.cy === 'draw') drawPatch(p, c.by, 1); else p.find = { [c.by]: { type: c.cy, step: G.turn.step } };
       for (const line of String(k.x || '').split('\n')) if (/^when you cycle this card/i.test(line.trim())) logp(p, c.by, `trigger van ${k.n}: ${shortTxt(line.trim(), 110)}`, c.k);
@@ -1083,7 +1085,7 @@ function autoRun() {
   }
   for (let i = 0; i < 3; i++) {   // auto-pass for my seats that hold priority where they don't stop
     const t = G.turn, pr = prioOf(t);
-    if (!pr || !mine.includes(pr) || stackCards().length || wantsStop(pr, t, PH[t.ph].id) || effWindow() || cdPending()) break;
+    if (!pr || !mine.includes(pr) || (stackCards().length ? !skipsAbility(pr, t) : wantsStop(pr, t, PH[t.ph].id)) || effWindow() || cdPending()) break;
     const key = [S.gid, t.step, pr].join();   // once per step: an older snapshot can still show my pass as missing, and passing again would land on the next step
     if (S.autoPassed === key) break;
     S.autoPassed = key;
@@ -1673,7 +1675,7 @@ function abilitiesOf(c) {
   const out = [];
   String(cardText(c)).split('\n').map(x => x.trim()).filter(Boolean).forEach((line, i) => {
     let m;
-    if ((m = /^Equip\s*(?:—|-)?\s*(.+)$/i.exec(line))) out.push({ i, name: 'Equip', cost: m[1], eff: 'Attach to target creature you control.', sorcery: true, zone: 'bf' });
+    if ((m = /^Equip\b\s*(?:—|-)?\s*(.+)$/i.exec(line))) out.push({ i, name: 'Equip', cost: m[1], eff: 'Attach to target creature you control.', sorcery: true, zone: 'bf' });
     else if ((m = /^((?:basic )?\w*)cycling\s+((?:\{[^}]+\})+)/i.exec(line))) out.push({ i, cy: m[1].toLowerCase() || 'draw', name: m[1] ? m[1] + 'cycling' : 'Cycling', cost: m[2] + ', Discard this card', eff: m[1] ? `Search your library for a ${m[1]} card, reveal it, put it into your hand, then shuffle.` : 'Draw a card.', zone: 'hand' });
     else if ((m = MECHS.map(q => [q, q.regel.exec(line)]).find(([, x]) => x))) {
       const [q, x] = m; out.push({ i, name: q.naam, cost: x[1] + (q.extra_kost ? ', ' + q.extra_kost : ''), eff: q.effect || q.naam + '.', cast: !!q.cast, link: q.koppel || null, sorcery: !!q.sorcery, once: !!q.eens_per_beurt, zone: { hand: 'hand', graveyard: 'gy' }[q.vanuit] || 'bf' });
@@ -1711,9 +1713,11 @@ async function activate(cid, ab, opt = {}) {
   const c = G.cards[cid]; if (!c) return;
   const seat = onBf(c) ? c.c : c.o, name = cardLabel(c), from = c.z;
   if (ab.name === 'Equip' && opt.att === undefined) {
-    const att = await pickCard(`Klik op het creature dat ${name} krijgt`, liveCards().filter(([id, x]) => id !== cid && onBf(x) && x.c === seat && gIsCreature(x)).map(([id]) => id), 'Activeren zonder te kiezen');
-    if (att === 'stop' || !G.cards[cid] || G.cards[cid].z !== from) return;
-    opt = { ...opt, att: att || null };
+    const ids = liveCards().filter(([id, x]) => id !== cid && onBf(x) && x.c === seat && gIsCreature(x)).map(([id]) => id);
+    if (!ids.length) return toast(`Je hebt geen creature waaraan je ${name} kunt vastmaken.`);
+    const att = await pickCard(`Klik op het creature dat ${name} krijgt`, ids);
+    if (!att || att === 'stop' || !G.cards[cid] || G.cards[cid].z !== from) return;
+    opt = { ...opt, att };
   }
   if (ab.link && opt.att === undefined) {
     const ids = linkable(cid, c, ab.link);
@@ -1755,7 +1759,7 @@ async function activate(cid, ab, opt = {}) {
   if (cp.tap) p.cards[cid] = dmerge(p.cards[cid] || {}, { t: true, ts: step });
   if (ab.once) p.cards[cid] = dmerge(p.cards[cid] || {}, { au: { [ab.i]: G.turn.n } });
   const id = 't' + rid(6);
-  p.cards[id] = { k: c.k || '', ab: shortTxt((ab.name ? ab.name + ': ' : '') + ab.eff, 120), z: 'stack', s: nextS(), o: seat, c: seat, by: seat };
+  p.cards[id] = { k: c.k || '', ab: shortTxt((ab.name ? ab.name + ': ' : '') + (ab.name === 'Equip' && opt.att && G.cards[opt.att] ? `vastmaken aan ${cardLabel(G.cards[opt.att])}` : ab.eff), 120), z: 'stack', s: nextS(), o: seat, c: seat, by: seat };
   if (ab.cy) p.cards[id].cy = ab.cy;
   if (opt.att) Object.assign(p.cards[id], { eq: cid, att: opt.att, ...(ab.link ? { lk: true } : {}) });
   if (isTokObj(c)) p.cards[id].tok = { n: c.tok.n, t: 'Ability', x: '' };
@@ -2223,7 +2227,7 @@ function renderStack(stk) {
   box.put(h('div', { class: 'small mut', text: stk.length ? `Stack (${stk.length}) · bovenste resolvet eerst` : 'Stack (leeg) · sleep hier een kaart heen om te casten' }),
     ...stk.map(([id, c]) => h('div', { class: 'sitem', 'data-cid': id, 'data-peek': c.art || c.k || '' },
       h('div', { class: 'mini' }, c.ab ? h('div', { class: 'cf fb g-C' }, h('div', { class: 'fb-n', text: '⚡' })) : faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null)),
-      h('div', { class: 't' }, h('b', { text: c.ab ? 'Ability · ' + card(c.k).n : cardLabel(c) }), h('br'), c.ab ? h('span', { text: c.ab }) : null, h('span', { class: 'mut', text: (c.ab ? ' · ' : '') + 'door ' + nm(c.by || c.c) })))));
+      h('div', { class: 't' }, h('b', { text: c.ab ? 'Ability · ' + card(c.k).n : cardLabel(c) }), h('br'), c.ab ? h('span', { text: c.ab }) : null, h('span', { class: 'mut', text: (c.ab ? ' · ' : '') + 'door ' + nm(c.by || c.c) + (c === (stackCards()[0] || [])[1] && prioOf(G.turn) ? ` · wacht op ${nm(prioOf(G.turn))}` : '') })))));
 }
 function renderLog() {
   const lb = $('#logbox');
