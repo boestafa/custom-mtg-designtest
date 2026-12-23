@@ -1,0 +1,7 @@
+nr;naam;kost;type;pt;r;tekst;maakt
+901;Testkeuze;{1}{R};Instant;;C;"Choose one —\n• Testkeuze deals 2 damage to target creature.\n• You gain 3 life.";
+902;Testkringloop;{4}{U};Creature — Bird;4/4;C;"Flying\nCycling {2}";
+903;Testmentor;{2}{W};Creature — Human;2/2;C;When this creature enters, put a +1/+1 counter on up to one target creature you control.;
+904;Teststroom;{X}{R};Sorcery;;C;Teststroom deals X damage to any target.;
+905;Testprikker;{1}{R};Creature — Goblin;1/1;C;{T}: This creature deals 1 damage to any target.;
+906;Testkok;{2}{G};Creature — Human Cook;2/2;C;{2}, {T}: Draw a card.;

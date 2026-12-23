@@ -90,6 +90,7 @@ Tokens en basic lands zet je in dezelfde lijst, met `Token Creature — Goblin` 
 - `sealed_boosters`: aantal boosters in een sealed pool.
 - `tafel`: de acht spelers aan de gesimuleerde tafel. Kies uit `signaallezer`, `forcer`, `rare-drafter`, `synergiebouwer` en `beginner`.
 - `mechanieken`: keywords van je eigen set met een manakost, zoals `Season {2}{W}`. De playtest maakt er een knop van.
+- `toestanden`: woorden waarmee kaarten naar de toestand van een speler vragen, zoals `["haunted"]` bij "as long as an opponent is haunted". Een speler heeft die toestand zolang hij een permanent controleert dat van een ander is; via het kaartmenu zet je hem blijvend aan.
 
 Een mechaniek ziet er zo uit:
 
@@ -97,7 +98,7 @@ Een mechaniek ziet er zo uit:
 {"naam": "Season", "effect": "Put a +1/+1 counter on this creature.", "vanuit": "battlefield", "sorcery": true}
 ```
 
-Optioneel zijn ook `"vanuit": "hand"` of `"graveyard"`, `"cast": true` (je cast de kaart voor deze kost), `"extra_kost": "Sacrifice a creature"`, `"eens_per_beurt": true` en `"offer_eindstap": true` (je mag de permanent in je eigen end step offeren zonder waarschuwing). Equip en cycling kent de playtest al.
+Optioneel zijn ook `"vanuit": "hand"` of `"graveyard"`, `"cast": true` (je cast de kaart voor deze kost), `"extra_kost": "Sacrifice a creature"`, `"eens_per_beurt": true` en `"offer_eindstap": true` (je mag de permanent in je eigen end step offeren zonder waarschuwing). Met `"koppel": {"min_toughness": 3, "toestand": "ridden"}` kies je bij het activeren een ander creature van jezelf: de kaart gaat in exile en geeft dat creature zijn power, toughness, types, abilities en counters. Verlaat dat creature het battlefield, dan komt de kaart terug. De toestand is het woord dat andere kaarten ervoor gebruiken, zoals in "as long as it's ridden". Equip en cycling kent de playtest al.
 
 ### Synergie
 
@@ -139,6 +140,7 @@ De playtest waarschuwt bij zetten die niet mogen, maar houdt niet alles bij. Eff
 | `set/` | Jouw set: hier werk je (of in een eigen map, zie hierboven) |
 | `motor/` | De draftsimulatie, synergie, kaartlijst en lokale server |
 | `paginas/` | De drie pagina's |
+| `tests/` | Situaties die in Playtest worden nagespeeld bij elke wijziging aan de kit |
 | `build/` | Het resultaat van `bouw` |
 | `data/` | Decks, spellen, stemmen, feedback en rangschikkingen |
 | `archief/` | De drafts van elke versie, nodig voor `naspelen` |

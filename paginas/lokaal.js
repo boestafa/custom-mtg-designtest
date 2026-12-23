@@ -1,4 +1,4 @@
-/* Lokale vervanger voor window.claude: dezelfde aanroepen als in een Claude-artifact (db, room, assets),
+/* Lokale vervanger voor window.claude: dezelfde aanroepen als in een Claude-artifact (db, room, assets, user),
    maar met opslag op de computer waar kit.py draait. Alleen kit.py start voegt dit bestand aan de pagina's toe. */
 (() => {
   if (window.claude && window.claude.use) return;
@@ -84,6 +84,7 @@
     async upload(blob, opt) { return post('/assets', blob, { 'Content-Type': (opt && opt.type) || blob.type }); },
     delete: id => post('/assets-weg', { id: String(id).replace('/_blob/', '') }),
   };
+  const user = { isOwner: async () => true };   // op je eigen computer ben jij de eigenaar
   const es = new EventSource(api + '/events?peer=' + peer);
   es.addEventListener('init', e => {
     const m = JSON.parse(e.data);
@@ -98,5 +99,5 @@
   es.addEventListener('emit', e => { const m = JSON.parse(e.data), me = m.peer === peer; for (const f of topics.get(m.topic) || []) f({ topic: m.topic, data: m.data, peer: m.peer, by: null, isMe: me, sameTab: me, kind: 'viewer', guest: false }); });
   es.addEventListener('peers', e => { peers = JSON.parse(e.data).map(p => ({ ...p, by: null, isMe: p.peer === peer, sameTab: p.peer === peer, kind: 'viewer', guest: false })); for (const f of peerSubs) f({ peers, joined: [], left: [], updated: peers }); });
   addEventListener('beforeunload', () => es.close());
-  window.claude = { use: async name => ({ db, room, assets })[name] || null };
+  window.claude = { use: async name => ({ db, room, assets, user })[name] || null };
 })();

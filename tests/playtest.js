@@ -1,0 +1,120 @@
+// Speelt vaste situaties na in Playtest, met twee spelers in een echte browser.
+//   node tests/playtest.js            alles
+//   node tests/playtest.js equip      alleen de tests met "equip" in de naam
+// Nodig: Node, Chrome en playwright-core (npm install --no-save playwright-core).
+'use strict';
+const { spawn, spawnSync } = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path');
+const { chromium } = (() => { try { return require('playwright-core'); } catch (e) { return require('playwright'); } })();
+
+const KIT = path.join(__dirname, '..'), PY = process.env.PYTHON || 'python3';
+const PORT = +process.env.POORT || 8765, WORKERS = +process.env.TAFELS || 3;
+const only = process.argv.slice(2).join(' ').toLowerCase();
+
+/* the example set plus a few cards that exist only for these tests */
+function makeSet() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-test-'));
+  fs.cpSync(path.join(KIT, 'set'), path.join(dir, 'set'), { recursive: true });
+  const file = path.join(dir, 'set', 'kaarten.csv');
+  const head = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/)[0].split(';');
+  const [cols, ...rows] = fs.readFileSync(path.join(__dirname, 'kaarten.csv'), 'utf8').trim().split('\n').map(splitCsv);
+  const cell = x => /[;"\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x;
+  const extra = rows.map(r => head.map(c => cell((r[cols.indexOf(c)] || '').replace(/\\n/g, '\n'))).join(';'));
+  fs.appendFileSync(file, (fs.readFileSync(file, 'utf8').endsWith('\n') ? '' : '\n') + extra.join('\n') + '\n');
+  const r = spawnSync(PY, [path.join(KIT, 'kit.py'), '--map', dir, 'bouw', '--zonder-sim'], { encoding: 'utf8' });
+  if (r.status) { console.error(r.stdout + r.stderr); process.exit(1); }
+  return dir;
+}
+function splitCsv(line) {
+  const out = []; let cur = '', q = false;
+  for (const ch of line.replace(/\r$/, '')) { if (ch === '"') q = !q; else if (ch === ';' && !q) { out.push(cur); cur = ''; } else cur += ch; }
+  return [...out, cur];
+}
+
+/* a table with two players. f = the active player, o = the opponent */
+class Table {
+  constructor(browser, id) { this.browser = browser; this.id = id; this.errors = []; this.fails = []; }
+  async open() {
+    const one = async name => {
+      const ctx = await this.browser.newContext({ viewport: { width: 1300, height: 850 } }), p = await ctx.newPage();
+      p.setDefaultTimeout(6000);
+      p.on('pageerror', e => this.errors.push(e.message));
+      await p.goto(`http://localhost:${PORT}/playtest/`);
+      await p.waitForFunction(() => typeof S !== 'undefined' && S.db && LIB.size > 5);
+      await p.evaluate(n => { S.name = n; }, name);
+      return p;
+    };
+    const [p, q] = await Promise.all([one('A'), one('B')]);
+    await p.evaluate(async ([id, tab]) => {
+      const deck = { deck: 'd' + id, deckName: 'D', ready: true };
+      await S.db.doc('decks/d' + id).set({ name: 'D', cards: { basic_G: 20, basic_R: 10, basic_U: 10 }, by: 'x' });
+      await S.db.doc('lobby/' + id).set({ title: id, created: 1, status: 'lobby', host: S.tab, seats: { a: { tab: S.tab, name: 'A', ...deck }, b: { tab, name: 'B', ...deck } } });
+    }, [this.id, await q.evaluate(() => S.tab)]);
+    await p.waitForFunction(id => S.lobbies ? S.lobbies[id] : true, this.id);
+    await p.evaluate(async id => { for (let i = 0; i < 40; i++) { try { await startGame(id); return; } catch (e) { await new Promise(r => setTimeout(r, 150)); } } }, this.id);
+    for (const x of [p, q]) await x.waitForFunction(() => S.view === 'game' && G && G.status === 'play' && !S.spect, null, { timeout: 15000 });
+    this.F = await p.evaluate(() => G.turn.active); this.O = this.F === 'a' ? 'b' : 'a';
+    [this.f, this.o] = this.F === 'a' ? [p, q] : [q, p];
+  }
+  // an empty table in the first main phase, with exactly these cards: { id: ['Name', 'F' or 'O', { extra fields }] }
+  async setup(cards = {}, more = {}) {
+    for (const p of [this.f, this.o]) await p.evaluate(() => { if (S.pick) endPick(null); if (typeof modalClose === 'function') modalClose(); hideMenu(); });
+    await this.f.evaluate(([F, O, cs, more]) => {
+      const p = {}, all = [...LIB.values()];
+      const key = n => { const c = all.find(c => c.n === n); if (!c) throw Error('kaart bestaat niet: ' + n); return c.k; };
+      for (const [i, c] of Object.entries(G.cards)) if (c && c.z !== 'lib') p[i] = null;
+      const etb = {}; for (const i of Object.keys(G.etb || {})) etb[i] = null;
+      let i = 0;
+      for (const [id, [n, s, x]] of Object.entries(cs)) p[id] = { k: key(n), z: 'bf', o: s === 'F' ? F : O, c: s === 'F' ? F : O, et: -3, s: i++, t: false, ...(x || {}) };
+      upd({ cd: 0, cdr: null, cdm: null, etb, find: { a: null, b: null }, rx: null, life: { a: 20, b: 20 }, cards: p, lp: { a: 0, b: 0 },
+        turn: { n: G.turn.n, ph: PHIDX.main1, ack: { a: false, b: false }, pr: F, step: G.turn.step + 1 }, ...more });
+    }, [this.F, this.O, cards, more]);
+    const want = Object.keys(cards).sort().join();
+    for (const p of [this.f, this.o]) await p.waitForFunction(w => Object.entries(G.cards).filter(([, c]) => c && c.z !== 'lib').map(([i]) => i).sort().join() === w && !WQ && !WBUSY, want);
+  }
+  lands(n, basic = 'Mountain', side = 'F') { const o = {}; for (let i = 0; i < n; i++) o[`l${side}${basic[0]}${i}`] = [basic, side, { z: 'land' }]; return o; }
+  // waits until the expression (seen by the opponent, so it was synchronised) has the expected value
+  async is(what, expr, expected, page = this.o) {
+    let got; const end = Date.now() + 5000;
+    do {
+      got = await page.evaluate(e => { try { return (0, eval)(e); } catch (x) { return 'fout: ' + x.message; } }, expr);
+      if (JSON.stringify(got) === JSON.stringify(expected)) return;
+      await new Promise(r => setTimeout(r, 60));
+    } while (Date.now() < end);
+    throw Error(`${what}: ${JSON.stringify(got)}, verwacht ${JSON.stringify(expected)}`);
+  }
+  zone(id) { return `(G.cards.${id} || {}).z || 'weg'`; }
+  life(side) { return `G.life.${side === 'F' ? this.F : this.O}`; }
+  async do(fn, arg, page = this.f) { await page.evaluate(fn, arg); }
+  async click(id, page = this.f) { await page.locator(`#v-game .gc[data-cid="${id}"]`).first().click({ force: true }); }
+  async button(name, page = this.f) { await page.getByRole('button', { name, exact: typeof name === 'string' }).first().click(); }
+  async pass(page) { await page.waitForFunction(() => !$('#okbtn').disabled); await page.evaluate(() => okClick()); }
+  async phase(id, page = this.o) { await this.is('fase', 'PH[G.turn.ph].id', id, page); }
+}
+
+const TESTS = [];
+const test = (name, fn) => TESTS.push([name, fn]);
+require('./situaties.js')(test);
+
+(async () => {
+  const todo = TESTS.filter(([n]) => n.toLowerCase().includes(only)), dir = makeSet();
+  const srv = spawn(PY, [path.join(KIT, 'kit.py'), '--map', dir, 'start', '--poort', String(PORT), '--geen-browser'], { stdio: 'ignore' });
+  const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : { channel: 'chrome', args: ['--no-sandbox'] });
+  let bad = 0, n = 0; const total = todo.length, t0 = Date.now();
+  try {
+    for (let i = 0; i < 50; i++) { try { await fetch(`http://localhost:${PORT}/playtest/`); break; } catch (e) { await new Promise(r => setTimeout(r, 200)); } }
+    await Promise.all(Array.from({ length: Math.min(WORKERS, total) }, async (_, w) => {
+      let t = new Table(browser, 'T' + w); await t.open();
+      for (let x; (x = todo.shift());) {
+        let err = null; t.errors.length = 0;
+        try { await x[1](t); } catch (e) { err = e.message.split('\n')[0]; }
+        if (!err && t.errors.length) err = 'fout in de pagina: ' + t.errors[0];
+        n++; if (err) bad++;
+        console.log((err ? 'FOUT  ' : 'goed  ') + x[0] + (err ? '\n      ' + err : ''));
+        if (err) { await t.f.context().close(); await t.o.context().close(); t = new Table(browser, 'T' + w + 'x' + n); await t.open(); }   // a clean table after a failure
+      }
+    }));
+  } finally { await browser.close(); srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); }
+  console.log(`${n - bad} van ${total} goed, ${Math.round((Date.now() - t0) / 1000)} s`);
+  process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
