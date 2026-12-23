@@ -255,10 +255,16 @@ table.rev img{height:70px;border-radius:4px}
 .gc.sick::after{content:"nieuw";position:absolute;left:3px;top:3px;font-size:9px;background:#000b;color:#9fd;padding:0 4px;border-radius:4px}
 .gc .ptb{position:absolute;right:-3px;bottom:-3px;min-width:42%;text-align:center;font-size:clamp(13px,calc(var(--cw) * .2),19px);line-height:1.35;font-weight:800;background:#f3ecd9;color:#1b1a18;border:1px solid #1b1a18;border-radius:7px;padding:0 5px;box-shadow:0 1px 4px #000;white-space:nowrap}
 .gc.tapped .ptb{rotate:-90deg;right:0;bottom:4px}
+.gc.tapped .dmgb{right:auto;bottom:auto;left:50%;top:50%;translate:-50% -50%;rotate:-90deg}
 .gc .ptb.up{background:#2e7d4f;color:#fff;border-color:#bff0d0}.gc .ptb.down{background:#a93632;color:#fff;border-color:#ffc9c4}
 .gc .dmgb{position:absolute;right:-3px;bottom:calc(clamp(13px,calc(var(--cw) * .2),19px) * 1.35 + 2px);background:#b3261e;color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:0 5px;box-shadow:0 1px 3px #000}
 .sbabox:empty{display:none}
 .sbabox{padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(179,38,30,.12);font-size:12px;display:flex;flex-direction:column;gap:6px}
+.cdbox:empty{display:none}
+.cdbox{padding:8px 10px;border-bottom:1px solid var(--line);background:rgba(224,168,74,.1);font-size:13px;max-height:38vh;overflow:auto}
+.cdbox ul{margin:4px 0 8px;padding-left:18px;line-height:1.45}.cdbox li.k{list-style:none;margin-left:-18px;display:flex;gap:6px;align-items:flex-start;color:var(--mut)}
+.cdbox svg,.kwx svg{width:14px;height:14px;fill:var(--acc);vertical-align:-2px}.cdbox .ln,.kwx .ln{fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kwx{font-size:12px;font-weight:400}.kwx>div{display:flex;gap:5px;align-items:baseline;margin-top:2px}.kwx .off{color:var(--mut)}.kwx .off svg{opacity:.5}
 .sbabox .it{display:flex;flex-direction:column;gap:4px}
 .sbabox .row{gap:4px}
 .cdt{border-collapse:collapse;width:100%;font-size:13px;margin:4px 0 10px}
@@ -1022,7 +1028,11 @@ function autoRun() {
     const off = mine.filter(s => asksAlways(s) !== wantsAsk());
     if (off.length) upd({ stops: Object.fromEntries(off.map(s => [s, { ask: wantsAsk() }])) });
   }
-  if (cdPending() && mine.includes(G.turn.active) && S.cdOpen !== G.turn.step) { S.cdOpen = G.turn.step; combatDialog(); return; }
+  if (cdPending() && mine.includes(cdWho()) && S.cdOpen !== S.gid + G.turn.step) {   // once per step: an older snapshot must not deal the damage twice
+    S.cdOpen = S.gid + G.turn.step;
+    if (G.cdm && G.cdm.n === G.turn.n) { combatDialog(); return; }
+    const { info, v } = combatSetup(); applyCombat(info, v, simCombat(info, v, {}));
+  }
   for (let i = 0; i < 3; i++) {   // auto-pass for my seats that hold priority where they don't stop
     const t = G.turn, pr = prioOf(t);
     if (!pr || !mine.includes(pr) || stackCards().length || wantsStop(pr, t, PH[t.ph].id) || effWindow() || cdPending()) break;
@@ -1043,7 +1053,7 @@ async function okClick() {
   if (!pr || !(G.solo || mySeats().includes(pr))) return;
   if (S.pick) return toast('Kies eerst een kaart, of klik op Annuleren.');
   S.bsel = null;
-  if (cdPending()) { if (G.solo || mySeats().includes(G.turn.active)) combatDialog(); else toast(`${nm(G.turn.active)} handelt eerst de gevechtsschade af.`); return; }
+  if (cdPending()) { if (G.solo || mySeats().includes(cdWho())) combatDialog(); else toast(`${nm(cdWho())} vult eerst de gevechtsschade in.`); return; }
   if (rulesOn() && !stackCards().length) {
     const probs = [], id = PH[G.turn.ph].id, act = G.turn.active, def = other(act);
     if (id === 'block' && pr === def) for (const [aid, a] of liveCards().filter(([, x]) => x.atk)) {
@@ -1693,7 +1703,8 @@ function renderSba() {
   }
   box.put(...(items.length ? [h('b', { text: 'State-based actions' }), ...items] : []));
 }
-// ----- combat damage (510): proposal from P/T, counters, notes and keywords; players can change the numbers
+// ----- combat damage (510): the active player's tab works it out and applies it. The side panel shows the result with a button
+// "Klopt niet", which takes the damage back and opens a window where that player can change the numbers.
 function cdPending() {
   return !!(G && G.status === 'play' && rulesOn() && PH[G.turn.ph].id === 'damage' && (G.cd || 0) !== G.turn.n && liveCards().some(([, c]) => c.atk && c.z === 'bf'));
 }
@@ -1707,7 +1718,8 @@ function simCombat(info, v, asg) {
   for (const id in v) { dmg[id] = v[id].dmg; dtd[id] = v[id].dtd; }
   const dead = id => !v[id].ind && (v[id].t <= 0 || dmg[id] >= v[id].t || (dtd[id] && dmg[id] > 0));
   const anyFS = Object.values(v).some(x => x.fs || x.ds);
-  const used = {};
+  const used = {}, by = {}; let early = [];   // by: what each creature dealt; early: died from first strike damage
+  for (const id in v) by[id] = { P: 0, gain: 0, hit: {} };
   for (const r of anyFS ? ['first', 'regular'] : ['regular']) {
     const deals = id => r === 'first' ? (v[id].fs || v[id].ds) : (!anyFS || !v[id].fs || v[id].ds);
     const alive = new Set(Object.keys(v).filter(id => !dead(id)));
@@ -1728,60 +1740,118 @@ function simCombat(info, v, asg) {
       for (const b of bl) if (alive.has(b) && alive.has(aid) && deals(b) && v[b].p > 0) hits.push([b, aid, v[b].p]);
     }
     for (const [src, tg, n] of hits) {
-      if (tg === 'P') lose[def] += n; else { dmg[tg] += n; if (v[src].dt) dtd[tg] = true; }
-      if (v[src].ll) gain[v[src].c] += n;
+      if (tg === 'P') { lose[def] += n; by[src].P += n; } else { dmg[tg] += n; by[src].hit[tg] = (by[src].hit[tg] || 0) + n; if (v[src].dt) dtd[tg] = true; }
+      if (v[src].ll) { gain[v[src].c] += n; by[src].gain += n; }
     }
+    if (r === 'first') early = Object.keys(v).filter(dead);
   }
-  return { dmg, dtd, lose, gain, dead: Object.keys(v).filter(dead) };
+  return { dmg, dtd, lose, gain, by, early, dead: Object.keys(v).filter(dead) };
+}
+const CKW = { fs: 'first strike', ds: 'double strike', dt: 'deathtouch', tr: 'trample', ll: 'lifelink', ind: 'indestructible' };
+function combatSetup() {
+  const info = combatInfo(), v = {};
+  for (const { aid, bl } of info) for (const id of [aid, ...bl]) {
+    const c = G.cards[id], pt = ptOf(c) || { p: 0, t: 1 };
+    v[id] = { p: pt.p, t: pt.t, dmg: c.dmg || 0, dtd: !!c.dtd, c: c.c }; for (const x in CKW) v[id][x] = hasKw(c, CKW[x]);
+  }
+  return { info, v };
+}
+const andList = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1] : l[0] || '';
+function kwEffects(id, info, v, out) {   // what the keywords of this creature do in this combat: [{ w, x, on }], on = it made a difference
+  const me = v[id], b = out.by[id], name = x => cardLabel(G.cards[x]), res = [], def = other(G.turn.active);
+  const row = info.find(q => q.aid === id), foes = row ? row.bl : info.filter(q => q.bl.includes(id)).map(q => q.aid);
+  const add = (w, x, on = true) => res.push({ w: CKW[w], x, on });
+  if (me.ds || me.fs) {
+    const kills = foes.filter(f => out.early.includes(f) && b.hit[f] && !v[f].fs && !v[f].ds);
+    if (kills.length) add(me.ds ? 'ds' : 'fs', `slaat eerst: ${andList(kills.map(name))} ${kills.length > 1 ? 'sterven' : 'sterft'} zonder terug te slaan`);
+    else if (me.ds) add('ds', 'doet twee keer schade', b.P > 0 || Object.keys(b.hit).length > 0);
+    else add('fs', foes.length ? 'slaat eerst, maar dat maakt hier geen verschil' : 'maakt geen verschil: niet geblokt', false);
+  }
+  if (me.dt) {
+    const kills = foes.filter(f => b.hit[f] && out.dead.includes(f) && out.dmg[f] < v[f].t), safe = foes.filter(f => b.hit[f] && v[f].ind);
+    if (kills.length) add('dt', `1 schade is dodelijk: ${andList(kills.map(name))} ${kills.length > 1 ? 'sterven' : 'sterft'}`);
+    else add('dt', safe.length ? `${andList(safe.map(name))} is indestructible en overleeft` : foes.length ? '1 schade is dodelijk, maar dat maakt hier geen verschil' : 'maakt geen verschil: niet geblokt', false);
+  }
+  if (me.tr && row) add('tr', !foes.length ? 'maakt geen verschil: niet geblokt' : b.P ? `${b.P} schade gaat door naar ${nm(def)}` : 'er blijft geen schade over voor ' + nm(def), !!(foes.length && b.P));
+  if (me.ll) add('ll', b.gain ? `${nm(me.c)} krijgt ${b.gain} leven` : 'doet geen schade, dus geen leven', b.gain > 0);
+  if (me.ind) { const saved = out.dmg[id] >= me.t || (out.dtd[id] && out.dmg[id] > 0); add('ind', saved ? 'overleeft dodelijke schade' : 'maakt hier geen verschil', saved); }
+  return res;
+}
+function combatLines(info, v, out) {   // the result in words
+  const li = [], name = id => cardLabel(G.cards[id]);
+  for (const s of ['a', 'b']) { if (out.lose[s]) li.push({ x: `${nm(s)} verliest ${out.lose[s]} leven` }); if (out.gain[s]) li.push({ x: `${nm(s)} krijgt ${out.gain[s]} leven` }); }
+  for (const id in v) {
+    const d = out.dmg[id] - v[id].dmg;
+    if (out.dead.includes(id)) li.push({ x: `${name(id)} sterft (${out.dtd[id] && out.dmg[id] < v[id].t ? 'deathtouch' : `${out.dmg[id]} schade bij toughness ${v[id].t}`})` });
+    else if (d > 0) li.push({ x: `${name(id)} krijgt ${d} schade en overleeft` });
+  }
+  if (!li.length) li.push({ x: 'Geen schade.' });
+  for (const id in v) for (const e of kwEffects(id, info, v, out)) if (e.on) li.push({ w: e.w, x: `${name(id)}: ${e.x}` });
+  return li;
+}
+function applyCombat(info, v, out, manual) {
+  const act = G.turn.active, p = { cd: G.turn.n, cards: {} }, pre = {};
+  for (const id in v) { pre[id] = clone(G.cards[id]); for (const [x, c] of liveCards()) if (c.att === id) pre[x] = clone(c); }
+  p.cdr = { n: G.turn.n, lines: combatLines(info, v, out), lose: out.lose, gain: out.gain, pre: JSON.stringify(pre), manual: !!manual };
+  for (const s of ['a', 'b']) if (out.lose[s] || out.gain[s]) p.life = Object.assign(p.life || {}, { [s]: ((G.life || {})[s] ?? 20) - out.lose[s] + out.gain[s] });
+  const li = [];
+  for (const s of ['a', 'b']) { if (out.lose[s]) li.push(`${nm(s)} −${out.lose[s]}`); if (out.gain[s]) li.push(`${nm(s)} +${out.gain[s]} (lifelink)`); }
+  for (const id in v) {
+    if (out.dead.includes(id)) { li.push(`${cardLabel(G.cards[id])} sterft`); movePatch(p, id, 'gy', { quiet: true, actor: G.cards[id].c }); }
+    else if (out.dmg[id] !== v[id].dmg) p.cards[id] = { dmg: out.dmg[id], dtd: out.dtd[id] || null };
+  }
+  logp(p, act, 'gevechtsschade (510): ' + (li.join(', ') || 'geen'));
+  upd(p);
+}
+const cdWho = () => G.cdm && G.cdm.n === G.turn.n ? G.cdm.seat : G.turn.active;   // who fills in the damage by hand, or whose tab works it out
+const cdUndoable = () => !!(G.cdr && G.cdr.n === G.turn.n && G.cd === G.turn.n && ['damage', 'ecombat', 'main2'].includes(PH[G.turn.ph].id) && !stackCards().length);
+function redoCombat() {   // "Klopt niet": back to the moment before the damage; this player fills it in
+  if (!canAct() || !cdUndoable()) return toast('Terugdraaien kan niet meer. Pas de levenstotalen en kaarten zelf aan.');
+  const seat = actorSeat(), q = G.cdr, p = { cd: 0, cdr: null, cdm: { n: G.turn.n, seat }, cards: {}, life: {} };
+  for (const [id, c] of Object.entries(JSON.parse(q.pre))) { p.cards[id] = clone(c); for (const k of Object.keys(G.cards[id] || {})) if (!(k in c)) p.cards[id][k] = null; for (const k of ['cnt', 'au', 'vw']) if (c[k] && G.cards[id] && G.cards[id][k]) for (const j of Object.keys(G.cards[id][k])) if (!(j in c[k])) p.cards[id][k][j] = null; }
+  for (const s of ['a', 'b']) p.life[s] = ((G.life || {})[s] ?? 20) + (q.lose[s] || 0) - (q.gain[s] || 0);
+  p.turn = { ph: PHIDX.damage, step: (G.turn.step || 0) + 1, ack: { a: false, b: false }, pr: G.turn.active };
+  upd(logp(p, seat, 'draait de gevechtsschade terug en vult hem zelf in')); automation();
+}
+function renderCombatResult() {
+  const el = $('#cdbox'); if (!el) return;
+  const q = G.status === 'play' && G.cdr && G.cdr.n === G.turn.n ? G.cdr : null;
+  if (!q) { el._k = ''; return el.put(); }
+  const key = [q.n, G.cd, JSON.stringify(q.lines), cdUndoable(), S.spect].join('|'); if (el._k === key) return; el._k = key;
+  el.put(h('b', { text: 'Gevechtsschade' }), h('ul', {}, Object.values(q.lines).map(l => h('li', l.w ? { class: 'k' } : {}, l.w ? kwIcon(l.w) : null, h('span', { text: l.x })))),
+    !S.spect && cdUndoable() ? h('button', { class: 'sm', title: 'Draait de schade terug en opent een venster waarin je de getallen zelf aanpast', onclick: redoCombat }, 'Klopt niet') : null);
 }
 function combatDialog() {
   if (modalClose) return;
-  const info = combatInfo(); if (!info.length) return;
-  const act = G.turn.active, def = other(act), v = {}, asg = {};
-  const kw = c => ({ fs: hasKw(c, 'first strike'), ds: hasKw(c, 'double strike'), dt: hasKw(c, 'deathtouch'), tr: hasKw(c, 'trample'), ll: hasKw(c, 'lifelink'), ind: hasKw(c, 'indestructible') });
-  const KWN = { fs: 'first strike', ds: 'double strike', dt: 'deathtouch', tr: 'trample', ll: 'lifelink', ind: 'indestructible' };
-  for (const { aid, bl } of info) for (const id of [aid, ...bl]) { const c = G.cards[id], pt = ptOf(c) || { p: 0, t: 1 }; v[id] = { p: pt.p, t: pt.t, dmg: c.dmg || 0, dtd: !!c.dtd, c: c.c, ...kw(c) }; }
-  const res = h('ul', { class: 'cdres' });
+  const { info, v } = combatSetup(); if (!info.length) return;
+  const def = other(G.turn.active), asg = {};
+  const res = h('ul', { class: 'cdres' }), kwBox = {};
   const num = (id, f) => { const i = h('input', { type: 'number', value: v[id][f] }); i.oninput = () => { v[id][f] = +i.value || 0; refresh(); }; return i; };
-  const kwTxt = id => { const k = Object.keys(KWN).filter(x => v[id][x]).map(x => KWN[x]); return h('span', { class: 'kw', text: (k.length ? ' · ' + k.join(', ') : '') + (v[id].dmg ? ` · al ${v[id].dmg} schade` : '') }); };
+  const nameTd = (id, pre) => h('td', {}, pre || '', cardLabel(G.cards[id]), v[id].dmg ? h('span', { class: 'kw', text: ` · al ${v[id].dmg} schade` }) : null, kwBox[id] = h('div', { class: 'kwx' }));
   const rows = [];
   for (const { aid, bl } of info) {
-    rows.push(h('tr', { class: 'atk', 'data-peek': G.cards[aid].art || G.cards[aid].k || '' }, h('td', {}, cardLabel(G.cards[aid]), kwTxt(aid)), h('td', {}, 'P ', num(aid, 'p')), h('td', {}, 'T ', num(aid, 't')),
+    rows.push(h('tr', { class: 'atk', 'data-peek': G.cards[aid].art || G.cards[aid].k || '' }, nameTd(aid), h('td', {}, 'P ', num(aid, 'p')), h('td', {}, 'T ', num(aid, 't')),
       h('td', { text: bl.length ? `geblokkeerd door ${bl.length}` : `→ ${nm(def)}` })));
     const split = bl.length > 1 || (bl.length && v[aid].tr);
     if (split) asg[aid] = null;
     for (const b of bl) {
       const ai = split ? h('input', { type: 'number', placeholder: 'auto' }) : null;
       if (ai) ai.oninput = () => { asg[aid] = asg[aid] || {}; asg[aid][b] = ai.value === '' ? 0 : +ai.value; if (Object.values(asg[aid]).every(x => !x)) asg[aid] = null; refresh(); };
-      rows.push(h('tr', { 'data-peek': G.cards[b].art || G.cards[b].k || '' }, h('td', {}, '↳ ', cardLabel(G.cards[b]), kwTxt(b)), h('td', {}, 'P ', num(b, 'p')), h('td', {}, 'T ', num(b, 't')), h('td', {}, ai ? ['schade van aanvaller ', ai] : '')));
+      rows.push(h('tr', { 'data-peek': G.cards[b].art || G.cards[b].k || '' }, nameTd(b, '↳ '), h('td', {}, 'P ', num(b, 'p')), h('td', {}, 'T ', num(b, 't')), h('td', {}, ai ? ['schade van aanvaller ', ai] : '')));
     }
     if (split && v[aid].tr) { const pi = h('input', { type: 'number', placeholder: 'auto' }); pi.oninput = () => { asg[aid] = asg[aid] || {}; asg[aid].P = pi.value === '' ? 0 : +pi.value; refresh(); }; rows.push(h('tr', {}, h('td', { colspan: 3, text: `↳ trample naar ${nm(def)}` }), h('td', {}, pi))); }
   }
   let out = null;
   const refresh = () => {
     out = simCombat(info, v, asg);
-    const li = [];
-    for (const s of ['a', 'b']) { if (out.lose[s]) li.push(`${nm(s)} verliest ${out.lose[s]} leven`); if (out.gain[s]) li.push(`${nm(s)} krijgt ${out.gain[s]} leven (lifelink, 702.15)`); }
-    for (const id in v) { const d = out.dmg[id] - v[id].dmg; if (out.dead.includes(id)) li.push(`${cardLabel(G.cards[id])} sterft (${out.dtd[id] && out.dmg[id] < v[id].t ? 'deathtouch, 704.5h' : '704.5g'})`); else if (d > 0) li.push(`${cardLabel(G.cards[id])} krijgt ${d} schade${v[id].ind && out.dmg[id] >= v[id].t ? ' (indestructible)' : ''}`); }
-    res.put(...(li.length ? li : ['Geen schade.']).map(x => h('li', { text: x })));
-  };
-  const apply = () => {
-    const p = { cd: G.turn.n, cards: {} };
-    for (const s of ['a', 'b']) if (out.lose[s] || out.gain[s]) p.life = Object.assign(p.life || {}, { [s]: ((G.life || {})[s] ?? 20) - out.lose[s] + out.gain[s] });
-    const li = [];
-    for (const s of ['a', 'b']) { if (out.lose[s]) li.push(`${nm(s)} −${out.lose[s]}`); if (out.gain[s]) li.push(`${nm(s)} +${out.gain[s]} (lifelink)`); }
-    for (const id in v) {
-      if (out.dead.includes(id)) { li.push(`${cardLabel(G.cards[id])} sterft`); movePatch(p, id, 'gy', { quiet: true, actor: G.cards[id].c }); }
-      else if (out.dmg[id] !== v[id].dmg) p.cards[id] = { dmg: out.dmg[id], dtd: out.dtd[id] || null };
-    }
-    logp(p, act, 'gevechtsschade (510): ' + (li.join(', ') || 'geen'));
-    close(); upd(p); automation();
+    for (const id in v) kwBox[id].put(...kwEffects(id, info, v, out).map(e => h('div', { class: e.on ? '' : 'off' }, kwIcon(e.w), h('b', { text: KWICON[e.w][0] }), h('span', { text: e.x }))));
+    res.put(...combatLines(info, v, out).filter(l => !l.w).map(l => h('li', { text: l.x })));
   };
   const close = openModal('Gevechtsschade', h('div', {},
-    h('p', { class: 'small mut', text: 'Voorstel op basis van power en toughness (met counters, notities en wat andere kaarten erbij geven) en keywords. Pas de getallen aan als een ander effect meetelt. Bij meerdere blokkers verdeel je zelf, anders krijgt elke blokker eerst dodelijke schade.' }),
+    h('p', { class: 'small mut', text: 'Pas de getallen aan waar de app het mis had. Bij meerdere blokkers verdeel je de schade zelf; laat je dat leeg, dan krijgt elke blokker eerst dodelijke schade.' }),
     h('table', { class: 'cdt' }, rows), h('b', { text: 'Gevolg' }), res,
-    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: apply }, 'Schade toepassen'),
-      h('button', { onclick: () => { close(); upd(logp({ cd: G.turn.n }, act, 'handelt de gevechtsschade zelf af')); automation(); } }, 'Zelf afhandelen'))), { mid: true });
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { close(); applyCombat(info, v, out, true); automation(); } }, 'Schade toepassen'),
+      h('button', { onclick: () => { close(); upd(logp({ cd: G.turn.n }, actorSeat(), 'handelt de gevechtsschade zelf af')); automation(); } }, 'Zelf afhandelen'))), { mid: true });
   refresh();
 }
 
@@ -1803,6 +1873,7 @@ function buildGameSkeleton() {
       zone('me', 'bf'), zone('me', 'land'), pbar('me'), tbar('me'), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
     h('div', { class: 'side' },
       h('div', { class: 'preview', id: 'preview' }, h('div', { class: 'mut small', text: 'Ga met de muis over een kaart om hem groot te zien.' })),
+      h('div', { class: 'cdbox', id: 'cdbox' }),
       h('div', { class: 'sbabox', id: 'sbabox' }),
       h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }),
       h('div', { class: 'logbox', id: 'logbox' }),
@@ -1953,7 +2024,7 @@ function renderGame() {
   }
   fillZone($('[data-hand]'), zoneOf(me, 'hand'));
   fillZone($('[data-ohand]'), zoneOf(op, 'hand'), true);
-  alignGroups(); renderHint(); linesLater();
+  alignGroups(); renderHint(); renderCombatResult(); linesLater();
   renderPresence();
   // turn bars: the active player's bar (top or bottom) shows the steps of the turn
   const t = G.turn;
@@ -1976,7 +2047,7 @@ function renderGame() {
     else if (act) parts.push(h('span', { class: 'tl', text: `Beurt ${t.n} · ${you ? 'jouw beurt' : nm(seat)}` }));
     else parts.push(h('span', { class: 'tl', text: you ? (pr === seat ? 'Jij mag reageren' : 'Jij · wacht') : nm(seat) + ' · wacht' }), h('span', { class: 'wait', text: `beurt van ${nm(t.active)}` }));
     if (G.status === 'play' && pr === seat) parts.push(h('span', { class: 'prio', text: you ? 'jij hebt priority' : 'priority' }));
-    if (G.status === 'play' && cdp && act && !(G.solo || mySeats().includes(seat))) parts.push(h('span', { class: 'wait', text: 'verdeelt de gevechtsschade…' }));
+    if (G.status === 'play' && cdp && seat === cdWho() && !(G.solo || mySeats().includes(seat))) parts.push(h('span', { class: 'wait', text: 'vult de gevechtsschade in…' }));
     if (G.status === 'play' && side === 'me' && !S.spect && isPassing(seat)) parts.push(h('span', { class: 'passing' }, act ? 'past tot het einde van je beurt' : 'je slaat deze beurt over', h('span', { class: 'hint', text: act ? ' · klik nog eens om te stoppen' : ' · klik nog eens om weer mee te doen' })));
     if (lostWhy) parts.push(h('span', { class: 'alert', text: `${nm(seat)} ${lostWhy}` }));
     $(`[data-tinfo="${side}"]`).put(...parts);
@@ -1997,7 +2068,7 @@ function renderGame() {
   ok.disabled = G.status !== 'play' || !myPrio;
   ok.classList.toggle('want', !ok.disabled);
   const who = G.solo && pr ? ` (${nm(pr)})` : '';
-  ok.textContent = !pr ? 'Even wachten…' : !myPrio ? 'Wacht op ' + nm(pr) : cdp && (G.solo || mySeats().includes(t.active)) ? 'Gevechtsschade…' : okLabel(pr) + who;
+  ok.textContent = !pr ? 'Even wachten…' : !myPrio ? 'Wacht op ' + nm(pr) : cdp && (G.solo || mySeats().includes(cdWho())) ? 'Gevechtsschade…' : okLabel(pr) + who;
   ok.title = (stk.length ? `${cardLabel(stk[0][1])} resolvet als je tegenstander ook past` : t.active === pr ? 'Klaar met deze stap' : 'Je doet nu niets') + ' (spatiebalk)';
   priorityGlow(G.status === 'play' && !S.spect && pr === me && (G.solo || mySeats().includes(me)));
   renderSba();
