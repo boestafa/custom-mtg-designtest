@@ -48,3 +48,13 @@ jobs:
                       print(f"{f} script {i}:\n{r.stderr}")
           sys.exit(1 if bad else 0)
           PY
+
+  playtest:
+    runs-on: ubuntu-latest   # heeft Node en Chrome al aan boord
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Browserbesturing
+        run: npm install --no-save --no-audit --no-fund --prefix /tmp/pw playwright-core@1
+      - name: Situaties naspelen met twee spelers
+        run: NODE_PATH=/tmp/pw/node_modules node tests/playtest.js

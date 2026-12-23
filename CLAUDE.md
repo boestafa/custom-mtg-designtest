@@ -62,5 +62,6 @@ Deze repository is openbaar. Verbeteringen gaan zo:
 
 1. Maak een branch en houd elke wijziging algemeen: wat alleen voor één set geldt, hoort in die set (`set.json`, `mechanieken`, kaarttekst), niet in de code.
 2. Test met de voorbeeldset: `python kit.py check` en `python kit.py bouw --versie proef --drafts 2 --statistiek 20`. Test de pagina's in een browser als je ze verandert (`python kit.py start`).
-3. Open een pull request en beschrijf wat er verandert. De eigenaar merget zelf. Op GitHub draait bij elke pull request dezelfde controle (`.github/workflows/controle.yml`).
+   Verander je Playtest, draai dan ook `node tests/playtest.js` (zie boven in dat bestand wat je nodig hebt). Dat speelt vaste situaties na met twee spelers. Zet voor nieuw spelgedrag een situatie bij in `tests/situaties.js`; kaarten die daarvoor nodig zijn en niet in de voorbeeldset zitten, komen in `tests/kaarten.csv`.
+3. Open een pull request en beschrijf wat er verandert. De eigenaar merget zelf. Op GitHub draaien bij elke pull request dezelfde controle en de situaties (`.github/workflows/controle.yml`).
 4. Pas `README.md` en dit bestand aan als een opdracht, kolom of instelling verandert.

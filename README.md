@@ -140,6 +140,7 @@ De playtest waarschuwt bij zetten die niet mogen, maar houdt niet alles bij. Eff
 | `set/` | Jouw set: hier werk je (of in een eigen map, zie hierboven) |
 | `motor/` | De draftsimulatie, synergie, kaartlijst en lokale server |
 | `paginas/` | De drie pagina's |
+| `tests/` | Situaties die in Playtest worden nagespeeld bij elke wijziging aan de kit |
 | `build/` | Het resultaat van `bouw` |
 | `data/` | Decks, spellen, stemmen, feedback en rangschikkingen |
 | `archief/` | De drafts van elke versie, nodig voor `naspelen` |
