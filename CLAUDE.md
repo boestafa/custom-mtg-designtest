@@ -46,11 +46,11 @@ De pagina's werken ook als Claude-artifact. Ze gebruiken dan de opslag van het a
 |---|---|
 | `build/draftsim/` | `{"db": {}}` |
 | `build/powerlevels/` | `{"db": {}}` |
-| `build/playtest/` | `{"db": {}, "assets": {}, "room": {"topics": {"sync": "interact"}}}` |
+| `build/playtest/` | `{"db": {"rules": [{"path": "cards", "read": "view", "write": "owner"}]}, "assets": {}, "room": {"topics": {"sync": "interact"}}, "user": {}}` |
 
 - Behoud de paden (`index.html`, de json-bestanden en `img/…`). Zijn er te veel bestanden voor één keer publiceren, stuur de rest dan in volgende versies van hetzelfde artifact.
 - Werk een bestaand artifact bij op zijn eigen adres; een nieuw artifact begint met een lege database.
-- Een medespeler heeft minstens het niveau Contributor nodig om te kunnen spelen. Alleen Editors kunnen kaartafbeeldingen importeren. De gebruiker deelt het artifact zelf.
+- Een medespeler moet in de database kunnen schrijven: binnen een Team- of Enterprise-organisatie als Contributor, iemand van buiten (en op een persoonlijk abonnement iedereen) als Editor, via een uitnodiging per e-mail. Met alleen een openbare link kan iemand kijken maar niet spelen. Kaarten toevoegen (tabblad Admin) kan alleen de eigenaar; de regel op `cards` dwingt dat af. De gebruiker deelt het artifact zelf.
 - Stemmen, feedback en rangschikkingen staan dan in de database van het artifact, in de collecties `votes`, `feedback` en `rankings`. Bewaar een collectie als json in de vorm `{"<document-id>": {…}}` en geef hem mee:
   - `python kit.py stemmen --bestand votes.json`, en wis daarna de verwerkte stemmen in het artifact;
   - `python kit.py naspelen --bestand feedback.json`;

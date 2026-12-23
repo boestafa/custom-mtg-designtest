@@ -76,7 +76,8 @@ section.on{display:block}
 
 /* --- decks --- */
 #v-decks.on{display:grid;grid-template-columns:1fr 330px;gap:14px;height:100%;padding:12px}
-#v-decks.on.sealed{display:flex;flex-direction:column;gap:8px}
+#v-sealed.on{display:flex;flex-direction:column;gap:8px;height:100%;padding:12px}
+.sl-start{max-width:620px;margin:30px auto;display:flex;flex-direction:column;gap:14px}
 .sl-top{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
 .sl-pool,.sl-deck{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto;min-height:0;padding:8px 10px}
 .sl-pool{flex:1 1 52%}
@@ -251,8 +252,9 @@ table.rev img{height:70px;border-radius:4px}
   <span class="logo" id="logo">PLAYTEST</span>
   <nav>
     <button data-view="play" class="on">Spelen</button>
-    <button data-view="decks">Decks</button>
-    <button data-view="cards">Kaarten</button>
+    <button data-view="decks">Kaarten</button>
+    <button data-view="sealed">Sealed</button>
+    <button data-view="cards" hidden>Admin</button>
   </nav>
   <span class="sp"></span>
   <span id="status">verbinden…</span>
@@ -261,6 +263,7 @@ table.rev img{height:70px;border-radius:4px}
 <main>
   <section id="v-play" class="on"></section>
   <section id="v-decks"></section>
+  <section id="v-sealed"></section>
   <section id="v-cards"></section>
   <section id="v-game"></section>
 </main>
@@ -379,6 +382,8 @@ const CE = new Map();      // game card element cache
 document.querySelectorAll('header nav button').forEach(b => b.onclick = () => go(b.dataset.view));
 function go(v) {
   if (S.view === 'game' && v !== 'game') leaveGame();
+  if (S.view === 'decks' || S.view === 'sealed') { S.bufs = S.bufs || {}; S.bufs[S.view] = { deck: S.deck, dirty: S.deckDirty }; }
+  if ((v === 'decks' || v === 'sealed') && v !== S.view) { const b = (S.bufs || {})[v]; S.deck = b ? b.deck : (v === 'decks' ? newDeckBuf() : null); S.deckDirty = b ? b.dirty : false; }
   S.view = v;
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   document.querySelectorAll('header nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
@@ -387,6 +392,7 @@ function go(v) {
 function renderView() {
   if (S.view === 'play') renderPlay();
   else if (S.view === 'decks') renderDecks();
+  else if (S.view === 'sealed') renderSealedView();
   else if (S.view === 'cards') renderCards();
   else if (S.view === 'game') renderGame();
 }
@@ -457,7 +463,7 @@ document.addEventListener('mouseover', e => {
   if (!t) { PEEK.style.display = 'none'; return; }
   const k = t.dataset.peek;
   if (S.view === 'game' && !modalClose) { PEEK.style.display = 'none'; showPreview(k); return; }
-  if (t.closest('#v-decks.sealed')) {
+  if (t.closest('#v-sealed')) {
     PEEK.style.display = 'none';
     if (peekHold) return;
     const x = e.clientX, y = e.clientY;
@@ -469,11 +475,11 @@ document.addEventListener('mouseover', e => {
 document.addEventListener('mousemove', e => {
   if (!peekHold || Math.abs(e.clientX - peekHold[0]) + Math.abs(e.clientY - peekHold[1]) < 8) return;
   peekHold = null;
-  const t = e.target.closest && e.target.closest('#v-decks.sealed [data-peek]');
+  const t = e.target.closest && e.target.closest('#v-sealed [data-peek]');
   if (t) { const k = t.dataset.peek, x = e.clientX, y = e.clientY; clearTimeout(peekT); peekT = setTimeout(() => peekAt(k, x, y), 800); }
 });
 document.addEventListener('mousedown', e => {
-  const t = e.target.closest('#v-decks.sealed [data-peek]');
+  const t = e.target.closest('#v-sealed [data-peek]');
   if (!t) return;
   clearTimeout(peekT); PEEK.style.display = 'none'; peekHold = [e.clientX, e.clientY];
 }, true);
@@ -509,6 +515,14 @@ document.addEventListener('mousedown', e => {
     if (S.view !== 'game') renderView(); else renderGame();
   }, onErr);
   window.claude.use('assets').then(a => { S.assets = a; if (S.view === 'cards') renderCards(); });
+  // only the owner adds cards (the database rule on "cards" enforces it; this hides the tab for everyone else)
+  window.claude.use('user').then(async u => {
+    let own = true;   // no user system (the local kit server): one trusted owner
+    if (u) { try { own = !!(await u.isOwner()); } catch { own = false; } }
+    S.owner = own;
+    $('header nav button[data-view="cards"]').hidden = !own;
+    if (!own && S.view === 'cards') go('play');
+  });
   window.claude.use('room').then(r => {
     if (!r) return; S.room = r;
     r.on('sync', m => { const d = m && m.data; if (d && d.g === S.gid && S.db && !WBUSY && !(m.isMe && m.sameTab)) S.db.doc('games/' + S.gid).get().then(s => s.exists && onGameData(s.data())).catch(() => {}); });
@@ -536,7 +550,7 @@ function renderPlay() {
   const deckOpts = Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
   v.put(
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'Nieuw spel (2 spelers)'), h('button', { onclick: () => newLobby(true) }, 'Solo-test (beide kanten)')),
-    h('p', { class: 'intro' }, 'Maak een spel en laat je tegenstander op deze pagina op "Meedoen" klikken. Kies allebei een deck en zet je op klaar; de maker start het spel. Nog geen deck? Maak er een onder Decks.'),
+    h('p', { class: 'intro' }, 'Maak een spel en laat je tegenstander op deze pagina op "Meedoen" klikken. Kies allebei een deck en zet je op klaar; de maker start het spel. Nog geen deck? Maak er een onder Kaarten of Sealed.'),
     !S.db ? h('p', { class: 'mut', text: 'Wachten op de database…' }) : null,
     h('div', { class: 'games' }, list.length ? list.map(([id, l]) => lobbyCard(id, l, deckOpts)) : h('p', { class: 'mut', text: 'Nog geen spellen.' })));
 }
@@ -1874,10 +1888,8 @@ function stopsDialog() {
 /* ================= DECKS ================= */
 function newDeckBuf() { return { id: null, name: 'Nieuw deck', cards: {} }; }
 function renderDecks() {
-  if (!S.deck) S.deck = newDeckBuf();
+  if (!S.deck || S.deck.pool) S.deck = newDeckBuf();
   const v = $('#v-decks');
-  v.classList.toggle('sealed', !!S.deck.pool);
-  if (S.deck.pool) return renderSealed();
   const f = S.filt;
   const q = h('input', { type: 'search', placeholder: 'naam of type', value: f.q, oninput: () => { f.q = q.value; renderPool(); } });
   const cbtn = c => { const b = h('button', { class: f.cols.has(c) ? 'on' : '', title: COLNAME[c] || (c === 'C' ? 'kleurloos' : c === 'M' ? 'meerkleurig' : 'lands') }, c === 'M' ? 'multi' : c === 'C' ? 'kleurloos' : c === 'L' ? 'land' : pip(c)); b.onclick = () => { f.cols.has(c) ? f.cols.delete(c) : f.cols.add(c); b.classList.toggle('on'); renderPool(); }; return b; };
@@ -1914,7 +1926,7 @@ function cardMatches(c) {
 }
 const POOLT = new Map();
 function renderPool() {
-  if (S.deck && S.deck.pool && S.view === 'decks') return renderSealed();
+  if (S.view === 'sealed') return renderSealedView();
   const el = $('#pool'); if (!el) return;
   const sp = S.deck.pool;
   const cs = [...LIB.values()].filter(c => !sp || sp[c.k] || c.basic).filter(cardMatches).sort((a, b) => String(a.nr).localeCompare(String(b.nr)) || a.n.localeCompare(b.n));
@@ -1936,7 +1948,7 @@ function addToDeck(k, d) {
   const n = Math.max(0, (S.deck.cards[k] || 0) + d);
   if (n) S.deck.cards[k] = n; else delete S.deck.cards[k];
   S.deckDirty = true;
-  if (sp && S.view === 'decks') return renderSealed();
+  if (sp && S.view === 'sealed') return renderSealed();
   const t = POOLT.get(k);
   if (t) {
     const b = t.querySelector('.cnt'), show = n || (sp && !card(k).basic);
@@ -1946,11 +1958,11 @@ function addToDeck(k, d) {
   renderDeckSide();
 }
 function renderDeckSide() {
-  if (S.deck && S.deck.pool && S.view === 'decks') return renderSealed();
+  if (S.view === 'sealed') return renderSealedView();
   const el = $('#deckpane'); if (!el) return;
   const D = S.deck;
   const sel = h('select', { onchange: async () => { if (S.deckDirty && !(await confirmBox('Niet opgeslagen', 'Wijzigingen in dit deck gaan verloren. Doorgaan?'))) { sel.value = D.id || ''; return; } const id = sel.value; S.deck = id && S.decks[id] ? deckFromDoc(id, S.decks[id]) : newDeckBuf(); S.deckDirty = false; renderDecks(); } },
-    h('option', { value: '', text: '+ nieuw deck' }), Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => { const o = h('option', { value: id, text: `${d.name} · ${d.by || ''}` }); if (id === D.id) o.selected = true; return o; }));
+    h('option', { value: '', text: '+ nieuw deck' }), Object.entries(S.decks).filter(([, d]) => !d.pool).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => { const o = h('option', { value: id, text: `${d.name} · ${d.by || ''}` }); if (id === D.id) o.selected = true; return o; }));
   const name = h('input', { value: D.name, oninput: () => { D.name = name.value; S.deckDirty = true; } });
   const entries = Object.entries(D.cards).map(([k, q]) => [card(k), q]).filter(([c]) => !c.basic);
   const groups = [['Creatures', entries.filter(([c]) => isCreature(c) && !isLand(c))], ['Andere spells', entries.filter(([c]) => !isCreature(c) && !isLand(c))], ['Lands', entries.filter(([c]) => isLand(c))]];
@@ -1961,9 +1973,7 @@ function renderDeckSide() {
   const mx = Math.max(1, ...curve);
   const basics = h('div', { class: 'row' }, BASICS.map(([c]) => { const k = 'basic_' + c; return h('span', { class: 'row', style: 'gap:3px', 'data-peek': k }, pip(c), h('button', { class: 'sm', onclick: () => addToDeck(k, -1) }, '−'), h('b', { text: D.cards[k] || 0 }), h('button', { class: 'sm', onclick: () => addToDeck(k, 1) }, '+')); }));
   el.put(
-    h('div', { class: 'row' }, sel, h('button', { class: 'sm', onclick: quickDeckDialog }, 'Snel deck…'), h('button', { class: 'sm pri', onclick: sealedDialog }, 'Sealed openen…')),
-    D.pool ? h('div', { class: 'row small', style: 'justify-content:space-between;background:var(--panel2);border-radius:8px;padding:6px 8px' },
-      h('span', { text: `Sealed pool · code ${D.seed} · ${deckSize(D.pool)} kaarten · basics onbeperkt` }), h('button', { class: 'sm', onclick: () => showPacks(D) }, 'Boosters bekijken')) : null,
+    h('div', { class: 'row' }, sel, h('button', { class: 'sm', onclick: quickDeckDialog }, 'Snel deck…')),
     h('label', {}, 'Naam', name),
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: saveDeck }, 'Opslaan'), D.id ? h('button', { onclick: () => { S.deck = { ...clone(D), id: null, name: D.name + ' (kopie)' }; S.deckDirty = true; renderDeckSide(); } }, 'Kopie') : null,
       D.id ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Deck verwijderen', `"${D.name}" verwijderen?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = newDeckBuf(); S.deckDirty = false; renderPool(); renderDeckSide(); } } }, 'Verwijderen') : null,
@@ -2060,17 +2070,27 @@ function suggestLands() {
   for (const [c, n] of out) if (n) D.cards['basic_' + c] = n;
   S.deckDirty = true; renderSealed();
 }
+function renderSealedView() {
+  const v = $('#v-sealed');
+  if (S.deck && S.deck.pool) return renderSealed();
+  const mine = Object.entries(S.decks).filter(([, d]) => d.pool).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
+  v.put(h('div', { class: 'sl-start' },
+    h('h2', { text: 'Sealed' }),
+    h('p', { class: 'mut', text: `Open ${SEALED_PACKS} boosters en bouw uit die pool een deck van minstens 40 kaarten. Met dezelfde poolcode krijgt iemand anders precies dezelfde boosters.` }),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: sealedDialog }, 'Nieuwe pool openen…')),
+    mine.length ? h('div', {}, h('b', { text: 'Opgeslagen sealed decks' }), h('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin-top:6px' },
+      mine.map(([id, d]) => h('button', { onclick: () => { S.deck = deckFromDoc(id, d); S.deckDirty = false; renderSealed(); } }, `${d.name} · ${deckSize(d.cards)} kaarten · ${d.by || ''}`)))) : null));
+}
 function renderSealed() {
-  const v = $('#v-decks'), D = S.deck, sp = D.pool;
-  v.classList.add('sealed');
+  const v = $('#v-sealed'), D = S.deck, sp = D.pool;
   v.style.setProperty('--sw', (S.prefs.sw || 110) + 'px');
   const size = h('input', { type: 'range', min: 70, max: 180, step: 5, value: S.prefs.sw || 110, style: 'width:110px' });
   size.oninput = () => { S.prefs.sw = +size.value; v.style.setProperty('--sw', size.value + 'px'); };
   size.onchange = () => store.set('mtgkit.prefs', JSON.stringify(S.prefs));
   const left = k => (sp[k] || 0) - (D.cards[k] || 0);
   // ---- top bar
-  const sel = h('select', { onchange: async () => { if (S.deckDirty && !(await confirmBox('Niet opgeslagen', 'Wijzigingen in dit deck gaan verloren. Doorgaan?'))) { sel.value = D.id || ''; return; } const id = sel.value; S.deck = id && S.decks[id] ? deckFromDoc(id, S.decks[id]) : newDeckBuf(); S.deckDirty = false; renderDecks(); } },
-    h('option', { value: '', text: '+ nieuw (gewoon) deck' }), Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => { const o = h('option', { value: id, text: `${d.name}${d.pool ? ' · sealed' : ''} · ${d.by || ''}` }); if (id === D.id) o.selected = true; return o; }));
+  const sel = h('select', { onchange: async () => { if (S.deckDirty && !(await confirmBox('Niet opgeslagen', 'Wijzigingen in dit deck gaan verloren. Doorgaan?'))) { sel.value = D.id || ''; return; } const id = sel.value; S.deck = id && S.decks[id] ? deckFromDoc(id, S.decks[id]) : null; S.deckDirty = false; renderSealedView(); } },
+    h('option', { value: '', text: D.id ? '— overzicht —' : D.name + ' (niet opgeslagen)' }), Object.entries(S.decks).filter(([, d]) => d.pool).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => { const o = h('option', { value: id, text: `${d.name} · ${d.by || ''}` }); if (id === D.id) o.selected = true; return o; }));
   const name = h('input', { value: D.name, size: 22, oninput: () => { D.name = name.value; S.deckDirty = true; } });
   const top = h('div', { class: 'sl-top' }, h('label', {}, 'Deck', sel), h('label', {}, 'Naam', name),
     h('button', { class: 'pri', onclick: saveDeck }, 'Opslaan'),
@@ -2078,7 +2098,7 @@ function renderSealed() {
     h('button', { onclick: quickDeckDialog, title: 'Bouwt automatisch een deck van 40 kaarten in twee kleuren uit je pool' }, 'Snel deck…'),
     h('button', { onclick: () => { if (Object.keys(D.cards).length) { D.cards = {}; S.deckDirty = true; renderSealed(); } } }, 'Deck leegmaken'),
     h('button', { class: 'sm pri', onclick: sealedDialog }, 'Nieuwe pool…'),
-    D.id ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Deck verwijderen', `"${D.name}" verwijderen?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = newDeckBuf(); S.deckDirty = false; renderDecks(); } } }, 'Verwijderen') : null,
+    D.id ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Deck verwijderen', `"${D.name}" verwijderen?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = null; S.deckDirty = false; renderSealedView(); } } }, 'Verwijderen') : null,
     h('span', { class: 'small mut', text: `Pool ${D.seed} · ${deckSize(sp)} kaarten` }),
     h('label', { class: 'small', style: 'margin-left:auto' }, 'Kaartgrootte', size));
   // ---- pool matrix: colour × mana value, with what is still left in the pool
@@ -2197,7 +2217,7 @@ function sealedDialog() {
         const r = makeSealed(seed);
         if (!r) { toast('Kon geen geldige boosters maken.'); return; }
         S.deck = { id: null, name: 'Sealed ' + seed, cards: {}, ...r }; S.deckDirty = true;
-        close(); renderDecks(); showPacks(S.deck);
+        close(); renderSealed(); showPacks(S.deck);
       } }, 'Open de boosters'))));
 }
 function showPacks(D) {
@@ -2213,6 +2233,7 @@ function showPacks(D) {
 const TYPES = ['Creature', 'Legendary Creature', 'Artifact Creature', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Planeswalker', 'Land', 'Basic Land', 'Token Creature', 'Token Artifact', 'Token'];
 function renderCards() {
   const v = $('#v-cards');
+  if (S.owner !== true) { v.put(h('p', { class: 'mut', text: 'Alleen de eigenaar van deze pagina kan kaarten toevoegen.' })); return; }
   const imp = Object.entries(S.imported);
   const canUp = !!S.assets;
   const fileI = h('input', { type: 'file', accept: 'image/*', multiple: true, style: 'display:none', onchange: () => reviewFiles([...fileI.files]) });
