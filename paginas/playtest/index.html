@@ -77,6 +77,20 @@ section.on{display:block}
 /* --- decks --- */
 #v-decks.on{display:grid;grid-template-columns:1fr 330px;gap:14px;height:100%;padding:12px}
 #v-sealed.on{display:flex;flex-direction:column;gap:8px;height:100%;padding:12px}
+.sealdlg{display:flex;flex-direction:column;gap:14px;width:440px;max-width:100%}
+.sealdlg .lead{font-size:16px;font-weight:600;margin:0}
+.sealdlg .slots{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sealdlg .slot{display:flex;align-items:center;gap:12px;padding:9px 14px}
+.sealdlg .slot + .slot{border-top:1px solid var(--line)}
+.sealdlg .slot .n{width:24px;text-align:right;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;flex:none}
+.sealdlg .slot .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
+.sealdlg .slot .tx{display:flex;flex-direction:column;gap:1px;line-height:1.3}
+.sealdlg .slot .tx span{color:var(--mut);font-size:12.5px}
+.sealdlg .rules{margin:0;padding-left:18px;color:var(--mut);font-size:13px;line-height:1.6}
+.sealdlg .go{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:4px;align-items:end;border-top:1px solid var(--line);padding-top:14px}
+.sealdlg .go label{grid-column:1}
+.sealdlg .go .small{grid-column:1}
+.sealdlg .go .pri{grid-column:2;grid-row:1 / span 2;align-self:center}
 .sl-start{max-width:620px;margin:30px auto;display:flex;flex-direction:column;gap:14px}
 .sl-top{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
 .sl-pool,.sl-deck{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto;min-height:0;padding:8px 10px}
@@ -2203,14 +2217,28 @@ function deckFromDoc(id, d) {
   if (d.pool) Object.assign(D, { pool: { ...d.pool }, packs: clone(d.packs || []), seed: d.seed || 0 });
   return D;
 }
+// a slot in words instead of percentages: "meestal common, soms uncommon of rare"
+function slotWords(from) {
+  const NM = { C: 'common', U: 'uncommon', RM: 'rare/mythic', landCU: 'non-basic land', landAll: 'non-basic land', basic: 'basic land' };
+  const ORD = ['C', 'U', 'RM', 'landCU', 'landAll', 'basic'];
+  if (from.length === 1) return from[0][0] === 'RM' ? `1 op de ${Math.round(1 / MYTHIC_RATE)} is een mythic` : (NM[from[0][0]] || from[0][0]);
+  const l = from.slice().sort((a, b) => (b[1] - a[1]) || (ORD.indexOf(a[0]) - ORD.indexOf(b[0]))).map(([f, q]) => [NM[f] || f, q]).filter(([n], i, arr) => arr.findIndex(x => x[0] === n) === i);
+  const rest = l.slice(1).map(x => x[0]), tail = rest.length > 1 ? rest.slice(0, -1).join(', ') + ' of ' + rest[rest.length - 1] : rest[0];
+  return `${l[0][1] >= 0.45 ? 'meestal' : 'vaak'} ${l[0][0]}, soms ${tail}`;
+}
 function sealedDialog() {
-  const seedI = h('input', { type: 'number', placeholder: 'leeg = willekeurig', style: 'width:160px' });
-  const rows = BOOSTER.map(sl => h('tr', {}, h('td', { text: sl.n + '×' }), h('td', { text: sl.slot }),
-    h('td', { class: 'small mut', text: sl.from.map(([f, pr]) => `${Math.round(pr * 1000) / 10}% ${({ C: 'common', U: 'uncommon', RM: 'rare/mythic', landCU: 'non-basic land (C/U)', landAll: 'non-basic land', basic: 'basic land' })[f]}`).join(' · ') })));
-  const close = openModal('Sealed openen', h('div', {},
-    h('p', { class: 'small mut', text: `Je opent ${SEALED_PACKS} boosters van ${packSize()} kaarten. Een rare-trekking is in ${Math.round(MYTHIC_RATE * 1000) / 10}% van de gevallen een mythic. Geen dubbele kaarten binnen een booster${EVERY_COLOR ? ', en elke kleur komt minstens één keer voor bij de commons en uncommons' : ''}. Basic lands mag je onbeperkt toevoegen.` }),
-    h('table', { class: 'stopgrid' }, rows),
-    h('div', { class: 'row', style: 'margin-top:12px' }, h('label', {}, 'Poolcode (zelfde code = zelfde pool)', seedI),
+  const seedI = h('input', { type: 'number', placeholder: 'leeg = willekeurig' });
+  const DOT = { C: '#111', U: '#c3ccd4', RM: '#d4a63c', landCU: '#8a7a5a', landAll: '#8a7a5a', basic: '#111' };
+  const main = sl => sl.from.slice().sort((a, b) => b[1] - a[1])[0][0];
+  const total = BOOSTER.reduce((a, sl) => a + sl.n, 0);
+  const every = typeof EVERY_COLOR === 'undefined' || EVERY_COLOR;
+  const close = openModal('Sealed openen', h('div', { class: 'sealdlg' },
+    h('p', { class: 'lead', text: `${SEALED_PACKS} boosters van ${total} kaarten` }),
+    h('div', { class: 'slots' }, BOOSTER.map(sl => { const ds = slotWords(sl.from); return h('div', { class: 'slot' },
+      h('span', { class: 'n', text: sl.n + '×' }), h('i', { class: 'dot', style: `background:${DOT[main(sl)] || '#888'}` }),
+      h('span', { class: 'tx' }, h('b', { text: sl.slot }), ds && ds.toLowerCase() !== sl.slot.toLowerCase() ? h('span', { text: ds }) : null)); })),
+    h('ul', { class: 'rules' }, h('li', { text: 'Geen dubbele kaarten binnen een booster' }), every ? h('li', { text: 'Elke kleur minstens één keer bij de commons en uncommons' }) : null, h('li', { text: 'Basic lands voeg je onbeperkt toe' })),
+    h('div', { class: 'go' }, h('label', {}, 'Poolcode', seedI), h('span', { class: 'small mut', text: 'Dezelfde code geeft precies dezelfde boosters.' }),
       h('button', { class: 'pri', onclick: async () => {
         if (S.deckDirty && !(await confirmBox('Niet opgeslagen', 'Wijzigingen in het huidige deck gaan verloren. Doorgaan?'))) return;
         const seed = seedI.value ? (parseInt(seedI.value, 10) >>> 0) : (crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000);
