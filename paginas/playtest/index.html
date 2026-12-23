@@ -207,7 +207,7 @@ table.rev img{height:70px;border-radius:4px}
 .cdt .kw{font-size:11px;color:var(--mut);font-weight:400}
 .cdres{margin:0 0 10px;padding-left:18px;line-height:1.5}
 .gc .blkb{position:absolute;left:2px;right:2px;bottom:18%;background:rgba(30,70,110,.9);font-size:10px;padding:1px 4px;border-radius:4px;text-align:center}
-.pool{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 6px;border-radius:10px;background:rgba(0,0,0,.4);cursor:pointer}
+.manapool{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 6px;border-radius:10px;background:rgba(0,0,0,.4);cursor:pointer}
 .alert{color:#ff8a80;font-weight:600}
 .rulelist{margin:6px 0 10px;padding-left:18px;line-height:1.5}
 .gc .tokb{position:absolute;top:3px;right:3px;font-size:9px;background:#000a;padding:0 4px;border-radius:4px;color:var(--acc)}
@@ -1490,7 +1490,7 @@ function renderGame() {
     $(`[data-name="${side}"]`).textContent = nm(seat) + (G.turn.active === seat ? '  ▶' : '');
     const lf = $(`[data-life="${side}"]`);
     lf.put(h('button', { onclick: () => life(seat, -1) }, '−'), h('span', { class: 'v', title: 'Klik om in te vullen', text: (G.life || {})[seat] ?? 20, onclick: async () => { const n = await askNum('Levenstotaal', 'Leven van ' + nm(seat), (G.life || {})[seat]); if (n != null) setLife(seat, n); } }), h('button', { onclick: () => life(seat, 1) }, '+'),
-      (() => { const pl = poolOf(seat); if (!MANA.some(q => pl[q])) return null; return h('span', { class: 'pool', title: 'Mana pool: loopt leeg aan het einde van elke stap of fase (106.4). Klik om leeg te maken.', onclick: () => canAct() && upd({ pool: { [seat]: ZPOOL() } }) }, poolPips(pl)); })());
+      (() => { const pl = poolOf(seat); if (!MANA.some(q => pl[q])) return null; return h('span', { class: 'manapool', title: 'Mana pool: loopt leeg aan het einde van elke stap of fase (106.4). Klik om leeg te maken.', onclick: () => canAct() && upd({ pool: { [seat]: ZPOOL() } }) }, poolPips(pl)); })());
     fillZone($(`[data-zone="${side}:bf"]`), zoneOf(seat, 'bf'));
     fillZone($(`[data-zone="${side}:land"]`), zoneOf(seat, 'land'));
     renderPiles(side, seat);
