@@ -1470,7 +1470,7 @@ function buildGameSkeleton() {
   const zone = (side, z) => h('div', { class: 'zone ' + (z === 'land' ? 'lands ' : '') + side, 'data-drop': side + ':' + z, 'data-zone': side + ':' + z }, h('span', { class: 'zl', text: z === 'land' ? 'lands' : 'permanents' }));
   // one turn bar per player: the active player's bar shows the steps of the turn
   const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'tinfo', 'data-tinfo': side }), h('div', { class: 'phases', 'data-phases': side }),
-    side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { onclick: passTurn, title: 'Pas automatisch tot het einde van deze beurt (stopt wel als er iets op de stack komt)' }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶ Ongedaan')) : null));
+    side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶ Ongedaan')) : null));
   v.put(
     h('div', { class: 'board' }, tbar('opp'), pbar('opp'), zone('opp', 'land'), zone('opp', 'bf'),
       zone('me', 'bf'), zone('me', 'land'), pbar('me'), tbar('me')),
@@ -1567,6 +1567,13 @@ function renderGame() {
     $(`[data-tinfo="${side}"]`).put(...parts);
     const cur = strip.querySelector('.cur');
     if (cur) strip.scrollLeft = Math.max(0, cur.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + cur.offsetWidth / 2);
+  }
+  const pb = $('#passbtn');
+  if (pb) {
+    const own = G.turn.active === S.persp;
+    pb.textContent = own ? 'Pas beurt' : 'Niet reageren';
+    pb.title = own ? 'Pas automatisch tot het einde van deze beurt (stopt wel als er iets op de stack komt)'
+      : 'Laat de rest van deze beurt van je tegenstander doorlopen: je blokt niet en speelt niets (stopt wel als er iets op de stack komt)';
   }
   const ok = $('#okbtn');
   ok.disabled = G.status !== 'play' || !myPrio;
