@@ -543,11 +543,12 @@ document.addEventListener('mousedown', e => {
   window.claude.use('assets').then(a => { S.assets = a; if (S.view === 'cards') renderCards(); });
   // only the owner adds cards (the database rule on "cards" enforces it; this hides the tab for everyone else)
   window.claude.use('user').then(async u => {
-    let own = true;   // no user system (the local kit server): one trusted owner
-    if (u) { try { own = !!(await u.isOwner()); } catch { own = false; } }
+    let own = false;   // no answer means no owner: an invited guest can get null here (lokaal.js answers for the local kit server)
+    try { own = !!(u && await u.isOwner()); } catch {}
     S.owner = own;
     $('header nav button[data-view="cards"]').hidden = !own;
     if (!own && S.view === 'cards') go('play');
+    else if (own && S.view === 'decks') renderView();
   });
   window.claude.use('room').then(r => {
     if (!r) return; S.room = r;
