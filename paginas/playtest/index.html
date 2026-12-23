@@ -67,8 +67,11 @@ section.on{display:block}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-top:14px}
 .gcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
 .gcard .title{font-weight:600}
-.seat{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
-.seat .nm{flex:1}
+.gcard{min-width:0}.gcard .title{min-width:0;overflow-wrap:anywhere}
+.seat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.seat>*{min-width:0;max-width:100%}.seat .nm{flex:1 1 60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .badge{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seat .pick{flex:1 1 210px;display:flex;gap:8px;align-items:center}.seat .pick select{flex:1 1 0;width:0;min-width:0}.seat .pick button{flex:none}
 .badge{font-size:11px;padding:1px 7px;border-radius:10px;background:var(--panel2);border:1px solid var(--line)}
 .badge.ok{background:#1f3d2b;border-color:#2f6b47}
 .badge.play{background:#3d2f12;border-color:#7a5a1e}
@@ -594,10 +597,10 @@ function lobbyCard(id, l, deckOpts) {
       if (isMine) {
         const sel = h('select', { onchange: () => ref.update({ seats: { [s]: { deck: sel.value, deckName: (S.decks[sel.value] || {}).name || '', ready: false } } }) },
           h('option', { value: '', text: '— kies deck —' }), deckOpts.map(([did, d]) => { const o = h('option', { value: did, text: `${d.name} (${deckSize(d.cards)})${d.pool ? ' · sealed' : ''}` }); if (did === se.deck) o.selected = true; return o; }));
-        kids.push(sel, h('button', { class: 'sm' + (se.ready ? ' pri' : ''), disabled: !se.deck, onclick: () => ref.update({ seats: { [s]: { ready: !se.ready } } }) }, se.ready ? 'Klaar ✓' : 'Klaar?'));
+        kids.push(h('span', { class: 'pick' }, sel, h('button', { class: 'sm' + (se.ready ? ' pri' : ''), disabled: !se.deck, onclick: () => ref.update({ seats: { [s]: { ready: !se.ready } } }) }, se.ready ? 'Klaar ✓' : 'Klaar?')));
       } else if (!se.tab) {
         kids.push(h('button', { class: 'sm pri', onclick: () => { if (!needName()) ref.update({ seats: { [s]: { tab: S.tab, name: S.name } } }); } }, 'Meedoen'));
-      } else kids.push(h('span', { class: 'badge' + (se.ready ? ' ok' : ''), text: se.ready ? 'klaar · ' + (se.deckName || '') : 'kiest deck' }));
+      } else kids.push(h('span', { class: 'badge' + (se.ready ? ' ok' : ''), title: se.ready ? se.deckName || '' : '', text: se.ready ? 'klaar · ' + (se.deckName || '') : 'kiest deck' }));
     } else if (l.status === 'play' && !isMine && !l.solo) {
       kids.push(h('button', { class: 'sm', onclick: async () => { if (await confirmBox('Plaats overnemen', `Verder spelen als ${se.name}? Gebruik dit als je de pagina opnieuw hebt geopend.`)) takeSeat(id, s); } }, 'Speel verder als deze speler'));
     }
