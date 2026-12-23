@@ -89,7 +89,7 @@ Tokens en basic lands zet je in dezelfde lijst, met `Token Creature — Goblin` 
 - `elke_kleur_minstens_een`: elke booster heeft elke kleur bij de commons en uncommons.
 - `sealed_boosters`: aantal boosters in een sealed pool.
 - `tafel`: de acht spelers aan de gesimuleerde tafel. Kies uit `signaallezer`, `forcer`, `rare-drafter`, `synergiebouwer` en `beginner`.
-- `mechanieken`: keywords van je eigen set met een manakost, zoals `Season {2}{W}`. De playtest maakt er een knop van.
+- `mechanieken`: keywords van je eigen set met een manakost, zoals `Season {2}{W}`. De playtest maakt er een knop van. Betaal je de kost pas bij het resolven of binnenkomen ("je mag een land exilen; doe je dat, dan gebeurt dit"), geef dan in plaats van een vaste kost `bij_resolven` op, bijvoorbeeld `{"naam": "Oogst", "bij_resolven": "exile a land you control"}`. Een regel `Oogst — Scry 2.` vraagt dan bij het resolven of je betaalt.
 - `toestanden`: woorden waarmee kaarten naar de toestand van een speler vragen, zoals `["haunted"]` bij "as long as an opponent is haunted". Een speler heeft die toestand zolang hij een permanent controleert dat van een ander is; via het kaartmenu zet je hem blijvend aan.
 
 Een mechaniek ziet er zo uit:

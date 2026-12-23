@@ -5,3 +5,9 @@ nr;naam;kost;type;pt;r;tekst;maakt
 904;Teststroom;{X}{R};Sorcery;;C;Teststroom deals X damage to any target.;
 905;Testprikker;{1}{R};Creature — Goblin;1/1;C;{T}: This creature deals 1 damage to any target.;
 906;Testkok;{2}{G};Creature — Human Cook;2/2;C;{2}, {T}: Draw a card.;
+907;Testkopie;{1}{R};Instant;;C;Copy target instant or sorcery spell you control. You may choose new targets for the copy.;
+908;Testkost;{B};Sorcery;;C;"As an additional cost to cast this spell, discard a card or sacrifice a creature.\nDraw two cards.";
+909;Testoogst;{1}{B};Instant;;C;"Target creature gets -1/-1 until end of turn.\n\nOogst — Draw a card.";
+910;Testverhaal;{1}{U};Instant;;C;"Surveil 2, then draw a card. Invent a story about this card.";
+911;Testterug;{R};Sorcery;;C;"Testterug deals 1 damage to any target.\nFlashback {1}{R}";
+912;Testschild;{1}{W};Creature — Human;2/2;C;Hexproof;
