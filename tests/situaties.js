@@ -266,4 +266,152 @@ module.exports = test => {
     await cast(t, 'vuur'); await t.click('een'); await t.pass(t.o);
     await t.is('1e schade', 'G.cards.een.dmg', 3);
   });
+
+  // ----- triggers
+  const hand = side => `zoneOf('${side}', 'hand').length`, note = id => `G.cards.${id}.note || ''`;
+
+  test('dies-trigger: van de kaart zelf en van een andere permanent', async t => {
+    await t.setup({ erf: ['Testerfgenaam', 'F'], rouw: ['Testrouw', 'F'], rouwO: ['Testrouw', 'O'] });
+    await t.do(() => moveCard('erf', 'gy', { ok: true }));
+    await t.is('kaart getrokken', hand(t.F), 1);
+    await t.is('1 leven erbij', t.life('F'), 21);
+    await t.is('de tegenstander krijgt niets', t.life('O'), 20);
+    await t.is('geen study counter: het was geen sacrifice', '(G.cards.rouw.cnt || {}).study || 0', 0);
+  });
+
+  test('geen dies-trigger bij exile, bounce of een token die je weghaalt', async t => {
+    await t.setup({ een: ['Testerfgenaam', 'F'], rouw: ['Testrouw', 'F'] });
+    await t.do(() => moveCard('een', 'ex', { ok: true }));
+    await t.do(F => makeTokens([...LIB.values()].find(c => c.n === 'Goblin').k, 2, F), t.F);
+    const ids = await t.f.evaluate(() => Object.entries(G.cards).filter(([, c]) => c && c.tok).map(([id]) => id));
+    await t.do(id => removeToken(id), ids[0]);
+    await t.is('nog één token', tokens('Goblin'), 1);
+    await t.is('geen leven erbij', t.life('F'), 20);
+    await t.do(id => moveCard(id, 'gy', { ok: true }), ids[1]);
+    await t.is('een token die doodgaat telt wel', t.life('F'), 21);
+    await t.is('geen kaart getrokken', hand(t.F), 0);
+  });
+
+  test('sacrifice als kost: sacrifice- en dies-trigger, daarna pas de ability', async t => {
+    await t.setup({ altaar: ['Testoffer', 'F'], rouw: ['Testrouw', 'F'], prooi: ['Cabbage Bear', 'F'] });
+    await t.do(() => { activate('altaar', abilitiesOf(G.cards.altaar)[0]); });
+    await t.is('keuze', '!!S.pick', true, t.f); await t.click('prooi');
+    await t.is('study counter', '(G.cards.rouw.cnt || {}).study || 0', 1);
+    await t.is('leven', t.life('F'), 21);
+    await t.button('Klaar');
+    await t.is('stack leeg', 'stackCards().length', 0);
+  });
+
+  test('aanvals-trigger pas als de aanval vaststaat, en combat damage-trigger', async t => {
+    await t.setup({ baas: ['Testaanvoerder', 'F'], maat: ['Cabbage Bear', 'F'], h1: ['Cabbage Bear', 'F', { z: 'hand' }] }, { turn: { ph: 5 } });
+    await t.do(() => { toggleAttack('baas'); });
+    await t.is('valt aan', 'G.cards.baas.atk', true);
+    await t.is('nog geen trigger', note('baas'), '');
+    await t.pass(t.f);
+    await t.is('+1/+0 voor elk van twee creatures', note('baas'), '+2/+0');
+    for (let i = 0; i < 6 && await t.f.evaluate(() => PH[G.turn.ph].id !== 'main2' && !trigs().length); i++) { await t.f.evaluate(() => { if (prioOf(G.turn) === S.persp) okClick(); }); await t.o.evaluate(() => { if (prioOf(G.turn) === S.persp) okClick(); }); await t.f.waitForTimeout(250); }
+    await t.is('4 schade', t.life('O'), 16);
+    await t.is('weggooien na het trekken', '!!modalClose', true, t.f);
+    await t.f.locator('#modal .gc').first().click(); 
+    await t.is('één weggegooid', `zoneOf('${t.F}', 'gy').length`, 1);
+    await t.is('nog één in de hand', hand(t.F), 1);
+  });
+
+  test('blok-trigger raakt de aanvaller', async t => {
+    await t.setup({ beer: ['Cabbage Bear', 'F', { atk: true, t: true }], wacht: ['Testwacht', 'O'] }, { turn: { ph: 6 } });
+    await t.o.evaluate(() => { toggleBlock('wacht', null, 'beer'); });
+    await t.is('blokt', 'G.cards.wacht.blk', 'beer');
+    await t.o.evaluate(O => { upd({ turn: { pr: O } }); }, t.O); await t.pass(t.o);
+    await t.is('-2/-0', note('beer'), '-2/-0');
+  });
+
+  test('begin van upkeep en end step, met een voorwaarde', async t => {
+    await t.setup({ klok: ['Testklok', 'O'] });
+    await t.do(() => passTurn());
+    await t.is('upkeep van de tegenstander: 1 leven eraf', t.life('O'), 19);
+    await t.is('main 1 van de tegenstander', "G.turn.active + PH[G.turn.ph].id", t.O + 'main1');
+    await t.is('nog geen counter', '(G.cards.klok.cnt || {}).study || 0', 0);
+    await t.o.evaluate(() => passTurn()); 
+    await t.is('end step: een counter', '(G.cards.klok.cnt || {}).study || 0', 1);
+    await t.is('de volgende beurt is begonnen', "G.turn.active + PH[G.turn.ph].id", t.F + 'main1');
+    await t.is('de andere speler verliest niets', t.life('F'), 20);
+  });
+
+  test('uitgesteld: exile en terug aan het begin van de volgende end step', async t => {
+    await t.setup({ ...t.lands(1, 'Island'), om: ['Testomweg', 'F', { z: 'hand' }], beer: ['Cabbage Bear', 'F'] });
+    await t.do(() => { castFlow('om', 'stack'); });
+    await t.is('keuze', '!!S.pick', true, t.f); await t.click('beer');
+    await t.is('in exile', t.zone('beer'), 'ex');
+    await t.do(() => passTurn());
+    await t.is('terug op het battlefield', t.zone('beer'), 'bf');
+    await t.is('niets meer uitgesteld', 'Object.values(G.dl || {}).filter(Boolean).length', 0);
+    await t.is('de volgende beurt is begonnen', "G.turn.active + PH[G.turn.ph].id", t.O + 'main1');
+  });
+
+  test('eerste keer per beurt: één counter bij twee keer leven', async t => {
+    await t.setup({ drink: ['Testdrinker', 'F'], een: ['Crumb Recruit', 'F', { z: 'hand' }], twee: ['Crumb Recruit', 'F', { z: 'hand' }] });
+    await t.do(() => moveCard('een', 'bf', { ok: true })); await t.is('22', t.life('F'), 22);
+    await t.is('counter', '(G.cards.drink.cnt || {})["+1/+1"] || 0', 1);
+    await t.do(() => moveCard('twee', 'bf', { ok: true })); await t.is('24', t.life('F'), 24);
+    await t.is('nog steeds één', '(G.cards.drink.cnt || {})["+1/+1"] || 0', 1);
+    await t.do(s => life(s, 1), t.F); await t.is('leven met de knop telt niet als trigger', 'trigs().length', 0);
+  });
+
+  test('cast- en activate-trigger', async t => {
+    await t.setup({ ...t.lands(3, 'Mountain'), leer: ['Testleerling', 'F'], prik: ['Testprikker', 'F'], terug: ['Testterug', 'F', { z: 'hand' }], beer: ['Cabbage Bear', 'F', { z: 'hand' }] });
+    await t.do(() => { castFlow('terug', 'stack'); });
+    await t.is('keuze', '!!S.pick', true, t.f); await t.do(s => endPick('p:' + s), t.O);
+    await t.is('1 schade', t.life('O'), 19);
+    await t.is('+1/+1', note('leer'), '+1/+1');
+    await t.do(() => { activate('prik', abilitiesOf(G.cards.prik)[0]); });
+    await t.is('keuze 2', '!!S.pick', true, t.f); await t.do(s => endPick('p:' + s), t.O);
+    await t.is('2 schade', t.life('O'), 18);
+    await t.is('1 leven', t.life('F'), 21);
+    await t.is('geen +1/+1 voor een ability', note('leer'), '+1/+1');
+  });
+
+  test('when target creature dies this turn: pas als het gebeurt', async t => {
+    await t.setup({ ...t.lands(1, 'Swamp'), vloek: ['Testvloek', 'F', { z: 'hand' }], beer: ['Cabbage Bear', 'O'], ander: ['Grill Goblin', 'O'] });
+    await t.do(() => { castFlow('vloek', 'stack'); });
+    await t.is('keuze', '!!S.pick', true, t.f); await t.click('beer');
+    await t.is('2 leven, dus klaar met resolven', t.life('F'), 22);
+    await t.do(() => moveCard('ander', 'gy', { ok: true }));
+    await t.is('een ander creature telt niet', hand(t.F), 0);
+    await t.do(() => moveCard('beer', 'gy', { ok: true }));
+    await t.is('twee kaarten', hand(t.F), 2);
+  });
+
+  test('kaart in exile die je mag spelen: naast de hand, te casten, daarna weg', async t => {
+    await t.setup({ ...t.lands(3, 'Forest'), koerier: ['Testkoerier', 'F', { z: 'hand' }], h: ['Mountain', 'F', { z: 'hand' }] });
+    await t.do(F => upd({ cards: { beer: { k: [...LIB.values()].find(c => c.n === 'Cabbage Bear').k, z: 'lib', o: F, c: F, s: -99 } } }), t.F);
+    await t.do(() => moveCard('koerier', 'bf', { ok: true }));
+    await t.button('Ja');
+    await t.is('in exile, te spelen tot en met de volgende eigen beurt', '[G.cards.beer.z, G.cards.beer.pl - G.turn.n]', ['ex', 2]);
+    await t.is('naast de hand, helemaal rechts', "[...document.querySelectorAll('[data-hand] .gc')].map(e => e.dataset.cid + (e.classList.contains('fromex') ? '*' : '')).join()", 'h,beer*', t.f);
+    await t.is('telt niet als kaart in de hand', hand(t.F), 1);
+    await t.is('niet in de hand van de tegenstander', "document.querySelectorAll('[data-hand] .fromex').length", 0);
+    await t.f.locator('[data-hand] .gc[data-cid="beer"]').dblclick({ force: true });
+    await t.is('gecast', t.zone('beer'), 'bf');
+    await t.is('niet meer naast de hand', "document.querySelectorAll('[data-hand] .fromex').length", 0, t.f);
+  });
+
+  test('land spelen vanuit exile telt als land van deze beurt', async t => {
+    await t.setup({ bos: ['Forest', 'F', { z: 'ex', pl: 9999 }], twee: ['Forest', 'F', { z: 'hand' }], oud: ['Forest', 'F', { z: 'ex', pl: 0 }] });
+    await t.is('alleen de speelbare', "[...document.querySelectorAll('[data-hand] .fromex')].map(e => e.dataset.cid).join()", 'bos', t.f);
+    await t.do(() => { playCard('bos'); });
+    await t.is('op tafel', t.zone('bos'), 'land');
+    await t.do(() => { playCard('twee'); });
+    await t.is('waarschuwing', '!!modalClose', true, t.f);
+  });
+
+  test('kaartmenu: counters uit de kaarttekst staan erbij', async t => {
+    await t.setup({ klok: ['Testklok', 'F'], beer: ['Cabbage Bear', 'F'] });
+    const menu = async id => { await t.f.locator(`#v-game .gc[data-cid="${id}"]`).click({ button: 'right', force: true }); return t.f.evaluate(() => { const x = [...document.querySelectorAll('#menu button')].map(b => b.textContent).filter(q => /counter/.test(q)); hideMenu(); return x; }); };
+    const a = await menu('klok'), b = await menu('beer');
+    if (a[0] !== 'study counter erbij') throw Error('bij Testklok: ' + a.join(', '));
+    if (b[0] !== '+1/+1 counter erbij') throw Error('bij Cabbage Bear: ' + b.join(', '));
+    await t.f.locator('#v-game .gc[data-cid="klok"]').click({ button: 'right', force: true });
+    await t.button('study counter erbij');
+    await t.is('counter erop', 'G.cards.klok.cnt.study', 1);
+  });
 };

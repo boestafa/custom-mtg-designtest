@@ -69,8 +69,8 @@ class Table {
       const etb = {}; for (const i of Object.keys(G.etb || {})) etb[i] = null;
       let i = 0;
       for (const [id, [n, s, x]] of Object.entries(cs)) p[id] = { k: key(n), z: 'bf', o: s === 'F' ? F : O, c: s === 'F' ? F : O, et: -3, s: i++, t: false, ...(x || {}) };
-      upd({ cd: 0, cdr: null, cdm: null, etb, find: { a: null, b: null }, rx: null, life: { a: 20, b: 20 }, cards: p, lp: { a: 0, b: 0 },
-        turn: { n: G.turn.n, ph: PHIDX.main1, ack: { a: false, b: false }, pr: F, step: G.turn.step + 1 }, ...more });
+      upd({ cd: 0, cdr: null, cdm: null, etb, find: { a: null, b: null }, dl: Object.fromEntries(Object.keys(G.dl || {}).map(k => [k, null])), tc: Object.fromEntries(Object.keys(G.tc || {}).map(k => [k, null])), _: { nt: true }, rx: null, life: { a: 20, b: 20 }, cards: p, lp: { a: 0, b: 0 },
+        pass: { a: 0, b: 0 }, turn: { n: G.turn.n, active: F, ph: PHIDX.main1, ack: { a: false, b: false }, pr: F, step: G.turn.step + 1 }, ...more });
     }, [this.F, this.O, cards, more]);
     const want = Object.keys(cards).sort().join();
     for (const p of [this.f, this.o]) await p.waitForFunction(w => Object.entries(G.cards).filter(([, c]) => c && c.z !== 'lib').map(([i]) => i).sort().join() === w && !WQ && !WBUSY, want);
@@ -117,7 +117,7 @@ require('./situaties.js')(test);
         if (err) { await t.f.context().close(); await t.o.context().close(); t = new Table(browser, 'T' + w + 'x' + n); await t.open(); }   // a clean table after a failure
       }
     }));
-  } finally { await browser.close(); srv.kill(); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+  } finally { await browser.close(); srv.kill(); await new Promise(r => srv.once('exit', r)); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
   console.log(`${n - bad} van ${total} goed, ${Math.round((Date.now() - t0) / 1000)} s`);
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

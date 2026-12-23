@@ -11,3 +11,14 @@ nr;naam;kost;type;pt;r;tekst;maakt
 910;Testverhaal;{1}{U};Instant;;C;"Surveil 2, then draw a card. Invent a story about this card.";
 911;Testterug;{R};Sorcery;;C;"Testterug deals 1 damage to any target.\nFlashback {1}{R}";
 912;Testschild;{1}{W};Creature — Human;2/2;C;Hexproof;
+913;Testerfgenaam;{1}{B};Creature — Human;2/2;C;When this creature dies, draw a card.;
+914;Testrouw;{1}{B};Enchantment;;C;"Whenever another creature you control dies, you gain 1 life.\nWhenever you sacrifice a creature, put a study counter on this enchantment.";
+915;Testaanvoerder;{2}{R};Creature — Goblin;2/2;C;"Whenever this creature attacks, it gets +1/+0 until end of turn for each creature you control.\nWhenever this creature deals combat damage to an opponent, draw a card, then discard a card.";
+916;Testklok;{2}{B};Enchantment;;C;"At the beginning of your upkeep, you lose 1 life.\nAt the beginning of your end step, if you have 20 or less life, put a study counter on this enchantment.";
+917;Testomweg;{U};Sorcery;;C;Exile target creature you control. Return it to the battlefield under its owner's control at the beginning of the next end step.;
+918;Testdrinker;{1}{W};Creature — Human;1/1;C;Whenever you gain life for the first time each turn, put a +1/+1 counter on this creature.;
+919;Testleerling;{1}{U};Creature — Human;1/1;C;"Whenever you cast an instant or sorcery spell, this creature gets +1/+1 until end of turn.\nWhenever you activate an ability that isn't a mana ability, you gain 1 life.";
+920;Testwacht;{1}{W};Creature — Human;1/4;C;Whenever this creature blocks a creature, that creature gets -2/-0 until end of turn.;
+921;Testvloek;{B};Sorcery;;C;"When target creature dies this turn, you draw two cards.\nYou gain 2 life.";
+922;Testoffer;{B};Creature — Human;1/1;C;"Sacrifice another creature: Scry 1.";
+923;Testkoerier;{1}{R};Creature — Human;2/1;C;"When this creature enters, you may exile the top card of your library. If you do, until the end of your next turn, you may play that card.";
