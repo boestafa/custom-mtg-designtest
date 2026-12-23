@@ -2252,7 +2252,8 @@ function sealedDialog() {
   const main = sl => sl.from.slice().sort((a, b) => b[1] - a[1])[0][0];
   // land slots green, slots with several rarities a rainbow, otherwise the colour of the set symbol
   const dotBg = sl => sl.from.some(([f]) => /^land|^basic/.test(f)) ? '#3da35d'
-    : sl.from.length > 1 ? 'conic-gradient(#e8453c, #f39c25, #f2d43a, #4cc35f, #2f9fe0, #8e5cd9, #e8453c)' : (DOT[main(sl)] || '#888');
+    : sl.from.length > 1 ? 'conic-gradient(#e8453c, #f39c25, #f2d43a, #4cc35f, #2f9fe0, #8e5cd9, #e8453c)'
+    : main(sl) === 'RM' ? 'linear-gradient(90deg, #d4a63c 50%, #e2561c 50%)' : (DOT[main(sl)] || '#888');
   const total = BOOSTER.reduce((a, sl) => a + sl.n, 0);
   const every = typeof EVERY_COLOR === 'undefined' || EVERY_COLOR;
   const close = openModal('Sealed openen', h('div', { class: 'sealdlg' },
