@@ -134,7 +134,7 @@ De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf
 
 ### Resultaten
 
-Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop Opgeven, of met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Een solo-test telt niet mee.
+Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop Opgeven, of met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Een solo-test telt niet mee. Onder Spelen kun je een spel ook beëindigen zonder het te openen; daarna staat het daar bij Gearchiveerd.
 
 - **Kaarten** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
 - **Notities** schrijf je tijdens het spelen met de rechtermuisknop op een kaart. Na afloop staan ze bij elkaar.

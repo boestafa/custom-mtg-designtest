@@ -509,4 +509,26 @@ module.exports = test => {
   test('kaartstatistiek: percentages over de potjes waarin een kaart getrokken is', async t => {
     await t.is('gewonnen na trekken en spelen', `(() => { const g = (w, a, b) => ({ w, seats: { a: { cards: a }, b: { cards: b } } }), l = cardStats([g('a', { x: { n: 2, h: 1, p: 3 }, y: { n: 1 } }, { x: { n: 1, h: 4 } }), g('b', { x: { n: 2, h: 2, p: 5 } }, {}), g('', { x: { n: 1, h: 2 } }, {})]), x = l.find(q => q.k === 'x'), y = l.find(q => q.k === 'y'); return [x.g, x.h, x.hw, x.p, x.pp, x.pt, y.h, y.hp]; })()`, [4, 4, 1.5, 2, 0.5, 2.5, 0, null]);
   });
+
+  test('lijst onder Spelen: beëindigen zonder te openen, daarna in het archief', async t => {
+    await t.setup({ beer: ['Cabbage Bear', 'F'] });
+    const id = JSON.stringify(t.id), card = p => p.locator('#v-play .gcard', { has: p.getByText(t.id, { exact: true }) }), wait = want => t.is('in het archief', `!!(S.lobbies[${id}].status === 'done')`, want);
+    const arch = () => card(t.f).evaluate(e => !!e.closest('.arch'));
+    await t.do(() => { go('play'); });
+    if (await arch()) throw Error('staat al in het archief');
+    await card(t.f).getByRole('button', { name: 'Beëindigen' }).click(); await t.f.keyboard.press('Escape');
+    await t.is('annuleren verandert niets', `S.lobbies[${id}].status`, 'play');
+    await card(t.f).getByRole('button', { name: 'Beëindigen' }).click();
+    await t.f.locator('#modal .optl button').nth(t.F === 'a' ? 0 : 1).click();
+    await wait(true);
+    await t.is('de tafel van de ander sluit ook', '[G.status, G.res.w]', ['done', t.F]);
+    await t.is('uitslag bewaard', "(S.results[resId()] || {}).w || ''", t.F);
+    await t.is('winnaar in de lijst', `S.lobbies[${id}].w`, t.F, t.f);
+    if (!await arch()) throw Error('staat niet in het archief');
+    await t.do(id => { openGame(id); }, t.id);
+    await t.is('tafel weer open', '!!G && G.status', 'done', t.f);
+    await t.button('Toch verder spelen');
+    await wait(false);
+    await t.is('uitslag gewist', '!!S.results[resId()]', false);
+  });
 };

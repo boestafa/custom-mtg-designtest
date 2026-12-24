@@ -67,6 +67,7 @@ section.on{display:block}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-top:14px}
 .gcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
 .gcard .title{font-weight:600}
+#v-play .gh{margin:24px 0 0;font-size:15px}#v-play .arch .gcard{background:transparent}#v-play .games+button{margin-top:12px}
 .gcard{min-width:0}.gcard .title{min-width:0;overflow-wrap:anywhere}
 .seat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .seat>*{min-width:0;max-width:100%}.seat .nm{flex:1 1 60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -655,17 +656,30 @@ function renderPlay() {
   const v = $('#v-play');
   const list = Object.entries(S.lobbies).filter(([, l]) => l && l.status !== 'gone');
   const deckOpts = Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
+  const when = l => l.ended || l.created || 0, live = list.filter(([, l]) => l.status !== 'done').sort(([, a], [, b]) => (b.status === 'play') - (a.status === 'play') || when(b) - when(a)), old = list.filter(([, l]) => l.status === 'done').sort(([, a], [, b]) => when(b) - when(a));
   v.put(
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'Nieuw spel (2 spelers)'), h('button', { onclick: () => newLobby(true) }, 'Solo-test (beide kanten)')),
     h('p', { class: 'intro' }, 'Maak een spel en laat je tegenstander op deze pagina op "Meedoen" klikken. Kies allebei een deck en zet je op klaar; de maker start het spel. Nog geen deck? Maak er een onder Kaarten of Sealed.'),
     !S.db ? h('p', { class: 'mut', text: 'Wachten op de database…' }) : null,
-    h('div', { class: 'games' }, list.length ? list.map(([id, l]) => lobbyCard(id, l, deckOpts)) : h('p', { class: 'mut', text: 'Nog geen spellen.' })));
+    h('h3', { class: 'gh', text: `Actief (${live.length})` }),
+    h('div', { class: 'games' }, live.length ? live.map(([id, l]) => lobbyCard(id, l, deckOpts)) : h('p', { class: 'mut', text: 'Geen actieve spellen.' })),
+    h('h3', { class: 'gh', text: `Gearchiveerd (${old.length})` }),
+    old.length ? h('div', { class: 'games arch' }, (S.allOld ? old : old.slice(0, 6)).map(([id, l]) => lobbyCard(id, l, deckOpts))) : h('p', { class: 'mut', text: 'Een spel dat is afgelopen of dat je beëindigt, komt hier te staan.' }),
+    old.length > 6 ? h('button', { class: 'sm', onclick: () => { S.allOld = !S.allOld; renderPlay(); } }, S.allOld ? 'Toon minder' : `Toon alle ${old.length}`) : null);
+}
+// Ending a game from the list, without opening it. Anyone may do this: a player who reopened the page has a new tab and is no longer the host.
+async function endFromList(id) {
+  const l = S.lobbies[id]; if (!l) return; const an = seatName(l, 'a'), bn = seatName(l, 'b');
+  const i = await optionDialog(`${l.title || 'Spel'} beëindigen`, [`${an} wint`, `${bn} wint`, 'Gelijkspel', 'Stoppen zonder uitslag'], l.solo ? 'Het spel gaat naar het archief. Een solo-test telt niet mee in de resultaten.' : 'Het spel gaat naar het archief. De uitslag komt in het tabblad Resultaten.');
+  if (i < 0) return;
+  try { const g = await S.db.doc('games/' + id).get(); await storeEnd(id, g.exists ? g.data() : null, ['a', 'b', '', ''][i], i === 3 ? '' : i === 2 ? 'afgesproken' : 'beëindigd', i !== 3); }
+  catch (e) { toast('Beëindigen mislukt: ' + (e.message || e.code)); }
 }
 function lobbyCard(id, l, deckOpts) {
   const ref = S.db.doc('lobby/' + id);
   const mine = mySeatsIn(l);
   const isHost = l.host === S.tab;
-  const st = l.status === 'play' ? h('span', { class: 'badge play', text: 'bezig' }) : l.status === 'done' ? h('span', { class: 'badge', text: l.w ? `${seatName(l, l.w)} won` : 'afgelopen' }) : h('span', { class: 'badge', text: 'wacht op spelers' });
+  const st = l.status === 'play' ? h('span', { class: 'badge play', text: 'bezig' }) : l.status === 'done' ? h('span', { class: 'badge', text: l.w ? `${seatName(l, l.w)} won` : l.tie ? 'gelijkspel' : 'afgelopen' }) : h('span', { class: 'badge', text: 'wacht op spelers' });
   const seatRow = s => {
     const se = (l.seats && l.seats[s]) || {};
     const isMine = se.tab && se.tab === S.tab;
@@ -689,11 +703,12 @@ function lobbyCard(id, l, deckOpts) {
   if (l.status === 'lobby' && !isHost && mine.length) btns.push(h('span', { class: 'small mut', text: 'De maker start het spel.' }));
   if (l.status !== 'lobby') btns.push(h('button', { class: mine.length ? 'pri' : '', onclick: () => openGame(id) }, mine.length ? 'Naar de tafel' : 'Kijken'));
   if (l.status === 'done' && isHost) btns.push(h('button', { onclick: () => rematch(id) }, 'Opnieuw (zelfde spelers)'));
-  if (isHost || l.status === 'done') btns.push(h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Spel verwijderen', 'Dit spel verwijderen?')) { await S.db.doc('games/' + id).delete().catch(() => {}); await ref.delete(); } } }, 'Verwijderen'));
+  if (l.status === 'play') btns.push(h('button', { onclick: () => endFromList(id) }, 'Beëindigen'));
+  if (l.status !== 'play') btns.push(h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Spel verwijderen', l.status === 'done' ? 'Dit spel uit het archief verwijderen? Een bewaarde uitslag blijft onder Resultaten staan.' : `Dit spel verwijderen? Het is nog niet begonnen.${isHost ? '' : ' Iemand anders heeft het gemaakt.'}`)) { await S.db.doc('games/' + id).delete().catch(() => {}); await ref.delete(); } } }, 'Verwijderen'));
   if (l.status === 'lobby' && mine.length && !isHost && !l.solo) btns.push(h('button', { class: 'ghost', onclick: () => ref.update({ seats: { [mine[0]]: { tab: '', name: '', deck: '', deckName: '', ready: false } } }) }, 'Verlaten'));
   return h('div', { class: 'gcard' },
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'title', text: l.title || 'Spel' }), st),
-    h('div', { class: 'small mut', text: new Date(l.created || 0).toLocaleString('nl-NL') }),
+    h('div', { class: 'small mut', text: new Date(l.created || 0).toLocaleString('nl-NL') + (l.status === 'done' && l.ended ? ` · beëindigd ${new Date(l.ended).toLocaleString('nl-NL')}` : '') }),
     seatRow('a'), seatRow('b'), h('div', { class: 'row', style: 'margin-top:8px' }, btns));
 }
 async function takeSeat(id, s) {
@@ -702,7 +717,7 @@ async function takeSeat(id, s) {
   openGame(id);
 }
 async function rematch(id) {
-  await S.db.doc('lobby/' + id).update({ status: 'lobby', w: null, seats: { a: { ready: false }, b: { ready: false } } });
+  await S.db.doc('lobby/' + id).update({ status: 'lobby', w: null, tie: null, ended: null, seats: { a: { ready: false }, b: { ready: false } } });
   await S.db.doc('games/' + id).delete().catch(() => {});
 }
 
@@ -833,7 +848,7 @@ function logp(patch, p, m, k) {
   patch.log = patch.log || {};
   const ts = Date.now();
   patch.log[ts.toString(36) + rid(3)] = { ts, p: p || '', m, k: k || '' };
-  const keys = Object.keys(G.log || {});
+  const keys = Object.keys((G && G.log) || {});
   if (keys.length > 140) keys.sort((x, y) => (G.log[x]?.ts || 0) - (G.log[y]?.ts || 0)).slice(0, 30).forEach(x => patch.log[x] = null);
   return patch;
 }
@@ -1953,28 +1968,37 @@ async function passTurn() {
 /* ================= RESULTS: who won, which cards were drawn and played, notes about cards ================= */
 // uitslagen/<game>-<start> = { ts, n: turns, w: winning seat or '', why, first, seats: { a: { name, deckName, life, cards: { key: { n: copies, h: turn in hand, p: turn played } } } } }
 // notities/<id> = { k: card, n: its name, x: text, by, ts, g: game, t: turn }. Solo tests are not stored as a result.
-const resId = () => S.gid + '-' + (G.created || 0).toString(36);
+const resId = (id = S.gid, g = G) => id + '-' + (g.created || 0).toString(36);
 const lossOf = seat => G.over && G.over.l === seat ? G.over.why : ((G.life || {})[seat] ?? 20) <= 0 ? '0 leven' : (G.lostDraw || {})[seat] ? 'lege library' : '';
-function resultDoc(w, why) {
-  const cs = { a: {}, b: {} };
-  for (const c of Object.values(G.cards)) {
+function resultDoc(w, why, g = G) {
+  const cs = { a: {}, b: {} }, who = x => ((g.seats || {})[x] || {}).name || x;
+  for (const c of Object.values(g.cards || {})) {
     if (!c || c.tok || c.ab || !c.k || !cs[c.o]) continue; const q = cs[c.o][c.k] = cs[c.o][c.k] || { n: 0 }; q.n++;
     if (c.hd) q.h = Math.min(q.h || c.hd, c.hd); if (c.pn) q.p = Math.min(q.p || c.pn, c.pn);
   }
-  const seat = x => ({ name: nm(x), deckName: (G.seats[x] || {}).deckName || '', life: (G.life || {})[x] ?? 20, cards: cs[x] });
-  return { ts: Date.now(), n: G.turn.n, first: G.turn.first, w: w || '', why, seats: { a: seat('a'), b: seat('b') } };
+  const seat = x => ({ name: who(x), deckName: ((g.seats || {})[x] || {}).deckName || '', life: (g.life || {})[x] ?? 20, cards: cs[x] });
+  return { ts: Date.now(), n: g.turn.n, first: g.turn.first, w: w || '', why, seats: { a: seat('a'), b: seat('b') } };
 }
 async function finishGame(w, why, keep = true) {   // w: the winning seat, '' for a draw; keep = false: stop without a result
   if (!G || G.status !== 'play' || S.spect) return;
-  const doc = keep && !G.solo ? resultDoc(w, why) : null, id = resId(), gid = S.gid;
-  upd(logp({ status: 'done', res: { w: w || '', why, keep, n: G.turn.n } }, '', !keep ? 'Het spel is gestopt, zonder uitslag.' : w ? `${nm(w)} wint in beurt ${G.turn.n} (${why}).` : `Gelijkspel in beurt ${G.turn.n} (${why}).`));
-  S.db.doc('lobby/' + gid).update({ status: 'done', w: w || null }).catch(() => {});
-  if (doc) try { await S.db.doc('uitslagen/' + id).set(doc); } catch (e) { toast('De uitslag kon niet worden bewaard: ' + (e.message || e.code)); }
+  const g = clone(G), id = S.gid; upd(endPatch(g, w, why, keep));
+  try { await storeEnd(id, g, w, why, keep, true); } catch (e) { toast('De uitslag kon niet worden bewaard: ' + (e.message || e.code)); }
+}
+function endPatch(g, w, why, keep) {
+  const who = x => ((g.seats || {})[x] || {}).name || x, n = g.turn.n;
+  return logp({ status: 'done', res: { w: w || '', why, keep, n } }, '', !keep ? 'Het spel is gestopt, zonder uitslag.' : w ? `${who(w)} wint in beurt ${n} (${why}).` : `Gelijkspel in beurt ${n} (${why}).`);
+}
+async function storeEnd(id, g, w, why, keep, open) {   // g: the game's data; open: the game itself is already closed by upd()
+  if (g && g.status === 'play') {
+    if (!open) { await S.db.doc('games/' + id).update(endPatch(g, w, why, keep)); if (S.room) S.room.emit('sync', { g: id }).catch(() => {}); }
+  }
+  await S.db.doc('lobby/' + id).update({ status: 'done', w: w || null, tie: keep && !w ? true : null, ended: Date.now() });
+  if (g && g.status === 'play' && keep && !g.solo) await S.db.doc('uitslagen/' + resId(id, g)).set(resultDoc(w, why, g));
 }
 async function resumeGame() {   // finished by mistake
   if (!G || G.status !== 'done' || S.spect) return; const id = resId();
   upd(logp({ status: 'play', res: null, over: null }, S.persp, 'zet het spel weer aan; de uitslag vervalt'));
-  S.db.doc('lobby/' + S.gid).update({ status: 'play', w: null }).catch(() => {}); S.db.doc('uitslagen/' + id).delete().catch(() => {});
+  S.db.doc('lobby/' + S.gid).update({ status: 'play', w: null, tie: null, ended: null }).catch(() => {}); S.db.doc('uitslagen/' + id).delete().catch(() => {});
 }
 async function endDialog() {
   const me = mySeatsOrSolo().includes(S.persp) ? S.persp : mySeatsOrSolo()[0], o = other(me);
