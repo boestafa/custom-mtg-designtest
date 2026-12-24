@@ -106,7 +106,7 @@ Optioneel zijn ook `"vanuit": "hand"` of `"graveyard"`, `"cast": true` (je cast 
 Beide zijn optioneel. In de lobby van de playtest kiest elke speler via "Jouw speler" een avatar, een eigen schild en een kaartachterkant.
 
 - `set/ruggen/`: afbeeldingen voor de achterkant, staand in de verhouding 5:7. `standaard.png` is de achterkant van je set. De andere bestanden heten naar een kaartnummer (`104.png`) en krijgen de naam van die kaart. Zonder deze map tekent de playtest zelf een achterkant.
-- `set/avatars/`: hoofden die in 3D meedraaien. Per hoofd zijn dat `<kaartnummer>.webp` (400×400, uitgeknipt, met een doorzichtige achtergrond) en `<kaartnummer>-diepte.webp` (200×200, grijs: hoe lichter, hoe dichterbij), met eventueel `<kaartnummer>-achter.webp` als achtergrond. Zonder deze map kiezen spelers uit de planeswalkers, legendary creatures en andere creatures van je set, met de gewone kaartafbeelding.
+- `set/avatars/`: portretten die een beetje in 3D bewegen, in een ring. Per portret zijn dat `<kaartnummer>.webp` (vierkant, tot 400×400) en `<kaartnummer>-diepte.webp` (200×200, grijs: hoe lichter, hoe dichterbij, met zwart als achtergrond). In het portret vult de art een cirkel met het midden op 50% van de breedte en 54,5% van de hoogte en een straal van 45%. De rest is doorzichtig, behalve wat boven de ring mag uitsteken, zoals een kruin of oren. Kies karakters die in de camera kijken. Zonder deze map kiezen spelers uit de planeswalkers, legendary creatures en andere creatures van je set, met de gewone kaartafbeelding.
 
 ### Synergie
 
@@ -144,7 +144,7 @@ De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf
 
 ### Resultaten
 
-Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met Opgeven in het menu van je avatar, of met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Een solo-test telt niet mee. Onder Spelen kun je een spel ook beëindigen zonder het te openen; daarna staat het daar bij Gearchiveerd.
+Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met Spel beëindigen onder het tandwiel rechtsboven, of met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Een solo-test telt niet mee. Onder Spelen kun je een spel ook beëindigen zonder het te openen; daarna staat het daar bij Gearchiveerd.
 
 - **Kaarten** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
 - **Notities** schrijf je tijdens het spelen met de rechtermuisknop op een kaart. Na afloop staan ze bij elkaar.

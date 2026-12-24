@@ -527,11 +527,11 @@ module.exports = test => {
 
   test('opgeven: de ander wint; stoppen zonder uitslag wordt niet bewaard', async t => {
     await t.setup({});
-    await t.f.locator('.av.me').click({ button: 'right', position: { x: 25, y: 40 } }); await t.button('Opgeven'); await t.button(/^Ik geef op/);
+    await t.f.locator('#cog').click(); await t.button('Spel beëindigen'); await t.button(/^Ik geef op/);
     await t.is('de tegenstander wint', '[G.status, G.res.w, !!S.results[resId()]]', ['done', t.O, true]);
     await t.do(() => { resumeGame(); });
     await t.is('gewist', '!!S.results[resId()]', false);
-    await t.f.locator('.av.me').click({ button: 'right', position: { x: 25, y: 40 } }); await t.button('Opgeven'); await t.button('Stoppen zonder uitslag');
+    await t.f.locator('#cog').click(); await t.button('Spel beëindigen'); await t.button('Stoppen zonder uitslag');
     await t.is('gestopt', '[G.status, G.res.w, !!S.results[resId()]]', ['done', '', false]);
   });
 

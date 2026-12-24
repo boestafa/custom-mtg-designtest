@@ -69,7 +69,7 @@ section.on{display:block}
 .look{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;align-items:start}.lkv{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;--av:190px}.lkv .av{margin:0 26px 14px 0;align-self:center}.lkv .shield{cursor:default}
 .lkb .tabs{display:flex;gap:6px;margin:0 0 14px}.lkb .tabs button.on{border-color:var(--acc);color:var(--acc);background:var(--panel2)}.lkm{min-height:min(400px,48vh)}.lkb>.row{margin-top:14px}
 .avs{--at:112px;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}.avs button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;background:none;border:2px solid transparent;border-radius:12px;white-space:normal;font-size:13px;line-height:1.25}.avs button:hover{background:var(--panel2)}.avs button.on{border-color:var(--acc);background:var(--panel2)}
-.avt{position:relative;display:inline-block;width:var(--at,92px);height:var(--at,92px);flex:none}.avt .plate{position:absolute;left:8%;top:14%;width:84%;height:84%;box-shadow:0 0 0 calc(var(--at,92px) * .035) #b98d3f}.avt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask:linear-gradient(#000 56%,transparent 56%),radial-gradient(circle calc(var(--at,92px) * .42) at 50% 56%,#000 98%,transparent);mask:linear-gradient(#000 56%,transparent 56%),radial-gradient(circle calc(var(--at,92px) * .42) at 50% 56%,#000 98%,transparent)}
+.avt{position:relative;display:inline-block;width:var(--at,92px);height:var(--at,92px);flex:none}.avt .plate{position:absolute;left:8%;top:14%;width:84%;height:84%;box-shadow:0 0 0 calc(var(--at,92px) * .035) #b98d3f}.avt img{position:absolute;left:3%;top:4.7%;width:94%;height:94%}
 .lko{display:flex;gap:12px;align-items:center;margin-bottom:9px}.lkn{flex:0 0 98px;font-size:13px;color:var(--mut)}.lkr{display:flex;flex-wrap:wrap;gap:6px}.lkr button{width:32px;height:32px;padding:3px;border:2px solid transparent;border-radius:8px;background:var(--panel2);display:grid;place-items:center}.lkr button.on{border-color:var(--acc)}.lkr i{width:100%;height:100%;border-radius:5px;box-shadow:inset 0 0 0 1px #0006}.lkr svg{width:100%;height:100%}.lkr.shs button{width:42px;height:46px}.lkr.ics button{width:36px;height:36px;padding:5px}
 @media (max-width:760px){.look{grid-template-columns:1fr}.lkv{position:static}}
 .rugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px;margin-bottom:16px}
@@ -441,7 +441,10 @@ main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
 .cloth i:nth-child(1){left:-6px;top:-6px}.cloth i:nth-child(2){right:-6px;top:-6px;transform:scaleX(-1)}.cloth i:nth-child(3){left:-6px;bottom:-6px;transform:scaleY(-1)}.cloth i:nth-child(4){right:-6px;bottom:-6px;transform:scale(-1)}
 .phases{gap:0}.ophs{container-type:inline-size;position:absolute;left:0;right:0;bottom:3px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(var(--av) * 1.75 + 12px);pointer-events:none;z-index:2}.ophs>div{display:flex;gap:1px;min-width:0}.ophs>div:first-child{justify-content:flex-end}.ophs .ph{pointer-events:auto;flex:none;text-shadow:0 1px 2px #000}.phases:not(.on),.ophs:not(.on){opacity:.72}.phases:not(.on):hover,.ophs:not(.on):hover{opacity:1}
 .tbox{grid-area:2/1/4/2;align-self:center;position:absolute;right:18px;translate:0 calc(var(--dz) * .5 + 9px);z-index:1;width:var(--dz);height:calc(var(--dz) * .88);padding:0;border:0;background:none;box-shadow:none}.tbox:hover{background:none}.tbox svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 4px #000b)}.tbox .in{transition:transform .2s ease-out}.tbox:hover .in,.tbox:focus-visible .in{transform:translateY(-5px)}.tbox:hover svg{filter:drop-shadow(0 0 7px #e3c27a99) brightness(1.1)}
-.av.me:not(.cand){cursor:pointer}.sidebtns:empty{display:none}
+/* during a game the top bar makes room for the table; its buttons are under the cog */
+body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh}
+.gtop{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:5px 7px 0;flex:none;min-height:34px}#gstat{flex:1;min-width:0;font-size:12px;color:var(--mut);padding-left:4px}.cog{width:32px;height:32px;padding:3px;border:0;background:none;flex:none}.cog:hover{background:none}.cog svg{display:block;width:100%;height:100%;overflow:visible;fill:#c9a257;stroke:#1c1009;stroke-width:.9;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #000c);transition:transform .35s}.cog:hover svg{fill:#ecca7f;transform:rotate(45deg)}
+.sidebtns:empty{display:none}
 .d20{grid-area:2/1/4/2;align-self:center;position:absolute;right:18px;translate:0 calc(var(--dz) * -.5 - 9px);z-index:1;width:var(--dz);height:var(--dz);padding:0;border:0;background:none;box-shadow:none;border-radius:50%}.d20:hover{background:none}.d20:not(:disabled):hover canvas{filter:brightness(1.18) drop-shadow(0 0 7px #e3c27a99)}.d20:disabled{cursor:default}
 .d20 canvas{position:absolute;inset:0;width:100%;height:100%}.d20 i{position:absolute;left:14%;right:14%;bottom:-5%;height:22%;border-radius:50%;background:#000;filter:blur(4px);opacity:.55}.d20 b{position:absolute;right:50%;bottom:104%;translate:50% 0;white-space:nowrap;padding:2px 10px 3px;border-radius:5px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 3px 9px #000a;opacity:0;transition:opacity .25s;pointer-events:none}.d20 b.on{opacity:1}
 .zone.bf{padding-left:calc(var(--dz) + 22px);padding-right:calc(var(--dz) + 22px)}.half{margin:0 calc(var(--rand) + 6px)}.half.opp{margin-top:var(--rand);border-bottom:1px solid #e3c27a4d}.half.me{margin-bottom:var(--rand)}.half.opp .zone.bf{padding-bottom:var(--midden)}.half.me .zone.bf{padding-top:var(--midden)}.half{--midden:clamp(10px,2.1vh,24px)}
@@ -460,7 +463,7 @@ main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
 .gc .kws span{background:#2a180b}.pbar>.say.say{background:var(--paper);color:var(--ink);font-size:16px;border-radius:7px;box-shadow:0 4px 14px #000b,inset 0 0 18px #b08a4555}.say::after{border-left-color:var(--paper)}
 .tbar,.tbar.act{background:linear-gradient(#3b2415,#26160c);border:0;border-top:2px solid var(--brass);box-shadow:0 -3px 10px #0007;position:relative}.tbar.idle{background:linear-gradient(#2a190f,#1f1209)}
 .ph{background:none;font-size:12px;color:#cdb98f;padding:3px 4px 3px 20px;border-radius:5px;white-space:nowrap}.ph::before{content:"";position:absolute;left:5px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:#5c4119;border:1px solid #c9a257}
-.ph.cur{background:none;color:#fff3d6}.ph.cur::before{background:#ffe08a;box-shadow:0 0 9px 3px #f0b84a}.ph.stop::after{top:50%;right:auto;left:1.5px;width:16px;height:18px;margin-top:-9px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath d='M16 1.500 30 5.500V17c0 8.500-5.500 14-14 17.500C7.500 31 2 25.500 2 17V5.500z' fill='%23b02a20' stroke='%23150b05' stroke-width='3'/%3E%3Cpath d='M16 4.200 27.600 7.500V17c0 7-4.300 11.500-11.600 14.700C8.700 28.500 4.400 24 4.400 17V7.500z' fill='none' stroke='%23e3c27a' stroke-width='2.400'/%3E%3Cpath d='M9 13.500h14v6H9z' fill='%23fff3d6'/%3E%3C/svg%3E") 50%/100% 100% no-repeat}
+.ph.cur{background:none;color:#fff3d6}.ph.cur::before{background:#ffe08a;box-shadow:0 0 9px 3px #f0b84a}.ph.stop::after{top:50%;right:auto;left:1.5px;width:16px;height:18px;margin-top:-9px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath d='M16 1.500 30 5.500V17c0 8.500-5.500 14-14 17.500C7.500 31 2 25.500 2 17V5.500z' fill='%23b02a20' stroke='%23150b05' stroke-width='3'/%3E%3Cpath d='M16 4.200 27.6 7.500V17c0 7-4.300 11.500-11.600 14.700C8.700 28.500 4.400 24 4.400 17V7.500z' fill='none' stroke='%23e3c27a' stroke-width='2.400'/%3E%3Cpath d='M9 13.500h14v6H9z' fill='%23fff3d6'/%3E%3C/svg%3E") 50%/100% 100% no-repeat}
 .ph.cur.stop::after{filter:drop-shadow(0 0 4px #ffc75c) brightness(1.15)}@media (prefers-reduced-motion:no-preference){.ph.stop.drop::after{animation:stopval .34s cubic-bezier(.5,0,.8,.6)}}@keyframes stopval{0%{translate:0 -26px;scale:1.5;opacity:0}40%{opacity:1}72%{translate:0 0;scale:1}84%{translate:0 -3px}100%{translate:0 0}}
 @container (max-width:1070px){.ph.min:not(.cur){width:19px;padding-right:0;overflow:hidden;color:transparent}}@media (max-height:680px){.ophs{bottom:0}}
 #v-game .tbtns button:not(.pri),#v-game .sidebtns button,#v-game .chat button{background:#4a2917;border:1px dashed #c9a257;color:#fff3d6;box-shadow:0 0 0 2px #4a2917,0 2px 4px 2px #0006;border-radius:5px;margin:2px}#v-game .tbtns button:not(.pri):hover,#v-game .sidebtns button:hover,#v-game .chat button:hover{background:#5c351f}
@@ -556,7 +559,8 @@ function dmerge(t, p) {
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 4500); }
-function setStatus(m) { $('#status').textContent = m; }
+function setStatus(m) { $('#status').textContent = m; gameStatus(); }
+function gameStatus() { const e = $('#gstat'), m = $('#status').textContent; if (e) e.textContent = m === 'verbonden' ? '' : m; }   // during a game the top bar is hidden; only a problem is worth showing
 
 /* ================= card library ================= */
 const BASICS = [['W', 'Plains'], ['U', 'Island'], ['B', 'Swamp'], ['R', 'Mountain'], ['G', 'Forest']];
@@ -818,6 +822,7 @@ document.addEventListener('mousedown', e => {
   try { const r = await fetch('cards.json'); BUNDLE = await r.json(); } catch (e) { toast('Kaartdata laden mislukt.'); }
   try { const r = await fetch('set.json'); useSet(await r.json()); } catch (e) { toast('Setinstellingen laden mislukt.'); }
   try { const r = await fetch('synergie.json'); if (r.ok) SYN_PAIRS = await r.json(); } catch (e) {}
+  try { const r = await fetch('avatars.json'); if (r.ok) SET.avatars = await r.json(); } catch (e) {}
   buildLib(); if (S.view !== 'game') renderView();
   try { window.claude?.hot?.snapshot?.(() => ({ deck: S.deck, dirty: !!S.deckDirty })); const d = window.claude?.hot?.data; if (d && d.deck && d.dirty) { S.deck = d.deck; S.deckDirty = true; } } catch {}
   if (!window.claude || !window.claude.use) { setStatus('Open deze pagina via kit.py start of als artifact in Claude om te spelen.'); return; }
@@ -2413,7 +2418,7 @@ function renderRes() {
   if (tab === 'games') {
     const tally = f => { const o = {}; for (const [, x] of res) for (const s of ['a', 'b']) { const n = f(x.seats[s]); if (!n) continue; const y = o[n] = o[n] || { n, g: 0, w: 0 }; y.g++; if (x.w === s) y.w++; } return Object.values(o).sort((a, b) => b.w / b.g - a.w / a.g || b.g - a.g); };
     const tbl = (t, l) => l.length ? [h('h3', { text: t }), h('div', { class: 'wide' }, h('table', {}, h('tr', {}, h('th', { text: 'Naam' }), h('th', { class: 'num', text: 'Potjes' }), h('th', { class: 'num', text: 'Gewonnen' })), l.map(y => h('tr', {}, h('td', { text: y.n }), h('td', { class: 'num', text: y.g }), h('td', { class: 'num', text: `${y.w} (${pct(y.w / y.g)})` })))))] : null;
-    body = !res.length ? h('p', { class: 'mut', text: 'Nog geen potjes. Rond een spel af met Opgeven, of met de knop die verschijnt als iemand verliest; daarna staat het hier.' }) : [
+    body = !res.length ? h('p', { class: 'mut', text: 'Nog geen potjes. Rond een spel af via het tandwiel, of met de knop die verschijnt als iemand verliest; daarna staat het hier.' }) : [
       h('div', { class: 'wide' }, h('table', {}, h('tr', {}, ['Wanneer', 'Winnaar', 'Tegen', 'Beurten', 'Hoe', ''].map(t => h('th', { text: t }))), res.map(([id, x]) => {
         const w = x.w || 'a', l = w === 'a' ? 'b' : 'a', who = (...q) => h('td', {}, q.map(s => [h('div', { text: x.seats[s].name }), h('div', { class: 'small mut', text: x.seats[s].deckName })]));
         return h('tr', {}, h('td', { text: day(x.ts) }), x.w ? [who(w), who(l)] : [h('td', { class: 'mut', text: 'gelijkspel' }), who('a', 'b')], h('td', { text: x.n }), h('td', { text: x.why }), h('td', {}, h('button', { class: 'sm ghost', title: 'Uitslag verwijderen', onclick: del('uitslagen/' + id, 'Deze uitslag') }, '✕')));
@@ -3398,13 +3403,14 @@ function buildGameSkeleton() {
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
     h('div', { class: 'board' }, h('div', { class: 'cloth', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), dieEl(), S.spect ? null : boxEl(), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
     h('div', { class: 'side' },
+      h('div', { class: 'gtop' }, h('span', { id: 'gstat' }), cogEl()),
       h('div', { class: 'cdbox', id: 'cdbox' }),
       h('div', { class: 'sbabox', id: 'sbabox' }),   // above the preview: its height changes on hover, which would move these buttons away from the mouse
       h('div', { class: 'preview', id: 'preview' }, h('div', { class: 'mut small', text: 'Ga met de muis over een kaart om hem groot te zien.' })),
       h('div', { class: 'logbox', id: 'logbox' }),
       S.spect ? null : h('form', { class: 'chat', id: 'chat', onsubmit: e => { e.preventDefault(); const i = e.target.elements.t; say(i.value); i.value = ''; } }, h('input', { name: 't', maxlength: 240, autocomplete: 'off', placeholder: 'Zeg iets…', 'aria-label': 'Chatbericht', onkeydown: e => { if (e.key === 'Escape') { e.stopPropagation(); e.target.blur(); } } }), h('button', { class: 'sm', type: 'submit' }, 'Stuur')),
       h('div', { class: 'sidebtns', id: 'sidebtns' })));
-  $('.board>svg', v).id = 'blines';
+  $('.board>svg', v).id = 'blines'; gameStatus();
   if (window.ResizeObserver) { if (FIT.ro) FIT.ro.disconnect(); FIT.ro = new ResizeObserver(() => { if (S.view === 'game' && G && !S.dragging) { fitBoard(); linesLater(); } }); v.querySelectorAll('.half').forEach(e => FIT.ro.observe(e)); }
 }
 function sideSeat(side) { return side === 'me' ? S.persp : other(S.persp); }
@@ -3586,7 +3592,7 @@ function alignGroups() {   // both halves of a group equally wide, so they end u
   document.querySelectorAll('#v-game .cg').forEach(w => { w.style.minWidth = ''; (by[w.dataset.g] = by[w.dataset.g] || []).push(w); });
   for (const l of Object.values(by)) { const m = Math.max(...l.map(w => w.offsetWidth)); l.forEach(w => w.style.minWidth = m + 'px'); }
 }
-// ----- a player's head in 3D: a cut-out picture bent over a depth map. One hidden WebGL canvas draws all heads; the page shows copies.
+// ----- a player's portrait in 3D: a picture bent over a depth map, in a ring. The picture brings its own background; only the head may stick out above the ring. One hidden WebGL canvas draws all heads; the page shows copies.
 const KOPRING = { y: .59, r: .395 };   // the ring around the head, as a part of the picture
 const KOP = { gl: null, tex: new Map(), dead: false, px: 360, grid: 110 };
 function kopInit() {
@@ -3596,13 +3602,13 @@ function kopInit() {
   if (!gl || !gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)) { KOP.dead = true; return false; }
   const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; }, p = gl.createProgram();
   gl.attachShader(p, sh(gl.VERTEX_SHADER, `attribute vec2 q; uniform sampler2D d; uniform vec4 r; varying vec2 u; varying float h;
-    void main() { u = q; h = texture2D(d, q).r; vec3 p = vec3(q.x * 2. - 1., 1. - q.y * 2., h * .95 - .32); float cy = cos(r.x), sy = sin(r.x), cx = cos(r.y), sx = sin(r.y), cz = cos(r.z), sz = sin(r.z);
+    void main() { u = q; h = texture2D(d, q).r; vec3 p = vec3(q.x * 2. - 1., 1. - q.y * 2., h * .62 - .06); float cy = cos(r.x), sy = sin(r.x), cx = cos(r.y), sx = sin(r.y), cz = cos(r.z), sz = sin(r.z);
       p.y += .35; p = vec3(p.x * cz - p.y * sz, p.x * sz + p.y * cz, p.z); p = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy); p = vec3(p.x, p.y * cx - p.z * sx, p.y * sx + p.z * cx); p.y -= .35;
       float w = 1.12 - p.z * .3; gl_Position = vec4(p.x * r.w, p.y * r.w - .1 * w, -p.z * .4 * w, w); }`));
   gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision mediump float; uniform sampler2D c, d; uniform vec4 l; uniform vec4 t; varying vec2 u; varying float h;
     void main() { vec4 k = texture2D(c, u); if (k.a < .03) discard; float e = .009; float gx = texture2D(d, u + vec2(e, 0.)).r - texture2D(d, u - vec2(e, 0.)).r, gy = texture2D(d, u + vec2(0., e)).r - texture2D(d, u - vec2(0., e)).r;
-      vec3 n = normalize(vec3(-gx * 9., gy * 9., .34)); float f = max(dot(n, normalize(l.xyz)), 0.), s = pow(f, 14.) * .16, rim = pow(1. - n.z, 2.) * .35 * max(n.y * .6 + .4, 0.);
-      vec3 q = k.rgb * (.62 + .56 * f) + s + rim * l.w * vec3(1., .86, .6); q = mix(q, vec3(dot(q, vec3(.3, .59, .11))) * t.rgb, t.a); gl_FragColor = vec4(q * k.a, k.a); }`));
+      vec3 n = normalize(vec3(-gx * 9., gy * 9., .34)); float f = max(dot(n, normalize(l.xyz)), 0.), s = pow(f, 14.) * .08, rim = pow(1. - n.z, 2.) * .22 * max(n.y * .6 + .4, 0.);
+      vec3 q = k.rgb * (.74 + .4 * f) + s + rim * l.w * vec3(1., .86, .6); q = mix(q, vec3(dot(q, vec3(.3, .59, .11))) * t.rgb, t.a); gl_FragColor = vec4(q * k.a, k.a); }`));
   gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { KOP.dead = true; return false; }
   gl.useProgram(p); const n = KOP.grid, v = [], ix = [];
   for (let y = 0; y <= n; y++) for (let x = 0; x <= n; x++) v.push(x / n, y / n);
@@ -3642,18 +3648,18 @@ addEventListener('pointermove', e => { HEADS.mx = e.clientX / innerWidth; HEADS.
 function headEvent(seat, kind, n = 1, at = 0) { HEADS.ev[seat] = [...HEADS.ev[seat].filter(q => performance.now() - q.t < 5000), { kind, n, t: performance.now() + at }]; headsGo(); }
 function headPose(seat, side, now) {
   const x = HEADS.side[side], live = fxOn(), me = side !== 'opp', pose = { yaw: 0, pitch: 0, roll: 0, size: 1, tint: [1, 1, 1, 0], rim: G && G.turn && G.turn.active === seat ? 1.6 : .7 };
-  if (live) {
-    const f = me ? 1 : .55, ty = (HEADS.mx - .4) * .55 * f, tp = (HEADS.my - (me ? .85 : .1)) * .28 * f; x.y += (ty - x.y) * .09; x.p += (tp - x.p) * .09;
-    pose.yaw = x.y + Math.sin(now / 2100 + (me ? 0 : 2)) * .07; pose.pitch = x.p + Math.sin(now / 2900 + (me ? 1 : 0)) * .03; pose.roll = Math.sin(now / 3700 + (me ? 2 : 0)) * .025;
-  } else pose.yaw = me ? .16 : -.16;
+  if (live) {   // calm: a slow breath, and a small turn towards the pointer that comes to rest by itself
+    const f = me ? 1 : .6, ty = Math.max(-1, Math.min(1, (HEADS.mx - .4) * 2)) * .13 * f, tp = Math.max(-1, Math.min(1, (HEADS.my - (me ? .85 : .1)) * 1.4)) * .06 * f; x.y += (ty - x.y) * .045; x.p += (tp - x.p) * .045;
+    pose.yaw = x.y + Math.sin(now / 3400 + (me ? 0 : 2)) * .05; pose.pitch = x.p + Math.sin(now / 4300 + (me ? 1 : 0)) * .018; pose.size = 1 + Math.sin(now / 2300 + (me ? 0 : 1.4)) * .004;
+  } else pose.yaw = me ? .07 : -.07;
   for (const q of side === 'vb' ? [] : HEADS.ev[seat]) {
     const t = (now - q.t) / 1000; if (t < 0) continue;
-    if (q.kind === 'hit' && t < .9) { const k = Math.exp(-t * 5) * Math.min(1, .35 + q.n * .13); pose.yaw += Math.sin(t * 26) * .5 * k; pose.pitch -= .4 * k; pose.roll += Math.sin(t * 19) * .3 * k; pose.tint = [1.9, .35, .25, Math.min(.75, k * 1.3)]; }
-    if (q.kind === 'heal' && t < 1.2) { const k = Math.sin(Math.min(1, t / 1.2) * Math.PI); pose.pitch -= .14 * k; pose.tint = [1.25, 1.5, .8, .3 * k]; }
-    if (q.kind === 'talk' && t < 1.6) { pose.pitch += Math.abs(Math.sin(t * 8)) * .1 * (1 - t / 1.6); pose.size += .05 * Math.sin(Math.min(1, t / 1.6) * Math.PI); }
+    if (q.kind === 'hit' && t < .9) { const k = Math.exp(-t * 5) * Math.min(1, .4 + q.n * .12); pose.yaw += Math.sin(t * 24) * .24 * k; pose.pitch -= .2 * k; pose.roll += Math.sin(t * 18) * .07 * k; pose.tint = [1.9, .35, .25, Math.min(.7, k * 1.2)]; }
+    if (q.kind === 'heal' && t < 1.2) { const k = Math.sin(Math.min(1, t / 1.2) * Math.PI); pose.pitch -= .06 * k; pose.tint = [1.25, 1.5, .8, .3 * k]; }
+    if (q.kind === 'talk' && t < 1.6) { pose.pitch += Math.sin(t * 7) * .035 * (1 - t / 1.6); pose.size += .02 * Math.sin(Math.min(1, t / 1.6) * Math.PI); }
   }
   const l = side === 'vb' ? '' : G && G.status === 'done' ? (G.res && G.res.w ? (G.res.w === seat ? 'won' : 'lost') : '') : G && lossOf(seat) ? 'lost' : ''; x.end += ((l ? 1 : 0) - x.end) * (live ? .05 : 1);
-  if (l === 'lost') { pose.pitch += .42 * x.end; pose.yaw *= 1 - x.end * .8; pose.tint = [.75, .78, .85, .85 * x.end]; } else if (l === 'won' && live) { pose.pitch -= .12 * x.end; pose.size += .05 * x.end * (1 + Math.sin(now / 260)); }
+  if (l === 'lost') { pose.pitch += .16 * x.end; pose.yaw *= 1 - x.end * .8; pose.tint = [.75, .78, .85, .85 * x.end]; } else if (l === 'won' && live) { pose.pitch -= .05 * x.end; pose.size += .018 * x.end * (1 + Math.sin(now / 320)); }
   return pose;
 }
 // ----- the twenty-sided die on the right of the table: it rocks a little, and whoever clicks it rolls it for both players
@@ -3689,9 +3695,13 @@ function dieMenu(ev) {
   ev.preventDefault(); ev.stopPropagation(); if (!canAct() || !G) return; const say1 = m => { AUTO++; try { upd(logp({}, S.persp, m)); } finally { AUTO--; } };
   showMenu(ev.clientX, ev.clientY, 'Werpen', [['D20', rollDie], ['D6', () => say1(`gooit een D6: ${1 + Math.floor(Math.random() * 6)}`)], ['Munt opgooien', () => say1(`gooit een munt: ${Math.random() < .5 ? 'kop' : 'munt'}`)]]);
 }
-function seatMenu(ev) {   // on your own avatar: what you rarely need during a game
-  if (S.pick || S.spect || !G) return; ev.preventDefault(); ev.stopPropagation();
-  showMenu(ev.clientX, ev.clientY, nm(S.persp), [G.status === 'play' ? ['Instellingen', stopsDialog] : null, ['Naar de lobby', () => go('play')], G.status === 'play' ? ['Opgeven', endDialog] : null].filter(Boolean));
+function gameMenu(ev) {   // the cog at the top right: the tabs of the top bar, which is hidden during a game, and ending the game
+  ev.stopPropagation(); const r = ev.currentTarget.getBoundingClientRect(), play = G && G.status === 'play' && !S.spect;
+  showMenu(r.right - 190, r.bottom + 5, null, [...[...document.querySelectorAll('header nav button')].filter(b => !b.hidden).map(b => [b.dataset.view === 'play' ? 'Lobby' : b.textContent, () => go(b.dataset.view)]), play ? null : false, play ? ['Instellingen', stopsDialog] : false, play ? ['Spel beëindigen', endDialog] : false].filter(q => q !== false));
+}
+function cogEl() {   // a hand-forged cog: eight teeth of brass
+  const n = 8, p = []; for (let i = 0; i < n; i++) for (const [d, q] of [[-.34, 8.6], [-.2, 11.4], [.2, 11.4], [.34, 8.6]]) { const a = (i + d) * 2 * Math.PI / n; p.push(`${(12 + q * Math.cos(a)).toFixed(2)} ${(12 + q * Math.sin(a)).toFixed(2)}`); }
+  return h('button', { class: 'cog', id: 'cog', title: 'Menu: lobby, kaarten, instellingen, spel beëindigen', 'aria-label': 'Menu', onclick: gameMenu }, svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svgEl('path', { d: `M${p.join('L')}ZM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z`, 'fill-rule': 'evenodd' })));
 }
 function rollDie() {
   if (!canAct() || D20.roll) return; const n = 1 + crypto.getRandomValues(new Uint32Array(1))[0] % 20, p = { die: { n, s: S.persp, at: Date.now() } };
@@ -3742,15 +3752,15 @@ function headsFrame(now) {
   if (any && fxOn() || wait || HEADS.ev.a.some(q => now - q.t < 1600) || HEADS.ev.b.some(q => now - q.t < 1600)) headsGo();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { headsGo(); dieGo(); } });
-function kopFlat(x) { if (x.flat === x.q.id) return; x.flat = x.q.id; const i = new Image(); i.onload = () => kopClip(x.ctx, () => x.ctx.drawImage(i, 0, 0, x.ctx.canvas.width, x.ctx.canvas.width)); i.src = x.q.img; }   // no WebGL: the same head, but still
+function kopFlat(x) { if (x.flat === x.q.id) return; x.flat = x.q.id; const i = new Image(); i.onload = () => kopClip(x.ctx, () => { const w = x.ctx.canvas.width; x.ctx.drawImage(i, w * .061, w * .111, w * .879, w * .879); }); i.src = x.q.img; }   // no WebGL: the same head, but still
 function avatarEl(side) {
   const cv = h('canvas', { class: 'kop', width: 300, height: 300, 'aria-hidden': 'true' }); HEADS.side[side] = { ctx: cv.getContext('2d'), y: 0, p: 0, end: 0, seat: '', q: null };
-  return h('div', { class: 'who av ' + side, 'data-av': side, onclick: side === 'me' ? seatMenu : null, oncontextmenu: side === 'me' ? seatMenu : null }, h('div', { class: 'glow' }), h('div', { class: 'platebox' }), ringSvg(), cv, h('div', { class: 'life', 'data-life': side }),
+  return h('div', { class: 'who av ' + side, 'data-av': side }, h('div', { class: 'glow' }), h('div', { class: 'platebox' }), ringSvg(), cv, h('div', { class: 'life', 'data-life': side }),
     side === 'vb' ? null : h('div', { class: 'nm' }, h('span', { class: 'dot', 'data-dot': side }), h('span', { 'data-name': side })));
 }
 function renderAvatar(side, seat) {
   const e = $(`[data-av="${side}"]`), x = HEADS.side[side], look = lookOf(seat), q = avOf(look, seat); e.dataset.pl = 'p:' + seat;
-  e.classList.toggle('turn', G.status === 'play' && G.turn.active === seat); e.classList.toggle('cand', !!S.pick && S.pick.ids.has('p:' + seat)); e.title = nm(seat) + (q ? ' · ' + q.n : '') + (side === 'me' && !S.spect ? '\nKlik voor instellingen, de lobby of opgeven' : '');
+  e.classList.toggle('turn', G.status === 'play' && G.turn.active === seat); e.classList.toggle('cand', !!S.pick && S.pick.ids.has('p:' + seat)); e.title = nm(seat) + (q ? ' · ' + q.n : '');
   if (x.q !== q) { x.q = q; e.querySelector('.platebox').replaceChildren(plateEl(q)); x.ctx.clearRect(0, 0, 300, 300); } x.seat = seat;
   const n = (G.life || {})[seat] ?? 20, sh = shOf(look, seat), key = JSON.stringify([sh, seat]), lf = e.querySelector('.life');
   if (x.key !== key || !lf.firstChild) { x.key = key; // the shield is two buttons: the upper half adds a life, the lower half takes one; a right click lets you fill in a number
