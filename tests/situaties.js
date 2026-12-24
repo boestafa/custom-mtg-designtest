@@ -131,7 +131,8 @@ module.exports = test => {
     await t.do(id => moveCard(id, 'gy', { ok: true }), ids[0]);
     await t.do(id => moveCard(id, 'ex', { ok: true }), ids[1]);
     await t.do(id => upd({ cards: { [id]: { dmg: 1 } } }), ids[2]);
-    await t.f.locator('#sbabox').getByRole('button', { name: 'Token weghalen' }).click();
+    await t.do(() => automation());
+    await t.is('token met dodelijke schade is weg', `!!G.cards['${ids[2]}']`, false);
     await t.do(id => upd({ cards: { [id]: { atk: true, et: -3 }, blok: { blk: id } }, turn: { ph: PHIDX.block, ack: { a: false, b: false }, pr: G.turn.active, step: G.turn.step + 1 } }), ids[3]);
     await t.pass(t.f); await t.pass(t.o);
     await t.is('alle tokens weg', tokens('Goblin'), 0);
@@ -252,7 +253,7 @@ module.exports = test => {
   });
 
   test('activated ability met een doelwit', async t => {
-    await t.setup({ prik: ['Testprikker', 'F'], doel: ['Grill Goblin', 'O'] });
+    await t.setup({ prik: ['Testprikker', 'F'], doel: ['Cabbage Bear', 'O'] });
     await t.do(() => { activate('prik', abilitiesOf(G.cards.prik)[0]); });
     await t.is('keuze', picks, 'doel,p:a,p:b,prik', t.f);
     await t.click('doel');
@@ -530,5 +531,60 @@ module.exports = test => {
     await t.button('Toch verder spelen');
     await wait(false);
     await t.is('uitslag gewist', '!!S.results[resId()]', false);
+  });
+
+  test('dodelijke schade: het creature gaat vanzelf naar de graveyard, met Klopt niet als uitweg', async t => {
+    await t.setup({ prik: ['Testprikker', 'F'], beer: ['Cabbage Bear', 'O'], reus: ['Testkringloop', 'O', { dmg: 3 }], nul: ['Cabbage Bear', 'F', { cnt: { '-1/-1': 9 } }] });
+    await t.do(() => automation());
+    await t.is('toughness 0', t.zone('nul'), 'gy');
+    const pt = await t.f.evaluate(() => ptOf(G.cards.beer).t);
+    await t.do(n => upd({ cards: { beer: { dmg: n } } }), pt - 1);
+    await t.is('nog niet dood', t.zone('beer'), 'bf');
+    await t.do(() => { activate('prik', abilitiesOf(G.cards.prik)[0]); });
+    await t.f.locator('#v-game .gc.cand[data-cid="reus"]').click({ force: true });
+    await t.is('op de stack', 'stackCards().length', 1);
+    await t.pass(t.f); await t.pass(t.o);
+    await t.is('4 schade bij toughness 4: vanzelf dood', t.zone('reus'), 'gy', t.f);
+    await t.is('in het log', "Object.values(G.log).some(e => e && /704.5g.*naar de graveyard/.test(e.m))", true);
+    await t.o.locator('#sbabox').getByRole('button', { name: 'Klopt niet' }).first().click();
+    await t.is('terug, met zijn schade', '[G.cards.reus.z, G.cards.reus.dmg]', ['bf', 4], t.f);
+    await t.do(() => automation(), null, t.o);
+    await new Promise(r => setTimeout(r, 300));
+    await t.is('en hij blijft liggen', t.zone('reus'), 'bf');
+  });
+
+  test('slepen: eigen volgorde in de hand en op het battlefield', async t => {
+    await t.setup({ h1: ['Cabbage Bear', 'F', { z: 'hand' }], h2: ['Testmentor', 'F', { z: 'hand' }], h3: ['Testkok', 'F', { z: 'hand' }], c1: ['Cabbage Bear', 'F'], c2: ['Testmentor', 'F'], c3: ['Testkok', 'F'] });
+    const at = id => t.f.evaluate(id => { const r = CE.get(id).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }, id);
+    const drag = async (id, to, dx) => { const m = t.f.mouse, a = await at(id), b = await at(to); await m.move(...a); await m.down(); await m.move(a[0] + 9, a[1]); for (const q of [.5, .9, 1]) await m.move(a[0] + (b[0] + dx - a[0]) * q, b[1]); await m.up(); };
+    const order = z => `zoneOf('${t.F}', '${z}').map(([id]) => id).join()`;
+    await drag('h1', 'h3', 20); await t.is('hand', order('hand'), 'h2,h3,h1');
+    await t.is('de hand toont dezelfde volgorde', "[...document.querySelectorAll('[data-hand] .gc')].map(e => e.dataset.cid).join()", 'h2,h3,h1', t.f);
+    await drag('c3', 'c1', -20); await t.is('battlefield', order('bf'), 'c3,c1,c2');
+    await t.do(F => { const p = {}; movePatch(p, 'h2', 'bf', { quiet: true }); upd(p); }, t.F);
+    await t.is('een nieuwe kaart komt achteraan', order('bf'), 'c3,c1,c2,h2');
+    await t.is('slepen is geen spelactie', `[G.cards.c3.z, G.cards.c3.s, stackCards().length]`, ['bf', 5, 0]);
+  });
+
+  test('vanaf zes landjes: dezelfde op een stapel, met het aantal erop', async t => {
+    const piles = "[...document.querySelectorAll('.lpile')].map(e => e.querySelector('.lcnt').textContent + ' ' + G.cards[e.querySelector('.gc').dataset.cid].k + (e.classList.contains('turned') ? ' getapt' : '')).join()";
+    await t.setup({ ...t.lands(5) }); await t.is('vijf landjes: geen stapel', piles, '');
+    await t.setup({ ...t.lands(5), ...t.lands(2, 'Forest') });
+    await t.is('twee stapels, ook bij de tegenstander', piles, '×5 c_mountain,×2 c_forest');
+    await t.f.locator('.lpile .gc:not(.lunder)').first().click();
+    await t.is('één getapt', piles, '×4 c_mountain,×2 c_forest');
+    await t.f.locator('.lpile .gc:not(.lunder)').first().click();
+    await t.is('getapte apart', piles, '×3 c_mountain,×2 c_mountain getapt,×2 c_forest');
+    await t.f.locator('.lpile.turned .gc:not(.lunder)').first().click();
+    await t.is('weer ongetapt', piles, '×4 c_mountain,×2 c_forest');
+  });
+
+  test('de waaier: de kaart onder de muis komt naar voren', async t => {
+    const c = {}; for (let i = 0; i < 9; i++) c['h' + i] = ['Cabbage Bear', 'F', { z: 'hand' }];
+    await t.setup(c);
+    const got = [], xs = await t.f.evaluate(() => { const o = $('[data-hand]').getBoundingClientRect(); return fanOf($('[data-hand]')).map(e => [o.left + e.offsetLeft + 8, o.top + o.height * .6]); });
+    for (const [x, y] of xs) { await t.f.mouse.move(x, y); got.push(await t.f.evaluate(() => (document.querySelector('[data-hand] .up') || { dataset: {} }).dataset.cid)); }
+    if (got.join() !== Object.keys(c).join()) throw Error('kwam naar voren: ' + got.join());
+    await t.f.mouse.move(500, 300); await t.is('daarna niet meer', "document.querySelectorAll('[data-hand] .up').length", 0, t.f);
   });
 };

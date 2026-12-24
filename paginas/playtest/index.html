@@ -226,10 +226,15 @@ table.rev img{height:70px;border-radius:4px}
 .tbar .passing{font-size:12px;color:var(--acc2)}
 #okbtn.want{animation:pulse 1.6s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,168,74,.6)}50%{box-shadow:0 0 0 6px rgba(224,168,74,0)}}
-.hand{display:flex;align-items:flex-end;flex:1;min-width:0;padding:4px 6px 0;overflow-x:auto;overflow-y:visible;min-height:calc(var(--ch) * 1.12 + 8px)}
-.hand .gc{--ch:clamp(90px, calc((100vh - 190px) / var(--dv, 5.7) * 1.12), 190px);--cw:calc(var(--ch) / 1.4);margin-right:calc(var(--cw) * -1 * var(--ov, .18));transition:transform .1s}
-.hand .gc:hover{transform:translateY(-12px);z-index:5}
-.hand .gc.fromex{margin:0 4px 13px 0}.hand .gc:not(.fromex)+.fromex{margin-left:calc(var(--cw) * var(--ov, .18) + 22px)}
+/* the hand is a fan: fitHand sets the overlap (--ov) and per card the angle (--fr) and height (--fy); the card under the pointer (.up) stands upright in front */
+.hand{display:flex;align-items:flex-end;justify-content:center;flex:1;min-width:0;padding:4px 6px 0;min-height:calc(var(--ch) * 1.18 + 6px)}
+.hand .gc{transform-origin:50% 100%;transform:translateY(var(--fy, 0)) rotate(var(--fr, 0deg));transition:transform .13s ease-out}
+.hand .gc:not(.fromex)+.gc:not(.fromex){margin-left:calc(var(--cw) * -1 * var(--ov, .35))}
+.hand .gc:not(.fromex)>.cf{box-shadow:-2px 0 6px rgba(0,0,0,.55)}
+.hand .gc.up{transform:scale(1.35);z-index:5}.hand .gc.up>.cf{box-shadow:0 6px 22px rgba(0,0,0,.8)}
+.hand .gc.fromex{margin:0 4px 13px 0}.hand .gc.fromex:hover{transform:translateY(-8px) scale(1.12);z-index:5}.hand .gc:not(.fromex)+.fromex{margin-left:26px}
+.gc.drag,.stk.drag{opacity:.35}
+@media (prefers-reduced-motion:reduce){.hand .gc{transition:none}}
 .hand .fromex>.cf{outline:2px solid #b48cf2;outline-offset:1px;border-radius:5%/3.6%}
 .hand .fromex::after{content:attr(data-ex);position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:#b48cf2;color:#160f24;font-size:10px;font-weight:700;line-height:1.3;padding:1px 7px;border-radius:8px;white-space:nowrap}
 .gc{width:var(--cw);height:var(--ch);position:relative;flex:none;border-radius:5%/3.6%;transition:transform .15s,margin .15s;user-select:none}
@@ -243,11 +248,16 @@ table.rev img{height:70px;border-radius:4px}
 @keyframes fly{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @media (prefers-reduced-motion:reduce){.gc.fly{animation:none}}
 .stk{--off:calc(var(--ch) * .13);position:relative;flex:none;display:flex;padding-top:calc(var(--n) * var(--off))}
-.zone.lands .stk{--ch:calc((clamp(78px, calc((100vh - 190px) / var(--dv, 5.7)), 170px)) * .8);--cw:calc(var(--ch) / 1.4)}
+.zone.lands .stk,.zone.lands .lpile{--ch:calc((clamp(78px, calc((100vh - 190px) / var(--dv, 5.7)), 170px)) * .8);--cw:calc(var(--ch) / 1.4)}
 .stk>.under{position:absolute;left:0;top:calc((var(--n) - 1 - var(--i)) * var(--off))}
 .stk.turned{padding-top:0;padding-right:calc(var(--n) * var(--off))}
 .stk.turned>.under{top:0;left:calc((var(--i) + 1) * var(--off))}
 .zone.lands .sp~.gc,.zone.lands .sp~.stk,.zone.lands .sp~.stk .gc{--ch:clamp(78px, calc((100vh - 190px) / var(--dv, 5.7)), 170px);--cw:calc(var(--ch) / 1.4)}
+/* the same lands in one pile, with their number on the top card */
+.lpile{position:relative;flex:none;display:flex;align-self:flex-start;padding-left:calc(var(--n) * 5px)}
+.lpile>.gc{box-shadow:-1px 0 3px #000}.lpile>.gc.cand{box-shadow:0 0 0 3px var(--acc),0 0 14px var(--acc)}.lpile>.lunder{position:absolute;top:0;left:calc((var(--n) - var(--i)) * 5px)}
+.lcnt{position:absolute;right:3px;bottom:3px;z-index:3;min-width:26px;text-align:center;font-size:14px;line-height:1.35;font-weight:800;background:var(--acc);color:#1a1205;border:1px solid #1a1205;border-radius:9px;padding:0 6px;box-shadow:0 1px 3px #000;pointer-events:none}
+.lpile.turned>.lcnt{bottom:calc((var(--ch) - var(--cw)) / 2 + 3px)}
 .zone:not(.lands){justify-content:center}
 .hf{flex:1 1 0;min-width:0;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px}.hf.l{justify-content:flex-end}
 .cg{display:flex;gap:6px;justify-content:center;flex:none}
@@ -855,11 +865,12 @@ function logp(patch, p, m, k) {
 const nm = s => (G && G.seats && G.seats[s] && G.seats[s].name) || s;
 let SEQ = 0;
 const nextS = () => (SEQ = Math.max(Date.now(), SEQ + 1));
+const ord = c => c.so && c.so[0] === c.s ? c.so[1] : c.s;   // so = [s, place]: where the player put this card; it lapses by itself when the card moves to another zone and gets a new s
 
 /* ================= GAME RULES-LITE ================= */
 const liveCards = () => Object.entries(G.cards || {}).filter(([, c]) => c);
 function zoneOf(seat, z) {
-  return liveCards().filter(([, c]) => c.z === z && ((z === 'bf' || z === 'land') ? c.c === seat : c.o === seat)).sort((x, y) => x[1].s - y[1].s);
+  return liveCards().filter(([, c]) => c.z === z && ((z === 'bf' || z === 'land') ? c.c === seat : c.o === seat)).sort((x, y) => ord(x[1]) - ord(y[1]));
 }
 // a card in exile that this player may still play ("until the end of your next turn, you may play that card")
 const mayPlay = (c, seat) => c.z === 'ex' && !!c.pl && G.turn.n <= c.pl && (!seat || (c.plb || c.o) === seat);
@@ -991,7 +1002,7 @@ function mulligan(seat) {
   zoneOf(seat, 'hand').forEach(([id]) => p.cards[id] = { z: 'lib' });
   const tmp = clone(G); dmerge(tmp, p);
   const ids = shuffle(Object.entries(tmp.cards).filter(([, c]) => c && c.z === 'lib' && c.o === seat).map(([id]) => id));
-  ids.forEach((id, i) => { p.cards[id] = { z: i < 7 ? 'hand' : 'lib', s: i }; });
+  ids.forEach((id, i) => { p.cards[id] = { z: i < 7 ? 'hand' : 'lib', s: i, so: null }; });
   const m = ((G.mull || {})[seat] || 0) + 1;
   p.mull = { [seat]: m };
   logp(p, seat, `neemt een mulligan (${m}) en trekt 7 nieuwe kaarten; leg zelf ${m} kaart${m > 1 ? 'en' : ''} onderop`);
@@ -1902,6 +1913,7 @@ async function runTrig(q, t0, again) {
 }
 function autoRun() {
   const mine = mySeats();
+  if (runSba()) return void setTimeout(automation);
   if (finding().length) {
     for (const s of finding()) { const key = [S.gid, s, G.find[s].step].join(); if (mine.includes(s) && S.findDone !== key && S.findOpen !== key && !modalClose) { S.findOpen = key; openFind(s); } }
     return;
@@ -2552,10 +2564,10 @@ function sbaOf(cid, c) {   // state-based actions that would put this permanent 
   if (!onBf(c)) return null;
   const ty = cardType(c);
   if (c.att === 'weg' && isAura(c)) return { why: `${cardLabel(c)} zit nergens meer aan vast (704.5m)` };
-  if (/Planeswalker/.test(ty) && c.cnt && c.cnt.loyalty === 0) return { why: `${cardLabel(c)} heeft 0 loyalty (704.5i)` };
+  if (/Planeswalker/.test(ty) && c.cnt && c.cnt.loyalty === 0) return { why: `${cardLabel(c)} heeft 0 loyalty (704.5i)`, loy: true };
   if (!gIsCreature(c)) return null;
   const pt = ptOf(c); if (!pt) return null;
-  if (pt.t <= 0) return { why: `${cardLabel(c)} heeft toughness ${pt.t} (704.5f)` };
+  if (pt.t <= 0) return { why: `${cardLabel(c)} heeft toughness ${pt.t} (704.5f)`, zero: true };
   if (hasKw(c, 'indestructible')) return null;
   if ((c.dmg || 0) >= pt.t) return { why: `${cardLabel(c)} heeft ${c.dmg} schade bij toughness ${pt.t} (704.5g)` };
   if (c.dtd && c.dmg > 0) return { why: `${cardLabel(c)} kreeg schade van een creature met deathtouch (704.5h)` };
@@ -2804,7 +2816,34 @@ async function activate(cid, ab, opt = {}) {
   if (ask.length) toast('Betaal nu ook: ' + ask.join(', ') + '.');
   automation();
 }
-// ----- state-based actions: shown in the side panel, applied with one click
+// ----- state-based actions: the tab of the player who controls the permanent applies them as soon as nothing is resolving any more
+// (704.3), so before triggers go on the stack. The side panel shows what happened, with "Klopt niet" to take it back.
+// What needs a choice (the legend rule), or where the app may miss something (a creature that is 0/0 of itself), stays a button there.
+const sbaKey = (cid, c) => [cid, c.dmg || 0, c.dtd ? 1 : 0, JSON.stringify(c.cnt || 0), c.note || ''].join('|');
+const resolving = () => trigs().some(([, x]) => x.sp || x.did != null) || stackCards().some(([, c]) => c.rs);
+function sbaAuto(c, sb) {
+  if (sb.zero) return ptParts(c)[0].t > 0;
+  return !sb.loy || /^\d+$/.test(card(c.k).pt || '');
+}
+function runSba() {
+  if (!rulesOn() || S.trigBusy || resolving()) return false;
+  S.sbaIgn = S.sbaIgn || new Set(); S.sbaDone = S.sbaDone || new Set();
+  const p = {}, out = [];
+  for (const seat of mySeatsOrSolo()) for (const [cid, c] of ownPerms(seat)) {
+    const sb = sbaOf(cid, c), key = sb && sbaKey(cid, c), once = [S.gid, key, c.s, G.turn.step].join(); if (!sb || !sbaAuto(c, sb) || S.sbaIgn.has(key) || S.sbaDone.has(once)) continue;   // once: an older snapshot must not do it twice
+    S.sbaDone.add(once); out.push({ id: cid, c: seat, key, why: sb.why, tok: !!c.tok, pre: clone(c) });
+  }
+  if (!out.length) return false;
+  for (const q of out) { movePatch(p, q.id, 'gy', { quiet: true, actor: q.c }); logp(p, q.c, `${q.why}: ${q.tok ? 'de token verdwijnt' : 'naar de graveyard'}`, q.pre.k); }
+  p.sbl = JSON.stringify([...sbaLast(), ...out].slice(-6)); p.sbn = G.turn.n; upd(p); return true;
+}
+const sbaLast = () => { try { return G.sbn === G.turn.n && G.sbl ? JSON.parse(G.sbl) : []; } catch (e) { return []; } };
+function sbaBack(q) {   // "Klopt niet": the permanent returns as it was, and stays
+  S.sbaIgn.add(q.key); const c = G.cards[q.id], p = { cards: { [q.id]: clone(q.pre) }, _: { nt: true }, sbl: JSON.stringify(sbaLast().filter(x => x.id !== q.id)) };
+  if (q.tok ? c : !c || c.z !== 'gy') return toast('Terugzetten kan niet meer: de kaart ligt niet meer in de graveyard.');
+  for (const k of Object.keys(c || {})) if (!(k in q.pre)) p.cards[q.id][k] = null;
+  upd(logp(p, q.c, `zet ${cardLabel(q.pre)} terug op het battlefield (state-based action klopte niet)`, q.pre.k)); automation();
+}
 function renderSba() {
   const box = $('#sbabox'); if (!box) return; box.classList.toggle('fin', !!G && G.status === 'done');
   if (G && G.status === 'done') { box.put(...doneBox()); return; }
@@ -2821,8 +2860,8 @@ function renderSba() {
   for (const seat of mySeatsOrSolo()) {
     for (const [cid, c] of ownPerms(seat)) {
       const sb = sbaOf(cid, c); if (!sb) continue;
-      const key = [cid, c.dmg || 0, c.dtd ? 1 : 0, JSON.stringify(c.cnt || 0), c.note || ''].join('|');
-      if (S.sbaIgn.has(key)) continue;
+      const key = sbaKey(cid, c);
+      if (S.sbaIgn.has(key) || (sbaAuto(c, sb) && resolving())) continue;
       items.push(h('div', { class: 'it', 'data-peek': c.art || c.k || '' }, h('span', { text: sb.why + (c.tok ? ' en verdwijnt.' : ' en gaat naar de graveyard.') }),
         h('div', { class: 'row' }, h('button', { class: 'sm pri', onclick: () => { const p = movePatch({}, cid, 'gy', { quiet: true, actor: seat }); upd(logp(p, seat, `${sb.why}: ${c.tok ? 'de token verdwijnt' : 'naar de graveyard'}`, c.k)); automation(); } }, c.tok ? 'Token weghalen' : 'Naar graveyard'),
           h('button', { class: 'sm', title: 'Bijvoorbeeld omdat een ander effect hem groter maakt', onclick: () => { S.sbaIgn.add(key); renderSba(); } }, 'Klopt niet'))));
@@ -2836,7 +2875,9 @@ function renderSba() {
         h('div', { class: 'row' }, h('button', { class: 'sm pri', onclick: () => keep(sorted[sorted.length - 1][0]) }, 'Houd de nieuwste'), h('button', { class: 'sm', onclick: () => keep(sorted[0][0]) }, 'Houd de oudste'), h('button', { class: 'sm', onclick: () => { S.sbaIgn.add(key); renderSba(); } }, 'Klopt niet'))));
     }
   }
-  box.put(...(items.length ? [h('b', { text: 'State-based actions' }), ...items] : []));
+  const did = sbaLast().filter(q => mySeatsOrSolo().includes(q.c) && (q.tok ? !G.cards[q.id] : G.cards[q.id] && G.cards[q.id].z === 'gy')).slice(-3).map(q => h('div', { class: 'it', 'data-peek': q.pre.art || q.pre.k || '' },
+    h('span', { text: q.why + (q.tok ? ' en is verdwenen.' : ' en ging naar de graveyard.') }), h('div', { class: 'row' }, h('button', { class: 'sm', title: 'Zet hem terug, bijvoorbeeld omdat een ander effect hem groter maakt', onclick: () => sbaBack(q) }, 'Klopt niet'))));
+  box.put(...(items.length || did.length ? [h('b', { text: 'State-based actions' }), ...items, ...did] : []));
 }
 // ----- combat damage (510): the active player's tab works it out and applies it. The side panel shows the result with a button
 // "Klopt niet", which takes the damage back and opens a window where that player can change the numbers.
@@ -2998,7 +3039,7 @@ function buildGameSkeleton() {
     h('div', { class: 'who' }, h('div', { class: 'nm' }, h('span', { class: 'dot', 'data-dot': side }), h('span', { 'data-name': side })),
       h('div', { class: 'life', 'data-life': side })),
     h('div', { class: 'piles', 'data-piles': side }),
-    side === 'opp' ? h('div', { class: 'ohand', 'data-drop': 'opp:hand', 'data-ohand': '1' }) : h('div', { class: 'hand', 'data-drop': 'me:hand', 'data-hand': '1' }));
+    side === 'opp' ? h('div', { class: 'ohand', 'data-drop': 'opp:hand', 'data-ohand': '1' }) : h('div', { class: 'hand', 'data-drop': 'me:hand', 'data-hand': '1', onmousemove: handHover, onmouseleave: () => handUp(null) }));
   const zone = (side, z) => h('div', { class: 'zone ' + (z === 'land' ? 'lands ' : 'bf ') + side, 'data-drop': side + ':' + z, 'data-zone': side + ':' + z }, h('span', { class: 'zl', text: z === 'land' ? 'lands en overige' : 'creatures' }));
   // one turn bar per player: the active player's bar shows the steps of the turn
   const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'tinfo', 'data-tinfo': side }), h('div', { class: 'phases', 'data-phases': side }),
@@ -3081,10 +3122,29 @@ function unitEl(cid, c) {   // a card with everything attached to it
   return w;
 }
 const landRank = c => { const k = card(c.k), i = 'WUBRG'.indexOf(k.basic || k.basicOf || (/\bBasic\b/.test(k.t || '') && (BASICS.find(([, n]) => k.t.includes(n)) || [])[0]) || '-'); return (i < 0 ? '9' : i) + cardLabel(c).toLowerCase(); };   // the same lands side by side, basics first
+// From six lands on, the ones that are the same and equally tapped lie in one pile. A click works on the top card: that is
+// one you may choose now, or else the one tapped last, so that its mana can still be taken back.
+const PILE_FROM = 6, ROWS = {};
+function pileKey([id, c]) {
+  const own = c.f || c.note || gIsCreature(c) || Object.values(c.cnt || {}).some(Boolean) || liveCards().some(([, x]) => x.att === id || x.rd === id);
+  return own ? id : [landRank(c), c.t ? 1 : 0, c.tok ? 't' : ''].join('|');
+}
+function landEls(side, items) {
+  if (items.length < PILE_FROM) return items.map(([id, c]) => unitEl(id, c));
+  const by = new Map(); for (const q of items) { const k = pileKey(q); by.set(k, [...(by.get(k) || []), q]); }
+  const top = ([id, c]) => (S.pick && S.pick.ids.has(id) ? 4 : 0) + (c.pm ? 2 : 0) + (c.t && c.ts === G.turn.step ? 1 : 0);
+  return [...by].sort(([, [x]], [, [y]]) => landRank(x[1]).localeCompare(landRank(y[1])) || !!x[1].t - !!y[1].t).map(([k, l]) => {
+    if (l.length < 2) return unitEl(...l[0]);
+    const w = wrapEl(`pile:${side}:${k}`, 'lpile'), n = Math.min(3, l.length - 1); w.style.setProperty('--n', n); w.classList.toggle('turned', !!l[0][1].t);
+    const els = l.slice().sort((x, y) => top(x) - top(y)).map(([id, c], i) => { const e = gameCardEl(id, c), d = l.length - 1 - i; e.classList.toggle('lunder', d > 0); e.style.setProperty('--i', Math.min(n, d)); return e; });
+    const cnt = w._cnt || (w._cnt = h('span', { class: 'lcnt' })); cnt.textContent = '×' + l.length; cnt.title = `${l.length} keer ${cardLabel(l[0][1])}, ${l[0][1].t ? 'getapt' : 'ongetapt'}`;
+    syncKids(w, [...els, cnt]); return w;
+  });
+}
 function fillRows(side, seat) {
   const free = zoneOf(seat, 'bf').filter(([, c]) => !hostOf(c)), land = zoneOf(seat, 'land').filter(([, c]) => !hostOf(c)).sort((x, y) => landRank(x[1]).localeCompare(landRank(y[1])) || x[1].s - y[1].s);
   const other = c => !c.f && !gIsCreature(c) && !/\bLand\b/.test(cardType(c));
-  const front = free.filter(([, c]) => !other(c)), rest = [...land.filter(([, c]) => other(c)), ...free.filter(([, c]) => other(c))];
+  const front = free.filter(([, c]) => !other(c)), mine = c => c.so && c.so[0] === c.s ? c.so[1] : Infinity, rest = [...land.filter(([, c]) => other(c)), ...free.filter(([, c]) => other(c))].map((q, i) => [q, i]).sort(([x, i], [y, j]) => (mine(x[1]) === mine(y[1]) ? i - j : mine(x[1]) - mine(y[1]))).map(([q]) => q);
   // groups: each blocked attacker with its blockers, in the same order on both sides of the table
   const atks = liveCards().filter(([, c]) => c.atk && onBf(c)).sort((x, y) => x[1].s - y[1].s).map(([id]) => id)
     .filter(id => liveCards().some(([, b]) => b.blk === id && b.z === 'bf')), used = new Set(), groups = [];
@@ -3098,11 +3158,56 @@ function fillRows(side, seat) {
     const half = Math.ceil(rest0.length / 2), l = wrapEl('hl:' + side, 'hf l'), q = wrapEl('hr:' + side, 'hf');
     syncKids(l, rest0.slice(0, half)); syncKids(q, rest0.slice(half)); syncKids($(`[data-zone="${side}:bf"]`), [l, ...groups, q]);
   } else syncKids($(`[data-zone="${side}:bf"]`), rest0);
-  syncKids($(`[data-zone="${side}:land"]`), [...land.filter(([, c]) => !other(c)).map(([id, c]) => unitEl(id, c)), ...(rest.length ? [wrapEl('sp:' + side, 'sp')] : []), ...rest.map(([id, c]) => unitEl(id, c))]);
+  ROWS[side] = { bf: groups.length ? [] : front.map(([id]) => id), land: rest.map(([id]) => id) };   // the rows a player can put in order
+  syncKids($(`[data-zone="${side}:land"]`), [...landEls(side, land.filter(([, c]) => !other(c))), ...(rest.length ? [wrapEl('sp:' + side, 'sp')] : []), ...rest.map(([id, c]) => unitEl(id, c))]);
 }
-function fitHand() {   // a full hand overlaps more, so that every card stays in view, also the ones in exile beside it
-  const el = $('[data-hand]'), all = el ? [...el.children] : []; if (!all.length) return; const w = all[0].offsetWidth, ex = all.filter(x => x.classList.contains('fromex')).length, n = all.length - ex;
-  const room = el.clientWidth - 14 - (ex ? 22 + ex * (w + 6) : 0), ov = n > 1 && w ? Math.min(.78, Math.max(.18, (n * w - room) / ((n - 1) * w))) : .18; el.style.setProperty('--ov', ov.toFixed(3));
+const fanOf = el => [...el.children].filter(x => !x.classList.contains('fromex'));
+function fitHand() {   // the fan: a full hand overlaps more, so that every card stays in view, also the ones in exile beside it
+  const el = $('[data-hand]'), all = el ? [...el.children] : []; if (!all.length) return;
+  const fan = fanOf(el), n = fan.length, ex = all.length - n, w = all[0].offsetWidth, ch = all[0].offsetHeight; if (!w) return;
+  const room = el.clientWidth - 30 - (ex ? 26 + ex * (w + 4) : 0), ov = n > 1 ? Math.min(.9, Math.max(.35, (n * w - room) / ((n - 1) * w))) : .35, half = (n - 1) / 2; el.style.setProperty('--ov', ov.toFixed(3));
+  const rad = Math.PI / 180, wide = half * w * (1 - ov), sag = a => wide * Math.tan(a * rad / 2) + w / 2 * Math.sin(a * rad); let max = Math.min(11, half * 3.2); while (max > .5 && sag(max) > ch * .18) max -= .25;
+  const R = max ? wide / Math.sin(max * rad) : 0, low = sag(max);
+  fan.forEach((e, i) => { const a = half ? (i - half) / half * max : 0; e.style.setProperty('--fr', a.toFixed(2) + 'deg'); e.style.setProperty('--fy', (R * (1 - Math.cos(a * rad)) - low).toFixed(1) + 'px'); e.classList.toggle('up', !S.dragging && e.dataset.cid === S.hup); });
+}
+// Which card of the fan the pointer is on follows from its place along the hand, not from the turned cards themselves:
+// otherwise the card that comes forward would slip away from under the pointer.
+function fanAt(x, clamp) {
+  const el = $('[data-hand]'), fan = el ? fanOf(el) : []; if (!fan.length) return -1;
+  const l = fan.map(e => e.offsetLeft), p = x - el.getBoundingClientRect().left + (el.offsetParent === fan[0].offsetParent ? el.offsetLeft : 0), end = l[l.length - 1] + fan[0].offsetWidth;
+  if (!clamp && (p < l[0] - 6 || p > end + 6)) return -1;
+  return Math.max(0, l.filter(q => q <= p).length - 1);
+}
+function handUp(cid) { if (S.hup === cid) return; S.hup = cid; const el = $('[data-hand]'); if (el) for (const e of fanOf(el)) e.classList.toggle('up', !S.dragging && e.dataset.cid === cid); }
+function handHover(e) {
+  if (S.dragging) return; const el = e.currentTarget, i = e.clientY < el.getBoundingClientRect().top ? -1 : fanAt(e.clientX);
+  handUp(i < 0 ? null : fanOf(el)[i].dataset.cid);
+}
+// ----- your own order: drag a card along the others in your hand, or along its own row on the battlefield
+const unitOf = id => { const e = CE.get(id); return e && e.parentNode && e.parentNode.classList.contains('stk') ? e.parentNode : e; };
+function sortRow(cid) {   // the row in which this player may move this card: { drop: 'me:hand', ids }
+  const c = G.cards[cid]; if (!c || S.spect) return null;
+  if (c.z === 'hand') return c.o === S.persp && !isHiddenToMe(c) ? { cid, drop: 'me:hand', ids: zoneOf(c.o, 'hand').map(([id]) => id) } : null;
+  if (!onBf(c) || !mySeatsOrSolo().includes(c.c)) return null;
+  const side = c.c === S.persp ? 'me' : 'opp', z = ['bf', 'land'].find(q => ROWS[side] && ROWS[side][q].includes(cid)); return z ? { cid, drop: side + ':' + z, ids: ROWS[side][z] } : null;
+}
+function sortOver(q, x, y) {   // the other cards make room while you drag
+  const box = $(`[data-drop="${q.drop}"]`), rest = (q.now || q.ids).filter(id => id !== q.cid), els = rest.map(unitOf); if (!rest.length || els.some(e => !e || !e.isConnected)) return;
+  let i;
+  if (q.drop === 'me:hand') i = fanAt(x, true);
+  else {   // a row can take several lines: first the nearest line, then the place in it
+    const o = box.getBoundingClientRect(), px = x - o.left + box.scrollLeft, py = y - o.top + box.scrollTop, far = e => Math.max(e.offsetTop - py, py - e.offsetTop - e.offsetHeight, 0), line = els.reduce((a, e) => far(e) < far(a) ? e : a).offsetTop;
+    i = els.filter(e => Math.abs(e.offsetTop - line) < 8 ? e.offsetLeft + e.offsetWidth / 2 < px : e.offsetTop < line).length;
+  }
+  const now = [...rest.slice(0, i), q.cid, ...rest.slice(i)]; if (now.join() === (q.now || q.ids).join()) return;
+  q.now = now; S.renderPending = true;
+  const me = unitOf(q.cid); if (els[i]) els[i].before(me); else els[els.length - 1].after(me);
+  if (q.drop === 'me:hand') fitHand();
+}
+function sortDone(q) {   // the cards swap places among themselves, so a card that comes in later still ends up last
+  if (!q.now || q.now.join() === q.ids.join() || q.ids.some(id => !G.cards[id])) return;
+  const v = q.ids.map(id => ord(G.cards[id])).sort((a, b) => a - b); for (let i = 1; i < v.length; i++) if (v[i] <= v[i - 1]) v[i] = v[i - 1] + .001;
+  AUTO++; try { upd({ cards: Object.fromEntries(q.now.map((id, i) => [id, { so: [G.cards[id].s, v[i]] }])) }); } finally { AUTO--; }   // not a step to undo
 }
 function fitRows() {   // full-size cards beside the lands and stacks of attached cards need height: then all cards get a little smaller
   let extra = -.2;
@@ -3373,15 +3478,19 @@ GV.addEventListener('contextmenu', e => {
 GV.addEventListener('dragstart', e => {
   const el = e.target.closest('[data-cid]'); if (!el || !canAct()) { e.preventDefault(); return; }
   const c = G.cards[el.dataset.cid]; if (!c || c.z === 'lib' || (c.z === 'hand' && isHiddenToMe(c))) { e.preventDefault(); return; }
-  e.dataTransfer.setData('text/plain', el.dataset.cid); e.dataTransfer.effectAllowed = 'move'; S.dragging = el.dataset.cid;
+  e.dataTransfer.setData('text/plain', el.dataset.cid); e.dataTransfer.effectAllowed = 'move'; S.dragging = el.dataset.cid; S.sort = sortRow(el.dataset.cid); S.hup = null;
+  setTimeout(() => { if (S.dragging) { const u = S.sort ? unitOf(S.dragging) : el; u.classList.add('drag'); el.classList.remove('up'); } });   // after the browser has taken its picture of the card
 });
-GV.addEventListener('dragend', () => { S.dragging = null; document.querySelectorAll('.over').forEach(x => x.classList.remove('over')); if (S.renderPending) { S.renderPending = false; renderGame(); } });
-GV.addEventListener('dragover', e => { const d = e.target.closest('[data-drop]'); if (d && S.dragging) { e.preventDefault(); document.querySelectorAll('.over').forEach(x => x !== d && x.classList.remove('over')); d.classList.add('over'); } });
+const dragOff = () => document.querySelectorAll('#v-game .drag').forEach(x => x.classList.remove('drag'));
+GV.addEventListener('dragend', () => { S.dragging = null; S.sort = null; dragOff(); document.querySelectorAll('.over').forEach(x => x.classList.remove('over')); if (S.renderPending) { S.renderPending = false; renderGame(); } });
+const dragAlong = e => { const d = e.target.closest('[data-drop]'); if (d && S.dragging) { e.preventDefault(); document.querySelectorAll('.over').forEach(x => x !== d && x.classList.remove('over')); d.classList.add('over'); if (S.sort && d.dataset.drop === S.sort.drop) sortOver(S.sort, e.clientX, e.clientY); } };
+for (const t of ['dragenter', 'dragover']) GV.addEventListener(t, dragAlong);   // dragenter too: the row shifts under the pointer, and a card let go at that moment must land as well
 GV.addEventListener('drop', e => {
   const d = e.target.closest('[data-drop]'); if (!d) return; e.preventDefault();
-  const cid = e.dataTransfer.getData('text/plain') || S.dragging; S.dragging = null;
+  const cid = e.dataTransfer.getData('text/plain') || S.dragging, sort = S.sort; S.dragging = null; S.sort = null; dragOff();
   document.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
   const c = G && G.cards[cid]; if (!c) return;
+  if (sort && sort.cid === cid && sort.drop === d.dataset.drop) { S.renderPending = false; sortDone(sort); return renderGame(); }
   const [side, z] = d.dataset.drop.split(':'); const seat = sideSeat(side);
   if (z === c.z && (z !== 'bf' && z !== 'land' || c.c === seat)) { if (S.renderPending) { S.renderPending = false; renderGame(); } return; }
   const fromHand = c.z === 'hand' || mayPlay(c, S.persp), land = isLand(card(c.k)); if (z === 'hand' && mayPlay(c, S.persp)) { S.renderPending = false; return renderGame(); }
