@@ -100,6 +100,13 @@ Een mechaniek ziet er zo uit:
 
 Optioneel zijn ook `"vanuit": "hand"` of `"graveyard"`, `"cast": true` (je cast de kaart voor deze kost), `"bij_binnenkomst": "create a token that's a copy of ~"` (wat er extra gebeurt als de kaart voor die kost gecast is en binnenkomt; bij deze zin pakt de app de token uit `maakt` met dezelfde naam, of die in de regel van het keyword genoemd wordt), `"extra_kost": "Sacrifice a creature"`, `"eens_per_beurt": true` en `"offer_eindstap": true` (heb je de ability deze beurt niet geactiveerd, dan offer je de permanent aan het begin van je end step; de app waarschuwt eerst). Met `"koppel": {"min_toughness": 3, "toestand": "ridden"}` kies je bij het activeren een ander creature van jezelf: de kaart gaat in exile en geeft dat creature zijn power, toughness, types, abilities en counters. Verlaat dat creature het battlefield, dan komt de kaart terug. De toestand is het woord dat andere kaarten ervoor gebruiken, zoals in "as long as it's ridden". Equip en cycling kent de playtest al.
 
+### Kaartachterkanten en avatars
+
+Beide zijn optioneel. In de playtest kiest elke speler via "Jouw speler" een avatar, een eigen schild en een kaartachterkant.
+
+- `set/ruggen/`: afbeeldingen voor de achterkant, staand in de verhouding 5:7. `standaard.png` is de achterkant van je set. De andere bestanden heten naar een kaartnummer (`104.png`) en krijgen de naam van die kaart. Zonder deze map tekent de playtest zelf een achterkant.
+- `set/avatars/`: hoofden die in 3D meedraaien. Per hoofd zijn dat `<kaartnummer>.webp` (400×400, uitgeknipt, met een doorzichtige achtergrond) en `<kaartnummer>-diepte.webp` (200×200, grijs: hoe lichter, hoe dichterbij), met eventueel `<kaartnummer>-achter.webp` als achtergrond. Zonder deze map kiezen spelers uit de planeswalkers, legendary creatures en andere creatures van je set, met de gewone kaartafbeelding.
+
 ### Synergie
 
 De simulatie weet welke kaarten samenwerken via labels. Bedenk een handvol thema's voor je set, leg ze uit in `set/synergie.json` en geef elke kaart in de kolom `labels` wat hij ermee doet, met een sterkte van 1 tot 3:
@@ -130,6 +137,8 @@ Heb je alleen een kaarttekst veranderd, dan is `python kit.py bouw --zonder-sim`
 - **Op afstand**: laat Claude de playtest als artifact publiceren en deel die met je medespeler. Hoe dat werkt, staat in `CLAUDE.md`.
 - **Alleen**: kies "Solo-test" en speel beide kanten.
 
+Het speelveld past zich aan het venster aan: kaarten worden kleiner als het vol raakt en zoeken zelf hun plek (creatures vooraan, landen linksachter, de rest rechtsachter). Onder het logboek kun je chatten. Animaties zet je uit onder Instellingen.
+
 De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf uit: spells, abilities en triggers. Wat hij niet kan lezen, staat als "doe dit zelf" in het logboek. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
 
 ### Resultaten
@@ -146,7 +155,7 @@ Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de deck
 | `kit.py` | Alle opdrachten; `python kit.py --help` geeft een overzicht |
 | `set/` | Jouw set: hier werk je (of in een eigen map, zie hierboven) |
 | `motor/` | De draftsimulatie, synergie, kaartlijst en lokale server |
-| `paginas/` | De drie pagina's |
+| `paginas/` | De drie pagina's; `paginas/playtest/stijl/` bevat de lettertypes en beelden van de speeltafel |
 | `tests/` | Situaties die in Playtest worden nagespeeld bij elke wijziging aan de kit |
 | `build/` | Het resultaat van `bouw` |
 | `data/` | Decks, spellen, stemmen, feedback en rangschikkingen |
@@ -162,6 +171,6 @@ Maak af en toe een kopie van `set/`, `data/` en `archief/`. De rest kun je altij
 
 ## Licentie
 
-De code en de voorbeeldset vallen onder de [MIT-licentie](LICENSE): je mag alles gebruiken, aanpassen en verspreiden, zolang de licentietekst erbij blijft. Je eigen kaarten blijven van jou.
+De code en de voorbeeldset vallen onder de [MIT-licentie](LICENSE): je mag alles gebruiken, aanpassen en verspreiden, zolang de licentietekst erbij blijft. De lettertypes Alegreya Sans en Grenze Gotisch vallen onder de SIL Open Font License; zie `paginas/playtest/stijl/LETTERTYPES.txt`. Je eigen kaarten blijven van jou.
 
 Dit is een onofficieel fanproject. Magic: The Gathering is een merk van Wizards of the Coast, dat hier niets mee te maken heeft.

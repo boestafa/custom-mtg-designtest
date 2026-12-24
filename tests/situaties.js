@@ -590,7 +590,7 @@ module.exports = test => {
     await t.do(() => { activate('prik', abilitiesOf(G.cards.prik)[0]); });
     await t.f.locator('#v-game .gc.cand[data-cid="reus"]').click({ force: true });
     await t.is('op de stack', 'stackCards().length', 1);
-    await t.pass(t.f); await t.pass(t.o);
+    await t.resolve();
     await t.is('4 schade bij toughness 4: vanzelf dood', t.zone('reus'), 'gy', t.f);
     await t.is('in het log', "Object.values(G.log).some(e => e && /704.5g.*naar de graveyard/.test(e.m))", true);
     await t.o.locator('#sbabox').getByRole('button', { name: 'Klopt niet' }).first().click();
@@ -626,10 +626,10 @@ module.exports = test => {
     const veel = (n, naam, wie, x) => Object.fromEntries([...Array(n)].map((_, i) => [`v${wie}${naam[0]}${i}`, [naam, wie, x || {}]]));
     const mis = `(() => { const out = []; for (const h of document.querySelectorAll('.half')) { const q = h.getBoundingClientRect(); if (h._fit < 34) out.push('te klein'); for (const e of h.querySelectorAll('.zone')) if (/auto|scroll/.test(getComputedStyle(e).overflow)) out.push('scrollbalk'); for (const e of h.querySelectorAll('.gc')) { const r = e.getBoundingClientRect(); if (r.left < q.left - 1 || r.right > q.right + 1 || r.top < q.top - 1 || r.bottom > q.bottom + 1) out.push(e.dataset.cid); } } return out.join(); })()`;
     const maat = "[...document.querySelectorAll('.half')].map(h => h._fit)";
-    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); const ruim = await t.f.evaluate(maat); await t.is('klein bord', mis, '', t.f);
+    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('klein bord', mis, '', t.f); await t.f.waitForTimeout(400); const ruim = await t.f.evaluate(maat);
     await t.setup({ ...veel(24, 'Cabbage Bear', 'F'), ...veel(9, 'Grill Goblin', 'O', { t: true }), ...veel(9, 'Shared Spatula', 'F'), ...t.lands(5), ...t.lands(5, 'Forest') });
     await t.is('vol bord', mis, '', t.f); await t.is('kaarten zijn kleiner', `${maat}[1] < ${ruim[1]}`, true, t.f);
-    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('en worden weer groter', `${maat}.every((x, i) => Math.abs(x - ${JSON.stringify(ruim)}[i]) < 9)`, true, t.f);
+    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('en worden weer groter', maat, ruim, t.f);
   });
 
   test('chatten: in het logboek en als tekstballon, en ongedaan maken laat het staan', async t => {

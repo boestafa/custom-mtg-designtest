@@ -91,9 +91,19 @@ class Table {
   zone(id) { return `(G.cards.${id} || {}).z || 'weg'`; }
   life(side) { return `G.life.${side === 'F' ? this.F : this.O}`; }
   async do(fn, arg, page = this.f) { await page.evaluate(fn, arg); }
-  async click(id, page = this.f) { await page.locator(`#v-game .gc[data-cid="${id}"]`).first().click({ force: true }); }
+  async calm(page) { if (process.env.ANIMATIES) { await page.waitForFunction(() => !fxBusy()); await new Promise(r => setTimeout(r, 120)); await page.waitForFunction(() => !fxBusy()); } }   // what follows an animation has appeared
+  async click(id, page = this.f) { await this.calm(page); await page.locator(`#v-game .gc[data-cid="${id}"]`).first().click({ force: true }); }
   async button(name, page = this.f) { await page.getByRole('button', { name, exact: typeof name === 'string' }).first().click(); }
   async pass(page) { await page.waitForFunction(() => !$('#okbtn').disabled); await page.evaluate(() => okClick()); }
+  // both players pass until the stack is empty; somebody who cannot respond is not asked, so who has to pass is not fixed
+  async resolve() {
+    for (let i = 0; i < 60; i++) {
+      if (!await this.o.evaluate(() => stackCards().length)) return;
+      for (const p of [this.f, this.o]) await p.evaluate(() => { if (stackCards().length && !fxBusy() && prioOf(G.turn) === S.persp && !$('#okbtn').disabled) okClick(); });
+      await new Promise(r => setTimeout(r, 100));
+    }
+    throw Error('de stack loopt niet leeg');
+  }
   async phase(id, page = this.o) { await this.is('fase', 'PH[G.turn.ph].id', id, page); }
 }
 

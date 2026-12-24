@@ -453,6 +453,18 @@ main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
 .pickhint{background:#2a1a10;border:2px solid var(--brass);border-radius:7px;box-shadow:0 4px 18px #000c}
 .stackbox{background:#23150cf0;border:2px solid var(--brass);border-radius:8px}
 .tbanner{background:#2a1a10f2;border:2px solid var(--brass);border-radius:6px;padding:14px 40px;box-shadow:0 0 0 4px #1d1007,0 8px 30px #000}.tbanner b{font-size:38px;line-height:1.05;color:#f3e6c8}.tbanner.own b{color:#ffd984}.tbanner span{font-size:15px}
+/* the turn: a wooden sign that comes down on its chains */
+.tbanner{background:#2c1b10 var(--hout) 30% 20%/900px;border:3px solid var(--brass);transform-origin:50% -300px}.tbanner::before,.tbanner::after{content:"";position:absolute;bottom:100%;left:16%;width:9px;height:70vh;background:radial-gradient(ellipse 4px 7px at 50% 50%,#0000 48%,#c9a257 52%,#6b4a1a 92%,#0000 96%) 0 100%/9px 13px repeat-y;filter:drop-shadow(0 2px 2px #000)}.tbanner::after{left:auto;right:16%}
+@media (prefers-reduced-motion:no-preference){.tbanner.show{animation:bord 1.15s cubic-bezier(.3,.6,.4,1)}}@keyframes bord{0%{translate:0 -70vh;rotate:0deg}38%{translate:0 12px;rotate:1.6deg}56%{translate:0 0;rotate:-1.3deg}74%{rotate:.8deg}88%{rotate:-.4deg}100%{translate:0 0;rotate:0deg}}
+/* animations: sealing wax for numbers, runes for magic, embers, steel and gold */
+.fxe{border-radius:50%;background:var(--c);box-shadow:0 0 7px 1px var(--c);margin:-3px}.fxe.stof{box-shadow:none;filter:blur(2px);opacity:.6}
+.fxq{margin:0;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#fff,var(--c,#e3c27a) 45%);-webkit-mask:var(--ster) 50%/contain no-repeat;mask:var(--ster) 50%/contain no-repeat;filter:drop-shadow(0 0 8px var(--c,#e3c27a))}
+.fxn{min-width:1.75em;height:1.75em;padding:0 .2em;display:grid;place-items:center;font-size:29px;color:#ffeccb;text-shadow:0 1px 2px #0009;border-radius:47% 53% 50% 50%/53% 46% 54% 47%;background:radial-gradient(circle at 34% 28%,#e2705a,#a3271b 48%,#6a130b);box-shadow:inset 0 0 0 3px #0002,inset 0 -3px 6px #0006,0 3px 9px #000b}.fxn.plus{color:#f4ffd8;background:radial-gradient(circle at 34% 28%,#a9d07c,#4f7f35 48%,#284b18)}
+.fxb{height:10px;margin-top:-5px;background:linear-gradient(90deg,transparent,var(--c) 55%,#fff);box-shadow:0 0 18px 2px var(--c)}
+.fxs{background:linear-gradient(90deg,transparent,#c9d3da 18%,#fff 50%,#c9d3da 82%,transparent);box-shadow:0 0 12px #ffb45a}
+.fxt{top:33%}.fxt .rol{position:relative;display:inline-block;padding:20px 74px 24px;background:linear-gradient(90deg,#8d7142 0,#f0e0b8 3%,#d9c391 6%,var(--paper) 10% 90%,#d9c391 94%,#f0e0b8 97%,#8d7142);box-shadow:0 10px 34px #000c,inset 0 14px 22px -14px #7d5c2788,inset 0 -14px 22px -14px #7d5c2788;border-radius:5px;text-shadow:none}.fxt b{font-size:clamp(46px,7.5vw,88px);color:#7c1f17}.fxt span{font-size:19px;color:var(--ink);margin-top:2px}.lost .fxt b{color:#3b2c22}.tie .fxt b{color:#4a3a22}
+.fxvaan{top:0;width:clamp(74px,9vw,128px);height:min(62%,430px);display:flex;justify-content:center;align-items:flex-start;padding-top:26%;background:linear-gradient(90deg,#0005,#0000 22%,#fff2 50%,#0000 78%,#0005),linear-gradient(90deg,var(--a) 50%,var(--b) 50%);clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);filter:drop-shadow(0 6px 12px #000a)}.fxvaan .sh{width:64%;height:auto;max-width:none}
+.won .fxc{height:var(--s);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,#e2b433 45%,#8a5f10);box-shadow:inset 0 0 0 1.5px #8a5f10}
 /* beside the table: leather, with the log as in a ledger */
 .side{background:#26160c var(--leer) 0 0/100% 100%;border-left:2px solid var(--brass)}.preview{border-bottom:0}.preview .pv .cf{box-shadow:0 0 0 2px var(--brass),0 4px 12px #000}
 .logbox{font-size:13px;line-height:1.4;margin:2px 8px 6px;padding:4px 10px 8px;border:1px solid #6b4e2a;border-radius:6px;background:#1609048c;box-shadow:inset 0 0 16px #0008}
@@ -3712,10 +3724,22 @@ const fxHide = (id, ms) => FX.hide.set(id, Math.max(FX.hide.get(id) || 0, Date.n
 function fxAdd(cls, box, col, text) { const e = h('div', { class: cls, style: `left:${box.x}px;top:${box.y}px;${box.w ? `--w:${box.w}px;--h:${box.h}px;` : ''}${col ? '--c:' + col : ''}`, text }); $('.fxl').append(e); return e; }
 function fxNum(box, n, at) { const e = fxAdd('fxn' + (n > 0 ? ' plus' : ''), box, null, n > 0 ? '+' + n : '−' + -n); e.animate([{ opacity: 0, scale: .4 }, { opacity: 1, scale: 1.35, offset: .18 }, { opacity: 1, scale: 1, offset: .35 }, { opacity: 1, translate: '0 -14px', offset: .7 }, { opacity: 0, translate: '0 -34px' }], { duration: 950, delay: at, fill: 'both', easing: 'ease-out' }); fxGone(e, at + 950); }
 function fxFlash(cls, box, at, ms, col) { const e = fxAdd(cls, box, col); e.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: ms, delay: at, fill: 'both' }); fxGone(e, at + ms); }
-function fxBeam(from, to, col, at) {
-  const dx = to.x - from.x, dy = to.y - from.y, e = fxAdd('fxb', from, col); e.style.width = Math.hypot(dx, dy) + 'px'; e.style.rotate = Math.atan2(dy, dx) + 'rad';
-  e.animate([{ scale: '0 1', opacity: 1 }, { scale: '1 1', opacity: 1, offset: .55 }, { scale: '1 .3', opacity: 0 }], { duration: 480, delay: at, fill: 'both', easing: 'ease-in' }); fxGone(e, at + 480); fxFlash('fxr', to, at + 220, 420, col);
+// Loose bits: embers that rise, sparks that fly off metal, dust from the table, gold. up: how far they drift upwards.
+function fxBits(x, y, at, n, { c = ['#ffd27a', '#ff9a3c', '#ff6a2a'], r = 60, up = 20, size = 5, ms = 700, cls = '', wide = 0 } = {}) {
+  const R = Math.random; if (FX.bits > 160) return;   // enough is enough, also for the computer
+  for (let i = 0; i < n; i++) {
+    const a = R() * 6.28, d = r * (.35 + R() * .65), t = ms * (.6 + R() * .6), z = size * (.5 + R()), e = h('i', { class: 'fxe ' + cls, style: `left:${x + (R() - .5) * wide}px;top:${y}px;width:${z}px;height:${z}px;--c:${c[i % c.length]}` }); $('.fxl').append(e); FX.bits = (FX.bits || 0) + 1;
+    e.animate([{ translate: '0 0', opacity: 1, scale: 1 }, { opacity: .9, offset: .5 }, { translate: `${Math.cos(a) * d}px ${Math.sin(a) * d * .7 - up}px`, opacity: 0, scale: .3 }], { duration: t, delay: at + R() * 90, fill: 'both', easing: 'cubic-bezier(.1,.7,.5,1)' }); setTimeout(() => { e.remove(); FX.bits--; }, at + t + 130);
+  }
 }
+function fxRune(box, at, col, ms = 620, big = 1.5) {   // a circle of runes that opens under a card or an avatar
+  const l = Math.max(box.w, box.h) * big, e = fxAdd('fxq', box, col); e.style.width = e.style.height = l + 'px';
+  e.animate([{ opacity: 0, scale: .35, rotate: '-50deg' }, { opacity: .8, scale: 1, offset: .4 }, { opacity: 0, scale: 1.18, rotate: '35deg' }], { duration: ms, delay: at, fill: 'both', easing: 'ease-out' }); fxGone(e, at + ms);
+}
+function fxBeam(from, to, col, at) {   // a spell: runes at its source, a glowing bolt, and sparks where it strikes
+  fxRune(from, Math.max(0, at - 60), col, 520, 1.15); fxRune(to, at + 230, col, 620, 1.4); fxBits(to.x, to.y, at + 270, 12, { c: [col, '#fff6d8', col], r: 90, up: 26 });
+  const dx = to.x - from.x, dy = to.y - from.y, e = fxAdd('fxb', from, col); e.style.width = Math.hypot(dx, dy) + 'px'; e.style.rotate = Math.atan2(dy, dx) + 'rad';
+  e.animate([{ scale: '0 1', opacity: 1 }, { scale: '1 1', opacity: 1, offset: .55 }, { scale: '1 .3', opacity: 0 }], { duration: 480, delay: at, fill: 'both', easing: 'ease-in' }); fxGone(e, at + 480); }
 function fxFly(q, to, at, ms, turn) {   // from its old place to a new one, growing or shrinking on the way
   const w = Math.max(q.box.w, to.w), g = fxGhost(q, w), s0 = q.box.w / w, s1 = to.w / w;
   g.animate([{ translate: '0 0', scale: s0 }, { translate: `${to.x - q.box.x}px ${to.y - q.box.y}px`, scale: s1, rotate: turn ? '90deg' : '0deg' }], { duration: ms, delay: at, fill: 'both', easing: 'cubic-bezier(.4,.1,.3,1)' }); fxGone(g, at + ms); return at + ms;
@@ -3723,8 +3747,10 @@ function fxFly(q, to, at, ms, turn) {   // from its old place to a new one, grow
 function fxDie(q, to, at, slash, wait) {   // the card is struck, goes grey and then goes to the graveyard; a token falls apart
   const g = fxGhost(q, q.box.w), look = g.firstChild; if (wait) look.animate([{ opacity: 0 }, { opacity: 0 }], { duration: at });
   g.animate([{ translate: '0 0' }, { translate: '-5px 1px' }, { translate: '5px -1px' }, { translate: '-3px 0' }, { translate: '0 0' }], { duration: 200, delay: at });
-  look.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(.5)' }], { duration: 260, delay: at + 90, fill: 'both' });
+  look.animate([{ filter: 'none' }, { filter: 'sepia(1) saturate(1.6) brightness(.55)', offset: .5 }, { filter: 'grayscale(1) brightness(.35)' }], { duration: 420, delay: at + 90, fill: 'both' });
   if (slash) { const e = h('div', { class: 'fxs' }); g.append(e); e.animate([{ scale: '0 1', opacity: 1 }, { scale: '1 1', opacity: 1, offset: .45 }, { scale: '1 .2', opacity: 0 }], { duration: 380, delay: at + 40, fill: 'both', easing: 'ease-out' }); }
+  if (slash) fxBits(q.box.x, q.box.y, at + 70, 9, { c: ['#fff6d8', '#ffd27a', '#ff8a3c'], r: 80, up: 0, size: 4, ms: 420 });
+  fxBits(q.box.x, q.box.y + q.box.h * .25, at + 260, 12, { r: 46, up: 70, wide: q.box.w * .8, ms: 900 });   // it smoulders
   const out = to ? [{ translate: '0 0', scale: 1, opacity: 1 }, { translate: `${to.x - q.box.x}px ${to.y - q.box.y}px`, scale: to.w / q.box.w, opacity: .85 }] : [{ scale: 1, opacity: 1, filter: 'blur(0)' }, { scale: .8, opacity: 0, filter: 'blur(5px)' }];
   g.animate(out, { duration: 330, delay: at + 400, fill: 'forwards', easing: 'cubic-bezier(.5,0,.7,.4)' }); fxGone(g, at + 730); return at + 730;
 }
@@ -3744,10 +3770,17 @@ function fxFinale(end, at) {   // somebody has lost: the life total bursts, that
     go(half, [{ opacity: 0, scale: '1 0' }, { opacity: 1, scale: '1 1' }], { duration: 650, delay: 250, easing: 'ease-in' }); half.style.transformOrigin = top ? '50% 0' : '50% 100%'; fxShake(at, 13);
     if (x) for (let i = 0; i < 26; i++) { const a = R() * 6.28, d = 70 + R() * 230, q = h('i', { class: 'fxp', style: `left:${x.x + x.w * .1}px;top:${x.y}px;--s:${6 + R() * 16}px` }); el.append(q); go(q, [{ translate: '0 0', scale: 1, opacity: 1 }, { translate: `${Math.cos(a) * d}px ${Math.sin(a) * d + 90}px`, rotate: R() * 900 - 450 + 'deg', scale: .3, opacity: 0 }], { duration: 700 + R() * 600, easing: 'cubic-bezier(.1,.7,.4,1)' }); }
   }
-  const mid = h('div', { class: 'fxt' }, h('div', { class: 'fxy' }), h('b', { text: !w ? 'Gelijkspel' : won ? 'Gewonnen!' : lost ? 'Verloren' : `${nm(w)} wint!` }), h('span', { text: (w ? `${nm(lose)} verliest` : 'Niemand wint') + (why ? ': ' + why : '') })); el.append(mid);
-  go(mid.firstChild, [{ rotate: '0deg' }, { rotate: '50deg' }], { duration: ms });
-  go(mid, [{ opacity: 0, scale: 2.6 }, { opacity: 1, scale: .94, offset: .6 }, { opacity: 1, scale: 1 }], { duration: 480, delay: 650, easing: 'ease-in' });
-  if (w) for (let i = 0; i < 46; i++) { const q = h('i', { class: 'fxc', style: `left:${R() * 100}%;top:-4%;--s:${5 + R() * 8}px;--c:${lost ? ['#5b6066', '#83888f', '#7a3a34'][i % 3] : ['#f2c14e', '#fff3c4', '#e0862f', '#7be08a', '#6fc3ff'][i % 5]}` }); el.append(q); go(q, [{ translate: '0 0', rotate: '0deg', opacity: 1 }, { opacity: 1, offset: .8 }, { translate: `${R() * 160 - 80}px ${b.clientHeight * (.75 + R() * .35)}px`, rotate: R() * 1400 - 700 + 'deg', opacity: 0 }], { duration: 1900 + R() * 1300, delay: 850 + R() * 900, easing: lost ? 'linear' : 'ease-in' }); }
+  const mid = h('div', { class: 'fxt' }, h('div', { class: 'fxy' }), h('div', { class: 'rol' }, h('b', { text: !w ? 'Gelijkspel' : won ? 'Gewonnen!' : lost ? 'Verloren' : `${nm(w)} wint!` }), h('span', { text: (w ? `${nm(lose)} verliest` : 'Niemand wint') + (why ? ': ' + why : '') }))); el.append(mid);
+  if (w && !lost) for (const side of ['left', 'right']) {   // the winner's colours come down on both sides
+    const sh = shOf(lookOf(w), w), q = h('div', { class: 'fxvaan', style: `${side}:5%;--a:${TINT[sh.c1]};--b:${TINT[sh.c2]}` }, shieldSvg(sh)); el.append(q);
+    go(q, [{ translate: '0 -105%' }, { translate: '0 0', offset: .7, easing: 'ease-out' }, { translate: '0 -3%', offset: .85 }, { translate: '0 0' }], { duration: 900, delay: 420, easing: 'cubic-bezier(.5,0,.8,.6)' });
+  }
+  go(mid.firstChild, [{ rotate: '0deg', opacity: 0 }, { opacity: 1, offset: .25 }, { rotate: '50deg', opacity: 1 }], { duration: ms });
+  go(mid.lastChild, [{ opacity: 0, clipPath: 'inset(-20% 50% -20% 50%)' }, { opacity: 1, offset: .15 }, { opacity: 1, clipPath: 'inset(-20% -6% -20% -6%)' }], { duration: 620, delay: 620, easing: 'cubic-bezier(.2,.7,.3,1)' });   // a roll of parchment opens
+  if (w) for (let i = 0; i < 46; i++) {   // gold for the winner, ash for the loser
+    const q = h('i', { class: 'fxc', style: `left:${R() * 100}%;top:-4%;--s:${(lost ? 5 : 11) + R() * 8}px;--c:${['#5b6066', '#83888f', '#7a3a34'][i % 3]}` }), t = 1900 + R() * 1300, late = 700 + R() * 900; el.append(q);
+    go(q, [{ translate: '0 0', opacity: 1 }, { opacity: 1, offset: .8 }, { translate: `${R() * 160 - 80}px ${b.clientHeight * (.75 + R() * .35)}px`, opacity: 0 }], { duration: t, delay: late, easing: lost ? 'linear' : 'cubic-bezier(.4,.1,.9,.8)' }); go(q, [{ transform: 'rotate(0) rotateY(0)' }, { transform: `rotate(${R() * 200 - 100}deg) rotateY(${lost ? 200 : 1500}deg)` }], { duration: t, delay: late });
+  }
   go(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: ms - 500, fill: 'forwards' }); fxGone(el, at + ms);
 }
 function fxRun(ev) {
@@ -3767,7 +3800,7 @@ function fxRun(ev) {
         const nw = units.has(q.id) || fxEl(q.id, 'bf') ? fxBox(fxEl(q.id, 'bf')) : q.box; g.animate(move, { duration: 560 }); fxHide(q.id, close + 200); fxGone(g, close + 200);
         if (Math.abs(nw.x - q.box.x) + Math.abs(nw.y - q.box.y) > 2) { g.animate([{ translate: '0 0' }, { translate: `${nw.x - q.box.x}px ${nw.y - q.box.y}px` }], { duration: 200, delay: close, fill: 'forwards', easing: 'ease-in-out' }); till(close + 200); }
       }
-      if (hits[q.id]) { fxFlash('fxh', q.box, hit, 330); fxNum(q.box, -hits[q.id], hit); }
+      if (hits[q.id]) { fxFlash('fxh', q.box, hit, 330); fxNum(q.box, -hits[q.id], hit); fxBits(q.box.x, q.box.y, hit, 9, { c: ['#fff6d8', '#ffd27a', '#ff9a3c'], r: 85, up: 8, size: 4, ms: 420 }); }
     }
   }
   for (const q of ev.cast) {   // a spell starts to resolve
@@ -3787,16 +3820,23 @@ function fxRun(ev) {
     else if (!q.to) continue;
     else {
       const start = from ? late : o.z === 'lib' ? Math.min(nth - 1, 6) * 90 : 0; const star = onBoard && o.z === 'stack' && z === 'bf' && card(o.k).r === 'M'; t = star ? fxStar(q, q.to, start, G.cards[q.id].t) : fxFly(q, q.to, start, o.z === 'hand' ? 260 : 340, onBoard && z !== 'hand' && G.cards[q.id].t);
-      if (onBoard) { fxHide(q.id, t); if ((z === 'bf' || z === 'land') && o.z !== 'hand') fxFlash('fxr', q.to, t - 40, 380, col(o)); }
+      if (onBoard) { fxHide(q.id, t); 
+        if (z === 'bf' || z === 'land') { if (o.z !== 'hand') { fxFlash('fxr', q.to, t - 40, 380, col(o)); fxRune(q.to, t - 120, col(o)); } fxBits(q.to.x, q.to.y + q.to.h * .48, t - 30, star ? 22 : 8, { c: ['#b79a6a', '#8d7348', '#d8c391'], r: star ? 120 : 34, up: 6, wide: q.to.w, size: 7, ms: 520, cls: 'stof' }); }
+      }
       if (o.z === 'stack' && !onBoard) t = 160;   // the spell itself going to the graveyard needs no waiting
     }
     till(t);
   }
-  ev.pop.forEach((id, i) => { const e = CE.get(id), at = Math.min(i, 6) * 70; if (e) { e.animate([{ scale: .2, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .65 }, { scale: 1, opacity: 1 }], { duration: 340, delay: at, fill: 'backwards', easing: 'ease-out' }); fxFlash('fxr', fxBox(e), at + 200, 380); till(at + 320); } });
+  ev.pop.forEach((id, i) => { const e = CE.get(id), at = Math.min(i, 6) * 70; if (e) { e.animate([{ scale: .2, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .65 }, { scale: 1, opacity: 1 }], { duration: 340, delay: at, fill: 'backwards', easing: 'ease-out' }); fxRune(fxBox(e), at + 40, '#e3c27a'); fxFlash('fxr', fxBox(e), at + 200, 380); till(at + 320); } });
   for (const { id, n } of ev.hurt) if (!fights.has(id)) { const e = fxEl(id, G.cards[id].z), at = hit; if (e) { const x = fxBox(e); e.animate([{ rotate: '0deg' }, { rotate: '-4deg' }, { rotate: '4deg' }, { rotate: '-2deg' }, { rotate: '0deg' }], { duration: 300, delay: at }); fxFlash('fxh', x, at, 380); fxNum(x, -n, at); till(at + 480); } }
   for (const [q, n] of ev.life) {
     const x = fxFace(q), v = $(`.who[data-pl="p:${q}"] .v`); if (!x) continue; headEvent(q, n < 0 ? 'hit' : 'heal', Math.abs(n), hit);
-    fxNum({ x: x.x - x.w * .3, y: x.y }, n, hit); if (v) v.animate([{ scale: 1, color: 'inherit' }, { scale: 1.5, color: n < 0 ? '#ff5a4a' : '#7be08a', offset: .3 }, { scale: 1 }], { duration: 520, delay: hit }); till(hit + 420);
+    fxNum({ x: x.x - x.w * .3, y: x.y }, n, hit); const sh = v && v.closest('.shield');
+    if (sh) {
+      const y = fxBox(sh); if (n < 0) { sh.animate([0, -9, 8, -6, 4, 0].map((a, i) => ({ rotate: a + 'deg', translate: `0 ${i % 2 ? 3 : 0}px` })), { duration: 420, delay: hit }); fxBits(y.x, y.y, hit, Math.min(26, 6 - n * 3), { c: ['#fff6d8', '#ffd27a', '#ff6a2a'], r: 90, up: 12, size: 4, ms: 560 }); }
+      else { fxRune(x, hit, '#e9d27c', 900, 1.35); fxBits(x.x, x.y + x.h * .3, hit, Math.min(24, 8 + n * 2), { c: ['#fff1b8', '#e9d27c', '#a7e08a'], r: 40, up: 95, wide: x.w, size: 5, ms: 1100 }); }
+    }
+    if (v) v.animate([{ scale: 1, color: 'inherit' }, { scale: 1.5, color: n < 0 ? '#ff5a4a' : '#7be08a', offset: .3 }, { scale: 1 }], { duration: 520, delay: hit }); till(hit + 420);
     if (n <= -5) { fxShake(hit, Math.min(12, 3 - n)); fxFlash('fxv', { x: 0, y: 0 }, hit, 700); }   // a heavy blow
   }
   if (ev.go.filter(q => q.o.pt && (q.z === 'gy' || q.z === 'weg' || q.z === 'ex')).length > 3) fxShake(leave + 60, 9);   // a board wipe
