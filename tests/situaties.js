@@ -602,6 +602,25 @@ module.exports = test => {
     await t.is('slepen is geen spelactie', `[G.cards.c3.z, G.cards.c3.s, stackCards().length]`, ['bf', 5, 0]);
   });
 
+  test('kaarten zoeken hun eigen zone, ook als ze ergens anders op je helft terechtkomen', async t => {
+    const rows = "['bf', 'land', 'perm'].map(z => z + ':' + [...document.querySelectorAll(`[data-zone=\"me:${z}\"] .gc`)].map(e => e.dataset.cid).join()).join(' ')";
+    await t.setup({ beer: ['Cabbage Bear', 'F', { z: 'land' }], bos: ['Forest', 'F', { z: 'bf' }], lepel: ['Shared Spatula', 'F'], h1: ['Island', 'F', { z: 'hand' }], keuken: ['Community Kitchen', 'F', { z: 'gy' }] });
+    await t.is('soort bepaalt de plek', rows, 'bf:beer land:bos perm:lepel', t.f);
+    await t.f.locator('[data-hand] .gc[data-cid="h1"]').dragTo(t.f.locator('[data-zone="me:bf"]'));
+    await t.is('land losgelaten bij de creatures', rows, 'bf:beer land:h1,bos perm:lepel', t.f);
+    await t.is('en het is het land van deze beurt', t.zone('h1'), 'land');
+  });
+
+  test('een vol battlefield past altijd, zonder scrollbalken', async t => {
+    const veel = (n, naam, wie, x) => Object.fromEntries([...Array(n)].map((_, i) => [`v${wie}${naam[0]}${i}`, [naam, wie, x || {}]]));
+    const mis = `(() => { const out = []; for (const h of document.querySelectorAll('.half')) { const q = h.getBoundingClientRect(); if (h._fit < 34) out.push('te klein'); for (const e of h.querySelectorAll('.zone')) if (/auto|scroll/.test(getComputedStyle(e).overflow)) out.push('scrollbalk'); for (const e of h.querySelectorAll('.gc')) { const r = e.getBoundingClientRect(); if (r.left < q.left - 1 || r.right > q.right + 1 || r.top < q.top - 1 || r.bottom > q.bottom + 1) out.push(e.dataset.cid); } } return out.join(); })()`;
+    const maat = "[...document.querySelectorAll('.half')].map(h => h._fit)";
+    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); const ruim = await t.f.evaluate(maat); await t.is('klein bord', mis, '', t.f);
+    await t.setup({ ...veel(24, 'Cabbage Bear', 'F'), ...veel(9, 'Grill Goblin', 'O', { t: true }), ...veel(9, 'Shared Spatula', 'F'), ...t.lands(5), ...t.lands(5, 'Forest') });
+    await t.is('vol bord', mis, '', t.f); await t.is('kaarten zijn kleiner', `${maat}[1] < ${ruim[1]}`, true, t.f);
+    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('en worden weer groter', maat, ruim, t.f);
+  });
+
   test('vanaf zes landjes: dezelfde op een stapel, met het aantal erop', async t => {
     const piles = "[...document.querySelectorAll('.lpile')].map(e => e.querySelector('.lcnt').textContent + ' ' + G.cards[e.querySelector('.gc').dataset.cid].k + (e.classList.contains('turned') ? ' getapt' : '')).join()";
     await t.setup({ ...t.lands(5) }); await t.is('vijf landjes: geen stapel', piles, '');
