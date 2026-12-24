@@ -108,6 +108,8 @@ Beide zijn optioneel. In de lobby van de playtest kiest elke speler via "Jouw sp
 - `set/ruggen/`: afbeeldingen voor de achterkant, staand in de verhouding 5:7. `standaard.png` is de achterkant van je set. De andere bestanden heten naar een kaartnummer (`104.png`) en krijgen de naam van die kaart. Zonder deze map tekent de playtest zelf een achterkant.
 - `set/avatars/`: portretten die een beetje in 3D bewegen, in een ring. Per portret zijn dat `<kaartnummer>.webp` (vierkant, tot 400×400) en `<kaartnummer>-diepte.webp` (200×200, grijs: hoe lichter, hoe dichterbij, met zwart als achtergrond). In het portret vult de art een cirkel met het midden op 50% van de breedte en 54,5% van de hoogte en een straal van 45%. De rest is doorzichtig, behalve wat boven de ring mag uitsteken, zoals een kruin of oren. Kies karakters die in de camera kijken. Zonder deze map kiezen spelers uit de planeswalkers, legendary creatures en andere creatures van je set, met de gewone kaartafbeelding.
 
+De wapentekens griffioen, adelaar, wyvern, eenhoorn, hert, lelie, zon, blad en schedel komen van [game-icons.net](https://game-icons.net) (Lorc, Delapouite en anderen, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), verkleind naar 24 × 24.
+
 ### Synergie
 
 De simulatie weet welke kaarten samenwerken via labels. Bedenk een handvol thema's voor je set, leg ze uit in `set/synergie.json` en geef elke kaart in de kolom `labels` wat hij ermee doet, met een sterkte van 1 tot 3:
