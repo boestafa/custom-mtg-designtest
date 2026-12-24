@@ -198,6 +198,22 @@ def extra_images(folder, prefix, names, size):
     return sorted(out, key=lambda q: q["id"])
 
 
+def style_css(folder):
+    """Alle lettertypes (<naam>-<dikte>.woff2) en beelden van een map in één stylesheet: hout.jpg wordt var(--hout)."""
+    kind = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2"}
+    out, pics = [], []
+    for p in sorted(folder.iterdir()):
+        if p.suffix not in kind:
+            continue
+        url = f"url(data:{kind[p.suffix]};base64,{base64.b64encode(p.read_bytes()).decode()})"
+        if p.suffix == ".woff2":
+            name, weight = p.stem.rsplit("-", 1)
+            out.append(f"@font-face{{font-family:'{name.replace('-', ' ').title()}';font-weight:{weight};font-display:swap;src:{url} format('woff2')}}")
+        else:
+            pics.append(f"--{p.stem}:{url}")
+    return "\n".join([*out, ":root{" + ";\n".join(pics) + "}"]) + "\n"
+
+
 def page(app, files, img):
     d = BUILD / app
     keep = {k: (d / k).read_bytes() for k in ("drafts.json", "stats.json") if app == "draftsim" and k not in files and (d / k).exists()}
@@ -205,6 +221,8 @@ def page(app, files, img):
         shutil.rmtree(d)
     (d / "img").mkdir(parents=True)
     shutil.copy2(ROOT / "paginas" / app / "index.html", d / "index.html")
+    if (ROOT / "paginas" / app / "stijl").is_dir():
+        (d / "stijl.css").write_text(style_css(ROOT / "paginas" / app / "stijl"), encoding="utf-8")
     for k, v in files.items():
         dump(d / k, v)
     for k, v in keep.items():

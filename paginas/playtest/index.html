@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Playtest</title>
-<meta name="claude:search" content="A two-player playtest table for a custom Magic: The Gathering set, in the spirit of a digital card game client. Players import card images, build and save decks, join a game in a lobby and play on a dark felt tabletop with library, hand, lands, permanents, graveyard, exile and a shared stack. Turn phases are shown in a bar and both players confirm each step.">
+<meta name="claude:search" content="A two-player playtest table for a custom Magic: The Gathering set, in the spirit of a digital card game client. Players import card images, build and save decks, join a game in a lobby and play on a tavern table, a green cloth in a brass knotwork frame, each with a moving portrait and a shield of their own that shows their life total, with library, hand, lands, permanents, graveyard, exile and a shared stack. Turn phases are shown in a bar and both players confirm each step.">
+<link rel="stylesheet" href="stijl.css">
 <style>
 :root{
   --bg:#0f1418; --panel:#182026; --panel2:#1f2930; --line:#2c3a44; --fg:#e8eef2; --mut:#93a4b0; --acc:#e0a84a; --acc2:#4fa3d9;
@@ -99,7 +100,7 @@ section.on{display:block}
 .sealdlg .slots{border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .sealdlg .slot{display:flex;align-items:center;gap:12px;padding:9px 14px}
 .sealdlg .slot + .slot{border-top:1px solid var(--line)}
-.sealdlg .slot .n{width:24px;text-align:right;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums;flex:none}
+.sealdlg .slot .n{width:24px;text-align:right;font-weight:700;color:var(--acc);font-variant-numeric:lining-nums tabular-nums;flex:none}
 .sealdlg .slot .dot{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.35)}
 .sealdlg .slot .tx{display:flex;flex-direction:column;gap:1px;line-height:1.3}
 .sealdlg .slot .tx span{color:var(--mut);font-size:12.5px}
@@ -171,7 +172,7 @@ section.on{display:block}
 table.rev{border-collapse:collapse;width:100%;margin:10px 0}
 table.rev td,table.rev th{border-bottom:1px solid var(--line);padding:5px;text-align:left;font-size:13px}
 table.rev img{height:70px;border-radius:4px}
-#v-res .tabs{margin:0 0 14px}#v-res .wide{overflow-x:auto;max-width:1000px}#v-res table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#v-res .tabs{margin:0 0 14px}#v-res .wide{overflow-x:auto;max-width:1000px}#v-res table{border-collapse:collapse;width:100%;font-variant-numeric:lining-nums tabular-nums}
 #v-res th,#v-res td{border-bottom:1px solid var(--line);padding:7px 12px 7px 0;text-align:left;font-size:13px;vertical-align:top}#v-res th{color:var(--mut);font-weight:600;white-space:nowrap}
 #v-res th button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}#v-res th button.on{color:var(--fg)}#v-res .num{text-align:right}#v-res tr.few td{color:var(--mut)}
 #v-res h3{margin:26px 0 6px;font-size:15px}.nots{display:flex;flex-direction:column;gap:12px;max-width:760px}.nots .nk{font-weight:600}.nots .nt{display:flex;gap:10px;align-items:baseline;padding:3px 0}.nots .nt span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -195,7 +196,7 @@ table.rev img{height:70px;border-radius:4px}
 .av .platebox::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:inset 0 0 14px 4px #000a;pointer-events:none}
 .av .life{right:-17%;bottom:-3%;width:46%;height:51%;z-index:2}
 .shield{position:relative;width:100%;height:100%;cursor:pointer;filter:drop-shadow(0 3px 5px #000a)}.shield .sh{display:block;width:100%;height:100%}
-.shield .v{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:calc(var(--av) * .2);line-height:1;font-weight:800;color:#fff;-webkit-text-stroke:calc(var(--av) * .035) #1a0d05;paint-order:stroke fill;font-variant-numeric:tabular-nums}.shield.leeg .v{bottom:28%;font-size:calc(var(--av) * .24)}.shield .v.lang{font-size:calc(var(--av) * .155)}
+.shield .v{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:calc(var(--av) * .2);line-height:1;font-weight:800;color:#fff;-webkit-text-stroke:calc(var(--av) * .035) #1a0d05;paint-order:stroke fill;font-variant-numeric:lining-nums tabular-nums}.shield.leeg .v{bottom:28%;font-size:calc(var(--av) * .24)}.shield .v.lang{font-size:calc(var(--av) * .155)}
 .pbar.me .hand,.pbar.opp .ohand{margin-left:calc(var(--av) * .17 + 28px)}
 .life .pm{position:absolute;left:100%;top:18%;display:flex;flex-direction:column;gap:3px;margin-left:3px}.life .pm button{width:20px;height:20px;padding:0;line-height:16px;border-radius:50%;opacity:.55}.life .pm button:hover{opacity:1}
 /* whose turn it is: light swirls behind the ring */
@@ -401,12 +402,72 @@ table.rev img{height:70px;border-radius:4px}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2a1414;border:1px solid var(--red);padding:8px 14px;border-radius:8px;display:none;z-index:70}
 .stopgrid td,.stopgrid th{padding:3px 10px;text-align:center;font-size:13px}
 .stopgrid td:first-child{text-align:left}
-.bd-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}.bd-row{display:grid;grid-template-columns:auto 112px 1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px}.bd-row.top{border-color:var(--acc)}.bd-tot{font-size:17px;min-width:42px;text-align:right;font-variant-numeric:tabular-nums}.bd-row.top .bd-tot{color:var(--acc)}
+.bd-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}.bd-row{display:grid;grid-template-columns:auto 112px 1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px}.bd-row.top{border-color:var(--acc)}.bd-tot{font-size:17px;min-width:42px;text-align:right;font-variant-numeric:lining-nums tabular-nums}.bd-row.top .bd-tot{color:var(--acc)}
+
+/* ================= the look: a tavern =================
+   stijl.css holds the fonts and pictures of paginas/playtest/stijl as variables (--hout, --vilt, --leer, --vlecht, --hoek, --krullen, --ster).
+   Lobby, decks and results get the calm version: same colours and letters, one brass line. Only the table itself is dressed up. */
+:root{
+  --bg:#1a110a; --panel:#241710; --panel2:#33221a; --line:#523b25; --fg:#f3e6c8; --mut:#c0aa80; --acc:#e3b95c; --acc2:#5aaede; --red:#d8553f; --grn:#6fae62;
+  --brass:#a8823f; --ink:#2a1a0c; --paper:#ead9b0; --kop:'Grenze Gotisch',Georgia,serif;
+  font-family:'Alegreya Sans',system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+html,body{font-size:15px;font-size-adjust:.515;font-variant-numeric:lining-nums}   /* small letters as tall as those of a system font, so 11 pixels stays readable */
+button{background:#35231a;border-color:#5f452a}button:hover{border-color:var(--brass);background:#402b1f}
+button.pri{background:linear-gradient(#e6c67d,#b58b40);border-color:#f0d9a0;color:var(--ink);font-weight:800;box-shadow:inset 0 -2px 0 #7d5c27}button.pri:hover{filter:brightness(1.07);background:linear-gradient(#e6c67d,#b58b40)}
+input,select,textarea{background:#140c07}
+header{background:#1c1009;border-bottom:2px solid #7d6130}header nav button:hover{background:#2b1a10}
+header .logo,h2,#modal h2,.nm [data-name],.fxt b,.tbanner b{font-family:var(--kop);font-size-adjust:none;font-weight:600;letter-spacing:.01em}
+header .logo{font-size:27px;line-height:1;color:#e3c27a;text-transform:none}h2{font-size:26px;line-height:1.1;color:#e3c27a}
+h3{color:#d3b26c}
+main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
+.gcard,.deckpane,.sl-pool,.sl-deck{border-color:#5c4528;box-shadow:inset 0 1px 0 #ffe9b014}.gcard{border-radius:8px}
+#menu{background:#23160e;border-color:var(--brass)}
+#modal .box{background:#2a1a10;border:2px solid var(--brass);border-radius:8px;box-shadow:0 10px 34px #000,inset 0 0 34px #0006}
+.badge.ok{background:#2c3d1f;border-color:#5b7a3b}.badge.play{background:#4a3312;border-color:#8a6a2a}
+#toast{background:#3a150e}
+.board::after{box-shadow:inset 0 0 0 3px var(--acc2),inset 0 0 22px 2px #5aaede88}
+
+/* the table: oak around a green cloth in a brass knotwork frame */
+.board{--rand:clamp(9px,1.7vh,15px);background:#2c1b10 var(--hout) 50%/100% 100%}
+.cloth{grid-area:2/1/4/2;position:absolute;inset:0 6px;z-index:0;pointer-events:none;border:var(--rand) solid #3a2512;border-image:var(--vlecht) 16/var(--rand) round;box-shadow:0 0 0 2px #150b05,0 4px 16px 3px #000b;background:#1e342b var(--vilt) 50%/cover}
+.cloth::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 46px 8px #000b;background:var(--ster) 50%/auto min(76%,330px) no-repeat;opacity:.17}.cloth::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 46px 8px #000a}
+.cloth i{position:absolute;width:calc(var(--rand) * 5.6);height:calc(var(--rand) * 5.6);background:var(--hoek) 0 0/100% 100%;filter:drop-shadow(0 2px 3px #000a);opacity:.95}
+.cloth i:nth-child(1){left:calc(var(--rand) * -1 - 3px);top:calc(var(--rand) * -1 - 3px)}.cloth i:nth-child(2){right:calc(var(--rand) * -1 - 3px);top:calc(var(--rand) * -1 - 3px);transform:scaleX(-1)}.cloth i:nth-child(3){left:calc(var(--rand) * -1 - 3px);bottom:calc(var(--rand) * -1 - 3px);transform:scaleY(-1)}.cloth i:nth-child(4){right:calc(var(--rand) * -1 - 3px);bottom:calc(var(--rand) * -1 - 3px);transform:scale(-1)}
+.half{margin:0 calc(var(--rand) + 6px)}.half.opp{margin-top:var(--rand);border-bottom:1px solid #e3c27a4d}.half.me{margin-bottom:var(--rand)}
+.half.opp::after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:#c39a4c;box-shadow:0 0 0 1px #1d1007}
+.rear{background:none}.gc>.cf{box-shadow:0 3px 8px #0009}
+.pbar{background:linear-gradient(#0000,#0003);}
+.nm [data-name]{font-size:23px;line-height:1.05;color:#fff3d6;text-shadow:0 1px 3px #000}.nmb .tinfo{font-size:13px}.manapool .pips{flex-wrap:wrap}
+.pbar::before{content:"";position:absolute;left:50%;top:calc(var(--av) * .57);width:calc(var(--av) * 2.72);aspect-ratio:440/156;transform:translate(-50%,-50%);background:var(--krullen) 50%/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #000a);pointer-events:none}.pbar.me::before{top:auto;bottom:calc(var(--av) * .43 + 6px);transform:translate(-50%,50%)}
+.life .pm button{background:#3b2415;border-color:var(--brass);color:#fff3d6}
+.piles{gap:11px}.pile{outline:2px solid #7d5c27;outline-offset:1px;background:#140a048c;box-shadow:0 2px 6px #0009}.pile .lab{background:#1c1009d9;color:#e8d3a3;font-size:10.5px}.pile .num{top:-7px;right:-7px;z-index:2;background:var(--paper);color:var(--ink);border-radius:9px;padding:0 6px;box-shadow:0 1px 3px #000}
+.gc .ptb{background:var(--paper);color:var(--ink);border-color:#6b4a22;border-radius:4px}.lcnt{background:linear-gradient(#e6c67d,#b58b40)}
+.gc .kws span{background:#2a180b}.pbar>.say.say{background:var(--paper);color:var(--ink);font-size:16px;border-radius:7px;box-shadow:0 4px 14px #000b,inset 0 0 18px #b08a4555}.say::after{border-left-color:var(--paper)}
+.tbar,.tbar.act{background:linear-gradient(#3b2415,#26160c);border:0;border-top:2px solid var(--brass);box-shadow:0 -3px 10px #0007;position:relative}.tbar.idle{background:linear-gradient(#2a190f,#1f1209)}
+.ph{background:none;font-size:12px;color:#cdb98f;padding:3px 6px 3px 19px;border-radius:5px}.ph::before{content:"";position:absolute;left:5px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:#5c4119;border:1px solid #c9a257}
+.ph.cur{background:none;color:#fff3d6}.ph.cur::before{background:#ffe08a;box-shadow:0 0 9px 3px #f0b84a}.ph.stop::after{top:1px;right:auto;left:1px}
+#v-game .tbtns button:not(.pri),#v-game .sidebtns button,#v-game .chat button{background:#4a2917;border:1px dashed #c9a257;color:#fff3d6;box-shadow:0 0 0 2px #4a2917,0 2px 4px 2px #0006;border-radius:5px;margin:2px}#v-game .tbtns button:not(.pri):hover,#v-game .sidebtns button:hover,#v-game .chat button:hover{background:#5c351f}
+#v-game #passbtn.on{background:var(--acc2);border-color:#d5efff;color:#0a1218;box-shadow:0 0 0 2px var(--acc2)}
+#okbtn{border-radius:5px;font-size:16px;box-shadow:inset 0 -3px 0 #7d5c27,0 2px 5px #000a}
+.pickhint{background:#2a1a10;border:2px solid var(--brass);border-radius:7px;box-shadow:0 4px 18px #000c}
+.stackbox{background:#23150cf0;border:2px solid var(--brass);border-radius:8px}
+.tbanner{background:#2a1a10f2;border:2px solid var(--brass);border-radius:6px;padding:14px 40px;box-shadow:0 0 0 4px #1d1007,0 8px 30px #000}.tbanner b{font-size:38px;line-height:1.05;color:#f3e6c8}.tbanner.own b{color:#ffd984}.tbanner span{font-size:15px}
+/* beside the table: leather, with the log as in a ledger */
+.side{background:#26160c var(--leer) 0 0/100% 100%;border-left:2px solid var(--brass)}.preview{border-bottom:0}.preview .pv .cf{box-shadow:0 0 0 2px var(--brass),0 4px 12px #000}
+.logbox{font-size:13px;line-height:1.4;margin:2px 8px 6px;padding:4px 10px 8px;border:1px solid #6b4e2a;border-radius:6px;background:#1609048c;box-shadow:inset 0 0 16px #0008}
+.logbox::before{content:"Logboek";display:block;font-family:var(--kop);font-size:23px;line-height:1.25;font-weight:600;font-size-adjust:none;color:#e3c27a;border-bottom:1px solid #8a6a3566;margin-bottom:4px}
+.logbox div{border-bottom-color:#e3c27a14}.logbox .pa{color:#f0c46c}.logbox .pb{color:#8fcbe6}.logbox .talk q{font-size:14px;color:#fff3d6}
+.chat,.sidebtns{border-top:0;padding-top:4px}
+/* questions during the game */
+#modal .bigt{font-size:18px}#modal .bigt .rt{background:var(--paper);color:var(--ink);border-left:0;border-radius:4px}
+.yn{border-radius:6px}.yn.yes{background:linear-gradient(#e6c67d,#b58b40);border-color:#f7e2ab;color:var(--ink);box-shadow:inset 0 -3px 0 #7d5c27}.yn.no{background:#4a2917;border:1px dashed #c9a257;color:#fff3d6;box-shadow:0 0 0 2px #4a2917}
+@media (max-height:680px){.nm [data-name]{font-size:19px}}
 </style>
 </head>
 <body>
 <header>
-  <span class="logo" id="logo">PLAYTEST</span>
+  <span class="logo" id="logo">Playtest</span>
   <nav>
     <button data-view="play" class="on">Spelen</button>
     <button data-view="decks">Kaarten</button>
@@ -2570,7 +2631,7 @@ function payPatch(patch, seat, pay) {
   if (Object.keys(pool).length) patch.pool = { [seat]: pool };
   return names;
 }
-function poolPips(pool) { const out = []; for (const q of MANA) for (let i = 0; i < (pool[q] || 0); i++) out.push(pip(q)); return h('span', { class: 'pips' }, out); }
+function poolPips(pool) { const out = []; for (const q of MANA) { const n = pool[q] || 0; if (n > 4) out.push(pip(q), h('b', { text: '×' + n })); else for (let i = 0; i < n; i++) out.push(pip(q)); } return h('span', { class: 'pips' }, out); }
 function availNode(seat) {
   const pool = poolOf(seat), srcs = manaSources(seat);
   return h('span', {}, ' Beschikbaar: ', MANA.some(q => pool[q]) ? [poolPips(pool), ' in de mana pool'] : 'niets in de mana pool',
@@ -3246,7 +3307,7 @@ function buildGameSkeleton() {
     side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶ Ongedaan')) : null));
   v.put(
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
-    h('div', { class: 'board' }, pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
+    h('div', { class: 'board' }, h('div', { class: 'cloth', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
     h('div', { class: 'side' },
       h('div', { class: 'cdbox', id: 'cdbox' }),
       h('div', { class: 'sbabox', id: 'sbabox' }),   // above the preview: its height changes on hover, which would move these buttons away from the mouse
@@ -3416,7 +3477,9 @@ const FIT = { min: 30, max: 170 };
 function fitBoard() {
   const halves = [...document.querySelectorAll('.board .half')], groups = document.querySelectorAll('.board .cg').length, room = $('.board.stkroom') ? 1 : 0; if (!halves.length || !halves[0].clientHeight) return;
   const set = (e, v) => { e._fit = v; e.style.setProperty('--fit', v + 'px'); };
-  const fits = e => { const l = e.lastElementChild; return l.offsetTop + l.offsetHeight <= e.clientHeight && [...e.querySelectorAll('.zone')].every(z => z.scrollWidth <= z.clientWidth + 4); };
+  // measured from the layout and not with scrollWidth, which also counts cards that are still moving or growing towards their place
+  const inside = (c, z) => { const t = c.classList.contains('tapped') ? (c.offsetHeight - c.offsetWidth) / 2 : 0; return c.offsetLeft - t >= -4 && c.offsetLeft + c.offsetWidth + t <= z.clientWidth + 4; };
+  const fits = e => { const l = e.lastElementChild; return l.offsetTop + l.offsetHeight <= e.clientHeight && [...e.querySelectorAll('.zone')].every(z => [...z.querySelectorAll(':scope>:not(.zl), .hf>*')].every(c => inside(c, z))); };
   for (const e of halves) {
     const key = [e.clientWidth, e.clientHeight, G.turn.n, groups, room, e.querySelectorAll('.gc').length].join(); let hi = e._key === key ? e._fit : FIT.max, lo = FIT.min; e._key = key;
     set(e, hi); if (fits(e)) continue;
@@ -4650,7 +4713,7 @@ const packSize = () => BOOSTER.reduce((a, s) => a + s.n, 0);
 const escSrc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function useSet(s) {
   SET = s || {};
-  if (SET.naam) { document.title = SET.naam + ' Playtest'; $('#logo').textContent = SET.naam.toUpperCase() + ' PLAYTEST'; }
+  if (SET.naam) { document.title = SET.naam + ' Playtest'; $('#logo').textContent = SET.naam + ' Playtest'; }
   BOOSTER = (SET.booster || []).map(x => { const t = x.van.reduce((a, v) => a + v[1], 0) || 1; return { n: x.n, slot: x.slot, from: x.van.map(([k, v]) => [k, v / t]) }; });
   if (SET.mythic_kans != null) MYTHIC_RATE = +SET.mythic_kans;
   if (SET.sealed_boosters) SEALED_PACKS = +SET.sealed_boosters;
