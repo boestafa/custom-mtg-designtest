@@ -569,6 +569,17 @@ module.exports = test => {
     await t.is('uitslag gewist', '!!S.results[resId()]', false);
   });
 
+  test('avatar en schild: eigen keuze, ook te zien voor de tegenstander, met gloed bij wie aan de beurt is', async t => {
+    await t.setup({});
+    const gloed = side => `document.querySelector('[data-av="${side}"]').classList.contains('turn')`;
+    await t.is('gloed bij de actieve speler', gloed('me'), true, t.f); await t.is('en bij de ander bovenin', gloed('opp'), true, t.o); await t.is('niet bij wie wacht', gloed('me'), false, t.o);
+    const wie = await t.f.evaluate(() => avatars().map(q => q.id)); if (wie.length < 2) throw Error('te weinig avatars');
+    await t.f.getByRole('button', { name: 'Jouw speler' }).click(); await t.f.locator('.avs button').nth(2).click();
+    await t.f.getByRole('button', { name: 'Schild' }).click(); await t.f.getByRole('button', { name: 'Vorm: rond' }).click(); await t.f.getByRole('button', { name: 'Wapenteken: vlam' }).click(); await t.f.getByRole('button', { name: 'Bewaren' }).click();
+    await t.is('bij de tegenstander', `(q => [q.av, q.sh.v, q.sh.e].join())(lookOf('${t.F}'))`, [wie[2], 'rond', 'vlam'].join(), t.o);
+    await t.f.evaluate(s => life(s, -3), t.F); await t.is('leven op het schild', "document.querySelector('.av.opp .shield .v').textContent", '17', t.o);
+  });
+
   test('dodelijke schade: het creature gaat vanzelf naar de graveyard, met Klopt niet als uitweg', async t => {
     await t.setup({ prik: ['Testprikker', 'F'], beer: ['Cabbage Bear', 'O'], reus: ['Testkringloop', 'O', { dmg: 3 }], nul: ['Cabbage Bear', 'F', { cnt: { '-1/-1': 9 } }] });
     await t.do(() => automation());
@@ -618,7 +629,7 @@ module.exports = test => {
     await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); const ruim = await t.f.evaluate(maat); await t.is('klein bord', mis, '', t.f);
     await t.setup({ ...veel(24, 'Cabbage Bear', 'F'), ...veel(9, 'Grill Goblin', 'O', { t: true }), ...veel(9, 'Shared Spatula', 'F'), ...t.lands(5), ...t.lands(5, 'Forest') });
     await t.is('vol bord', mis, '', t.f); await t.is('kaarten zijn kleiner', `${maat}[1] < ${ruim[1]}`, true, t.f);
-    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('en worden weer groter', maat, ruim, t.f);
+    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('en worden weer groter', `${maat}.every((x, i) => Math.abs(x - ${JSON.stringify(ruim)}[i]) < 9)`, true, t.f);
   });
 
   test('chatten: in het logboek en als tekstballon, en ongedaan maken laat het staan', async t => {

@@ -15,6 +15,7 @@ In die map staan dan set/, data/, archief/ en build/.
 Alleen Python 3.9 of nieuwer is nodig. Met Pillow (pip install pillow) worden afbeeldingen ook verkleind.
 """
 import argparse
+import base64
 import datetime
 import json
 import os
@@ -258,8 +259,16 @@ def cmd_bouw(a):
     backs = extra_images("ruggen", "rug-", {c["nr"]: c["naam"] for c in cards}, (400, 560))
     if backs:
         settings = {**settings, "ruggen": backs}
+    # 3D-koppen: <nr> (uitgeknipt), <nr>-diepte en eventueel <nr>-achter. Die laatste twee zijn klein en gaan in set.json
+    # zelf, want een artifact mag maar 512 bestanden hebben
+    heads = {q["id"]: q for q in extra_images("avatars", "kop-", {c["nr"]: c["naam"] for c in cards}, (400, 400))}
+    inline = lambda q: "data:image/webp;base64," + base64.b64encode((BUILD / "_img" / q["img"][4:]).read_bytes()).decode()
+    avatars = [{**q, "d": inline(heads[i + "-diepte"]), **({"bg": inline(heads[i + "-achter"])} if i + "-achter" in heads else {})}
+               for i, q in heads.items() if i + "-diepte" in heads]
+    if avatars:
+        settings = {**settings, "avatars": avatars}
     page("playtest", {"cards.json": pt, "set.json": settings, "synergie.json": psyn},
-         [*img.values(), *(q["img"][4:] for q in backs)])
+         [*img.values(), *(q["img"][4:] for q in [*backs, *avatars])])
     # Draftsim
     if a.zonder_sim:
         page("draftsim", {}, [img[c["nr"]] for c in cards + tokens if c["nr"] in img])

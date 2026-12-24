@@ -65,11 +65,16 @@ section.on{display:block}
 .back.img{background-size:cover;background-position:50%;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7)}
 
 /* --- how a player looks --- */
-.look h3{margin:0 0 2px;font-size:15px}.look p{margin:0 0 12px}
+.look{display:grid;grid-template-columns:230px minmax(0,1fr);gap:26px;align-items:start}.lkv{position:sticky;top:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;--av:190px}.lkv .av{margin:0 26px 14px 0;align-self:center}.lkv .shield{cursor:default}
+.lkb .tabs{display:flex;gap:6px;margin:0 0 14px}.lkb .tabs button.on{border-color:var(--acc);color:var(--acc);background:var(--panel2)}.lkm{min-height:min(400px,48vh)}.lkb>.row{margin-top:14px}
+.avs{--at:112px;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}.avs button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px;background:none;border:2px solid transparent;border-radius:12px;white-space:normal;font-size:13px;line-height:1.25}.avs button:hover{background:var(--panel2)}.avs button.on{border-color:var(--acc);background:var(--panel2)}
+.avt{position:relative;display:inline-block;width:var(--at,92px);height:var(--at,92px);flex:none}.avt .plate{position:absolute;left:8%;top:14%;width:84%;height:84%;box-shadow:0 0 0 calc(var(--at,92px) * .035) #b98d3f}.avt img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask:linear-gradient(#000 56%,transparent 56%),radial-gradient(circle calc(var(--at,92px) * .42) at 50% 56%,#000 98%,transparent);mask:linear-gradient(#000 56%,transparent 56%),radial-gradient(circle calc(var(--at,92px) * .42) at 50% 56%,#000 98%,transparent)}
+.lko{display:flex;gap:12px;align-items:center;margin-bottom:9px}.lkn{flex:0 0 98px;font-size:13px;color:var(--mut)}.lkr{display:flex;flex-wrap:wrap;gap:6px}.lkr button{width:32px;height:32px;padding:3px;border:2px solid transparent;border-radius:8px;background:var(--panel2);display:grid;place-items:center}.lkr button.on{border-color:var(--acc)}.lkr i{width:100%;height:100%;border-radius:5px;box-shadow:inset 0 0 0 1px #0006}.lkr svg{width:100%;height:100%}.lkr.shs button{width:42px;height:46px}.lkr.ics button{width:36px;height:36px;padding:5px}
+@media (max-width:760px){.look{grid-template-columns:1fr}.lkv{position:static}}
 .rugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px;margin-bottom:16px}
 .rugs button{display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px;background:none;border:2px solid transparent;border-radius:10px;font-size:12px;line-height:1.25;white-space:normal}
 .rugs button:hover{background:var(--panel2)}.rugs button.on{border-color:var(--acc);background:var(--panel2)}.rugs .back{width:100%;height:auto;aspect-ratio:5/7}
-.mylook{display:inline-flex;align-items:center;gap:8px}.mylook .back{width:15px;height:21px;border-width:1px}
+.mylook{display:inline-flex;align-items:center;gap:8px}.mylook .avt{--at:26px;margin:-4px 0}.seat .avt{--at:34px}
 
 /* --- lobby --- */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-top:14px}
@@ -173,17 +178,35 @@ table.rev img{height:70px;border-radius:4px}
 
 /* --- game --- */
 #v-game{position:relative;grid-template-columns:minmax(0,1fr) 300px}
-.board{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) minmax(0,1fr) auto auto;min-height:0;min-width:0;
+.board{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto auto;min-height:0;min-width:0;
   background:radial-gradient(ellipse at 50% 50%,#1f3a37 0%,#14231f 55%,#0c1513 100%)}
 .pbar{display:flex;align-items:center;gap:12px;padding:5px 10px;background:rgba(0,0,0,.35)}
 .pbar.me{align-items:flex-end;padding-bottom:6px}
-.who{display:flex;flex-direction:column;gap:3px;min-width:130px}
-.who .nm{font-weight:600;display:flex;align-items:center;gap:6px}
+.pbar{--av:clamp(92px, calc(var(--chr) * 1.14), 158px);display:grid;grid-template-columns:minmax(0,1fr) var(--av) minmax(0,1fr)}
+.pbar.opp{height:calc(var(--av) * .96)}
+.pl{display:flex;align-items:flex-end;gap:14px;min-width:0}.pbar.opp .pl{align-items:flex-start;padding-top:4px;align-self:start}
+.nmb{display:flex;flex-direction:column;gap:5px;flex:0 1 150px;min-width:0}.nmb .tinfo{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:12px}.nmb .tinfo .tl{font-weight:700;color:var(--acc)}.nmb .tinfo .wait{color:var(--mut)}.nmb .prio{font-size:11px;font-weight:700;color:#1a1205;background:var(--acc2);border-radius:10px;padding:1px 8px}
+.nm{font-weight:600;display:flex;align-items:center;gap:6px}.nm [data-name]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the avatar: a brass ring, a head that comes out of it at the top, and a shield with the life total */
+.av{position:relative;width:var(--av);height:var(--av);align-self:end;z-index:22;border-radius:50%}
+.pbar.me>.av{z-index:22}.pbar.opp>.av{align-self:start}
+.av>*{position:absolute}.av .platebox,.av .ring{left:4.5%;top:12%;width:91%;height:91%}.plate{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#5a6b52,#1d2620);display:grid;place-items:center}.plate b{font-size:calc(var(--at,var(--av)) * .42);line-height:1;color:#f0e2bd;opacity:.9}.platebox{padding:6%}
+.av .kop{inset:0;width:100%;height:100%;pointer-events:none}.av .ring{filter:drop-shadow(0 3px 6px #000b);pointer-events:none}
+.av .platebox::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:inset 0 0 14px 4px #000a;pointer-events:none}
+.av .life{right:-17%;bottom:-3%;width:46%;height:51%;z-index:2}
+.shield{position:relative;width:100%;height:100%;cursor:pointer;filter:drop-shadow(0 3px 5px #000a)}.shield .sh{display:block;width:100%;height:100%}
+.shield .v{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:calc(var(--av) * .2);line-height:1;font-weight:800;color:#fff;-webkit-text-stroke:calc(var(--av) * .035) #1a0d05;paint-order:stroke fill;font-variant-numeric:tabular-nums}.shield.leeg .v{bottom:28%;font-size:calc(var(--av) * .24)}.shield .v.lang{font-size:calc(var(--av) * .155)}
+.pbar.me .hand,.pbar.opp .ohand{margin-left:calc(var(--av) * .17 + 28px)}
+.life .pm{position:absolute;left:100%;top:18%;display:flex;flex-direction:column;gap:3px;margin-left:3px}.life .pm button{width:20px;height:20px;padding:0;line-height:16px;border-radius:50%;opacity:.55}.life .pm button:hover{opacity:1}
+/* whose turn it is: light swirls behind the ring */
+.av .glow{left:4.5%;top:12%;width:91%;height:91%;border-radius:50%;opacity:0;transition:opacity .5s;pointer-events:none}
+.av .glow::before,.av .glow::after{content:"";position:absolute;inset:-24%;border-radius:50%;background:conic-gradient(from 0deg,#ffd76a00,#ffe9a8,#ff9d2e,#ffd76a00 38%,#ffe9a8 52%,#7fd7ff 60%,#ffd76a00 74%,#fff1c4 88%,#ffd76a00);filter:blur(9px);-webkit-mask:radial-gradient(closest-side,#000 74%,transparent);mask:radial-gradient(closest-side,#000 74%,transparent)}
+.av .glow::after{inset:-14%;filter:blur(4px);opacity:.85;transform:scaleX(-1)}
+.av.turn .glow{opacity:1;box-shadow:0 0 34px 12px #ffb84a,0 0 80px 26px #ff8a1e88}
+@media (prefers-reduced-motion:no-preference){.av.turn .glow{animation:glow 2.6s ease-in-out infinite}.av.turn .glow::before{animation:draai 7s linear infinite}.av.turn .glow::after{animation:draai 4.6s linear infinite reverse}}
+@keyframes draai{to{rotate:360deg}}@keyframes glow{50%{box-shadow:0 0 46px 18px #ffc765,0 0 110px 40px #ff9a3099}}
 .dot{width:8px;height:8px;border-radius:50%;background:#555;display:inline-block}
 .dot.on{background:var(--grn)}
-.life{display:flex;align-items:center;gap:4px}
-.life .v{font-size:22px;font-weight:700;min-width:38px;text-align:center;cursor:pointer}
-.life button{padding:0 7px;line-height:20px}
 .piles{display:flex;gap:8px}
 .pile{width:calc(var(--cw) * .62);height:calc(var(--ch) * .62);position:relative;cursor:pointer;border-radius:5px;outline:1px dashed rgba(255,255,255,.15);outline-offset:2px}
 .pile .lab{position:absolute;bottom:-1px;left:0;right:0;text-align:center;font-size:10px;background:rgba(0,0,0,.65);border-radius:0 0 5px 5px;padding:1px 0}
@@ -276,7 +299,7 @@ table.rev img{height:70px;border-radius:4px}
 #blines line{stroke:var(--acc2);stroke-width:4;stroke-linecap:round}#blines line.bg{stroke:#000a;stroke-width:8}#blines circle{fill:var(--acc2);stroke:#000a;stroke-width:2}
 #blines path{fill:none;stroke-width:4;stroke-linecap:round}#blines path.bg{stroke:#000a;stroke-width:8}#blines .tgt path:not(.bg){stroke:#ff8a5c}#blines .tgt polygon{fill:#ff8a5c;stroke:#000a;stroke-width:1.5}#blines .dim{opacity:.4}
 #blines .free line{stroke-dasharray:8 8}#blines .free line.bg{stroke:none}
-.pickhint{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:10px;background:rgba(10,14,17,.95);border:1px solid var(--acc);border-radius:10px;padding:8px 14px;font-weight:600;line-height:1.35;width:max-content;max-width:min(860px,94%)}.pickhint button{flex:none;white-space:nowrap}
+.pickhint{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:10px;background:rgba(10,14,17,.95);border:1px solid var(--acc);border-radius:10px;padding:8px 14px;font-weight:600;line-height:1.35;width:max-content;max-width:min(860px,94%)}.pickhint button{flex:none;white-space:nowrap}
 .pickhint:empty{display:none}
 .gc .kws{position:absolute;right:-5px;top:17%;display:flex;flex-direction:column;gap:2px}
 .gc .kws span{width:clamp(18px,calc(var(--cw) * .25),26px);aspect-ratio:1;border-radius:50%;background:#0d1418;border:1px solid var(--acc);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #000}
@@ -309,7 +332,7 @@ table.rev img{height:70px;border-radius:4px}
 .cdt .kw{font-size:11px;color:var(--mut);font-weight:400}
 .cdres{margin:0 0 10px;padding-left:18px;line-height:1.5}
 .gc .blkb{position:absolute;left:2px;right:2px;bottom:18%;background:rgba(30,70,110,.9);font-size:10px;padding:1px 4px;border-radius:4px;text-align:center}
-.manapool{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 6px;border-radius:10px;background:rgba(0,0,0,.4);cursor:pointer}
+.manapool{display:inline-flex;flex-wrap:wrap;align-items:center;gap:3px;padding:1px 6px;border-radius:10px;background:rgba(0,0,0,.4);cursor:pointer}
 .alert{color:#ff8a80;font-weight:600}
 .rulelist{margin:6px 0 10px;padding-left:18px;line-height:1.5}
 .gc .tokb{position:absolute;top:3px;right:3px;font-size:9px;background:#000a;padding:0 4px;border-radius:4px;color:var(--acc)}.mgrid .gc .tokb{font-size:12px;padding:1px 6px;font-weight:700}
@@ -318,7 +341,7 @@ table.rev img{height:70px;border-radius:4px}
 .preview .pv{width:100%;aspect-ratio:5/7;max-height:42vh;margin:0 auto}
 .preview .pv .cf{max-height:42vh;aspect-ratio:5/7;width:auto;margin:0 auto}
 .preview .txt{font-size:12px;white-space:pre-wrap;color:var(--mut);margin-top:6px;max-height:90px;overflow:auto}
-.stackbox{--sw:clamp(88px,15.5vh,150px);--pk:calc(var(--sw) * .2);position:absolute;right:8px;grid-area:3/1/7/2;align-self:center;z-index:18;width:calc(var(--sw) + 20px);max-height:100%;overflow:auto;display:none;flex-direction:column;gap:6px;padding:7px 10px 9px;border-radius:12px;background:rgba(10,14,17,.88);border:1px solid var(--acc);box-shadow:0 6px 22px #000a}
+.stackbox{--sw:clamp(88px,15.5vh,150px);--pk:calc(var(--sw) * .2);position:absolute;right:8px;grid-area:2/1/4/2;align-self:center;z-index:18;width:calc(var(--sw) + 20px);max-height:100%;overflow:auto;display:none;flex-direction:column;gap:6px;padding:7px 10px 9px;border-radius:12px;background:rgba(10,14,17,.88);border:1px solid var(--acc);box-shadow:0 6px 22px #000a}
 .stackbox.has{display:flex}
 .shead{font-size:11px;color:var(--mut);white-space:nowrap}
 .spile{display:flex;flex-direction:column}
@@ -332,16 +355,16 @@ table.rev img{height:70px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){.sitem.new{animation:none}}
 .sinfo{display:flex;flex-direction:column;gap:1px;font-size:12px;line-height:1.3;overflow-wrap:anywhere}.sinfo .stg{color:#ffb38a;font-weight:600}.sinfo .swait{color:var(--acc);font-weight:600}
 .board.stkroom .zone.bf{padding-right:calc(clamp(88px,15.5vh,150px) + 40px)}
-.who.cand{cursor:pointer;border-radius:8px;box-shadow:0 0 0 3px var(--acc),0 0 14px var(--acc)}.who.cand *{pointer-events:none}
+.who.cand{cursor:pointer}.who.cand *{pointer-events:none}.who.cand .ring{filter:drop-shadow(0 0 5px #ff8a5c) drop-shadow(0 0 14px #ff8a5c)}
 .logbox{flex:1;overflow:auto;padding:8px 10px;font-size:12px;line-height:1.45}
 .logbox div{border-bottom:1px solid rgba(255,255,255,.04);padding:2px 0}
 .logbox .pa{color:#e7c27a} .logbox .pb{color:#8cc6ef}
 .logbox .talk{padding:3px 0 4px}.logbox .talk q{color:var(--fg);font-size:13px;quotes:'“' '”'}
 .chat{display:flex;gap:6px;padding:8px 10px 0;border-top:1px solid var(--line)}.chat input{flex:1;min-width:0}.chat+.sidebtns{border-top:0}
 /* what a player says appears for a while beside them */
-.pbar>.say.say{position:absolute;left:12px;z-index:40;max-width:min(340px,46%);background:#f3ecd9;color:#1b1a18;font-size:15px;line-height:1.35;border-radius:12px;padding:9px 14px;box-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none;overflow-wrap:anywhere}
-.say.opp{top:calc(100% + 9px)}.say.me{bottom:calc(100% + 9px)}
-.say::after{content:"";position:absolute;left:26px;border:9px solid transparent}.say.opp::after{bottom:100%;border-bottom-color:#f3ecd9;border-top:0}.say.me::after{top:100%;border-top-color:#f3ecd9;border-bottom:0}
+.pbar>.say.say{position:absolute;z-index:40;right:calc(50% + var(--av) * .5 + 12px);left:auto;max-width:min(300px,38%);background:#f3ecd9;color:#1b1a18;font-size:15px;line-height:1.35;border-radius:12px;padding:9px 14px;box-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none;overflow-wrap:anywhere}
+.pbar>.say.opp{top:26%}.pbar>.say.me{bottom:38%}
+.say::after{content:"";position:absolute;left:100%;top:50%;margin-top:-8px;border:8px solid transparent;border-left:12px solid #f3ecd9;border-right:0}
 @media (prefers-reduced-motion:no-preference){.say{animation:say .22s ease-out}}@keyframes say{0%{opacity:0;transform:translateY(6px) scale(.94)}}
 .sidebtns{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;border-top:1px solid var(--line)}
 
@@ -703,21 +726,37 @@ function mySeatsIn(l) { return ['a', 'b'].filter(s => l && l.seats && l.seats[s]
 // How a player looks at the table. The choice is kept in this browser and goes along to every game, where the opponent sees it as well.
 function myLook() { return S.prefs.look || {}; }
 function saveLook(look, seat) {
-  if (!G || !G.solo || seat !== 'b') { S.prefs.look = look; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); }
+  if (seat !== 'b' || G && !G.solo) { S.prefs.look = look; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); }
+  if (seat === 'b' && S.view !== 'game') { for (const [id, l] of Object.entries(S.lobbies)) if (l && l.solo && l.status === 'lobby' && mySeatsIn(l).includes('b')) S.db.doc('lobby/' + id).update({ seats: { b: { look } } }).catch(() => {}); return; }
   if (G && S.gid && S.view === 'game' && seat) { AUTO++; try { upd({ seats: { [seat]: { look } } }); } finally { AUTO--; } S.db.doc('lobby/' + S.gid).update({ seats: { [seat]: { look } } }).catch(() => {}); return; }
   for (const [id, l] of Object.entries(S.lobbies)) if (l && l.status !== 'done') for (const s of mySeatsIn(l)) if (!(l.solo && s === 'b')) S.db.doc('lobby/' + id).update({ seats: { [s]: { look } } }).catch(() => {});
 }
-function lookDialog(seat) {
-  let look = { ...(seat ? lookOf(seat) : myLook()) }; const body = h('div', { class: 'look' });
-  const draw = () => {
-    const cur = rugOf(look);
-    body.put(h('h3', { text: 'Achterkant van je kaarten' }), h('p', { class: 'small mut', text: 'Je tegenstander ziet deze achterkant op je hand en je library.' }),
-      h('div', { class: 'rugs' }, SET.ruggen.map(q => h('button', { class: q === cur ? 'on' : '', 'aria-pressed': q === cur, onclick: () => { look = { ...look, rug: q.id }; draw(); } }, rugEl(q), h('span', { text: q.n })))),
-      h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { saveLook(look, seat); close(); if (S.view === 'play') renderPlay(); } }, 'Bewaren'), h('button', { onclick: () => close() }, 'Annuleer')));
+function lookDialog(seat, tab = 'av') {   // resolves with true when the player kept their choice
+  return new Promise(res => {
+  const start = seat ? lookOf(seat) : myLook(), first = avOf(start, seat); let look = { ...start, av: (start.av || (first || {}).id) ?? null }, kept = false;
+  const demo = avatarEl('vb'), side = h('div', { class: 'lkv' }, demo, h('b', {}), h('span', { class: 'small mut' })), main = h('div', { class: 'lkm' }), tabs = h('div', { class: 'tabs' }), sh = () => shOf(look, seat);
+  const show = () => {
+    const q = avOf(look, seat), x = HEADS.side.vb; x.q = q; x.seat = seat || 'a'; demo.querySelector('.platebox').replaceChildren(plateEl(q)); demo.querySelector('.life').replaceChildren(lifeShield(sh(), 20)); if (!q || !q.img) x.ctx.clearRect(0, 0, 300, 300);
+    side.children[1].textContent = q ? q.n : ''; side.children[2].textContent = (seat ? nm(seat) : S.name) || ''; headsGo();
   };
-  const close = openModal('Jouw speler', body, { wide: true }); draw();
+  const set = p => { look = { ...look, ...p }; draw(); }, setSh = p => set({ sh: { ...sh(), ...p } });
+  const opts = (name, l, on, make, pick, cls) => h('div', { class: 'lko' }, h('span', { class: 'lkn', text: name }), h('div', { class: 'lkr ' + (cls || '') }, l.map(k => h('button', { class: k === on ? 'on' : '', 'aria-pressed': k === on, title: k, 'aria-label': `${name}: ${k}`, onclick: () => pick(k) }, make(k)))));
+  const dot = k => h('i', { style: 'background:' + TINT[k] }), icon = k => (STEKEN[k] ? svgEl('svg', { viewBox: '0 0 24 24' }, svgEl('path', { d: STEKEN[k], fill: 'currentColor', 'fill-rule': 'evenodd' })) : h('span', { text: '–' }));
+  const draw = () => {
+    const q = sh(), names = { av: 'Avatar', sh: 'Schild', rug: 'Achterkant' }, any = l => l[Math.floor(Math.random() * l.length)];
+    tabs.replaceChildren(...Object.keys(names).filter(k => k !== 'rug' || (SET.ruggen || []).length).map(k => h('button', { class: k === tab ? 'on' : '', 'aria-pressed': k === tab, onclick: () => { tab = k; draw(); } }, names[k])));
+    main.replaceChildren(...(tab === 'av' ? [h('div', { class: 'avs' }, avatars().map(x => h('button', { class: x.id === look.av ? 'on' : '', 'aria-pressed': x.id === look.av, onclick: () => set({ av: x.id }) }, avThumb({ av: x.id }), h('span', { text: x.n }))))]
+      : tab === 'rug' ? [h('div', { class: 'rugs' }, SET.ruggen.map(x => h('button', { class: x === rugOf(look) ? 'on' : '', 'aria-pressed': x === rugOf(look), onclick: () => set({ rug: x.id }) }, rugEl(x), h('span', { text: x.n }))))]
+      : [opts('Vorm', Object.keys(SVORM), q.v, k => shieldSvg({ ...q, v: k, e: 'geen' }), v => setSh({ v }), 'shs'), opts('Patroon', Object.keys(SVLAK), q.p, k => shieldSvg({ ...q, p: k, e: 'geen' }), p => setSh({ p }), 'shs'),
+        opts('Hoofdkleur', Object.keys(TINT), q.c1, dot, c1 => setSh({ c1 })), q.p === 'effen' ? null : opts('Tweede kleur', Object.keys(TINT), q.c2, dot, c2 => setSh({ c2 })),
+        opts('Wapenteken', Object.keys(STEKEN), q.e, icon, e => setSh({ e }), 'ics'), STEKEN[q.e] ? opts('Kleur teken', Object.keys(TINT), q.ec, dot, ec => setSh({ ec })) : null, opts('Rand', Object.keys(SRAND), q.r, k => h('i', { style: `background:linear-gradient(135deg,${SRAND[k].join()})` }), x => setSh({ r: x })),
+        h('button', { class: 'sm', onclick: () => { const l = Object.keys(TINT), c1 = any(l), c2 = any(l.filter(k => k !== c1)); setSh({ v: any(Object.keys(SVORM)), p: any(Object.keys(SVLAK)), c1, c2, e: any(Object.keys(STEKEN).slice(1)), ec: any(l.filter(k => k !== c1 && k !== c2)), r: any(Object.keys(SRAND)) }); } }, 'Verras me')].filter(Boolean)));
+    show();
+  };
+  const close = openModal('Jouw speler', h('div', { class: 'look' }, side, h('div', { class: 'lkb' }, tabs, main, h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { kept = true; saveLook(look, seat); close(); } }, 'Bewaren'), h('button', { onclick: () => close() }, 'Annuleer')))),
+    { wide: true, onclose: () => { delete HEADS.side.vb; res(kept); if (S.view === 'play') renderPlay(); } }); draw();
+  });
 }
-function hasLook() { return !!(SET.ruggen || []).length; }
 function needName() { if (S.name) return false; toast('Vul eerst rechtsboven je naam in.'); nameInp.focus(); return true; }
 async function newLobby(solo) {
   if (needName() || !S.db) return;
@@ -732,7 +771,7 @@ function renderPlay() {
   const deckOpts = Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
   const when = l => l.ended || l.created || 0, live = list.filter(([, l]) => l.status !== 'done').sort(([, a], [, b]) => (b.status === 'play') - (a.status === 'play') || when(b) - when(a)), old = list.filter(([, l]) => l.status === 'done').sort(([, a], [, b]) => when(b) - when(a));
   v.put(
-    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'Nieuw spel (2 spelers)'), h('button', { onclick: () => newLobby(true) }, 'Solo-test (beide kanten)'), hasLook() ? h('button', { class: 'mylook', onclick: () => lookDialog() }, rugEl(rugOf(myLook())), 'Jouw speler') : null),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'Nieuw spel (2 spelers)'), h('button', { onclick: () => newLobby(true) }, 'Solo-test (beide kanten)'), h('button', { class: 'mylook', onclick: () => lookDialog() }, avThumb(myLook()), 'Jouw speler')),
     h('p', { class: 'intro' }, 'Maak een spel en laat je tegenstander op deze pagina op "Meedoen" klikken. Kies allebei een deck en zet je op klaar; de maker start het spel. Nog geen deck? Maak er een onder Kaarten of Sealed.'),
     !S.db ? h('p', { class: 'mut', text: 'Wachten op de database…' }) : null,
     h('h3', { class: 'gh', text: `Actief (${live.length})` }),
@@ -757,12 +796,12 @@ function lobbyCard(id, l, deckOpts) {
   const seatRow = s => {
     const se = (l.seats && l.seats[s]) || {};
     const isMine = se.tab && se.tab === S.tab;
-    const kids = [h('span', { class: 'badge', text: s === 'a' ? 'Speler 1' : 'Speler 2' }), h('span', { class: 'nm', text: se.name || 'vrij' })];
+    const kids = [se.tab ? avThumb(se.look, s) : h('span', { class: 'badge', text: s === 'a' ? 'Speler 1' : 'Speler 2' }), h('span', { class: 'nm', text: se.name || 'vrij' })];
     if (l.status === 'lobby') {
       if (isMine) {
         const sel = h('select', { onchange: () => ref.update({ seats: { [s]: { deck: sel.value, deckName: (S.decks[sel.value] || {}).name || '', ready: false } } }) },
           h('option', { value: '', text: '— kies deck —' }), deckOpts.map(([did, d]) => { const o = h('option', { value: did, text: `${d.name} (${deckSize(d.cards)})${d.pool ? ' · sealed' : ''}` }); if (did === se.deck) o.selected = true; return o; }));
-        kids.push(h('span', { class: 'pick' }, sel, h('button', { class: 'sm' + (se.ready ? ' pri' : ''), disabled: !se.deck, onclick: () => ref.update({ seats: { [s]: { ready: !se.ready } } }) }, se.ready ? 'Klaar ✓' : 'Klaar?')));
+        kids.push(h('span', { class: 'pick' }, sel, h('button', { class: 'sm' + (se.ready ? ' pri' : ''), disabled: !se.deck, onclick: async () => { if (!se.ready && !(se.look || {}).av && !(await lookDialog(l.solo && s === 'b' ? 'b' : null))) return; ref.update({ seats: { [s]: { ready: !se.ready } } }); } }, se.ready ? 'Klaar ✓' : 'Klaar?')));
       } else if (!se.tab) {
         kids.push(h('button', { class: 'sm pri', onclick: () => { if (!needName()) ref.update({ seats: { [s]: { tab: S.tab, name: S.name, look: myLook() } } }); } }, 'Meedoen'));
       } else kids.push(h('span', { class: 'badge' + (se.ready ? ' ok' : ''), title: se.ready ? se.deckName || '' : '', text: se.ready ? 'klaar · ' + (se.deckName || '') : 'kiest deck' }));
@@ -793,6 +832,45 @@ async function takeSeat(id, s) {
 async function rematch(id) {
   await S.db.doc('lobby/' + id).update({ status: 'lobby', w: null, tie: null, ended: null, seats: { a: { ready: false }, b: { ready: false } } });
   await S.db.doc('games/' + id).delete().catch(() => {});
+}
+
+// ================= how a player looks: a head, a shield and the back of their cards =================
+// Heads come from set/avatars. A set without them uses its planeswalkers, legendary creatures and other creatures straight from the card.
+function avatars() {
+  if ((SET.avatars || []).length) return SET.avatars;
+  const l = BUNDLE.filter(c => !/Token|Basic/.test(c.t || '')), out = new Map();
+  for (const q of [/Planeswalker/, /Legendary.*Creature/, /Creature/]) if (out.size < 6) for (const c of l) if (q.test(c.t || '') && out.size < 12) out.set(c.k, { id: c.k, n: c.n, kaart: c.img || '' });
+  return [...out.values()];
+}
+function avOf(look, seat) { const l = avatars(); return l.find(q => q.id === (look || {}).av) || l[seat === 'b' ? 1 : 0] || l[0] || null; }
+function plateEl(q) { const src = q && (q.kaart || q.bg || q.img); return h('div', { class: 'plate', style: src ? `background:url("${src}") 50% ${q.kaart ? '16%/128%' : '50%/cover'}` : '' }, src || !q ? null : h('b', { text: q.n[0] })); }
+function avThumb(look, seat) { const q = avOf(look, seat); return h('span', { class: 'avt', 'aria-hidden': 'true' }, plateEl(q), q && q.img ? h('img', { src: q.img, alt: '' }) : null); }
+
+const TINT = { goud: '#d8a531', zilver: '#cfcabb', rood: '#96271d', blauw: '#224f86', groen: '#2c5f36', zwart: '#26211f', paars: '#5d2f68', oranje: '#bd6420', wijn: '#54161f', zee: '#1f6e72' };
+const SVORM = { spits: 'M7 9Q30 11 50 3Q70 11 93 9V56C93 82 73 98 50 108C27 98 7 82 7 56Z', recht: 'M8 6H92V62C92 88 68 99 50 107C32 99 8 88 8 62Z', rond: 'M50 5C78 5 95 27 95 55C95 83 76 106 50 106C24 106 5 83 5 55C5 27 22 5 50 5Z', punt: 'M7 16L20 6Q34 14 50 5Q66 14 80 6L93 16Q86 40 92 60C90 84 70 98 50 108C30 98 10 84 8 60Q14 40 7 16Z' };
+const SVLAK = { effen: '', gedeeld: 'M50 0H100V110H50Z', kwart: 'M50 0H100V55H50ZM0 55H50V110H0Z', balk: 'M0 38H100V70H0Z', palen: 'M20 0H40V110H20ZM60 0H80V110H60Z', schuin: 'M-6 8L18 -8L108 88L84 110Z', keper: 'M0 84L50 40L100 84V110L50 66L0 110Z', stralen: 'M50 55L50 -60L-30 -60ZM50 55L160 -20L120 -90ZM50 55L170 60L170 130ZM50 55L50 190L130 190ZM50 55L-60 130L-20 190ZM50 55L-70 50L-60 -30Z', ruiten: [0, 1, 2, 3, 4].flatMap(y => [0, 1, 2, 3, 4].map(x => { const a = x * 25 + (y % 2 ? 12.5 : 0), b = y * 27; return `M${a} ${b - 13.5}L${a + 12.5} ${b}L${a} ${b + 13.5}L${a - 12.5} ${b}Z`; })).join(''), blokken: [0, 1, 2, 3, 4].flatMap(y => [0, 1, 2].map(x => `M${x * 40 + (y % 2 ? 20 : 0)} ${y * 22}h20v22h-20z`)).join('') };
+const STEKEN = { geen: '', kroon: 'M3 18h18v3H3zM3 16L2 6l5 4 5-7 5 7 5-4-1 10z', zwaard: 'M12 .5l2.2 3.5v10h-4.4V4zM6 14h12v2.6H6zM10.7 16.6h2.6V21h-2.6zM12 20.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z', ster: 'M12 1l3.2 7 7.6.9-5.6 5.2 1.5 7.5L12 17.9l-6.7 3.7 1.5-7.5L1.2 8.9 8.8 8z', zon: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z' + [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4, p = (r, b) => `${(12 + r * Math.cos(a + b)).toFixed(1)} ${(12 + r * Math.sin(a + b)).toFixed(1)}`; return `M${p(6.4, -.32)}L${p(11.6, 0)}L${p(6.4, .32)}Z`; }).join(''), maan: 'M15.5 2.2A10 10 0 1 0 21.8 17 8.2 8.2 0 0 1 15.5 2.2z', vlam: 'M12 .8c1 4 6.5 6.7 6.5 13.2a6.5 6.5 0 0 1-13 1C5.2 11 8.3 9.8 8 6c1.9.9 2.8 2.4 3 4 1.4-2.4 1.6-5.6 1-9.2z', druppel: 'M12 1C15 7 19.5 11 19.5 15.5a7.5 7.5 0 0 1-15 0C4.5 11 9 7 12 1z', blad: 'M21 2C9 2.5 3 8.5 4.5 17.3L1.8 22l2.3 1 2.4-4.4C15.5 20.5 22 14 21 2z', schedel: 'M12 1.5c-5.5 0-9 3.6-9 8.6 0 3.2 1.5 5.2 3.5 6.4V21.5h11v-5c2-1.2 3.5-3.2 3.5-6.4 0-5-3.5-8.6-9-8.6zM8.3 8.8a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zm7.4 0a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM12 14l1.5 2.8h-3z', toren: 'M5 2h3v2.5h2.5V2h3v2.5H16V2h3v7l-2 1.5V22h-3.5v-4.5a1.5 1.5 0 0 0-3 0V22H7V10.5L5 9z', hamer: 'M4 2.5h13l4 3.7L17 10h-3.3v13h-3.4V10H4z', lelie: 'M12 .8c2.5 2.8 3.3 5.3 2.6 8.3-.3 1.5-.8 2.5-1 4.1h1.1c.2-4.3 2.1-7.2 5.2-6.8 2.8.4 3.1 4 .6 4.8-1-1-2.4-.3-2.3 1.3l.1.7H21v2.1h-6.3c.5 2.7 1.4 4.4 2.7 6L12 23.2l-5.4-1.9c1.3-1.6 2.2-3.3 2.7-6H3v-2.1h2.7l.1-.7c.1-1.6-1.3-2.3-2.3-1.3-2.5-.8-2.2-4.4.6-4.8 3.1-.4 5 2.5 5.2 6.8h1.1c-.2-1.6-.7-2.6-1-4.1-.7-3 .1-5.5 2.6-8.3z' };
+const SRAND = { messing: ['#f6e0a0', '#b98d3f', '#6b4a1a'], ijzer: ['#e9edf0', '#8b939a', '#3f464c'], goud: ['#fff3b8', '#e2b433', '#8a5f10'], brons: ['#e9b98a', '#9c5f33', '#4e2a12'] };
+const SHIELDS = [{ v: 'spits', p: 'kwart', c1: 'rood', c2: 'zwart', e: 'kroon', ec: 'goud', r: 'messing' }, { v: 'spits', p: 'keper', c1: 'blauw', c2: 'groen', e: 'ster', ec: 'zilver', r: 'messing' }];
+const shOf = (look, seat) => ({ ...SHIELDS[seat === 'b' ? 1 : 0], ...((look || {}).sh || {}) });
+const svgEl = (tag, at, ...kids) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(at || {})) e.setAttribute(k, v); e.append(...kids.filter(Boolean)); return e; };
+function shieldSvg(sh) {   // the number goes over the lower half, so the emblem stands above it
+  const id = 's' + rid(5), vorm = SVORM[sh.v] || SVORM.spits, rand = SRAND[sh.r] || SRAND.messing, e = STEKEN[sh.e] || '', stop = (o, c, a = 1) => svgEl('stop', { offset: o, 'stop-color': c, 'stop-opacity': a });
+  return svgEl('svg', { viewBox: '0 0 100 111', class: 'sh', 'aria-hidden': 'true' },
+    svgEl('defs', {}, svgEl('clipPath', { id }, svgEl('path', { d: vorm })), svgEl('linearGradient', { id: id + 'r', x1: 0, y1: 0, x2: 1, y2: 1 }, stop(0, rand[0]), stop(.5, rand[1]), stop(1, rand[2])),
+      svgEl('radialGradient', { id: id + 'l', cx: .32, cy: .2, r: 1 }, stop(0, '#fff', .42), stop(.42, '#fff', 0), stop(.6, '#000', 0), stop(1, '#000', .55))),
+    svgEl('g', { 'clip-path': `url(#${id})` }, svgEl('path', { d: 'M0 0H100V111H0Z', fill: TINT[sh.c1] || TINT.rood }), SVLAK[sh.p] ? svgEl('path', { d: SVLAK[sh.p], fill: TINT[sh.c2] || TINT.zwart }) : null,
+      e ? svgEl('g', { transform: 'translate(32.5 12) scale(1.46)' }, svgEl('path', { d: e, fill: '#000', opacity: .45, transform: 'translate(.7 1)', 'fill-rule': 'evenodd' }), svgEl('path', { d: e, fill: TINT[sh.ec] || TINT.goud, stroke: '#0007', 'stroke-width': .5, 'fill-rule': 'evenodd' })) : null,
+      svgEl('path', { d: 'M0 0H100V111H0Z', fill: `url(#${id}l)` })),
+    svgEl('path', { d: vorm, fill: 'none', stroke: '#1c1008', 'stroke-width': 9, 'stroke-linejoin': 'round' }), svgEl('path', { d: vorm, fill: 'none', stroke: `url(#${id}r)`, 'stroke-width': 6, 'stroke-linejoin': 'round' }));
+}
+function lifeShield(sh, n) { return h('div', { class: 'shield' + (STEKEN[sh.e] ? '' : ' leeg') }, shieldSvg(sh), h('span', { class: 'v', text: n })); }
+function ringSvg() {
+  const g = svgEl('svg', { viewBox: '0 0 200 200', class: 'ring', 'aria-hidden': 'true' }), id = 'g' + rid(5), c = (r, w, s) => svgEl('circle', { cx: 100, cy: 100, r, fill: 'none', stroke: s, 'stroke-width': w });
+  g.append(svgEl('defs', {}, svgEl('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: 1 }, ...[[0, '#f3d995'], [.35, '#b98d3f'], [.6, '#7d5a22'], [1, '#d9b364']].map(([o, s]) => svgEl('stop', { offset: o, 'stop-color': s })))),
+    c(91, 17, '#1d1108'), c(91, 13, `url(#${id})`), c(84.5, 1.5, '#f7e6b5'), c(97.5, 1.5, '#f7e6b5'),
+    ...Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return svgEl('circle', { cx: 100 + 91 * Math.cos(a), cy: 100 + 91 * Math.sin(a), r: i % 4 ? 2.6 : 4.2, fill: i % 4 ? '#f1d797' : '#7c1f17', stroke: '#3a250d', 'stroke-width': 1.2 }); }));
+  return g;
 }
 
 /* ================= GAME SETUP ================= */
@@ -935,7 +1013,7 @@ const SAID = { gid: '', at: new Map(), t: 0 };
 function renderSay() {   // the last thing each player said stays beside them for a few seconds, longer for a longer text
   const now = Date.now(), all = Object.entries(G.log || {}).filter(([, e]) => e && e.chat).sort((x, y) => x[1].ts - y[1].ts), first = SAID.gid !== S.gid; let next = 0;
   if (first) { SAID.gid = S.gid; SAID.at.clear(); }
-  for (const [id] of all) if (!SAID.at.has(id)) SAID.at.set(id, first ? 0 : now);
+  for (const [id, e] of all) if (!SAID.at.has(id)) { SAID.at.set(id, first ? 0 : now); if (!first && e.p) headEvent(e.p, 'talk'); }
   for (const side of ['me', 'opp']) {
     const bar = $('.pbar.' + side), [id, e] = all.filter(([, e]) => e.p === sideSeat(side)).pop() || [], till = id ? SAID.at.get(id) + 4000 + 70 * e.m.length : 0, cur = bar.querySelector('.say');
     if (till <= now) { if (cur) cur.remove(); continue; }
@@ -3158,18 +3236,17 @@ function combatDialog() {
 function buildGameSkeleton() {
   const v = $('#v-game');
   const pbar = side => h('div', { class: 'pbar ' + side },
-    h('div', { class: 'who' }, h('div', { class: 'nm' }, h('span', { class: 'dot', 'data-dot': side }), h('span', { 'data-name': side })),
-      h('div', { class: 'life', 'data-life': side })),
-    h('div', { class: 'piles', 'data-piles': side }),
+    h('div', { class: 'pl' }, h('div', { class: 'nmb' }, h('div', { class: 'nm' }, h('span', { class: 'dot', 'data-dot': side }), h('span', { 'data-name': side })), side === 'opp' ? h('div', { class: 'tinfo', 'data-tinfo': side }) : null, h('div', { 'data-pool': side })), h('div', { class: 'piles', 'data-piles': side })),
+    avatarEl(side),
     side === 'opp' ? h('div', { class: 'ohand', 'data-drop': 'opp:hand', 'data-ohand': '1' }) : h('div', { class: 'hand', 'data-drop': 'me:hand', 'data-hand': '1', onmousemove: handHover, onmouseleave: () => handUp(null) }));
   const zone = (side, z, cls, name) => h('div', { class: `zone ${cls} ${side}`, 'data-zone': side + ':' + z }, h('span', { class: 'zl', text: name }));
   const half = side => { const l = [zone(side, 'bf', 'bf', 'creatures'), h('div', { class: 'rear' }, zone(side, 'land', 'lands', 'lands'), zone(side, 'perm', 'perms', 'overige'))]; return h('div', { class: 'half ' + side, 'data-drop': side + ':bf', 'data-half': side }, side === 'me' ? l : l.reverse()); };
-  // one turn bar per player: the active player's bar shows the steps of the turn
+  // one bar at the bottom, with the steps of the turn of whoever is active; how the opponent is doing stands beside their name
   const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'tinfo', 'data-tinfo': side }), h('div', { class: 'phases', 'data-phases': side }),
     side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶ Ongedaan')) : null));
   v.put(
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
-    h('div', { class: 'board' }, tbar('opp'), pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
+    h('div', { class: 'board' }, pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
     h('div', { class: 'side' },
       h('div', { class: 'cdbox', id: 'cdbox' }),
       h('div', { class: 'sbabox', id: 'sbabox' }),   // above the preview: its height changes on hover, which would move these buttons away from the mouse
@@ -3177,7 +3254,7 @@ function buildGameSkeleton() {
       h('div', { class: 'logbox', id: 'logbox' }),
       S.spect ? null : h('form', { class: 'chat', id: 'chat', onsubmit: e => { e.preventDefault(); const i = e.target.elements.t; say(i.value); i.value = ''; } }, h('input', { name: 't', maxlength: 240, autocomplete: 'off', placeholder: 'Zeg iets…', 'aria-label': 'Chatbericht', onkeydown: e => { if (e.key === 'Escape') { e.stopPropagation(); e.target.blur(); } } }), h('button', { class: 'sm', type: 'submit' }, 'Stuur')),
       h('div', { class: 'sidebtns', id: 'sidebtns' })));
-  $('.board svg', v).id = 'blines';
+  $('.board>svg', v).id = 'blines';
   if (window.ResizeObserver) { if (FIT.ro) FIT.ro.disconnect(); FIT.ro = new ResizeObserver(() => { if (S.view === 'game' && G && !S.dragging) { fitBoard(); linesLater(); } }); v.querySelectorAll('.half').forEach(e => FIT.ro.observe(e)); }
 }
 function sideSeat(side) { return side === 'me' ? S.persp : other(S.persp); }
@@ -3354,6 +3431,104 @@ function alignGroups() {   // both halves of a group equally wide, so they end u
   const by = {};
   document.querySelectorAll('#v-game .cg').forEach(w => { w.style.minWidth = ''; (by[w.dataset.g] = by[w.dataset.g] || []).push(w); });
   for (const l of Object.values(by)) { const m = Math.max(...l.map(w => w.offsetWidth)); l.forEach(w => w.style.minWidth = m + 'px'); }
+}
+// ----- a player's head in 3D: a cut-out picture bent over a depth map. One hidden WebGL canvas draws all heads; the page shows copies.
+const KOPRING = { y: .59, r: .395 };   // the ring around the head, as a part of the picture
+const KOP = { gl: null, tex: new Map(), dead: false, px: 360, grid: 110 };
+function kopInit() {
+  if (KOP.gl || KOP.dead) return !!KOP.gl;
+  const cv = document.createElement('canvas'); cv.width = cv.height = KOP.px;
+  const gl = cv.getContext('webgl', { alpha: true, antialias: true, preserveDrawingBuffer: true });
+  if (!gl || !gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS)) { KOP.dead = true; return false; }
+  const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; }, p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, `attribute vec2 q; uniform sampler2D d; uniform vec4 r; varying vec2 u; varying float h;
+    void main() { u = q; h = texture2D(d, q).r; vec3 p = vec3(q.x * 2. - 1., 1. - q.y * 2., h * .95 - .32); float cy = cos(r.x), sy = sin(r.x), cx = cos(r.y), sx = sin(r.y), cz = cos(r.z), sz = sin(r.z);
+      p.y += .35; p = vec3(p.x * cz - p.y * sz, p.x * sz + p.y * cz, p.z); p = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy); p = vec3(p.x, p.y * cx - p.z * sx, p.y * sx + p.z * cx); p.y -= .35;
+      float w = 1.12 - p.z * .3; gl_Position = vec4(p.x * r.w, p.y * r.w - .1 * w, -p.z * .4 * w, w); }`));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, `precision mediump float; uniform sampler2D c, d; uniform vec4 l; uniform vec4 t; varying vec2 u; varying float h;
+    void main() { vec4 k = texture2D(c, u); if (k.a < .03) discard; float e = .009; float gx = texture2D(d, u + vec2(e, 0.)).r - texture2D(d, u - vec2(e, 0.)).r, gy = texture2D(d, u + vec2(0., e)).r - texture2D(d, u - vec2(0., e)).r;
+      vec3 n = normalize(vec3(-gx * 9., gy * 9., .34)); float f = max(dot(n, normalize(l.xyz)), 0.), s = pow(f, 14.) * .16, rim = pow(1. - n.z, 2.) * .35 * max(n.y * .6 + .4, 0.);
+      vec3 q = k.rgb * (.62 + .56 * f) + s + rim * l.w * vec3(1., .86, .6); q = mix(q, vec3(dot(q, vec3(.3, .59, .11))) * t.rgb, t.a); gl_FragColor = vec4(q * k.a, k.a); }`));
+  gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { KOP.dead = true; return false; }
+  gl.useProgram(p); const n = KOP.grid, v = [], ix = [];
+  for (let y = 0; y <= n; y++) for (let x = 0; x <= n; x++) v.push(x / n, y / n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const a = y * (n + 1) + x, b = a + n + 1; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+  const at = gl.getAttribLocation(p, 'q'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+  KOP.u = Object.fromEntries(['c', 'd', 'r', 'l', 't'].map(k => [k, gl.getUniformLocation(p, k)])); gl.uniform1i(KOP.u.c, 0); gl.uniform1i(KOP.u.d, 1);
+  gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.viewport(0, 0, KOP.px, KOP.px); KOP.cv = cv; KOP.gl = gl; KOP.len = ix.length;
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); KOP.gl = null; KOP.tex.clear(); });
+  return true;
+}
+function kopTex(q) {   // null while the pictures are still loading
+  let t = KOP.tex.get(q.id); if (t) return t.ok ? t : null;
+  t = { ok: false }; KOP.tex.set(q.id, t);
+  const load = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
+  Promise.all([load(q.img), load(q.d)]).then(([a, b]) => { const gl = KOP.gl; if (!gl) return;
+    [t.c, t.d] = [a, b].map((im, k) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); for (const [p, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, p, v); return x; }); t.ok = true; }).catch(() => { KOP.dead = true; headsGo(); });
+  return null;
+}
+function kopDraw(q, pose, ctx) {   // pose: yaw, pitch, roll (radians), size, light [x, y], tint [r, g, b, strength]
+  if (!kopInit()) return false; const t = kopTex(q); if (!t) return false; const gl = KOP.gl, l = pose.light || [-.4, .55];
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t.c); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t.d);
+  gl.uniform4f(KOP.u.r, pose.yaw || 0, pose.pitch || 0, pose.roll || 0, pose.size || 1); gl.uniform4f(KOP.u.l, l[0], l[1], .75, pose.rim ?? 1); gl.uniform4f(KOP.u.t, ...(pose.tint || [1, 1, 1, 0]));
+  gl.drawElements(gl.TRIANGLES, KOP.len, gl.UNSIGNED_SHORT, 0);
+  const c = ctx.canvas; kopClip(ctx, () => ctx.drawImage(KOP.cv, 0, 0, c.width, c.height)); return true;
+}
+function kopClip(ctx, draw) {   // below, the head stays inside the ring; above, it comes out of it
+  const w = ctx.canvas.width, x = w / 2, y = w * KOPRING.y, r = w * KOPRING.r;
+  ctx.clearRect(0, 0, w, w); ctx.save(); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI); ctx.lineTo(0, y - r * .55); ctx.lineTo(0, 0); ctx.lineTo(w, 0); ctx.lineTo(w, y - r * .55); ctx.closePath(); ctx.clip(); draw(); ctx.restore();
+}
+
+// The heads move: they breathe, look a little towards the pointer, and react to damage, life, chat and the end of the game.
+const HEADS = { side: {}, raf: 0, last: 0, mx: .5, my: .5, ev: { a: [], b: [] } };
+addEventListener('pointermove', e => { HEADS.mx = e.clientX / innerWidth; HEADS.my = e.clientY / innerHeight; }, { passive: true });
+function headEvent(seat, kind, n = 1, at = 0) { HEADS.ev[seat] = [...HEADS.ev[seat].filter(q => performance.now() - q.t < 5000), { kind, n, t: performance.now() + at }]; headsGo(); }
+function headPose(seat, side, now) {
+  const x = HEADS.side[side], live = fxOn(), me = side !== 'opp', pose = { yaw: 0, pitch: 0, roll: 0, size: 1, tint: [1, 1, 1, 0], rim: G && G.turn && G.turn.active === seat ? 1.6 : .7 };
+  if (live) {
+    const f = me ? 1 : .55, ty = (HEADS.mx - .4) * .55 * f, tp = (HEADS.my - (me ? .85 : .1)) * .28 * f; x.y += (ty - x.y) * .09; x.p += (tp - x.p) * .09;
+    pose.yaw = x.y + Math.sin(now / 2100 + (me ? 0 : 2)) * .07; pose.pitch = x.p + Math.sin(now / 2900 + (me ? 1 : 0)) * .03; pose.roll = Math.sin(now / 3700 + (me ? 2 : 0)) * .025;
+  } else pose.yaw = me ? .16 : -.16;
+  for (const q of side === 'vb' ? [] : HEADS.ev[seat]) {
+    const t = (now - q.t) / 1000; if (t < 0) continue;
+    if (q.kind === 'hit' && t < .9) { const k = Math.exp(-t * 5) * Math.min(1, .35 + q.n * .13); pose.yaw += Math.sin(t * 26) * .5 * k; pose.pitch -= .4 * k; pose.roll += Math.sin(t * 19) * .3 * k; pose.tint = [1.9, .35, .25, Math.min(.75, k * 1.3)]; }
+    if (q.kind === 'heal' && t < 1.2) { const k = Math.sin(Math.min(1, t / 1.2) * Math.PI); pose.pitch -= .14 * k; pose.tint = [1.25, 1.5, .8, .3 * k]; }
+    if (q.kind === 'talk' && t < 1.6) { pose.pitch += Math.abs(Math.sin(t * 8)) * .1 * (1 - t / 1.6); pose.size += .05 * Math.sin(Math.min(1, t / 1.6) * Math.PI); }
+  }
+  const l = side === 'vb' ? '' : G && G.status === 'done' ? (G.res && G.res.w ? (G.res.w === seat ? 'won' : 'lost') : '') : G && lossOf(seat) ? 'lost' : ''; x.end += ((l ? 1 : 0) - x.end) * (live ? .05 : 1);
+  if (l === 'lost') { pose.pitch += .42 * x.end; pose.yaw *= 1 - x.end * .8; pose.tint = [.75, .78, .85, .85 * x.end]; } else if (l === 'won' && live) { pose.pitch -= .12 * x.end; pose.size += .05 * x.end * (1 + Math.sin(now / 260)); }
+  return pose;
+}
+function headsGo() { if (!HEADS.raf) HEADS.raf = requestAnimationFrame(headsFrame); }
+function headsFrame(now) {
+  HEADS.raf = 0; if (document.hidden) return; let wait = false, any = false;
+  if (now - HEADS.last <= 30) return headsGo();
+  HEADS.last = now;
+  for (const [side, x] of Object.entries(HEADS.side)) {
+    if (!x.q || !x.q.img || !x.ctx.canvas.isConnected || !(side === 'vb' || S.view === 'game' && G)) continue;
+    any = true; if (!kopDraw(x.q, headPose(x.seat, side, now), x.ctx)) { if (KOP.dead) kopFlat(x); else wait = true; }
+  }
+  if (any && fxOn() || wait || HEADS.ev.a.some(q => now - q.t < 1600) || HEADS.ev.b.some(q => now - q.t < 1600)) headsGo();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) headsGo(); });
+function kopFlat(x) { if (x.flat === x.q.id) return; x.flat = x.q.id; const i = new Image(); i.onload = () => kopClip(x.ctx, () => x.ctx.drawImage(i, 0, 0, x.ctx.canvas.width, x.ctx.canvas.width)); i.src = x.q.img; }   // no WebGL: the same head, but still
+function avatarEl(side) {
+  const cv = h('canvas', { class: 'kop', width: 300, height: 300, 'aria-hidden': 'true' }); HEADS.side[side] = { ctx: cv.getContext('2d'), y: 0, p: 0, end: 0, seat: '', q: null };
+  return h('div', { class: 'who av ' + side, 'data-av': side }, h('div', { class: 'glow' }), h('div', { class: 'platebox' }), ringSvg(), cv, h('div', { class: 'life', 'data-life': side }));
+}
+function renderAvatar(side, seat) {
+  const e = $(`[data-av="${side}"]`), x = HEADS.side[side], look = lookOf(seat), q = avOf(look, seat); e.dataset.pl = 'p:' + seat;
+  e.classList.toggle('turn', G.status === 'play' && G.turn.active === seat); e.classList.toggle('cand', !!S.pick && S.pick.ids.has('p:' + seat)); e.title = nm(seat) + (q ? ' · ' + q.n : '');
+  if (x.q !== q) { x.q = q; e.querySelector('.platebox').replaceChildren(plateEl(q)); x.ctx.clearRect(0, 0, 300, 300); } x.seat = seat;
+  const n = (G.life || {})[seat] ?? 20, sh = shOf(look, seat), key = JSON.stringify([sh, seat]), lf = e.querySelector('.life');
+  if (x.key !== key || !lf.firstChild) { x.key = key; const s = lifeShield(sh, n); s.title = 'Levenstotaal. Klik om in te vullen';
+    s.onclick = async ev => { if (S.pick) return; ev.stopPropagation(); if (!canAct()) return; const v = await askNum('Levenstotaal', 'Leven van ' + nm(seat), (G.life || {})[seat]); if (v != null) setLife(seat, v); };
+    lf.replaceChildren(s, h('div', { class: 'pm' }, h('button', { title: '1 leven erbij', 'aria-label': 'Leven +1', onclick: () => life(seat, 1) }, '+'), h('button', { title: '1 leven eraf', 'aria-label': 'Leven −1', onclick: () => life(seat, -1) }, '−'))); }
+  const v = lf.querySelector('.v'); if (v.textContent !== String(n)) v.textContent = n; v.classList.toggle('lang', String(n).length > 2);
+  headsGo();
 }
 // ----- lines from each blocker to the attacker it blocks; while choosing, a dashed line follows the pointer
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -3557,8 +3732,8 @@ function fxRun(ev) {
   ev.pop.forEach((id, i) => { const e = CE.get(id), at = Math.min(i, 6) * 70; if (e) { e.animate([{ scale: .2, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .65 }, { scale: 1, opacity: 1 }], { duration: 340, delay: at, fill: 'backwards', easing: 'ease-out' }); fxFlash('fxr', fxBox(e), at + 200, 380); till(at + 320); } });
   for (const { id, n } of ev.hurt) if (!fights.has(id)) { const e = fxEl(id, G.cards[id].z), at = hit; if (e) { const x = fxBox(e); e.animate([{ rotate: '0deg' }, { rotate: '-4deg' }, { rotate: '4deg' }, { rotate: '-2deg' }, { rotate: '0deg' }], { duration: 300, delay: at }); fxFlash('fxh', x, at, 380); fxNum(x, -n, at); till(at + 480); } }
   for (const [q, n] of ev.life) {
-    const x = fxFace(q), v = $(`.who[data-pl="p:${q}"] .v`); if (!x) continue;
-    fxNum({ x: x.x + x.w * .3, y: x.y }, n, hit); if (v) v.animate([{ scale: 1, color: 'inherit' }, { scale: 1.5, color: n < 0 ? '#ff5a4a' : '#7be08a', offset: .3 }, { scale: 1 }], { duration: 520, delay: hit }); till(hit + 420);
+    const x = fxFace(q), v = $(`.who[data-pl="p:${q}"] .v`); if (!x) continue; headEvent(q, n < 0 ? 'hit' : 'heal', Math.abs(n), hit);
+    fxNum({ x: x.x - x.w * .3, y: x.y }, n, hit); if (v) v.animate([{ scale: 1, color: 'inherit' }, { scale: 1.5, color: n < 0 ? '#ff5a4a' : '#7be08a', offset: .3 }, { scale: 1 }], { duration: 520, delay: hit }); till(hit + 420);
     if (n <= -5) { fxShake(hit, Math.min(12, 3 - n)); fxFlash('fxv', { x: 0, y: 0 }, hit, 700); }   // a heavy blow
   }
   if (ev.go.filter(q => q.o.pt && (q.z === 'gy' || q.z === 'weg' || q.z === 'ex')).length > 3) fxShake(leave + 60, 9);   // a board wipe
@@ -3590,11 +3765,9 @@ function renderGame() {
   // live set of card ids, drop stale cache
   for (const id of [...CE.keys()]) if (!G.cards[id]) { CE.get(id).remove(); CE.delete(id); }
   for (const [side, seat] of [['me', me], ['opp', op]]) {
-    $(`[data-name="${side}"]`).textContent = nm(seat) + (G.turn.active === seat ? '  ▶' : '');
-    const lf = $(`[data-life="${side}"]`);
-    lf.put(h('button', { onclick: () => life(seat, -1) }, '−'), h('span', { class: 'v', title: 'Klik om in te vullen', text: (G.life || {})[seat] ?? 20, onclick: async () => { const n = await askNum('Levenstotaal', 'Leven van ' + nm(seat), (G.life || {})[seat]); if (n != null) setLife(seat, n); } }), h('button', { onclick: () => life(seat, 1) }, '+'),
-      (() => { const pl = poolOf(seat); if (!MANA.some(q => pl[q])) return null; return h('span', { class: 'manapool', title: 'Mana pool: loopt leeg aan het einde van elke stap of fase (106.4). Klik om leeg te maken.', onclick: () => canAct() && upd({ pool: { [seat]: ZPOOL() } }) }, poolPips(pl)); })());
-    { const w = lf.closest('.who'); w.dataset.pl = 'p:' + seat; w.classList.toggle('cand', !!S.pick && S.pick.ids.has('p:' + seat)); }
+    $(`[data-name="${side}"]`).textContent = nm(seat);
+    { const pl = poolOf(seat); $(`[data-pool="${side}"]`).put(MANA.some(q => pl[q]) ? h('span', { class: 'manapool', title: 'Mana pool: loopt leeg aan het einde van elke stap of fase (106.4). Klik om leeg te maken.', onclick: () => canAct() && upd({ pool: { [seat]: ZPOOL() } }) }, poolPips(pl)) : null); }
+    renderAvatar(side, seat);
     fillRows(side, seat);
     renderPiles(side, seat);
   }
@@ -3602,7 +3775,6 @@ function renderGame() {
   fillZone($('[data-ohand]'), zoneOf(op, 'hand'), true);
   fitBoard(); fitHand(); renderHint(); renderCombatResult(); linesLater();
   renderPresence();
-  // turn bars: the active player's bar (top or bottom) shows the steps of the turn
   const t = G.turn;
   const stk = stackCards();
   const pr = prioOf(t);
@@ -3610,24 +3782,24 @@ function renderGame() {
   const cdp = cdPending();
   for (const [side, seat] of [['me', me], ['opp', op]]) {
     const act = G.status === 'play' && t.active === seat, you = side === 'me' && mySeats().includes(seat) && !G.solo;
-    const bar = $(`[data-tbar="${side}"]`);
-    bar.classList.toggle('act', act); bar.classList.toggle('idle', !act);
+    const bar = $('[data-tbar="me"]'); if (side === 'me') { bar.classList.toggle('act', act); bar.classList.toggle('idle', !act); }
     const lostWhy = ((G.life || {})[seat] ?? 20) <= 0 ? 'staat op 0 of minder en verliest (104.3b)' : (G.lostDraw || {})[seat] ? 'moest trekken uit een lege library en verliest (704.5b)' : '';
-    const parts = [], strip = $(`[data-phases="${side}"]`);
-    strip.put(...(act ? PH.filter(p => p.id !== 'untap' && p.id !== 'cleanup').map(p => {
+    const parts = [], strip = $('[data-phases="me"]');
+    if (act || G.status !== 'play' && side === 'me') strip.put(...(act ? PH.filter(p => p.id !== 'untap' && p.id !== 'cleanup').map(p => {
       const stop = !S.spect && wantsStopDisplay(me, p.id);
-      const fixed = S.spect || (act && seat === me && p.id === 'main1');   // you always stop in your own first main phase
+      const fixed = S.spect || (seat === me && p.id === 'main1');   // you always stop in your own first main phase
       return h('span', { class: 'ph' + (PH[t.ph].id === p.id ? ' cur' : '') + (stop ? ' stop' : '') + (fixed ? '' : ' can'), title: fixed ? (stop ? 'Je stopt hier altijd' : '') : stop ? 'Je stopt hier. Klik om deze stap voortaan over te slaan.' : 'Klik om hier voortaan te stoppen.', onclick: fixed ? null : () => toggleStop(p.id), text: p.n });
     }) : []));
     if (G.status === 'done') parts.push(h('span', { class: 'tl', text: side === 'me' ? 'Spel afgelopen' : nm(seat) }));
-    else if (act) parts.push(h('span', { class: 'tl', text: `Beurt ${t.n} · ${you ? 'jouw beurt' : nm(seat)}` }));
-    else parts.push(h('span', { class: 'tl', text: you ? (pr === seat ? 'Jij mag reageren' : 'Jij · wacht') : nm(seat) + ' · wacht' }), h('span', { class: 'wait', text: `beurt van ${nm(t.active)}` }));
+    else if (act) parts.push(h('span', { class: 'tl', text: side === 'opp' ? 'aan de beurt' : `Beurt ${t.n} · ${you ? 'jouw beurt' : nm(seat)}` }));
+    else if (side === 'opp') parts.push(h('span', { class: 'wait', text: 'wacht' }));
+    else parts.push(h('span', { class: 'tl', text: you && pr === seat ? 'Jij mag reageren' : `Beurt ${t.n} · ${nm(t.active)}` }));
     if (G.status === 'play' && pr === seat) parts.push(h('span', { class: 'prio', text: you ? 'jij hebt priority' : 'priority' }));
     if (G.status === 'play' && cdp && seat === cdWho() && !(G.solo || mySeats().includes(seat))) parts.push(h('span', { class: 'wait', text: 'vult de gevechtsschade in…' }));
     if (G.status === 'play' && side === 'me' && !S.spect && isPassing(seat)) parts.push(h('span', { class: 'passing' }, act ? 'past tot het einde van je beurt' : 'je slaat deze beurt over', h('span', { class: 'hint', text: act ? ' · klik nog eens om te stoppen' : ' · klik nog eens om weer mee te doen' })));
     if (lostWhy) parts.push(h('span', { class: 'alert', text: `${nm(seat)} ${lostWhy}` }));
     $(`[data-tinfo="${side}"]`).put(...parts);
-    const cur = strip.querySelector('.cur');
+    const cur = act && strip.querySelector('.cur');
     if (cur) strip.scrollLeft = Math.max(0, cur.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + cur.offsetWidth / 2);
   }
   const pb = $('#passbtn');
@@ -3730,7 +3902,7 @@ function renderSide() {
     btns.push(h('button', { class: 'sm', onclick: () => { const r = Math.random() < .5 ? 'kop' : 'munt'; upd(logp({}, S.persp, `gooit een munt: ${r}`)); } }, 'Munt'));
     btns.push(h('button', { class: 'sm', onclick: () => { const r = 1 + Math.floor(Math.random() * 6); upd(logp({}, S.persp, `gooit een d6: ${r}`)); } }, 'd6'));
     btns.push(h('button', { class: 'sm', onclick: stopsDialog }, 'Instellingen'));
-    if (hasLook() && canAct()) btns.push(h('button', { class: 'sm', onclick: () => lookDialog(S.persp) }, 'Jouw speler'));
+    if (canAct()) btns.push(h('button', { class: 'sm', onclick: () => lookDialog(S.persp) }, 'Jouw speler'));
     if (G.solo) btns.push(h('button', { class: 'sm', onclick: () => { S.persp = other(S.persp); CE.clear(); buildGameSkeleton(); renderGame(); } }, 'Wissel kant'));
     btns.push(h('button', { class: 'sm', onclick: endDialog }, 'Opgeven'));
   }
