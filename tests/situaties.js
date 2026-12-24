@@ -222,16 +222,52 @@ module.exports = test => {
     await t.is('twee getrokken', `zoneOf('${t.F}', 'hand').length`, 3);
   });
 
-  test('kost bij het resolven: een land exilen voor een extra effect', async t => {
-    await t.setup({ ...t.lands(3, 'Swamp'), doel: ['Grill Goblin', 'O'], oogst: ['Testoogst', 'F', { z: 'hand' }], oogst2: ['Testoogst', 'F', { z: 'hand' }] });
+  test('kost bij het resolven: eerst de vraag, dan een land exilen voor het extra effect', async t => {
+    await t.setup({ ...t.lands(2, 'Swamp'), bos: ['Forest', 'F'], doel: ['Grill Goblin', 'O'], oogst: ['Testoogst', 'F', { z: 'hand' }] });
     await cast(t, 'oogst'); await t.click('doel');
     await t.is('1/1', 'ptOf(G.cards.doel).p', 1);
-    await t.is('vraagt om een land', picks, 'lFS0,lFS1,lFS2', t.f);
+    await t.is('vraag met het effect erbij', "$('#modal h2').textContent + ' ' + $('#modal .rt').textContent", 'Oogst betalen voor Testoogst? Draw a card.', t.f);
+    await t.f.keyboard.press('Escape'); await t.is('blijft staan tot er gekozen is', '!!modalClose', true, t.f);
     await t.is('kaart ligt nog op de stack', t.zone('oogst'), 'stack');
-    await t.click('lFS2');
-    await t.is('land in exile', t.zone('lFS2'), 'ex');
-    await t.is('kaart getrokken', `zoneOf('${t.F}', 'hand').length`, 2);
+    await t.f.locator('#modal .yn.yes').click();
+    await t.is('elk soort land één keer', "[...document.querySelectorAll('#modal .mgrid .gc')].map(e => G.cards[e.dataset.pick].k + (e.querySelector('.tokb') || { textContent: '' }).textContent).join()", 'c_swamp2× getapt,c_forest', t.f);
+    await t.f.locator('#modal .mgrid .gc').nth(1).click();
+    await t.is('land in exile', t.zone('bos'), 'ex');
+    await t.is('kaart getrokken', `zoneOf('${t.F}', 'hand').length`, 1);
     await t.is('daarna in de graveyard', t.zone('oogst'), 'gy');
+  });
+
+  test('kost bij het resolven: niet betalen, of niets om mee te betalen', async t => {
+    await t.setup({ ...t.lands(2, 'Swamp'), doel: ['Grill Goblin', 'O'], oogst: ['Testoogst', 'F', { z: 'hand' }] });
+    await cast(t, 'oogst'); await t.click('doel'); await t.f.locator('#modal .yn.no').click();
+    await t.is('in de graveyard', t.zone('oogst'), 'gy');
+    await t.is('land blijft, geen kaart', `[G.cards.lFS0.z, zoneOf('${t.F}', 'hand').length]`, ['land', 0]);
+    await t.setup({ doel: ['Grill Goblin', 'O'], oogst: ['Testoogst', 'F', { z: 'hand' }] });
+    await t.do(F => { upd({ pool: { [F]: { ...poolOf(F), B: 3 } } }); castFlow('oogst', 'stack'); }, t.F); await t.click('doel');
+    await t.is('geen vraag als er geen land is', '[(G.cards.oogst || {}).z, !!modalClose]', ['gy', false], t.f);
+  });
+
+  test('gewoon casten of voor een keyword uit de hand: eerst kiezen', async t => {
+    await t.setup({ ...t.lands(6, 'Forest'), tw: ['Testtweeling', 'F', { z: 'hand' }], kring: ['Testkringloop', 'F', { z: 'hand' }], beer: ['Cabbage Bear', 'F', { z: 'hand' }] });
+    const opts = "[...document.querySelectorAll('#modal .ynt')].map(e => e.textContent.trim()).join()";
+    await t.do(() => { playCard('kring'); }); await t.is('cycling', opts, 'Gewoon casten 4,Cycling 2', t.f);
+    await t.f.locator('#modal .yn').nth(1).click();
+    await t.is('afgelegd en een kaart getrokken', `[G.cards.kring.z, zoneOf('${t.F}', 'hand').length]`, ['gy', 3]);
+    await t.do(() => { playCard('tw'); }); await t.is('spiegel', opts, 'Gewoon casten 1,Spiegel 3', t.f);
+    await t.f.locator('#modal .yn').nth(1).click();
+    await t.is('komt binnen met de token uit de regel', "permsNow().filter(c => gIsCreature(c)).map(c => cardLabel(c) + (c.tok ? '*' : '')).join()", 'Testtweeling,Testnicht, the Other*');
+    await t.is('voor de kost van het keyword', "Object.values(G.cards).filter(c => c && c.z === 'land' && c.t).length", 6);
+  });
+
+  test('keyword uit de hand: gewoon gecast geen token, en korting op de kost', async t => {
+    await t.setup({ ...t.lands(3, 'Forest'), lijst: ['Testlijst', 'F'], tw: ['Testtweeling', 'F', { z: 'hand' }], tw2: ['Testtweeling', 'F', { z: 'hand' }] });
+    await t.do(() => { playCard('tw'); });
+    await t.is('een minder', "document.querySelectorAll('#modal .ynt')[1].textContent.trim()", 'Spiegel 2', t.f);
+    await t.f.locator('#modal .yn').nth(1).click(); await t.is('met drie landjes', "permsNow().filter(c => gIsCreature(c)).length", 2);
+    await t.setup({ ...t.lands(3, 'Forest'), tw: ['Testtweeling', 'F', { z: 'hand' }] });
+    await t.do(() => { playCard('tw'); });
+    await t.is('zegt dat er te weinig mana is', "/niet genoeg mana/.test(document.querySelectorAll('#modal .yn')[1].textContent)", true, t.f);
+    await t.f.locator('#modal .yn').first().click(); await t.is('alleen de kaart zelf', "permsNow().filter(c => gIsCreature(c)).map(cardLabel).join()", 'Testtweeling');
   });
 
   test('onbekende zin: het bekende deel wordt gedaan, de rest gemeld', async t => {
@@ -386,7 +422,7 @@ module.exports = test => {
     await t.setup({ ...t.lands(3, 'Forest'), koerier: ['Testkoerier', 'F', { z: 'hand' }], h: ['Mountain', 'F', { z: 'hand' }] });
     await t.do(F => upd({ cards: { beer: { k: [...LIB.values()].find(c => c.n === 'Cabbage Bear').k, z: 'lib', o: F, c: F, s: -99 } } }), t.F);
     await t.do(() => moveCard('koerier', 'bf', { ok: true }));
-    await t.button('Ja');
+    await t.button(/^Ja/);
     await t.is('in exile, te spelen tot en met de volgende eigen beurt', '[G.cards.beer.z, G.cards.beer.pl - G.turn.n]', ['ex', 2]);
     await t.is('naast de hand, helemaal rechts', "[...document.querySelectorAll('[data-hand] .gc')].map(e => e.dataset.cid + (e.classList.contains('fromex') ? '*' : '')).join()", 'h,beer*', t.f);
     await t.is('telt niet als kaart in de hand', hand(t.F), 1);

@@ -266,7 +266,7 @@ table.rev img{height:70px;border-radius:4px}
 #blines line{stroke:var(--acc2);stroke-width:4;stroke-linecap:round}#blines line.bg{stroke:#000a;stroke-width:8}#blines circle{fill:var(--acc2);stroke:#000a;stroke-width:2}
 #blines path{fill:none;stroke-width:4;stroke-linecap:round}#blines path.bg{stroke:#000a;stroke-width:8}#blines .tgt path:not(.bg){stroke:#ff8a5c}#blines .tgt polygon{fill:#ff8a5c;stroke:#000a;stroke-width:1.5}#blines .dim{opacity:.4}
 #blines .free line{stroke-dasharray:8 8}#blines .free line.bg{stroke:none}
-.pickhint{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:10px;background:rgba(10,14,17,.95);border:1px solid var(--acc);border-radius:10px;padding:7px 14px;font-weight:600;white-space:nowrap}
+.pickhint{position:absolute;left:50%;top:48px;transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:10px;background:rgba(10,14,17,.95);border:1px solid var(--acc);border-radius:10px;padding:8px 14px;font-weight:600;line-height:1.35;width:max-content;max-width:min(860px,94%)}.pickhint button{flex:none;white-space:nowrap}
 .pickhint:empty{display:none}
 .gc .kws{position:absolute;right:-5px;top:17%;display:flex;flex-direction:column;gap:2px}
 .gc .kws span{width:clamp(18px,calc(var(--cw) * .25),26px);aspect-ratio:1;border-radius:50%;background:#0d1418;border:1px solid var(--acc);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px #000}
@@ -302,7 +302,7 @@ table.rev img{height:70px;border-radius:4px}
 .manapool{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding:1px 6px;border-radius:10px;background:rgba(0,0,0,.4);cursor:pointer}
 .alert{color:#ff8a80;font-weight:600}
 .rulelist{margin:6px 0 10px;padding-left:18px;line-height:1.5}
-.gc .tokb{position:absolute;top:3px;right:3px;font-size:9px;background:#000a;padding:0 4px;border-radius:4px;color:var(--acc)}
+.gc .tokb{position:absolute;top:3px;right:3px;font-size:9px;background:#000a;padding:0 4px;border-radius:4px;color:var(--acc)}.mgrid .gc .tokb{font-size:12px;padding:1px 6px;font-weight:700}
 .side{display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);min-height:0}
 .preview{padding:10px;border-bottom:1px solid var(--line)}
 .preview .pv{width:100%;aspect-ratio:5/7;max-height:42vh;margin:0 auto}
@@ -344,6 +344,10 @@ table.rev img{height:70px;border-radius:4px}
 #peek{position:fixed;z-index:60;pointer-events:none;width:270px;display:none;filter:drop-shadow(0 6px 18px #000)}
 #peek .cf{aspect-ratio:5/7;height:auto}
 .ynrow{display:flex;gap:10px}.yn{flex:1;min-width:120px;font-size:17px;font-weight:700;padding:10px 16px;color:#fff}.yn.yes{background:#2e7d4f;border-color:var(--grn)}.yn.no{background:#a93632;border-color:var(--red)}.yn:hover{filter:brightness(1.15)}
+#modal.see{background:#0006}
+.bigq{display:flex;gap:16px;align-items:flex-start}.bigq>.gc{--cw:190px;--ch:266px}.bigr{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}.bigt{font-size:16px;line-height:1.5;overflow-wrap:anywhere}.bigt p{margin:0 0 8px}.bigt .rt{background:var(--panel2);border-left:3px solid var(--acc);border-radius:6px;padding:8px 11px}
+.bigb{display:flex;flex-direction:column;gap:10px}.bigb .yn{padding:13px 16px;text-align:left;white-space:normal;line-height:1.35}.ynt,.yns{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.yns{font-size:14px;font-weight:400;margin-top:3px;opacity:.92}
+@media (max-width:620px){.bigq>.gc{display:none}}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#2a1414;border:1px solid var(--red);padding:8px 14px;border-radius:8px;display:none;z-index:70}
 .stopgrid td,.stopgrid th{padding:3px 10px;text-align:center;font-size:13px}
 .stopgrid td:first-child{text-align:left}
@@ -455,6 +459,7 @@ function costSyms(cost) {
   while ((m = re.exec(cost || ''))) out.push((m[1] ?? m[2]).toUpperCase());
   return out;
 }
+const richText = x => String(x).split(/(\{[^{}]+\})/).filter(Boolean).map(q => (/^\{/.test(q) ? pip(q.slice(1, -1).toUpperCase()) : q));   // card text with its symbols
 function pips(cost) { return h('span', { class: 'pips' }, costSyms(cost).map(pip)); }
 
 function faceEl(k, tok) {
@@ -517,20 +522,20 @@ function showMenu(x, y, title, items) {
 }
 function hideMenu() { MENU.style.display = 'none'; }
 addEventListener('mousedown', e => { if (!MENU.contains(e.target)) hideMenu(); });
-let modalClose = null;
+let modalClose = null, modalMust = false;   // modalMust: this question has to be answered, so Escape or a click beside it does nothing
 function openModal(title, body, opt = {}) {
-  const box = $('#modal .box');
+  const box = $('#modal .box'); modalMust = !!opt.must; $('#modal').classList.toggle('see', !!opt.see);
   box.className = 'box' + (opt.wide ? ' wide' : opt.mid ? ' mid' : '');
-  box.put(h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:8px' }, h('h2', { style: 'margin:0', text: title }), h('button', { class: 'ghost', onclick: () => close() }, '✕')), body);
+  box.put(h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:8px' }, h('h2', { style: 'margin:0', text: title }), opt.must ? null : h('button', { class: 'ghost', onclick: () => close() }, '✕')), body);
   $('#modal').style.display = 'flex';
   let done = false;
   const close = () => { if (done) return; done = true; $('#modal').style.display = 'none'; modalClose = null; opt.onclose && opt.onclose(); };
   modalClose = close;
   return close;
 }
-$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal' && modalClose) modalClose(); });
+$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal' && modalClose && !modalMust) modalClose(); });
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { hideMenu(); if (modalClose) modalClose(); else if (S.pick) endPick('stop'); else if (S.bsel) { S.bsel = null; renderGame(); } }
+  if (e.key === 'Escape') { hideMenu(); if (modalClose) { if (!modalMust) modalClose(); } else if (S.pick) endPick('stop'); else if (S.bsel) { S.bsel = null; renderGame(); } }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && S.view === 'game' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); undo(); }
   if (e.key === ' ' && S.view === 'game' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); okClick(); }
   if (e.key === 'Enter' && S.view === 'game' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); passTurn(); }
@@ -553,6 +558,16 @@ function confirmBox(title, text, yes = 'Ja') {
   });
 }
 
+// A decision during the game, in the middle of the screen: the card, the whole text and big buttons. opts: [label, small text, class].
+// Resolves with the index of the button, or -1 when closed (not possible with must).
+function decide(title, k, body, opts, must) {
+  return new Promise(res => {
+    let v = -1;
+    const btns = opts.map(([a, b, cls], i) => h('button', { class: 'yn ' + (cls || ''), onclick: () => { v = i; close(); } }, h('span', { class: 'ynt' }, a), b ? h('span', { class: 'yns' }, b) : null));
+    const close = openModal(title, h('div', { class: 'bigq' }, k ? h('div', { class: 'gc' }, faceEl(k)) : null, h('div', { class: 'bigr' }, body ? h('div', { class: 'bigt' }, body) : null, h('div', { class: 'bigb' }, btns))), { mid: true, see: true, must, onclose: () => res(v) });
+  });
+}
+const yesNo = async (title, k, body, yes = 'Ja', no = 'Nee') => await decide(title, k, body, [[yes, null, 'yes'], [no, null, 'no']], true) === 0;
 /* ================= peek (hover preview) ================= */
 const PEEK = $('#peek');
 function peekAt(k, x, y) {
@@ -923,7 +938,7 @@ function movePatch(patch, cid, z, opt = {}) {
   else np.c = c.o;
   if (!(z === 'bf' || z === 'land')) { np.cnt = null; np.note = null; np.pm = null; np.et = null; np.dmg = null; np.dtd = null; np.ts = null; np.au = null; np.att = null; np.vw = null; np.rh = null; }
   if (c.rd) np.rd = null;
-  for (const q of ['fx', 'tg', 'to', 'fb', 'rs', 'X', 'nu', 'nx', 'fz', 'cu', 'pl', 'plb']) if (c[q] != null) np[q] = null;
+  for (const q of ['fx', 'tg', 'to', 'fb', 'rs', 'X', 'nu', 'nx', 'fz', 'cu', 'pl', 'plb', 'kc']) if (c[q] != null) np[q] = null;
   if (!onBf(c) && (z === 'bf' || z === 'land') && !np.f) { const cn = enterCounters(c, np.c); if (cn) { np.cnt = cn; logp(patch, actor, `${cardLabel(c)} komt binnen met ${cntTxt(cn)} counter${Object.values(cn).reduce((a, b) => a + b, 0) > 1 ? 's' : ''}`, c.k); } }
   if ((z === 'bf' || z === 'land') && (!onBf(c) || np.c !== c.c)) np.et = G.turn.n;
   if (c.xb) np.xb = null;
@@ -953,23 +968,46 @@ function resetAcks(patch, caster) {   // a new object on the stack: the caster p
 async function moveCard(cid, z, opt = {}) {
   if (!canAct()) return;
   const c = G.cards[cid]; if (!c) return;
-  if ((z === 'bf' || z === 'land') && isInstSorc(card(c.k)) && !opt.f && !c.f) return c.z === 'stack' ? toast(`${cardLabel(c)} is geen permanent en komt niet op het battlefield.`) : castFlow(cid, 'stack');
+  if ((z === 'bf' || z === 'land') && isInstSorc(card(c.k)) && !opt.f && !c.f) return c.z === 'stack' ? toast(`${cardLabel(c)} is geen permanent en komt niet op het battlefield.`) : c.z === 'hand' ? playCard(cid) : castFlow(cid, 'stack');
   const p = {}, actor = actorSeat(), from = c.z;
   if (rulesOn() && !opt.ok) {
     const probs = moveProbs(cid, c, z, opt, actor);
     if (probs.length) {
       const ch = await ruleDialog(probs); if (ch !== 'ignore') return;
       if (!G.cards[cid] || G.cards[cid].z !== from) return;
-      logOverride(p, actor, probs);
     }
   }
   if (from === 'hand' && z === 'lib' && mullLeft(c.o)) { opt = { ...opt, bottom: true }; p.mb = { [c.o]: ((G.mb || {})[c.o] || 0) + 1 }; }   // London mulligan: to the bottom (103.5)
   movePatch(p, cid, z, opt); upd(p); automation();
 }
-function playCard(cid) {
-  const c = G.cards[cid]; if (!c) return;
-  if (isLand(card(c.k))) landFlow(cid, mayPlay(c) ? c.plb || c.o : c.o);
-  else castFlow(cid, 'stack');
+// Playing a card by double click, by dragging or from its menu. When it can be used in another way from the hand (cycling, or a
+// keyword cost to cast it for), the player chooses first.
+async function playCard(cid, opt = {}) {
+  const c = G.cards[cid]; if (!c || !canAct()) return;
+  const k = card(c.k), land = isLand(k), seat = c.z === 'hand' ? c.o : c.plb || c.o, abs = altWays(c);
+  const plain = () => (land ? landFlow(cid, opt.ctrl || (mayPlay(c) ? seat : c.o)) : castFlow(cid, 'stack', opt.ctrl ? { ctrl: opt.ctrl } : {}));
+  if (!abs.length || c.o !== seat && c.z === 'hand') return plain();
+  const short = cost => (rulesOn() && !costSyms(cost).includes('X') && !bestPayment(seat, cost, 0, null, cid).ok ? 'Je hebt hier nu niet genoeg mana voor.' : '');
+  const i = await decide(`${k.n}: hoe wil je hem ${land ? 'spelen' : 'casten'}?`, c.art || c.k, null, [land ? ['Als land spelen'] : [['Gewoon casten ', pips(k.c || '')], short(k.c || '')],
+    ...abs.map(a => [[a.name + ' ', pips(abManaOf(a.cost))], [altTxt(c, a), short(abManaOf(a.cost))].filter(Boolean).join(' ')])]);
+  if (i < 0 || !G || !G.cards[cid] || G.cards[cid].z !== c.z) return;
+  return i ? playAlt(cid, abs[i - 1], opt) : plain();
+}
+const altWays = c => abilitiesOf(c).filter(a => a.zone === 'hand' && (c.z === 'hand' || (a.cast && mayPlay(c)))).map(a => (a.cast ? { ...a, cost: kwLess(a.name, a.cost, c.z === 'hand' ? c.o : c.plb || c.o) } : a));
+const playAlt = (cid, a, opt = {}) => (a.cast ? castFlow(cid, 'stack', { cost: a.cost, alt: a.name, ...(opt.ctrl ? { ctrl: opt.ctrl } : {}) }) : activate(cid, a));
+function kwLess(name, cost, seat) {   // "Season costs you pay cost {1} less"
+  let n = 0; for (const x of permsNow()) if (x.c === seat) for (const m of cardText(x).matchAll(new RegExp(`\\b${escSrc(name)} costs you pay cost \\{(\\d+)\\} less`, 'gi'))) n += +m[1];
+  return n ? cost.replace(/\{(\d+)\}/, (_, d) => (d > n ? `{${d - n}}` : '')) || '{0}' : cost;
+}
+function kwToken(k, name) {   // the token of this card that a keyword makes: named after the card, or named in the line of the keyword
+  const own = card(k), line = normName(String(own.x || '').split('\n').find(l => new RegExp('^\\s*' + escSrc(name) + '\\b', 'i').test(l)) || ''), l = (own.tk || []).filter(t => LIB.has(t));
+  return l.find(t => normName(card(t).n) === normName(own.n)) || l.find(t => line.includes(normName(card(t).n))) || null;
+}
+function altTxt(c, a) {   // what this way of playing does, in a few words
+  if (a.cy) return a.cy === 'draw' ? 'Leg hem af en trek een kaart.' : `Leg hem af en zoek een ${a.cy.replace(/\b\w/g, y => y.toUpperCase())} in je library.`;
+  const q = a.cast && MECHS.find(x => x.naam === a.name), x = q && q.bij_binnenkomst; if (!x) return a.cast ? '' : shortTxt(a.eff, 60);
+  if (/^create a token that's a copy of ~\.?$/i.test(x)) { const t = card(kwToken(c.k, a.name) || c.k); return `Als hij binnenkomt, krijg je er ook een token bij: ${t.n}${t.pt ? ' ' + t.pt : ''}.`; }
+  return shortTxt(x.replace(/~/g, cardLabel(c)), 80);
 }
 function drawPatch(patch, seat, n = 1, cards = null) {
   const lib = (cards ? Object.entries(cards).filter(([, c]) => c && c.z === 'lib' && c.o === seat).sort((x, y) => x[1].s - y[1].s) : zoneOf(seat, 'lib'));
@@ -986,7 +1024,7 @@ async function draw(seat, n) {
   const p = {};
   if (rulesOn() && !libOk(seat, 'draw')) {
     const probs = [`Een kaart extra trekken mag alleen door een effect; normaal trek je één kaart in je draw step (504.1, 121.1). Zet de ability of trigger eerst op de stack.`];
-    if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, seat, probs);
+    if (await ruleDialog(probs) !== 'ignore') return;
   }
   upd(drawPatch(p, seat, n));
 }
@@ -1124,7 +1162,7 @@ function resolveTop() {
   const gone = ok.length && !ok.includes(true);   // 608.2b: every target is illegal now, so it doesn't resolve
   let hand = false;   // true = players carry out (part of) the effect themselves
   const run = () => {
-    if (rulesOn() && trigParts(c.fx).some(q => q.ok)) { p.etb = { ['e' + rid(6)]: { s: c.src || null, k: c.k || '', by, x: c.fx, ent: null, n: nextS(), tg: c.tg || null, sp: cid } }; p.cards[cid] = { rs: true }; return; }
+    if (rulesOn() && (trigParts(c.fx).some(q => q.ok) || c.fx.split('\n').some(rsvOf))) { p.etb = { ['e' + rid(6)]: { s: c.src || null, k: c.k || '', by, x: c.fx, ent: null, n: nextS(), tg: c.tg || null, sp: cid } }; p.cards[cid] = { rs: true }; return; }
     hand = true; leaveStack(p, cid); if (c.fx) logp(p, by, `${c.ab ? card(c.k).n || name : name}, doe dit zelf: ${shortTxt(c.fx.replace(/\n/g, ' ').replace(/~/g, name) + ((c.tg || []).some(g => g.ids.length) ? ` [${c.tg.flatMap(g => g.ids).map(targetName).join(', ')}]` : ''), 200)}`, c.k);
   };
   if (gone) { logp(p, by, `${c.ab ? 'de ability van ' + (card(c.k).n || name) : name} heeft geen geldig doelwit meer en doet niets (608.2b)`, c.k); leaveStack(p, cid); }
@@ -1139,7 +1177,9 @@ function resolveTop() {
   } else if (isInstSorc(k)) { logp(p, by, `${name} resolvet`, c.k); if (c.fx) run(); else { hand = true; leaveStack(p, cid); } }
   else if (isAura(c) && c.att && !(G.cards[c.att] && onBf(G.cards[c.att]))) { logp(p, by, `${name} heeft geen geldig doelwit meer en gaat naar de graveyard (608.2b)`, c.k); movePatch(p, cid, 'gy', { quiet: true, actor: by }); }
   else {
+    const kw = c.kc && MECHS.find(q => q.naam === c.kc && q.bij_binnenkomst);
     movePatch(p, cid, isLand(k) ? 'land' : 'bf', { quiet: true, ctrl: c.to || by, actor: by });
+    if (kw) trigPatch(p, cid, { ...c, z: 'bf', c: c.to || by }, etbNorm(kw.bij_binnenkomst, name), cid, `${kw.naam}: ${kw.bij_binnenkomst.replace(/~/g, name)}`, { kw: kw.naam });
     logp(p, by, `${name} resolvet en komt op het battlefield${c.to && c.to !== by ? ' van ' + nm(c.to) : ''}`, c.k); hand = trigsOf(c).some(([x]) => trigParts(x).some(q => !q.ok));
   }
   // after resolving, the active player gets priority again (117.3b)
@@ -1210,7 +1250,7 @@ function targetIds(g, src, sid) {   // everything that g may target now
 const gyFits = (d, c, src) => trigFits(d.replace(/\s*\bcards?\b/i, '').trim().replace(/^$|^(?=with )/i, 'permanent '), c, { ...src, z: 'gy' });
 const stillLegal = (id, g, src, sid) => seatOfP(id) ? true : !!G.cards[id] && targetIds({ ...g, other: false }, src, sid).includes(id);
 async function pickTargets(g, src, sid, name, not = []) {   // the ids, or null when the player cancels
-  const got = [], ask = shortTxt(String(g.line || g.t).replace(/~/g, name).trim(), 110);
+  const got = [], ask = shortTxt(String(g.line || g.t).replace(/~/g, name).trim(), 320);
   const pool = () => targetIds(g, src, sid).filter(id => !got.includes(id) && !not.includes(id));
   if (g.kind === 'player' && pool().length === 1 && g.min) return pool();
   if (g.kind === 'gy') {
@@ -1261,13 +1301,22 @@ function spellText(c) {   // what an instant or sorcery does: without costs, key
 async function askExtra(txt, cid, src, name, opt = {}) {
   const seat = src.c, q = etbNorm(txt, name).replace(/\.$/, '').replace(/^(exile .+ from your graveyard) with ~$/i, '$1').trim(), title = opt.t || `${name}, kost`; let m;
   const alts = q.split(/ or (?=(?:exile|discard|sacrifice|pay|remove|mill|tap|return)\b)/i);
+  if (alts.length > 1 && opt.dry) { for (const a of alts) if (await askExtra(a, cid, src, name, opt) !== false) return true; return false; }
   if (alts.length > 1) { const i = await optionDialog(`${title}: kies er een`, alts.map(a => a.replace(/^./, y => y.toUpperCase()))); return i < 0 ? null : askExtra(alts[i], cid, src, name, opt); }
   const own = (d, not) => ownPerms(seat).filter(([id, c]) => !c.f && !(not && id === cid) && trigFits(d.replace(/ you (?:own and )?control$/i, ''), c, src) && (!/ you own and control$/i.test(d) || c.o === seat)).map(([id]) => id);
-  const many = async (n, ids, label) => { const got = []; while (got.length < n) { const l = ids.filter(id => !got.includes(id)); if (!l.length) return false; const v = await pickCard(`${title}${opt.t ? ' (' + label + ')' : ': ' + label}${n > 1 ? ` (${got.length + 1} van ${n})` : ''}`, l, opt.skip); if (!v || v === 'stop') return null; got.push(v); } return got; };
+  const many = async (n, ids, label) => { const got = [];
+    if (opt.win && n === 1 && ids.length) {   // in a window: each kind once, tapped ones first; nothing to choose when they are all the same
+      const by = new Map(), kind = (id, t) => pileKey([id, { ...G.cards[id], t }]); ids.slice().sort((a, b) => (G.cards[b].t ? 1 : 0) - (G.cards[a].t ? 1 : 0)).forEach(id => { const k = kind(id, G.cards[id].t); by.set(k, [...(by.get(k) || []), id]); });
+      if (new Set(ids.map(id => kind(id, false))).size === 1) return [[...by.values()][0][0]];
+      const r = await cardsDialog([...by.values()].map(l => [l[0], G.cards[l[0]]]), { t: `${title}: kies een kaart`, sub: label.replace(/^./, y => y.toUpperCase()) + '.', max: 1, min: 1, src, nul: true, done: opt.skip, tag: ([id, c]) => { const q = by.get(kind(id, c.t)).length; return [q > 1 ? q + '×' : '', c.t ? 'getapt' : ''].filter(Boolean).join(' '); } });
+      return r && r.length ? r : null;
+    }
+    while (got.length < n) { const l = ids.filter(id => !got.includes(id)); if (!l.length) return false; const v = await pickCard(`${title}${opt.t ? ' (' + label + ')' : ': ' + label}${n > 1 ? ` (${got.length + 1} van ${n})` : ''}`, l, opt.skip); if (!v || v === 'stop') return null; got.push(v); } return got; };
   if ((m = /^(sacrifice|exile|tap) (an?|another|two|three|\d+) (untapped )?([^,]+?)$/i.exec(q)) && !/ from | card/i.test(q)) {
-    const n = /^another$/i.test(m[2]) ? 1 : numWord(m[2].toLowerCase()), tap = /^tap/i.test(m[1]), ids = own(m[4].replace(/^((?:\S+ )*?\S+?)s\b/, n > 1 ? '$1' : '$&'), /another/i.test(m[2])).filter(id => !tap || !G.cards[id].t), got = await many(n, ids, q); if (!got) return got;
+    const n = /^another$/i.test(m[2]) ? 1 : numWord(m[2].toLowerCase()), tap = /^tap/i.test(m[1]), ids = own(m[4].replace(/^((?:\S+ )*?\S+?)s\b/, n > 1 ? '$1' : '$&'), /another/i.test(m[2])).filter(id => !tap || !G.cards[id].t); if (opt.dry) return ids.length >= n; const got = await many(n, ids, q); if (!got) return got;
     return p => { for (const id of got) { if (tap) p.cards[id] = dmerge(p.cards[id] || {}, { t: true, ts: (G.turn.step || 0) + 1 }); else movePatch(p, id, /^s/i.test(m[1]) ? 'gy' : 'ex', { quiet: true, actor: seat, sac: /^s/i.test(m[1]) }); } logp(p, seat, `${tap ? 'tapt' : /^s/i.test(m[1]) ? 'offert' : 'exilet'} ${got.map(targetName).join(', ')} voor ${name}`); };
   }
+  if (opt.dry) return undefined;   // only a look ahead: is there anything to pay this with?
   if ((m = /^(discard|exile) (an?|two|three|\d+) (.*?)cards?(.*?)( from your graveyard)?$/i.exec(q)) && /^e/i.test(m[1]) === !!m[5]) {
     const n = numWord(m[2].toLowerCase()), l = zoneOf(seat, m[5] ? 'gy' : 'hand').filter(([id, c]) => id !== cid && (!(m[3] + m[4]).trim() || gyFits((m[3] + 'card' + m[4]).trim(), c, src))); if (l.length < n) return false;
     const got = await cardsDialog(l, { t: `${title}: kies ${n > 1 ? n + ' kaarten' : 'een kaart'} om ${m[5] ? 'te exilen' : 'weg te gooien'}`, max: n, min: n, src, nul: true }); if (!got || got.length < n) return null;
@@ -1304,7 +1353,7 @@ function etbNorm(line, name) {   // reminder text and quoted abilities out, the 
 const afterComma = x => x.replace(/^[^,]*,\s*/, '');
 function trigPatch(p, sid, src, x, ent, line, more) {
   if (!x) return;
-  const n = nextS(), known = !!more || trigParts(x).some(q => q.ok);
+  const n = nextS(), known = !!more || !!rsvOf(x) || trigParts(x).some(q => q.ok);
   logp(p, src.c, `trigger van ${cardLabel(src)}: ${shortTxt(String(line || x).replace(/\n/g, ' '), 140)}`, src.k);
   if (known && rulesOn()) (p.etb = p.etb || {})['e' + rid(6)] = { s: sid || null, k: src.k || '', by: src.c, x, ent: ent || null, n, ...(more || {}) };
 }
@@ -1559,6 +1608,11 @@ const TRIG = [
     for (const id of ids) p.cards[id] = dmerge(p.cards[id] || {}, { note: [(p.cards[id] || {}).note ?? G.cards[id].note, `${m[1]} cost {0}`].filter(Boolean).join(', ') }); x.log(p, `${x.names(ids)}: ${m[1]} kost deze beurt {0}`);
   }],
   [/^you may activate ([a-z]+) abilities without paying their costs this turn$/i, async (m, x, p) => { if (!MECHS.some(q => q.naam.toLowerCase() === m[1].toLowerCase())) return null; (p.tc = p.tc || {})['vrij:' + x.it.by + ':' + m[1].toLowerCase()] = G.turn.n; x.log(p, `${m[1]} activeren is deze beurt gratis voor ${nm(x.it.by)}`); }],
+  [/^create a token that's a copy of ~$/i, async (m, x, p) => {   // for a keyword cost such as "Season {5}{G} — …": the token that belongs to this card, or else a real copy
+    if (!x.it.kw) return null; const c = G.cards[x.it.s], k = (c && c.k) || x.it.k, tk = kwToken(k, x.it.kw), own = { k: tk || k, tok: true, o: x.it.by, c: x.it.by, z: 'bf' }; let host = null;
+    if (isAura(own)) { host = await pickCard(`${x.title}: waaraan komt de token vast?`, enchantable(own, x.it.by) || []); if (!host || host === 'stop') { x.log(p, 'geen token: hij kan nergens aan vast'); return false; } }
+    x.make(p, tk || k, 1); if (host) p.cards[x.it.ref].att = host;
+  }],
   [new RegExp(`^create ${NUMRE} (tapped )?(?:tokens? that(?:'s| are) (?:a )?cop(?:y|ies) of) (it|~|that creature|${TGTI})(?:, except .+)?$`, 'i'), async (m, x, p) => {
     if (/ exiled with | from your /i.test(m[3])) return null; const [id] = /^(it|~)$/i.test(m[3]) ? [same(m[3], x.it) || x.it.s] : await x.what(m[3]), c = G.cards[id]; if (!c && !/^(it|~)$/i.test(m[3])) return false;
     const own = !c || id === x.it.s ? (card(x.it.k).tk || []).find(t => LIB.has(t) && normName(card(t).n) === normName(card(x.it.k).n)) : null; x.make(p, own || (c || x.it).k, num0(m[1]), !!m[2], c && isTokObj(c) ? c.tok : null);
@@ -1643,7 +1697,7 @@ const TRIG = [
   [new RegExp(`^return (all [^,]+?|each [^,]+?|~|it|that creature|${TGTI}) to (?:its|their) owners?'s? hands?$`, 'i'), async (m, x, p) => { if (/graveyard/i.test(m[1])) return null; const ids = await x.what(m[1]); if (!ids.length) return false; x.log(p, `stuurt ${x.names(ids)} terug naar de hand van de eigenaar`); for (const id of ids) movePatch(p, id, 'hand', { quiet: true, actor: x.it.by }); }],
   [/^return (?:~|this card|it) from your graveyard to (your hand|the battlefield( tapped)?)$/i, async (m, x, p) => { const c = G.cards[x.it.s]; if (!c || c.z !== 'gy') return false; movePatch(p, x.it.s, /hand/i.test(m[1]) ? 'hand' : isLand(card(c.k)) ? 'land' : 'bf', { actor: x.it.by, ctrl: x.it.by }); if (m[2]) p.cards[x.it.s].t = true; }],
   [/^return (it|that card|~) to the battlefield( tapped)? under (your|its owner's) control$/i, async (m, x, p) => { const id = same(m[1], x.it), c = G.cards[id]; if (!c || c.z !== 'ex') return false; movePatch(p, id, isLand(card(c.k)) ? 'land' : 'bf', { quiet: true, actor: x.it.by, ctrl: /^your/i.test(m[3]) ? x.it.by : c.o }); if (m[2]) p.cards[id].t = true; x.log(p, `${cardLabel(c)} komt terug op het battlefield`, c.k); }],
-  [/^return ((?:up to \w+ |two |three |any number of )?target .+? cards?(?: with [^.]+?)?|an? .+? card) from your graveyard to (your hand|the battlefield( tapped)?)(?: under your control)?$/i, async (m, x, p) => {
+  [/^return ((?:up to \w+ |two |three |any number of )?target .+? cards?(?: with [^.]+?)?|an? .+? card(?: with [^.]+?)?) from your graveyard to (your hand|the battlefield( tapped)?)(?: under your control)?$/i, async (m, x, p) => {
     const l = await x.gy(m[1]); if (!l.length) return false; const h0 = /hand/i.test(m[2]);
     for (const id of l) { movePatch(p, id, h0 ? 'hand' : isLand(card(G.cards[id].k)) ? 'land' : 'bf', { quiet: true, actor: x.it.by, ctrl: x.it.by }); if (m[3]) p.cards[id].t = true; } x.log(p, `${x.names(l)}: graveyard → ${h0 ? 'hand' : 'battlefield'}`);
   }],
@@ -1721,6 +1775,15 @@ const TRIG = [
     const l = (x.it.exl || [x.it.ref]).filter(id => G.cards[id] && G.cards[id].z === 'ex'), mine = G.turn.active === x.it.by; if (!l.length) return false;
     const n = /next turn/i.test(m[0]) ? G.turn.n + (mine ? 2 : 1) : /this turn|end of turn/i.test(m[0]) ? G.turn.n : 9999; for (const id of l) p.cards[id] = { pl: n, plb: x.it.by }; x.log(p, `${x.names(l)}: mag gespeeld worden vanuit exile${n < 9999 ? ` tot en met beurt ${n}` : ''}`);
   }],
+  [/^search your library for an? card named (.+), (reveal it, put it into your hand, then shuffle)$/i, async (m, x, p) => {
+    const nms = m[1].split(/ or /).map(normName), lib = zoneOf(x.it.by, 'lib'), seen = new Set(), l0 = lib.filter(([, c]) => nms.includes(normName(card(c.k).n)) && !seen.has(c.k) && seen.add(c.k)), l = l0.length ? await x.cards(l0, { t: `Zoek ${m[1]}`, max: 1, done: 'Niets nemen en schudden' }) : [];
+    shuffle(lib.map(([id]) => id).filter(id => !l.includes(id))).forEach((id, i) => { p.cards[id] = { s: i }; }); for (const id of l) movePatch(p, id, 'hand', { quiet: true, actor: x.it.by });
+    x.log(p, l.length ? `zoekt ${x.names(l)} (naar hand) en schudt de library` : 'vindt niets en schudt de library'); if (!l.length) return false;
+  }],
+  [/^(?:you )?add (\d+) mana in any combination of colou?rs$/i, async (m, x, p) => {
+    const pool = poolOf(x.it.by), got = []; for (let i = 0; i < +m[1]; i++) { const v = await optionDialog(`${x.title}: welke mana? (${i + 1} van ${m[1]})`, 'WUBRG'.split('').map(q => h('span', { class: 'row', style: 'gap:6px' }, pip(q), COLNAME[q]))); if (v < 0) break; got.push('WUBRG'[v]); }
+    if (!got.length) return false; for (const q of got) pool[q] += 1; p.pool = { [x.it.by]: pool }; x.log(p, `krijgt mana: ${got.map(q => COLNAME[q]).join(', ')}`);
+  }],
   [/^search your library for (an?|up to (?:one|two|three)|any number of) (.+?) cards?( with [^,]+)?, (.+)$/i, async (m, x, p) => {
     const max = /^any/i.test(m[1]) ? 99 : /^up/i.test(m[1]) ? numWord(m[1].slice(6).toLowerCase()) : 1, to = /into your hand/i.test(m[4]) ? 'hand' : /into your graveyard/i.test(m[4]) ? 'gy' : /onto the battlefield/i.test(m[4]) ? 'bf' : null, d = m[2] + (m[3] || ''); if (!to) return null;
     const ctrl = /under target player's control/i.test(m[4]) ? await x.who('target player') : x.it.by; if (!ctrl) return false;
@@ -1777,7 +1840,7 @@ function cardsDialog(list, o) {   // pick cards from a pile; resolves with the c
     const btn = h('button', { class: 'pri', onclick: () => end(sel) });
     const end = v => { fin = v.slice(); close(); };
     const paint = () => { btn.textContent = sel.length || !o.done ? (o.under ? 'Klaar' : max > 1 ? `Kies ${sel.length}` : 'Kies') : o.done; btn.disabled = !o.under && (sel.length ? sel.length < min : !o.done); };
-    const els = show.map(q => { const [id, c] = q, ok = can(q) || o.look, el = h('div', { class: 'gc' + (ok ? '' : ' no'), 'data-peek': c.art || c.k || '', 'data-pick': id }, faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null));
+    const els = show.map(q => { const [id, c] = q, ok = can(q) || o.look, el = h('div', { class: 'gc' + (ok ? '' : ' no'), 'data-peek': c.art || c.k || '', 'data-pick': id }, faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null), o.tag && o.tag(q) ? h('span', { class: 'tokb', text: o.tag(q) }) : null);
       if (o.uit) el.dataset.uit = o.uit;
       el.onclick = () => { if (!ok || o.look) return; const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else { if (sel.length >= max) { if (max > 1) return; sel.length = 0; els.forEach(e => e.classList.remove('sel', 'under')); } sel.push(id); if (max === 1 && !o.under) return end(sel); } el.classList.toggle(o.under ? 'under' : 'sel', sel.includes(id)); paint(); }; return el; });
     const close = openModal(o.t, h('div', {}, o.sub ? h('p', { class: 'small mut', text: o.sub }) : null, h('div', { class: 'mgrid' }, els), show.length ? null : h('p', { class: 'mut', text: 'Er is geen passende kaart.' }), h('div', { class: 'row' }, btn, !o.done && !show.some(can) ? h('button', { onclick: () => close() }, 'Verder') : null)), { mid: true, onclose: () => res(fin || (o.nul ? null : o.under ? sel : [])) });
@@ -1863,7 +1926,7 @@ async function runTrig(q, t0, again) {
       else if ((m = /^(?:it|that card)(?:'s| is|'s not| isn't) (an? )?(non)?(\w+) card$/i.exec(txt))) v = fits((m[2] || '') + m[3], c0, x.src);
       else if ((m = /^you control (.+)$/i.exec(txt)) && /~/.test(txt)) v = null;
       if (v == null) v = condNow(txt.replace(/~/g, 'this creature'), c0, x.src);
-      return v == null ? confirmBox(x.title, `Klopt dit? "${txt.replace(/~/g, x.title)}"`, 'Ja, dat klopt') : v;
+      return v == null ? yesNo(x.title, x.src.k, [h('p', { text: 'Klopt dit?' }), h('div', { class: 'rt' }, richText(txt.replace(/~/g, x.title)))], 'Ja, dat klopt', 'Nee') : v;
     },
   };
   const c0 = x.src; x.title = cardLabel(c0);
@@ -1879,8 +1942,12 @@ async function runTrig(q, t0, again) {
       const rs = rsvOf(it.x);
       if (rs) {   // "Keyword — …" with bij_resolven: as this resolves, the player may pay for the rest of the line
         const nl = it.x.indexOf('\n'), body = rsvBody(nl < 0 ? it.x : it.x.slice(0, nl)), left = nl < 0 ? '' : it.x.slice(nl + 1).trim();
-        const act = await askExtra(rs.bij_resolven, it.s, { ...x.src, c: it.by }, x.title, { t: `${x.title}, ${rs.naam}: ${shortTxt(body.replace(/~/g, x.title), 90)}`, skip: `Geen ${rs.naam}` }); if (!alive()) return;
-        if (!act) { if (act === null) x.log(p, `geen ${rs.naam}`); x.drop(body); save(p, left); } else { act(p); save(p, body + (left ? '\n' + left : '')); } continue;
+        const src = { ...x.src, c: it.by }, can = await askExtra(rs.bij_resolven, it.s, src, x.title, { dry: true }), eff = body.replace(/~/g, x.title);
+        // first the question itself, on every card with this keyword; only then the card to pay with
+        const yes = can === false ? false : await decide(`${rs.naam} betalen voor ${x.title}?`, x.src.k, [h('p', { text: 'Als je betaalt, gebeurt dit:' }), h('div', { class: 'rt' }, richText(eff))], [[`Ja, ${rs.naam} betalen`, rs.bij_resolven.replace(/^./, y => y.toUpperCase()), 'yes'], ['Nee, niet betalen', null, 'no']], true) === 0; if (!alive()) return;
+        if (can === false) toast(`${x.title}: je kunt ${rs.naam} niet betalen (${rs.bij_resolven}).`);
+        const act = yes ? await askExtra(rs.bij_resolven, it.s, src, x.title, { t: `${rs.naam} betalen voor ${x.title}`, skip: 'Toch niet betalen', win: true }) : null; if (!alive()) return;
+        if (!act) { x.log(p, can === false ? `kan ${rs.naam} niet betalen` : `betaalt ${rs.naam} niet`); x.drop(body); save(p, left); } else { act(p); save(p, body + (left ? '\n' + left : '')); } continue;
       }
       if ((m = INSTEAD.exec(it.x))) { const v = await x.cond(m[4]); if (!alive()) return; it.x = it.x.replace(m[0], m[1] + (v ? m[5] : m[2]) + m[3]); }
       let [head, left] = trigHead(it.x); head = headNorm(head); x.now = head.replace(/~/g, x.title); x.left = left; ahead = '';
@@ -1897,11 +1964,11 @@ async function runTrig(q, t0, again) {
       if ((m = /^(?:if|when) you do, ([^]+)$/i.exec(head))) { if (it.did === false) { it.sk = 'skip'; x.drop(m[1]); } save(p, it.did === false ? left : m[1] + '. ' + left); continue; }
       if ((m = /^if (.+?), ([^]+)$/i.exec(head))) { const v = /^you don't$/i.test(m[1]) ? it.did === false : await x.cond(m[1]); if (!alive()) return; it.oc = !!v; if (!v) { it.sk = 'skip'; x.drop(m[2]); } save(p, v ? m[2] + '. ' + left : left); continue; }
       if ((m = /^you may pay ((?:\{[^}]+\})+)$/i.exec(head))) {
-        const pay = bestPayment(it.by, m[1], 0); it.did = pay.ok ? await confirmBox(x.title, `Wil je ${m[1]} betalen?`, 'Betalen') : (toast(`${x.title}: je hebt geen ${m[1]} om te betalen.`), false); if (!alive()) return;
+        const pay = bestPayment(it.by, m[1], 0); it.did = pay.ok ? await yesNo(x.title, x.src.k, [h('p', {}, 'Wil je ', pips(m[1]), ' betalen?'), left ? h('div', { class: 'rt' }, richText(shortTxt(left.replace(/~/g, x.title), 300))) : null], 'Ja, betalen', 'Nee') : (toast(`${x.title}: je hebt geen ${m[1]} om te betalen.`), false); if (!alive()) return;
         if (it.did) { payPatch(p, it.by, pay); x.log(p, `betaalt ${m[1]}`); } save(p, left); continue;
       }
-      if ((m = /^you may pay (\d+) life$/i.exec(head))) { const v = (G.life || {})[it.by] ?? 20; it.did = v >= +m[1] && await confirmBox(x.title, `Wil je ${m[1]} leven betalen? Je hebt er ${v}.`, 'Betalen'); if (!alive()) return; if (it.did) x.life(p, it.by, -m[1]); save(p, left); continue; }
-      if ((m = /^you may (?!look|play|cast|activate|choose new)([^]+)$/i.exec(head))) { const v = await confirmBox(x.title, `Wil je dit doen? "${m[1].replace(/~/g, x.title)}"`, 'Ja'); if (!alive()) return; if (!v) { it.did = false; it.sk = 'skip'; x.drop(m[1]); } save(p, v ? m[1] + '. ' + left : left); continue; }
+      if ((m = /^you may pay (\d+) life$/i.exec(head))) { const v = (G.life || {})[it.by] ?? 20; it.did = v >= +m[1] && await yesNo(x.title, x.src.k, [h('p', { text: `Wil je ${m[1]} leven betalen? Je hebt er ${v}.` }), left ? h('div', { class: 'rt' }, richText(shortTxt(left.replace(/~/g, x.title), 300))) : null], 'Ja, betalen', 'Nee'); if (!alive()) return; if (it.did) x.life(p, it.by, -m[1]); save(p, left); continue; }
+      if ((m = /^you may (?!look|play|cast|activate|choose new)([^]+)$/i.exec(head))) { const v = await yesNo(x.title, x.src.k, [h('p', { text: 'Wil je dit doen?' }), h('div', { class: 'rt' }, richText(m[1].replace(/~/g, x.title).replace(/^./, y => y.toUpperCase())))]); if (!alive()) return; if (!v) { it.did = false; it.sk = 'skip'; x.drop(m[1]); } save(p, v ? m[1] + '. ' + left : left); continue; }
       let ok = null; for (const [re, fn] of TRIG) if ((m = re.exec(head))) { ok = await fn(m, x, p); if (!alive()) return; if (ok !== null) break; }
       if (ok === 'again') { save(p, ahead + (left ? '. ' + left : '')); continue; }
       if (ok === null) x.manual(head); it.did = ok !== false && ok !== null;
@@ -1960,7 +2027,7 @@ async function okClick() {
       if (n === 1 && hasKw(a, 'menace')) probs.push(`${cardLabel(a)} heeft menace en kan alleen door twee of meer creatures geblokkeerd worden (702.110b).`);
     }
     if (id === 'end' && pr === act) { const n = zoneOf(act, 'hand').length; if (n > 7) probs.push(`${nm(act)} heeft ${n} kaarten in de hand. In de cleanup moet je er ${n - 7} afleggen tot je er 7 hebt (514.1).`); }
-    if (probs.length) { const ch = await ruleDialog(probs); if (ch !== 'ignore') return; upd(logOverride({}, pr, probs)); }
+    if (probs.length && await ruleDialog(probs) !== 'ignore') return;
   }
   if (prioOf(G.turn) !== pr) return;
   upd(passPatch(pr));
@@ -2359,25 +2426,7 @@ function availNode(seat) {
   return h('span', {}, ' Beschikbaar: ', MANA.some(q => pool[q]) ? [poolPips(pool), ' in de mana pool'] : 'niets in de mana pool',
     srcs.length ? [' en ongetapt: ', srcs.map((r, i) => [i ? ', ' : '', r.name, ' ', h('span', { class: 'pips' }, r.cols.map(pip))])] : ' en geen ongetapte manabronnen', '.');
 }
-const probText = q => typeof q === 'string' ? q : q.text;
-function logOverride(patch, seat, probs) { return probs.nolog ? patch : logp(patch, seat, 'negeert de regels: ' + probs.map(probText).join(' ')); }
-function askLog() {   // after "Toch doen": note it in the log? true / false, or null when closed (then nothing happens)
-  return new Promise(res => {
-    const pick = v => { res(v); close(); };
-    const yes = h('button', { class: 'yn yes', onclick: () => pick(true) }, '✓ Ja'), no = h('button', { class: 'yn no', onclick: () => pick(false) }, '✗ Nee');
-    const close = openModal('Opslaan in het logboek?', h('div', { class: 'ynrow', onkeydown: e => { const k = e.key.toLowerCase(); if (k === 'j' || k === 'n') { e.preventDefault(); pick(k === 'j'); } } }, yes, no), { onclose: () => res(null) });
-    yes.focus();
-  });
-}
-async function ruleDialog(probs, opt = {}) {
-  const ch = await ruleAsk(probs, opt);
-  if (ch !== 'ignore') return ch;
-  const log = await askLog();
-  if (log === null) return 'cancel';
-  probs.nolog = !log;
-  return ch;
-}
-function ruleAsk(probs, opt = {}) {
+function ruleDialog(probs, opt = {}) {
   return new Promise(res => {
     let costI = null, prev = null;
     if (opt.cost != null) {
@@ -2387,7 +2436,7 @@ function ruleAsk(probs, opt = {}) {
     const close = openModal('Dat mag volgens de regels niet', h('div', {},
       h('ul', { class: 'rulelist' }, probs.map(q => h('li', {}, typeof q === 'string' ? q : q.node))),
       costI ? h('div', { class: 'row', style: 'margin:0 0 10px' }, h('label', {}, 'Andere kosten, zoals een alternatieve kost of een korting', costI), prev, h('button', { onclick: () => { res({ cost: costI.value }); close(); } }, 'Met deze kosten betalen')) : null,
-      h('p', { class: 'small mut', text: 'Staat een kaarteffect het toe, dan kun je de waarschuwing negeren. Je kiest daarna of dat in het logboek komt.' }),
+      h('p', { class: 'small mut', text: 'Staat een kaarteffect het toe, dan kun je de waarschuwing negeren.' }),
       h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { res('cancel'); close(); } }, 'Niet doen'), h('button', { onclick: () => { res('ignore'); close(); } }, 'Toch doen'))),
       { onclose: () => res('cancel') });
   });
@@ -2422,7 +2471,6 @@ async function castFlow(cid, dest, opt = {}) {
     if (ch === 'cancel') return;
     if (ch && ch.cost != null) return castFlow(cid, dest, { ...opt, cost: ch.cost, X });
     if (!still()) return;
-    logOverride(p, seat, probs);
   }
   // 601.2b-h: modes, then targets, then the costs
   let att = opt.att, fx = '', tg = null; const extra = [], late = [];
@@ -2440,14 +2488,15 @@ async function castFlow(cid, dest, opt = {}) {
     const a = await askExtra(putX(m[1], X), cid, src, k.n); if (a === null || !still()) return;
     if (a === false) late.push(`Je kunt de extra kost niet betalen: ${m[1]} (601.2h).`); else if (a) extra.push(a); else toast('Betaal nu ook: ' + m[1] + '.');
   }
-  if (late.length) { if (await ruleDialog(late) !== 'ignore' || !still()) return; logOverride(p, seat, late); }
+  if (late.length) { if (await ruleDialog(late) !== 'ignore' || !still()) return; }
   if (rulesOn()) {
     pay = bestPayment(seat, cost, X || 0, null, cid);
     if (pay.ok && pay.pick.length) { const names = payPatch(p, seat, pay); logp(p, seat, `betaalt voor ${k.n}` + (names.length ? `: tapt ${names.join(', ')}` : ' uit de mana pool'), c.k); }
   }
   p.cards = p.cards || {}; for (const f of extra) f(p);
-  movePatch(p, cid, dest, { ctrl: opt.ctrl || seat, actor: seat, X });
-  if (dest === 'stack') Object.assign(p.cards[cid], { fx: fx || null, tg: tg || (att ? [{ t: 'enchant', ids: [att] }] : null), X, to: opt.ctrl && opt.ctrl !== seat ? opt.ctrl : null, fb: opt.fb || null });
+  movePatch(p, cid, dest, { ctrl: opt.ctrl || seat, actor: seat, X, quiet: !!opt.alt });
+  if (dest === 'stack') Object.assign(p.cards[cid], { fx: fx || null, tg: tg || (att ? [{ t: 'enchant', ids: [att] }] : null), X, to: opt.ctrl && opt.ctrl !== seat ? opt.ctrl : null, fb: opt.fb || null, kc: opt.alt || null });
+  if (opt.alt) logp(p, seat, `cast ${k.n} voor ${opt.alt} ${cost}`, c.k);
   if (att && G.cards[att]) p.cards[cid].att = att;
   if (tg || att) logp(p, seat, `${k.n}: ${tg && tg.some(g => g.ids.length) ? 'doelwit ' + tg.flatMap(g => g.ids).map(targetName).join(', ') : att && G.cards[att] ? 'doelwit ' + targetName(att) : 'geen doelwit gekozen'}`, c.k);
   if (dest === 'stack') p.rx = { step: (G.turn.step || 0) + 1, seat };   // costs that the app doesn't know may follow
@@ -2470,7 +2519,6 @@ async function landFlow(cid, ctrl) {
   if (probs.length) {
     const ch = await ruleDialog(probs); if (ch !== 'ignore') return;
     if (!G.cards[cid] || G.cards[cid].z !== from) return;
-    logOverride(p, seat, probs);
   }
   movePatch(p, cid, 'land', { ctrl: ctrl || seat, actor: seat });
   if (from === 'hand' || ex) p.lp = { [seat]: ((G.lp || {})[seat] || 0) + 1 };
@@ -2640,8 +2688,7 @@ function libOk(seat, what) {   // effects that let a player draw, mill, look at 
 async function libGate(seat, what) {
   if (!rulesOn() || libOk(seat, what)) return true;
   const probs = [what === 'search' ? 'Je library doorzoeken mag alleen door een effect (701.19).' : 'De bovenste kaarten van je library bekijken (scry, surveil) mag alleen door een effect (701.22, 701.25).'];
-  if (await ruleDialog(probs) !== 'ignore') return false;
-  upd(logOverride({}, seat, probs)); return true;
+  return await ruleDialog(probs) === 'ignore';
 }
 function tapProbs(c, actor) {   // tapping without mana: for a {T} cost, a "tap an untapped …" cost, or an effect
   const n = cardLabel(c);
@@ -2712,7 +2759,7 @@ async function activateMana(cid, ab) {   // pays the cost and fills the mana poo
   if (c.t) probs.push(`${cardLabel(c)} is al getapt; {T} betaal je alleen met een ongetapte permanent.`); else if (isSick(c)) probs.push(`${cardLabel(c)} heeft summoning sickness; een {T}-ability van een creature mag pas vanaf je volgende beurt (302.6).`);
   if (!pay.ok) probs.push({ text: 'Niet genoeg mana voor deze ability (602.2b).', node: h('span', {}, 'Niet genoeg mana voor deze ability: nodig ', pips(cp.mana), '.', availNode(seat)) });
   const syms = /any colou?r/i.test(ab.eff) ? 'WUBRG'.split('') : [...new Set((ab.eff.match(/\{([WUBRGC])\}/gi) || []).map(y => y[1].toUpperCase()))], all = / or /i.test(ab.eff) || /any colou?r/i.test(ab.eff) ? null : (ab.eff.match(/\{([WUBRGC])\}/gi) || []).map(y => y[1].toUpperCase());
-  const p = { cards: {} }; if (probs.length) { if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, seat, probs); }
+  const p = { cards: {} }; if (probs.length) { if (await ruleDialog(probs) !== 'ignore') return; }
   let get = all; if (!get || !get.length) { const i = syms.length > 1 ? await optionDialog(`${cardLabel(c)}: welke mana?`, syms.map(q => q === 'C' ? 'kleurloos' : COLNAME[q])) : 0; if (i < 0 || !syms.length) return; get = [syms[i]]; }
   if (!G.cards[cid] || !onBf(G.cards[cid])) return;
   if (pay.ok && pay.pick.length) payPatch(p, seat, pay);
@@ -2779,7 +2826,6 @@ async function activate(cid, ab, opt = {}) {
     if (ch === 'cancel') return;
     if (ch && ch.cost != null) return activate(cid, ab, { ...opt, cost: ch.cost });
     if (!G.cards[cid] || G.cards[cid].z !== from) return;
-    logOverride(p, seat, probs);
   }
   let fx = '', tg = null; const extra = [], ask = [], late = [], here = () => G && G.cards[cid] && G.cards[cid].z === from;
   if (rulesOn() && !ab.cy && !ab.link && ab.name !== 'Equip') {   // modes and targets first, then the costs (602.2b)
@@ -2789,7 +2835,7 @@ async function activate(cid, ab, opt = {}) {
     if (r.tg.length) tg = r.tg;
   }
   if (rulesOn()) for (const q of cp.extra) { const a = await askExtra(q, cid, src, name); if (a === null || !here()) return; if (a === false) late.push(`Je kunt de kost niet betalen: ${q} (601.2h).`); else if (a) extra.push(a); else ask.push(q); } else ask.push(...cp.extra);
-  if (late.length) { if (await ruleDialog(late) !== 'ignore' || !here()) return; logOverride(p, seat, late); }
+  if (late.length) { if (await ruleDialog(late) !== 'ignore' || !here()) return; }
   if (rulesOn()) pay = bestPayment(seat, cp.mana, X || 0, cp.tap ? cid : null, cid);
   let paid = '';
   if (rulesOn() && pay && pay.ok && pay.pick.length) { const ns = payPatch(p, seat, pay); paid = ns.length ? ` (tapt ${ns.join(', ')})` : ' (uit de mana pool)'; }
@@ -3494,9 +3540,9 @@ GV.addEventListener('drop', e => {
   const [side, z] = d.dataset.drop.split(':'); const seat = sideSeat(side);
   if (z === c.z && (z !== 'bf' && z !== 'land' || c.c === seat)) { if (S.renderPending) { S.renderPending = false; renderGame(); } return; }
   const fromHand = c.z === 'hand' || mayPlay(c, S.persp), land = isLand(card(c.k)); if (z === 'hand' && mayPlay(c, S.persp)) { S.renderPending = false; return renderGame(); }
-  if ((fromHand || z === 'stack') && land && (z === 'bf' || z === 'land' || z === 'stack')) landFlow(cid, seat);
-  else if (z === 'stack') castFlow(cid, 'stack');
-  else if (fromHand && (z === 'bf' || z === 'land')) castFlow(cid, 'stack', { ctrl: seat });
+  if ((fromHand || z === 'stack') && land && (z === 'bf' || z === 'land' || z === 'stack')) (fromHand ? playCard(cid, { ctrl: seat }) : landFlow(cid, seat));
+  else if (z === 'stack') (fromHand ? playCard(cid) : castFlow(cid, 'stack'));
+  else if (fromHand && (z === 'bf' || z === 'land')) playCard(cid, { ctrl: seat });
   else if (z === 'bf' || z === 'land') moveCard(cid, z, { ctrl: seat });
   else moveCard(cid, z);
   S.renderPending = false; renderGame();
@@ -3510,7 +3556,7 @@ async function tapToggle(cid, e) {
     const back = c.pm && poolOf(c.c)[c.pm] > 0;
     if (rulesOn() && !back && c.ts !== G.turn.step && !effWindow(actor) && !ownText(actor, /\buntap\b/i)) {
       const probs = [`${cardLabel(c)} untapt normaal alleen in de untap step van ${nm(c.c)} (502.3); daarbuiten alleen door een effect.`];
-      if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, actor, probs);
+      if (await ruleDialog(probs) !== 'ignore') return;
     }
     if (back) p.pool = { [c.c]: { [c.pm]: poolOf(c.c)[c.pm] - 1 } };
     return upd(p);
@@ -3518,7 +3564,7 @@ async function tapToggle(cid, e) {
   const cols = rulesOn() && mySeatsOrSolo().includes(c.c) && (c.z === 'bf' || c.z === 'land') && !c.f ? manaColors(c) : [];
   const tapOnly = async () => {
     const p = { cards: { [cid]: { t: true, ts: G.turn.step } } };
-    if (rulesOn()) { const probs = tapProbs(c, actor); if (probs.length) { if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, actor, probs); } }
+    if (rulesOn()) { const probs = tapProbs(c, actor); if (probs.length) { if (await ruleDialog(probs) !== 'ignore') return; } }
     upd(p);
   };
   // an ability with {T} in its cost: activating it pays the rest of the cost too, so tapping alone is not offered as an equal choice
@@ -3547,7 +3593,7 @@ async function toggleAttack(cid) {
     if (isSick(c)) probs.push(`${n} is deze beurt onder je controle gekomen en heeft geen haste (summoning sickness, 302.6).`);
     if (hasKw(c, 'defender')) probs.push(`${n} heeft defender en kan niet aanvallen (702.3b).`);
     if (cantDo(c, 'attack')) probs.push(`Op ${n} staat dat hij niet kan aanvallen.`);
-    if (probs.length) { const ch = await ruleDialog(probs); if (ch !== 'ignore' || !G.cards[cid]) return; upd(logOverride({}, c.c, probs)); }
+    if (probs.length && (await ruleDialog(probs) !== 'ignore' || !G.cards[cid])) return;
   }
   const t = vig ? !!c.t : on;
   upd(logp({ cards: { [cid]: { atk: on, t } } }, c.c, on ? `valt aan met ${cardLabel(c)}` : `trekt ${cardLabel(c)} terug uit de aanval`, c.k));
@@ -3567,7 +3613,7 @@ async function toggleBlock(cid, e, target) {   // first the blocker, then the at
     if (c.t) probs.push(`${n} is getapt en kan niet blokkeren (509.1a).`);
     if (cantDo(c, 'block')) probs.push(`Op ${n} staat dat hij niet kan blokkeren.`);
     if (a && hasKw(a, 'flying') && !hasKw(c, 'flying') && !hasKw(c, 'reach')) probs.push(`${cardLabel(a)} heeft flying en kan alleen geblokkeerd worden door een creature met flying of reach (702.9b, 702.17b).`);
-    if (probs.length) { const ch = await ruleDialog(probs); if (ch !== 'ignore' || !G.cards[cid]) return renderGame(); upd(logOverride({}, c.c, probs)); }
+    if (probs.length && (await ruleDialog(probs) !== 'ignore' || !G.cards[cid])) return renderGame();
   }
   upd(logp({ cards: { [cid]: { blk: target || true } } }, c.c, a ? `blokkeert ${cardLabel(a)} met ${cardLabel(c)}` : `blokkeert met ${cardLabel(c)}`, c.k));
 }
@@ -3609,7 +3655,7 @@ function cardMenu(cid, e) {
     if (hidden) return;
     it.push([isLand(k) ? 'Land spelen' : 'Casten (op de stack)', () => playCard(cid)]);
     if (!isLand(k) && !isInstSorc(k)) it.push(['Direct op het battlefield (betalen, zonder stack)', () => castFlow(cid, 'bf', { ctrl: c.o })]);
-    for (const ab of abilitiesOf(c).filter(a => a.zone === 'hand')) it.push([h('span', {}, ab.cast ? 'Casten voor ' : 'Activeer ', h('b', { text: ab.name }), ' ', pips(abManaOf(ab.cost))), () => ab.cast ? castFlow(cid, 'stack', { cost: ab.cost }) : activate(cid, ab)]);
+    for (const ab of altWays(c)) it.push([h('span', {}, ab.cast ? 'Casten voor ' : 'Activeer ', h('b', { text: ab.name }), ' ', pips(abManaOf(ab.cost))), () => playAlt(cid, ab)]);
     if (!isInstSorc(k)) it.push(['Face down op het battlefield', () => moveCard(cid, 'bf', { ctrl: c.o, f: true })]);
     it.push(null); mv('Afleggen (graveyard)', 'gy'); mv('Naar exile', 'ex'); mv('Bovenop library', 'lib'); mv('Onderop library', 'lib', { bottom: true });
     it.push(['Laten zien aan tegenstander', () => upd(logp({}, c.o, `laat ${k.n} zien`, c.k))]);
@@ -3692,14 +3738,14 @@ async function millN(seat, n) {
   const p = {};
   if (rulesOn() && !libOk(seat, 'mill')) {
     const probs = ['Millen (701.13) gebeurt alleen door een effect of als kost.'];
-    if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, actorSeat(), probs);
+    if (await ruleDialog(probs) !== 'ignore') return;
   }
   zoneOf(seat, 'lib').slice(0, n).forEach(([id]) => movePatch(p, id, 'gy', { quiet: true })); logp(p, seat, `millt ${n}`); upd(p);
 }
 function oppHandMenu(seat, e) {
   const hand = zoneOf(seat, 'hand');
   showMenu(e.clientX, e.clientY, 'Hand van ' + nm(seat) + ` (${hand.length})`, [
-    ['Willekeurige kaart laten afleggen', async () => { if (!hand.length) return; const p = {}; if (rulesOn() && !effWindow()) { const probs = [`${nm(seat)} legt alleen een kaart af door een effect dat resolvet (701.9).`]; if (await ruleDialog(probs) !== 'ignore') return; logOverride(p, actorSeat(), probs); } const [id] = hand[Math.floor(Math.random() * hand.length)]; movePatch(p, id, 'gy', { quiet: true }); logp(p, S.persp, `laat ${nm(seat)} willekeurig ${card(G.cards[id].k).n} afleggen`, G.cards[id].k); upd(p); }],
+    ['Willekeurige kaart laten afleggen', async () => { if (!hand.length) return; const p = {}; if (rulesOn() && !effWindow()) { const probs = [`${nm(seat)} legt alleen een kaart af door een effect dat resolvet (701.9).`]; if (await ruleDialog(probs) !== 'ignore') return; } const [id] = hand[Math.floor(Math.random() * hand.length)]; movePatch(p, id, 'gy', { quiet: true }); logp(p, S.persp, `laat ${nm(seat)} willekeurig ${card(G.cards[id].k).n} afleggen`, G.cards[id].k); upd(p); }],
     ['Hand bekijken (wordt gelogd)', () => { upd(logp({}, S.persp, `bekijkt de hand van ${nm(seat)}`)); openPile(seat, 'hand', { peek: true }); }]]);
 }
 function pileClick(seat, z, e) {
