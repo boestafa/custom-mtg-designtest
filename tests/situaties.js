@@ -472,4 +472,63 @@ module.exports = test => {
     await t.do(() => moveCard('beer', 'bf', { ok: true }));
     await t.is('zonder te betalen', 'abilitiesOf(G.cards.twee)[0].cost', '{0}');
   });
+
+  test('uitslag: 0 leven, knop, getrokken en gespeelde kaarten', async t => {
+    await t.setup({ ...t.lands(2, 'Forest'), beer: ['Cabbage Bear', 'F', { z: 'hand' }], blijft: ['Testplicht', 'F', { z: 'hand', hd: 1 }], nooit: ['Testdrinker', 'F', { z: 'ex' }], token: ['Crumb', 'F', { tok: true }] });
+    await t.do(() => { moveCard('beer', 'bf', { ok: true }); });
+    await t.is('gespeeld in deze beurt', 'G.cards.beer.pn === G.turn.n', true);
+    await t.do(() => { setLife(other(S.persp), 0); });
+    await t.button(/^Spel afronden/, t.o);
+    await t.is('afgelopen', '[G.status, G.res.w]', ['done', t.F], t.f);
+    await t.is('uitslag bewaard', `(S.results[resId()] || {}).w + ' ' + (S.results[resId()] || {}).why`, t.F + ' 0 leven');
+    const cs = await t.o.evaluate(F => { const c = S.results[resId()].seats[F].cards, k = n => c[[...LIB.values()].find(x => x.n === n).k] || null; return [k('Cabbage Bear').p > 0, k('Testplicht').h, !!k('Testplicht').p, k('Testdrinker'), k('Crumb')]; }, t.F);
+    if (JSON.stringify(cs) !== '[true,1,false,{"n":1},null]') throw Error('kaarten: ' + JSON.stringify(cs));
+    await t.button('Toch verder spelen');
+    await t.is('weer aan de gang', 'G.status', 'play');
+    await t.is('uitslag gewist', '!!S.results[resId()]', false);
+  });
+
+  test('opgeven: de ander wint; stoppen zonder uitslag wordt niet bewaard', async t => {
+    await t.setup({});
+    await t.button('Opgeven'); await t.button(/^Ik geef op/);
+    await t.is('de tegenstander wint', '[G.status, G.res.w, !!S.results[resId()]]', ['done', t.O, true]);
+    await t.do(() => { resumeGame(); });
+    await t.is('gewist', '!!S.results[resId()]', false);
+    await t.button('Opgeven'); await t.button('Stoppen zonder uitslag');
+    await t.is('gestopt', '[G.status, G.res.w, !!S.results[resId()]]', ['done', '', false]);
+  });
+
+  test('notitie bij een kaart staat bij het spel en onder Resultaten', async t => {
+    await t.setup({ beer: ['Cabbage Bear', 'O'] });
+    await t.f.locator('#v-game .gc[data-cid="beer"]').click({ button: 'right', force: true });
+    await t.button('Notitie over deze kaart…');
+    await t.f.locator('#modal input').fill('te sterk op beurt 3'); await t.button('OK');
+    await t.is('bewaard', "notesOf(y => y.g === resId()).map(([, y]) => y.n + ': ' + y.x + ', ' + y.by).join()", `Cabbage Bear: te sterk op beurt 3, ${t.F === 'a' ? 'A' : 'B'}`);
+  });
+
+  test('kaartstatistiek: percentages over de potjes waarin een kaart getrokken is', async t => {
+    await t.is('gewonnen na trekken en spelen', `(() => { const g = (w, a, b) => ({ w, seats: { a: { cards: a }, b: { cards: b } } }), l = cardStats([g('a', { x: { n: 2, h: 1, p: 3 }, y: { n: 1 } }, { x: { n: 1, h: 4 } }), g('b', { x: { n: 2, h: 2, p: 5 } }, {}), g('', { x: { n: 1, h: 2 } }, {})]), x = l.find(q => q.k === 'x'), y = l.find(q => q.k === 'y'); return [x.g, x.h, x.hw, x.p, x.pp, x.pt, y.h, y.hp]; })()`, [4, 4, 1.5, 2, 0.5, 2.5, 0, null]);
+  });
+
+  test('lijst onder Spelen: beëindigen zonder te openen, daarna in het archief', async t => {
+    await t.setup({ beer: ['Cabbage Bear', 'F'] });
+    const id = JSON.stringify(t.id), card = p => p.locator('#v-play .gcard', { has: p.getByText(t.id, { exact: true }) }), wait = want => t.is('in het archief', `!!(S.lobbies[${id}].status === 'done')`, want);
+    const arch = () => card(t.f).evaluate(e => !!e.closest('.arch'));
+    await t.do(() => { go('play'); });
+    if (await arch()) throw Error('staat al in het archief');
+    await card(t.f).getByRole('button', { name: 'Beëindigen' }).click(); await t.f.keyboard.press('Escape');
+    await t.is('annuleren verandert niets', `S.lobbies[${id}].status`, 'play');
+    await card(t.f).getByRole('button', { name: 'Beëindigen' }).click();
+    await t.f.locator('#modal .optl button').nth(t.F === 'a' ? 0 : 1).click();
+    await wait(true);
+    await t.is('de tafel van de ander sluit ook', '[G.status, G.res.w]', ['done', t.F]);
+    await t.is('uitslag bewaard', "(S.results[resId()] || {}).w || ''", t.F);
+    await t.is('winnaar in de lijst', `S.lobbies[${id}].w`, t.F, t.f);
+    if (!await arch()) throw Error('staat niet in het archief');
+    await t.do(id => { openGame(id); }, t.id);
+    await t.is('tafel weer open', '!!G && G.status', 'done', t.f);
+    await t.button('Toch verder spelen');
+    await wait(false);
+    await t.is('uitslag gewist', '!!S.results[resId()]', false);
+  });
 };

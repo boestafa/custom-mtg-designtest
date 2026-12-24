@@ -67,6 +67,7 @@ section.on{display:block}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-top:14px}
 .gcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
 .gcard .title{font-weight:600}
+#v-play .gh{margin:24px 0 0;font-size:15px}#v-play .arch .gcard{background:transparent}#v-play .games+button{margin-top:12px}
 .gcard{min-width:0}.gcard .title{min-width:0;overflow-wrap:anywhere}
 .seat{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
 .seat>*{min-width:0;max-width:100%}.seat .nm{flex:1 1 60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -157,6 +158,10 @@ section.on{display:block}
 table.rev{border-collapse:collapse;width:100%;margin:10px 0}
 table.rev td,table.rev th{border-bottom:1px solid var(--line);padding:5px;text-align:left;font-size:13px}
 table.rev img{height:70px;border-radius:4px}
+#v-res .tabs{margin:0 0 14px}#v-res .wide{overflow-x:auto;max-width:1000px}#v-res table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#v-res th,#v-res td{border-bottom:1px solid var(--line);padding:7px 12px 7px 0;text-align:left;font-size:13px;vertical-align:top}#v-res th{color:var(--mut);font-weight:600;white-space:nowrap}
+#v-res th button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}#v-res th button.on{color:var(--fg)}#v-res .num{text-align:right}#v-res tr.few td{color:var(--mut)}
+#v-res h3{margin:26px 0 6px;font-size:15px}.nots{display:flex;flex-direction:column;gap:12px;max-width:760px}.nots .nk{font-weight:600}.nots .nt{display:flex;gap:10px;align-items:baseline;padding:3px 0}.nots .nt span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 
 /* --- game --- */
 #v-game{position:relative;grid-template-columns:minmax(0,1fr) 300px}
@@ -276,7 +281,7 @@ table.rev img{height:70px;border-radius:4px}
 .cdbox svg,.kwx svg{width:14px;height:14px;fill:var(--acc);vertical-align:-2px}.cdbox .ln,.kwx .ln{fill:none;stroke:var(--acc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .kwx{font-size:12px;font-weight:400}.kwx>div{display:flex;gap:5px;align-items:baseline;margin-top:2px}.kwx .off{color:var(--mut)}.kwx .off svg{opacity:.5}
 .sbabox .it{display:flex;flex-direction:column;gap:4px}
-.sbabox .row{gap:4px}
+.sbabox .row{gap:4px}.sbabox.fin{background:rgba(224,168,74,.12)}.sbabox .fw{font-size:15px;font-weight:700}
 .cdt{border-collapse:collapse;width:100%;font-size:13px;margin:4px 0 10px}
 .cdt td{padding:3px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .cdt tr.atk td{background:rgba(224,168,74,.08);font-weight:600}
@@ -342,6 +347,7 @@ table.rev img{height:70px;border-radius:4px}
     <button data-view="play" class="on">Spelen</button>
     <button data-view="decks">Kaarten</button>
     <button data-view="sealed">Sealed</button>
+    <button data-view="res">Resultaten</button>
     <button data-view="cards" hidden>Admin</button>
   </nav>
   <span class="sp"></span>
@@ -352,6 +358,7 @@ table.rev img{height:70px;border-radius:4px}
   <section id="v-play" class="on"></section>
   <section id="v-decks"></section>
   <section id="v-sealed"></section>
+  <section id="v-res"></section>
   <section id="v-cards"></section>
   <section id="v-game"></section>
 </main>
@@ -482,6 +489,7 @@ function renderView() {
   else if (S.view === 'decks') renderDecks();
   else if (S.view === 'sealed') renderSealedView();
   else if (S.view === 'cards') renderCards();
+  else if (S.view === 'res') renderRes();
   else if (S.view === 'game') renderGame();
 }
 const nameInp = $('#myname'); nameInp.value = S.name;
@@ -602,6 +610,8 @@ document.addEventListener('mousedown', e => {
     S.decks = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
     if (S.view === 'decks') renderDeckSide(); if (S.view === 'play') renderPlay();
   }, onErr);
+  db.collection('uitslagen').onSnapshot(snap => { S.results = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); if (S.view === 'res') renderRes(); }, onErr);
+  db.collection('notities').onSnapshot(snap => { S.notes = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); if (S.view === 'res') renderRes(); if (S.view === 'game' && G && G.status === 'done') renderSba(); }, onErr);
   db.collection('uit').onSnapshot(snap => {
     S.off = new Set(snap.docs.map(d => d.id));
     if (S.view !== 'game') renderView();
@@ -646,17 +656,30 @@ function renderPlay() {
   const v = $('#v-play');
   const list = Object.entries(S.lobbies).filter(([, l]) => l && l.status !== 'gone');
   const deckOpts = Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
+  const when = l => l.ended || l.created || 0, live = list.filter(([, l]) => l.status !== 'done').sort(([, a], [, b]) => (b.status === 'play') - (a.status === 'play') || when(b) - when(a)), old = list.filter(([, l]) => l.status === 'done').sort(([, a], [, b]) => when(b) - when(a));
   v.put(
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'Nieuw spel (2 spelers)'), h('button', { onclick: () => newLobby(true) }, 'Solo-test (beide kanten)')),
     h('p', { class: 'intro' }, 'Maak een spel en laat je tegenstander op deze pagina op "Meedoen" klikken. Kies allebei een deck en zet je op klaar; de maker start het spel. Nog geen deck? Maak er een onder Kaarten of Sealed.'),
     !S.db ? h('p', { class: 'mut', text: 'Wachten op de database…' }) : null,
-    h('div', { class: 'games' }, list.length ? list.map(([id, l]) => lobbyCard(id, l, deckOpts)) : h('p', { class: 'mut', text: 'Nog geen spellen.' })));
+    h('h3', { class: 'gh', text: `Actief (${live.length})` }),
+    h('div', { class: 'games' }, live.length ? live.map(([id, l]) => lobbyCard(id, l, deckOpts)) : h('p', { class: 'mut', text: 'Geen actieve spellen.' })),
+    h('h3', { class: 'gh', text: `Gearchiveerd (${old.length})` }),
+    old.length ? h('div', { class: 'games arch' }, (S.allOld ? old : old.slice(0, 6)).map(([id, l]) => lobbyCard(id, l, deckOpts))) : h('p', { class: 'mut', text: 'Een spel dat is afgelopen of dat je beëindigt, komt hier te staan.' }),
+    old.length > 6 ? h('button', { class: 'sm', onclick: () => { S.allOld = !S.allOld; renderPlay(); } }, S.allOld ? 'Toon minder' : `Toon alle ${old.length}`) : null);
+}
+// Ending a game from the list, without opening it. Anyone may do this: a player who reopened the page has a new tab and is no longer the host.
+async function endFromList(id) {
+  const l = S.lobbies[id]; if (!l) return; const an = seatName(l, 'a'), bn = seatName(l, 'b');
+  const i = await optionDialog(`${l.title || 'Spel'} beëindigen`, [`${an} wint`, `${bn} wint`, 'Gelijkspel', 'Stoppen zonder uitslag'], l.solo ? 'Het spel gaat naar het archief. Een solo-test telt niet mee in de resultaten.' : 'Het spel gaat naar het archief. De uitslag komt in het tabblad Resultaten.');
+  if (i < 0) return;
+  try { const g = await S.db.doc('games/' + id).get(); await storeEnd(id, g.exists ? g.data() : null, ['a', 'b', '', ''][i], i === 3 ? '' : i === 2 ? 'afgesproken' : 'beëindigd', i !== 3); }
+  catch (e) { toast('Beëindigen mislukt: ' + (e.message || e.code)); }
 }
 function lobbyCard(id, l, deckOpts) {
   const ref = S.db.doc('lobby/' + id);
   const mine = mySeatsIn(l);
   const isHost = l.host === S.tab;
-  const st = l.status === 'play' ? h('span', { class: 'badge play', text: 'bezig' }) : l.status === 'done' ? h('span', { class: 'badge', text: 'afgelopen' }) : h('span', { class: 'badge', text: 'wacht op spelers' });
+  const st = l.status === 'play' ? h('span', { class: 'badge play', text: 'bezig' }) : l.status === 'done' ? h('span', { class: 'badge', text: l.w ? `${seatName(l, l.w)} won` : l.tie ? 'gelijkspel' : 'afgelopen' }) : h('span', { class: 'badge', text: 'wacht op spelers' });
   const seatRow = s => {
     const se = (l.seats && l.seats[s]) || {};
     const isMine = se.tab && se.tab === S.tab;
@@ -680,11 +703,12 @@ function lobbyCard(id, l, deckOpts) {
   if (l.status === 'lobby' && !isHost && mine.length) btns.push(h('span', { class: 'small mut', text: 'De maker start het spel.' }));
   if (l.status !== 'lobby') btns.push(h('button', { class: mine.length ? 'pri' : '', onclick: () => openGame(id) }, mine.length ? 'Naar de tafel' : 'Kijken'));
   if (l.status === 'done' && isHost) btns.push(h('button', { onclick: () => rematch(id) }, 'Opnieuw (zelfde spelers)'));
-  if (isHost || l.status === 'done') btns.push(h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Spel verwijderen', 'Dit spel verwijderen?')) { await S.db.doc('games/' + id).delete().catch(() => {}); await ref.delete(); } } }, 'Verwijderen'));
+  if (l.status === 'play') btns.push(h('button', { onclick: () => endFromList(id) }, 'Beëindigen'));
+  if (l.status !== 'play') btns.push(h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Spel verwijderen', l.status === 'done' ? 'Dit spel uit het archief verwijderen? Een bewaarde uitslag blijft onder Resultaten staan.' : `Dit spel verwijderen? Het is nog niet begonnen.${isHost ? '' : ' Iemand anders heeft het gemaakt.'}`)) { await S.db.doc('games/' + id).delete().catch(() => {}); await ref.delete(); } } }, 'Verwijderen'));
   if (l.status === 'lobby' && mine.length && !isHost && !l.solo) btns.push(h('button', { class: 'ghost', onclick: () => ref.update({ seats: { [mine[0]]: { tab: '', name: '', deck: '', deckName: '', ready: false } } }) }, 'Verlaten'));
   return h('div', { class: 'gcard' },
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'title', text: l.title || 'Spel' }), st),
-    h('div', { class: 'small mut', text: new Date(l.created || 0).toLocaleString('nl-NL') }),
+    h('div', { class: 'small mut', text: new Date(l.created || 0).toLocaleString('nl-NL') + (l.status === 'done' && l.ended ? ` · beëindigd ${new Date(l.ended).toLocaleString('nl-NL')}` : '') }),
     seatRow('a'), seatRow('b'), h('div', { class: 'row', style: 'margin-top:8px' }, btns));
 }
 async function takeSeat(id, s) {
@@ -693,7 +717,7 @@ async function takeSeat(id, s) {
   openGame(id);
 }
 async function rematch(id) {
-  await S.db.doc('lobby/' + id).update({ status: 'lobby', seats: { a: { ready: false }, b: { ready: false } } });
+  await S.db.doc('lobby/' + id).update({ status: 'lobby', w: null, tie: null, ended: null, seats: { a: { ready: false }, b: { ready: false } } });
   await S.db.doc('games/' + id).delete().catch(() => {});
 }
 
@@ -722,7 +746,7 @@ async function startGame(id) {
     for (const [k, q] of Object.entries(d.cards || {})) for (let i = 0; i < (+q || 0); i++) { const cid = s + (n++).toString(36); cards[cid] = { k, o: s, c: s, z: 'lib', s: 0 }; ids.push(cid); }
     const vi = {};
     for (const cid of ids) { const v = (LIB.get(cards[cid].k) || {}).variants; if (v && v.length) { const o = vi[cards[cid].k] = (vi[cards[cid].k] ?? Math.floor(Math.random() * v.length)) + 1; cards[cid].art = v[o % v.length]; } }
-    shuffle(ids).forEach((cid, i) => { cards[cid].s = i; if (i < 7) { cards[cid].z = 'hand'; } });
+    shuffle(ids).forEach((cid, i) => { cards[cid].s = i; if (i < 7) { cards[cid].z = 'hand'; cards[cid].hd = 1; } });
   }
   const first = Math.random() < .5 ? 'a' : 'b';
   const seat = s => ({ tab: l.seats[s].tab, name: l.seats[s].name, deckName: l.seats[s].deckName || '' });
@@ -778,13 +802,24 @@ function upd(patch) {
     const last = HIST[HIST.length - 1];
     if (!last || Date.now() - last.ts > 250) { HIST.push({ ts: Date.now(), state: clone(G), gid: S.gid }); if (HIST.length > 40) HIST.shift(); }
   }
-  addEvents(patch);
+  addEvents(patch); markSeen(patch);
   dmerge(G, patch);
   WQ = WQ ? dmerge(WQ, patch) : clone(patch);
   renderGame();
   flush();
 }
+// For the results: the turn in which a card first came into its owner's hand (hd) and was first played by its owner (pn).
+function markSeen(p) {
+  if (!G || G.status !== 'play' || !G.turn) return;
+  for (const [id, np] of Object.entries(p.cards || {})) {
+    const c = G.cards[id]; if (!np || !np.z || !c || c.tok || c.ab || !c.k || np.z === c.z) continue;
+    if (np.z === 'hand' && !c.hd) np.hd = G.turn.n;
+    if (np.z === 'lib' && c.z === 'hand' && G.turn.n === 1 && G.turn.ph <= PHIDX.upkeep) np.hd = null;   // a mulligan
+    if (!c.pn && (np.z === 'stack' ? (np.by || np.c || c.c) === c.o : c.z === 'hand' && (np.z === 'bf' || np.z === 'land'))) np.pn = G.turn.n;
+  }
+}
 async function undo() {
+  if (G && G.status === 'done') return resumeGame();
   while (HIST.length && HIST[HIST.length - 1].gid !== S.gid) HIST.pop();
   const h0 = HIST[HIST.length - 1];
   if (!h0 || !G || S.spect) { toast('Niets meer om ongedaan te maken (alleen je eigen stappen in deze tab).'); return; }
@@ -813,7 +848,7 @@ function logp(patch, p, m, k) {
   patch.log = patch.log || {};
   const ts = Date.now();
   patch.log[ts.toString(36) + rid(3)] = { ts, p: p || '', m, k: k || '' };
-  const keys = Object.keys(G.log || {});
+  const keys = Object.keys((G && G.log) || {});
   if (keys.length > 140) keys.sort((x, y) => (G.log[x]?.ts || 0) - (G.log[y]?.ts || 0)).slice(0, 30).forEach(x => patch.log[x] = null);
   return patch;
 }
@@ -1645,8 +1680,8 @@ const TRIG = [
   [/^have (target opponent|target player|that player|~|it) (gain|lose|draw|discard|sacrifice|mill|deal)s? (.+)$/i, async (m, x, p) => { const q = `${m[1]} ${m[2].toLowerCase()}s ${m[3]}`; if (!trigKnown(q)) return null; x.todo2(q); return 'again'; }],
   [/^discard an? (\S+) card$/i, async (m, x, p) => { const l = await x.cards(zoneOf(x.it.by, 'hand'), { t: `Kies een ${m[1]} card om weg te gooien`, d: m[1] + ' card', min: 1, max: 1 }); if (!l.length) return false; movePatch(p, l[0], 'gy', { quiet: true, actor: x.it.by }); x.log(p, `gooit ${x.names(l)} weg`); }],
   [/^that player chooses one\s*[—-]\s*\n[^]+$/i, async (m, x, p) => { const who = x.it.pl || other(x.it.by); x.later(p, who, m[0].replace(/^that player chooses/i, 'choose').replace(/\bthat player (discard|sacrifice|lose|draw|mill)s\b/gi, (q, v) => v.toLowerCase()), { pl: who }); }],
-  [/^you win the game$/i, async (m, x, p) => { x.log(p, `${nm(x.it.by)} wint het spel`); toast(`${nm(x.it.by)} wint het spel door ${x.title}.`); }],
-  [/^(that player|target opponent|target player|you) loses? the game$/i, async (m, x, p) => { const s = await x.who(m[1]); if (!s) return false; x.log(p, `${nm(s)} verliest het spel`); toast(`${nm(s)} verliest het spel door ${x.title}.`); }],
+  [/^you win the game$/i, async (m, x, p) => { x.log(p, `${nm(x.it.by)} wint het spel`); p.over = { l: other(x.it.by), why: `door ${x.title}` }; }],
+  [/^(that player|target opponent|target player|you) loses? the game$/i, async (m, x, p) => { const s = await x.who(m[1]); if (!s) return false; x.log(p, `${nm(s)} verliest het spel`); p.over = { l: s, why: `door ${x.title}` }; }],
   [/^sacrifice (?:those tokens|them|those creatures)$/i, async (m, x, p) => { const l = (x.it.exl || []).filter(id => G.cards[id] && onBf(G.cards[id])); if (!l.length) return false; x.log(p, `offert ${x.names(l)}`); for (const id of l) movePatch(p, id, 'gy', { quiet: true, actor: x.it.by, sac: true }); }],
   [/^prevent all combat damage that would be dealt this turn$/i, async (m, x, p) => { p.cd = G.turn.n; x.log(p, 'alle combat damage wordt deze beurt voorkomen'); }],
   [/^you don't lose this mana as steps and phases end until end of turn$/i, async (m, x, p) => { p.mk = { [x.it.by]: G.turn.n }; }],
@@ -1928,6 +1963,95 @@ async function passTurn() {
   seats.forEach(x => pass[x] = off ? 0 : G.turn.n);
   upd({ pass });
   if (!off) okClick();   // pressed again: only stop passing, from here on the player gets priority as usual
+}
+
+/* ================= RESULTS: who won, which cards were drawn and played, notes about cards ================= */
+// uitslagen/<game>-<start> = { ts, n: turns, w: winning seat or '', why, first, seats: { a: { name, deckName, life, cards: { key: { n: copies, h: turn in hand, p: turn played } } } } }
+// notities/<id> = { k: card, n: its name, x: text, by, ts, g: game, t: turn }. Solo tests are not stored as a result.
+const resId = (id = S.gid, g = G) => id + '-' + (g.created || 0).toString(36);
+const lossOf = seat => G.over && G.over.l === seat ? G.over.why : ((G.life || {})[seat] ?? 20) <= 0 ? '0 leven' : (G.lostDraw || {})[seat] ? 'lege library' : '';
+function resultDoc(w, why, g = G) {
+  const cs = { a: {}, b: {} }, who = x => ((g.seats || {})[x] || {}).name || x;
+  for (const c of Object.values(g.cards || {})) {
+    if (!c || c.tok || c.ab || !c.k || !cs[c.o]) continue; const q = cs[c.o][c.k] = cs[c.o][c.k] || { n: 0 }; q.n++;
+    if (c.hd) q.h = Math.min(q.h || c.hd, c.hd); if (c.pn) q.p = Math.min(q.p || c.pn, c.pn);
+  }
+  const seat = x => ({ name: who(x), deckName: ((g.seats || {})[x] || {}).deckName || '', life: (g.life || {})[x] ?? 20, cards: cs[x] });
+  return { ts: Date.now(), n: g.turn.n, first: g.turn.first, w: w || '', why, seats: { a: seat('a'), b: seat('b') } };
+}
+async function finishGame(w, why, keep = true) {   // w: the winning seat, '' for a draw; keep = false: stop without a result
+  if (!G || G.status !== 'play' || S.spect) return;
+  const g = clone(G), id = S.gid; upd(endPatch(g, w, why, keep));
+  try { await storeEnd(id, g, w, why, keep, true); } catch (e) { toast('De uitslag kon niet worden bewaard: ' + (e.message || e.code)); }
+}
+function endPatch(g, w, why, keep) {
+  const who = x => ((g.seats || {})[x] || {}).name || x, n = g.turn.n;
+  return logp({ status: 'done', res: { w: w || '', why, keep, n } }, '', !keep ? 'Het spel is gestopt, zonder uitslag.' : w ? `${who(w)} wint in beurt ${n} (${why}).` : `Gelijkspel in beurt ${n} (${why}).`);
+}
+async function storeEnd(id, g, w, why, keep, open) {   // g: the game's data; open: the game itself is already closed by upd()
+  if (g && g.status === 'play') {
+    if (!open) { await S.db.doc('games/' + id).update(endPatch(g, w, why, keep)); if (S.room) S.room.emit('sync', { g: id }).catch(() => {}); }
+  }
+  await S.db.doc('lobby/' + id).update({ status: 'done', w: w || null, tie: keep && !w ? true : null, ended: Date.now() });
+  if (g && g.status === 'play' && keep && !g.solo) await S.db.doc('uitslagen/' + resId(id, g)).set(resultDoc(w, why, g));
+}
+async function resumeGame() {   // finished by mistake
+  if (!G || G.status !== 'done' || S.spect) return; const id = resId();
+  upd(logp({ status: 'play', res: null, over: null }, S.persp, 'zet het spel weer aan; de uitslag vervalt'));
+  S.db.doc('lobby/' + S.gid).update({ status: 'play', w: null, tie: null, ended: null }).catch(() => {}); S.db.doc('uitslagen/' + id).delete().catch(() => {});
+}
+async function endDialog() {
+  const me = mySeatsOrSolo().includes(S.persp) ? S.persp : mySeatsOrSolo()[0], o = other(me);
+  const i = await optionDialog('Spel afronden', [`Ik geef op: ${nm(o)} wint`, `${nm(o)} geeft op: ${nm(me)} wint`, 'Gelijkspel', 'Stoppen zonder uitslag'], G.solo ? 'Een solo-test telt niet mee in de resultaten.' : 'De uitslag komt in het tabblad Resultaten.');
+  if (i === 0) finishGame(o, `${nm(me)} geeft op`); else if (i === 1) finishGame(me, `${nm(o)} geeft op`); else if (i === 2) finishGame('', 'afgesproken'); else if (i === 3) finishGame('', '', false);
+}
+async function noteDialog(k) {
+  if (!S.db || !k) return; const n = card(k).n || k, x = await ask(`Notitie over ${n}`, 'Wat valt je op?'); if (!x || !x.trim()) return;
+  try { await S.db.collection('notities').doc().set({ k, n, x: x.trim().slice(0, 600), by: S.name || '', ts: Date.now(), ...(G ? { g: resId(), t: G.turn.n } : {}) }); toast(`Notitie over ${n} bewaard. Je vindt hem onder Resultaten.`); } catch (e) { toast('De notitie kon niet worden bewaard: ' + (e.message || e.code)); }
+}
+const notesOf = f => Object.entries(S.notes || {}).filter(([, y]) => y && y.x && f(y)).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
+function doneBox() {
+  const q = G.res || {}, l = notesOf(y => y.g === resId()), host = ((S.lobbies || {})[S.gid] || {}).host === S.tab;
+  return [h('div', { class: 'it' }, h('span', { class: 'fw', text: q.w ? `${nm(q.w)} wint` : q.keep === false || !G.res ? 'Spel gestopt' : 'Gelijkspel' }), q.why ? h('span', { class: 'mut', text: `${q.why}, beurt ${q.n}` }) : null),
+    h('div', { class: 'it' }, h('span', { text: l.length ? 'Notities uit dit spel:' : 'Rechtsklik op een kaart om er een notitie bij te schrijven.' }), l.map(([, y]) => h('span', { 'data-peek': y.k }, h('b', { text: y.n + ': ' }), y.x))),
+    h('div', { class: 'row' }, h('button', { class: 'sm pri', onclick: () => go('res') }, 'Resultaten'), host ? h('button', { class: 'sm', onclick: async () => { const id = S.gid; await rematch(id); go('play'); } }, 'Opnieuw') : null, S.spect ? null : h('button', { class: 'sm', title: 'De uitslag wordt gewist', onclick: resumeGame }, 'Toch verder spelen'))];
+}
+function cardStats(results) {   // per card: g decks it was in, h games in which it was drawn (hw won), p games in which it was played (pw won), pt average turn
+  const out = {};
+  for (const x of results) for (const s of ['a', 'b']) for (const [k, q] of Object.entries(((x.seats || {})[s] || {}).cards || {})) {
+    const y = out[k] = out[k] || { k, g: 0, h: 0, hw: 0, p: 0, pw: 0, pt: 0 }, won = x.w === s ? 1 : x.w ? 0 : .5; y.g++;
+    if (q.h) { y.h++; y.hw += won; } if (q.p) { y.p++; y.pw += won; y.pt += Math.ceil(q.p / 2); }
+  }
+  return Object.values(out).map(y => ({ ...y, hp: y.h ? y.hw / y.h : null, pp: y.p ? y.pw / y.p : null, pt: y.p ? y.pt / y.p : null }));
+}
+const FEW = 5;   // below this number of games a percentage says next to nothing
+const pct = x => x == null ? '–' : Math.round(x * 100) + '%', dec = x => x == null ? '–' : x.toFixed(1).replace('.', ',');
+function renderRes() {
+  const v = $('#v-res'), res = Object.entries(S.results || {}).filter(([, x]) => x && x.seats).sort((a, b) => b[1].ts - a[1].ts), tab = S.resTab || 'games';
+  const nots = notesOf(() => true), del = (path, what) => async () => { if (await confirmBox('Verwijderen', `${what} verwijderen?`)) S.db.doc(path).delete().catch(e => toast('Verwijderen mislukt: ' + (e.message || e.code))); };
+  const day = ts => new Date(ts || 0).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const bar = h('div', { class: 'row tabs' }, [['games', `Potjes (${res.length})`], ['cards', 'Kaarten'], ['notes', `Notities (${nots.length})`]].map(([id, t]) => h('button', { class: tab === id ? 'pri' : '', onclick: () => { S.resTab = id; renderRes(); } }, t)));
+  let body;
+  if (tab === 'games') {
+    const tally = f => { const o = {}; for (const [, x] of res) for (const s of ['a', 'b']) { const n = f(x.seats[s]); if (!n) continue; const y = o[n] = o[n] || { n, g: 0, w: 0 }; y.g++; if (x.w === s) y.w++; } return Object.values(o).sort((a, b) => b.w / b.g - a.w / a.g || b.g - a.g); };
+    const tbl = (t, l) => l.length ? [h('h3', { text: t }), h('div', { class: 'wide' }, h('table', {}, h('tr', {}, h('th', { text: 'Naam' }), h('th', { class: 'num', text: 'Potjes' }), h('th', { class: 'num', text: 'Gewonnen' })), l.map(y => h('tr', {}, h('td', { text: y.n }), h('td', { class: 'num', text: y.g }), h('td', { class: 'num', text: `${y.w} (${pct(y.w / y.g)})` })))))] : null;
+    body = !res.length ? h('p', { class: 'mut', text: 'Nog geen potjes. Rond een spel af met Opgeven, of met de knop die verschijnt als iemand verliest; daarna staat het hier.' }) : [
+      h('div', { class: 'wide' }, h('table', {}, h('tr', {}, ['Wanneer', 'Winnaar', 'Tegen', 'Beurten', 'Hoe', ''].map(t => h('th', { text: t }))), res.map(([id, x]) => {
+        const w = x.w || 'a', l = w === 'a' ? 'b' : 'a', who = (...q) => h('td', {}, q.map(s => [h('div', { text: x.seats[s].name }), h('div', { class: 'small mut', text: x.seats[s].deckName })]));
+        return h('tr', {}, h('td', { text: day(x.ts) }), x.w ? [who(w), who(l)] : [h('td', { class: 'mut', text: 'gelijkspel' }), who('a', 'b')], h('td', { text: x.n }), h('td', { text: x.why }), h('td', {}, h('button', { class: 'sm ghost', title: 'Uitslag verwijderen', onclick: del('uitslagen/' + id, 'Deze uitslag') }, '✕')));
+      }))), tbl('Per deck', tally(y => y.deckName)), tbl('Per speler', tally(y => y.name))];
+  } else if (tab === 'cards') {
+    const o = S.resSort || 'h', l = cardStats(res.map(([, x]) => x)).filter(y => LIB.has(y.k) && !card(y.k).basic && y.h).sort((a, b) => (o === 'n' ? 0 : (b[o] ?? -1) - (a[o] ?? -1)) || (o === 'n' ? 0 : b.h - a.h) || String(card(a.k).n).localeCompare(String(card(b.k).n)));
+    const head = (id, t, tip) => h('th', { class: id === 'n' ? '' : 'num', title: tip }, h('button', { class: o === id ? 'on' : '', onclick: () => { S.resSort = id; renderRes(); } }, t + (o === id && id !== 'n' ? ' ↓' : '')));
+    body = !l.length ? h('p', { class: 'mut', text: 'Nog geen cijfers: die komen na het eerste potje met een uitslag.' }) : [h('p', { class: 'intro' }, `Uit ${res.length} ${res.length === 1 ? 'potje' : 'potjes'}. Grijs betekent minder dan ${FEW} keer getrokken; die percentages zeggen nog weinig.`), h('div', { class: 'wide' }, h('table', {},
+      h('tr', {}, head('n', 'Kaart'), head('h', 'Getrokken', 'In zoveel potjes had iemand deze kaart in de hand'), head('hp', 'Gewonnen na trekken', 'Hoe vaak die speler dan won'), head('p', 'Gespeeld', 'In zoveel potjes is hij gespeeld'), head('pp', 'Gewonnen na spelen', 'Hoe vaak die speler dan won'), head('pt', 'Gemiddelde beurt', 'De eigen beurt waarin hij voor het eerst gespeeld werd')),
+      l.map(y => h('tr', { class: y.h < FEW ? 'few' : '', 'data-peek': y.k }, h('td', { text: card(y.k).n }), h('td', { class: 'num', text: y.h }), h('td', { class: 'num', text: pct(y.hp) }), h('td', { class: 'num', text: y.p }), h('td', { class: 'num', text: pct(y.pp) }), h('td', { class: 'num', text: dec(y.pt) })))))];
+  } else {
+    const by = {}; for (const [id, y] of nots) (by[y.k] = by[y.k] || []).push([id, y]);
+    body = !nots.length ? h('p', { class: 'mut', text: 'Nog geen notities. Klik tijdens het spelen met de rechtermuisknop op een kaart en kies "Notitie over deze kaart".' }) : h('div', { class: 'nots' }, Object.entries(by).map(([k, l]) => h('div', {}, h('div', { class: 'nk', 'data-peek': LIB.has(k) ? k : null, text: LIB.has(k) ? card(k).n : l[0][1].n }),
+      l.map(([id, y]) => h('div', { class: 'nt' }, h('span', { text: y.x }), h('span', { class: 'small mut', text: [y.by, day(y.ts), y.t ? 'beurt ' + y.t : ''].filter(Boolean).join(' · ') }), h('button', { class: 'sm ghost', title: 'Notitie verwijderen', onclick: del('notities/' + id, 'Deze notitie') }, '✕'))))));
+  }
+  v.put(bar, body);
 }
 
 /* ================= RULES (soft checks) ================= */
@@ -2682,10 +2806,18 @@ async function activate(cid, ab, opt = {}) {
 }
 // ----- state-based actions: shown in the side panel, applied with one click
 function renderSba() {
-  const box = $('#sbabox'); if (!box) return;
+  const box = $('#sbabox'); if (!box) return; box.classList.toggle('fin', !!G && G.status === 'done');
+  if (G && G.status === 'done') { box.put(...doneBox()); return; }
   if (!rulesOn() || S.spect || !G || G.status !== 'play') { box.put(); return; }
   S.sbaIgn = S.sbaIgn || new Set();
   const items = [];
+  const lost = ['a', 'b'].map(x => [x, lossOf(x)]).filter(([, y]) => y), lkey = 'V|' + JSON.stringify([lost, lost.map(([x]) => (G.life || {})[x])]);
+  if (lost.length && !S.sbaIgn.has(lkey)) {
+    const w = lost.length > 1 ? '' : other(lost[0][0]);
+    items.push(h('div', { class: 'it' }, h('span', { text: lost.map(([x, y]) => `${nm(x)} verliest: ${y}.`).join(' ') }), h('div', { class: 'row' },
+      h('button', { class: 'sm pri', onclick: () => finishGame(w, lost.map(([, y]) => y).join('; ')) }, w ? `Spel afronden: ${nm(w)} wint` : 'Spel afronden: gelijkspel'),
+      h('button', { class: 'sm', onclick: () => { S.sbaIgn.add(lkey); if (G.over) upd({ over: null }); else renderSba(); } }, 'Klopt niet'))));
+  }
   for (const seat of mySeatsOrSolo()) {
     for (const [cid, c] of ownPerms(seat)) {
       const sb = sbaOf(cid, c); if (!sb) continue;
@@ -3190,7 +3322,7 @@ function renderSide() {
     btns.push(h('button', { class: 'sm', onclick: () => { const r = 1 + Math.floor(Math.random() * 6); upd(logp({}, S.persp, `gooit een d6: ${r}`)); } }, 'd6'));
     btns.push(h('button', { class: 'sm', onclick: stopsDialog }, 'Instellingen'));
     if (G.solo) btns.push(h('button', { class: 'sm', onclick: () => { S.persp = other(S.persp); CE.clear(); buildGameSkeleton(); renderGame(); } }, 'Wissel kant'));
-    btns.push(h('button', { class: 'sm', onclick: async () => { if (await confirmBox('Spel beëindigen', 'Het spel beëindigen (opgeven)?')) { upd(logp({ status: 'done' }, S.persp, 'beëindigt het spel')); S.db.doc('lobby/' + S.gid).update({ status: 'done' }).catch(() => {}); } } }, 'Opgeven'));
+    btns.push(h('button', { class: 'sm', onclick: endDialog }, 'Opgeven'));
   }
   btns.push(h('button', { class: 'sm', onclick: () => go('play') }, '← Lobby'));
   b.put(...btns);
@@ -3361,6 +3493,7 @@ function cardMenu(cid, e) {
   const hidden = isHiddenToMe(c);
   const title = hidden ? 'Verborgen kaart' : cardLabel(c);
   if (!canAct()) return;
+  if (G.status === 'done') { if (!hidden && c.k) showMenu(e.clientX, e.clientY, title, [['Notitie over deze kaart…', () => noteDialog(c.k)]]); return; }
   const it = []; const mv = (l, z, o) => it.push([l, () => moveCard(cid, z, o)]);
   const k = card(c.k);
   if (c.z === 'hand') {
@@ -3422,6 +3555,7 @@ function cardMenu(cid, e) {
     mv('Bovenop library', 'lib'); mv('Onderop library', 'lib', { bottom: true });
     if (c.z !== 'lib') it.push(['Face down in exile', () => upd(movePatch({}, cid, 'ex'))]);
   }
+  if (!hidden && c.k) it.push(null, ['Notitie over deze kaart…', () => noteDialog(c.k)]);
   const own = hidden ? '' : `eigenaar: ${nm(c.o)}` + (onBf(c) && c.c !== c.o ? `, nu van ${nm(c.c)}` : '');
   showMenu(e.clientX, e.clientY, own ? h('span', {}, title, h('span', { class: 'own' + (onBf(c) && c.c !== c.o ? ' away' : ''), text: own })) : title, it);
 }
