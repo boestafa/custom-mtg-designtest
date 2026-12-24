@@ -176,6 +176,27 @@ def images(cards):
     return out
 
 
+def extra_images(folder, prefix, names, size):
+    """Afbeeldingen naast de kaarten, zoals set/ruggen/. De bestandsnaam zonder extensie is het id. Geeft [{id, n, img}]."""
+    out = []
+    for p in sorted((SET / folder).glob("*")) if (SET / folder).is_dir() else []:
+        if p.suffix.lower() not in (".webp", ".png", ".jpg", ".jpeg"):
+            continue
+        dst = prefix + kl.slug(p.stem) + (".webp" if p.suffix.lower() != ".webp" else p.suffix.lower())
+        try:
+            from PIL import Image
+            with Image.open(p) as im:
+                im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+                im.thumbnail(size, Image.LANCZOS)
+                im.save(BUILD / "_img" / dst, "WEBP", quality=88)
+        except ImportError:
+            dst = prefix + kl.slug(p.stem) + p.suffix.lower()
+            shutil.copy2(p, BUILD / "_img" / dst)
+        key = "" if p.stem.lower() == "standaard" else p.stem
+        out.append({"id": key, "n": names.get(key, p.stem if key else "Van de set"), "img": "img/" + dst})
+    return sorted(out, key=lambda q: q["id"])
+
+
 def page(app, files, img):
     d = BUILD / app
     keep = {k: (d / k).read_bytes() for k in ("drafts.json", "stats.json") if app == "draftsim" and k not in files and (d / k).exists()}
@@ -234,7 +255,11 @@ def cmd_bouw(a):
         for b_ in d.get("n", {}):
             if a_ < b_:
                 psyn.append([a_, b_, -4])
-    page("playtest", {"cards.json": pt, "set.json": settings, "synergie.json": psyn}, img.values())
+    backs = extra_images("ruggen", "rug-", {c["nr"]: c["naam"] for c in cards}, (400, 560))
+    if backs:
+        settings = {**settings, "ruggen": backs}
+    page("playtest", {"cards.json": pt, "set.json": settings, "synergie.json": psyn},
+         [*img.values(), *(q["img"][4:] for q in backs)])
     # Draftsim
     if a.zonder_sim:
         page("draftsim", {}, [img[c["nr"]] for c in cards + tokens if c["nr"] in img])

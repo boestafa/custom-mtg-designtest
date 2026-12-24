@@ -9,7 +9,7 @@
 :root{
   --bg:#0f1418; --panel:#182026; --panel2:#1f2930; --line:#2c3a44; --fg:#e8eef2; --mut:#93a4b0; --acc:#e0a84a; --acc2:#4fa3d9;
   --red:#d9534f; --grn:#4caf7a;
-  --ch:clamp(78px, calc((100vh - 190px) / 5.7), 170px); --cw:calc(var(--ch) / 1.4);
+  --chr:clamp(78px, calc((100vh - 190px) / 5.7), 170px); --ch:var(--chr); --cw:calc(var(--ch) / 1.4);
   --pW:#f3ecc8; --pU:#3d8fd6; --pB:#3a3340; --pR:#d6513c; --pG:#3f9a5a; --pC:#b9b4ad;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -62,6 +62,14 @@ section.on{display:block}
 .g-M{background:linear-gradient(160deg,#e3c46a,#9c7a2a);color:#231a05}
 .g-C,.g-L,.g-{background:linear-gradient(160deg,#c9c2b8,#8b847a);color:#1b1a18}
 .back{width:100%;height:100%;border-radius:5%/3.6%;background:radial-gradient(circle at 50% 45%,#c98b3a 0 14%,#5b3a1c 15% 22%,transparent 23%),repeating-linear-gradient(45deg,#3a2614 0 6px,#2f1f10 6px 12px);border:3px solid #1a120a}
+.back.img{background-size:cover;background-position:50%;border:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.7)}
+
+/* --- how a player looks --- */
+.look h3{margin:0 0 2px;font-size:15px}.look p{margin:0 0 12px}
+.rugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px;margin-bottom:16px}
+.rugs button{display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px;background:none;border:2px solid transparent;border-radius:10px;font-size:12px;line-height:1.25;white-space:normal}
+.rugs button:hover{background:var(--panel2)}.rugs button.on{border-color:var(--acc);background:var(--panel2)}.rugs .back{width:100%;height:auto;aspect-ratio:5/7}
+.mylook{display:inline-flex;align-items:center;gap:8px}.mylook .back{width:15px;height:21px;border-width:1px}
 
 /* --- lobby --- */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin-top:14px}
@@ -181,8 +189,9 @@ table.rev img{height:70px;border-radius:4px}
 .pile .lab{position:absolute;bottom:-1px;left:0;right:0;text-align:center;font-size:10px;background:rgba(0,0,0,.65);border-radius:0 0 5px 5px;padding:1px 0}
 .pile .num{position:absolute;top:2px;right:3px;font-weight:700;font-size:12px;background:rgba(0,0,0,.7);border-radius:8px;padding:0 5px}
 .pile .empty{width:100%;height:100%;border-radius:5px;background:rgba(255,255,255,.04)}
-.ohand{display:flex;gap:2px;align-items:center;flex:1;min-width:0}
-.ohand .gc{--cw:26px;--ch:36px}
+.ohand{display:flex;justify-content:center;align-items:flex-start;flex:1;min-width:0;padding:0 10px}
+.ohand .gc{--ch:calc(var(--chr) * .6);--cw:calc(var(--ch) / 1.4);transform-origin:50% 0;transform:translateY(var(--fy, 0)) rotate(var(--fr, 0deg))}
+.ohand .gc+.gc{margin-left:calc(var(--cw) * -1 * var(--ov, .2))}.ohand .back{box-shadow:-2px 0 5px rgba(0,0,0,.5)}
 /* each player's half of the table: creatures in front, behind them lands on the left and everything else on the right. fitBoard picks the
    largest card height (--fit) at which the whole half fits, so nothing here ever needs to scroll */
 .half{--ch:var(--fit, 120px);--cw:calc(var(--ch) / 1.4);display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
@@ -221,7 +230,7 @@ table.rev img{height:70px;border-radius:4px}
 .board.myprio::after{opacity:.6;animation:prio 2.4s ease-in-out infinite}
 .board.myprio.gain::after{animation:priogain .7s ease-out,prio 2.4s ease-in-out .7s infinite}
 @keyframes prio{0%,100%{opacity:.6}50%{opacity:.3}}@keyframes priogain{0%{opacity:0}35%{opacity:1}100%{opacity:.6}}
-.tbar.me .tin{position:relative;z-index:21}.pbar.me{position:relative}.pbar.me>*{position:relative;z-index:21}.board.myprio .tbar.idle.me .tl{color:var(--fg);font-weight:700}
+.tbar.me .tin{position:relative;z-index:21}.pbar{position:relative}.pbar.me>*{position:relative;z-index:21}.board.myprio .tbar.idle.me .tl{color:var(--fg);font-weight:700}
 .board.myprio .tbar.me .prio{font-size:13px;padding:3px 11px;box-shadow:0 0 12px var(--acc2)}
 @media (prefers-reduced-motion:reduce){.board.myprio::after,.board.myprio.gain::after{animation:none}}
 #passbtn{min-width:124px}#passbtn.on{background:var(--acc2);border-color:var(--acc2);color:#0a1218;font-weight:700}
@@ -327,6 +336,13 @@ table.rev img{height:70px;border-radius:4px}
 .logbox{flex:1;overflow:auto;padding:8px 10px;font-size:12px;line-height:1.45}
 .logbox div{border-bottom:1px solid rgba(255,255,255,.04);padding:2px 0}
 .logbox .pa{color:#e7c27a} .logbox .pb{color:#8cc6ef}
+.logbox .talk{padding:3px 0 4px}.logbox .talk q{color:var(--fg);font-size:13px;quotes:'“' '”'}
+.chat{display:flex;gap:6px;padding:8px 10px 0;border-top:1px solid var(--line)}.chat input{flex:1;min-width:0}.chat+.sidebtns{border-top:0}
+/* what a player says appears for a while beside them */
+.pbar>.say.say{position:absolute;left:12px;z-index:40;max-width:min(340px,46%);background:#f3ecd9;color:#1b1a18;font-size:15px;line-height:1.35;border-radius:12px;padding:9px 14px;box-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none;overflow-wrap:anywhere}
+.say.opp{top:calc(100% + 9px)}.say.me{bottom:calc(100% + 9px)}
+.say::after{content:"";position:absolute;left:26px;border:9px solid transparent}.say.opp::after{bottom:100%;border-bottom-color:#f3ecd9;border-top:0}.say.me::after{top:100%;border-top-color:#f3ecd9;border-bottom:0}
+@media (prefers-reduced-motion:no-preference){.say{animation:say .22s ease-out}}@keyframes say{0%{opacity:0;transform:translateY(6px) scale(.94)}}
 .sidebtns{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;border-top:1px solid var(--line)}
 
 /* --- menus, modals --- */
@@ -483,7 +499,11 @@ function faceEl(k, tok) {
     (c.tx || c.x) ? h('div', { class: 'fb-x', text: c.tx || c.x }) : null,
     h('div', { class: 'fb-t', text: c.t || '' }), c.pt ? h('div', { class: 'fb-pt', text: c.pt }) : null);
 }
-const backEl = () => h('div', { class: 'back' });
+// the back of a player's cards: the one they chose, or else that of the set (set/ruggen/standaard)
+const lookOf = s => (G && G.seats && G.seats[s] && G.seats[s].look) || {};
+const rugOf = look => { const l = SET.ruggen || []; return l.find(q => q.id === (look || {}).rug) || l.find(q => !q.id); };
+const rugEl = q => (q ? h('div', { class: 'back img', style: `background-image:url("${q.img}")` }) : h('div', { class: 'back' }));
+const backEl = seat => rugEl(rugOf(lookOf(seat)));
 
 /* ================= state ================= */
 const S = {
@@ -680,11 +700,29 @@ document.addEventListener('mousedown', e => {
 /* ================= LOBBY ================= */
 const seatName = (l, s) => (l.seats && l.seats[s] && l.seats[s].name) || '—';
 function mySeatsIn(l) { return ['a', 'b'].filter(s => l && l.seats && l.seats[s] && l.seats[s].tab === S.tab); }
+// How a player looks at the table. The choice is kept in this browser and goes along to every game, where the opponent sees it as well.
+function myLook() { return S.prefs.look || {}; }
+function saveLook(look, seat) {
+  if (!G || !G.solo || seat !== 'b') { S.prefs.look = look; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); }
+  if (G && S.gid && S.view === 'game' && seat) { AUTO++; try { upd({ seats: { [seat]: { look } } }); } finally { AUTO--; } S.db.doc('lobby/' + S.gid).update({ seats: { [seat]: { look } } }).catch(() => {}); return; }
+  for (const [id, l] of Object.entries(S.lobbies)) if (l && l.status !== 'done') for (const s of mySeatsIn(l)) if (!(l.solo && s === 'b')) S.db.doc('lobby/' + id).update({ seats: { [s]: { look } } }).catch(() => {});
+}
+function lookDialog(seat) {
+  let look = { ...(seat ? lookOf(seat) : myLook()) }; const body = h('div', { class: 'look' });
+  const draw = () => {
+    const cur = rugOf(look);
+    body.put(h('h3', { text: 'Achterkant van je kaarten' }), h('p', { class: 'small mut', text: 'Je tegenstander ziet deze achterkant op je hand en je library.' }),
+      h('div', { class: 'rugs' }, SET.ruggen.map(q => h('button', { class: q === cur ? 'on' : '', 'aria-pressed': q === cur, onclick: () => { look = { ...look, rug: q.id }; draw(); } }, rugEl(q), h('span', { text: q.n })))),
+      h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { saveLook(look, seat); close(); if (S.view === 'play') renderPlay(); } }, 'Bewaren'), h('button', { onclick: () => close() }, 'Annuleer')));
+  };
+  const close = openModal('Jouw speler', body, { wide: true }); draw();
+}
+function hasLook() { return !!(SET.ruggen || []).length; }
 function needName() { if (S.name) return false; toast('Vul eerst rechtsboven je naam in.'); nameInp.focus(); return true; }
 async function newLobby(solo) {
   if (needName() || !S.db) return;
   const ref = S.db.collection('lobby').doc();
-  const seat = (n) => ({ tab: S.tab, name: n, deck: '', deckName: '', ready: false });
+  const seat = (n) => ({ tab: S.tab, name: n, deck: '', deckName: '', ready: false, look: myLook() });
   await ref.set({ title: (solo ? 'Solo-test van ' : 'Spel van ') + S.name, created: Date.now(), status: 'lobby', solo: !!solo, host: S.tab,
     seats: { a: seat(S.name), b: solo ? seat(S.name + ' (B)') : { tab: '', name: '', deck: '', deckName: '', ready: false } } }).catch(e => toast('Kon spel niet maken: ' + e.message));
 }
@@ -694,7 +732,7 @@ function renderPlay() {
   const deckOpts = Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
   const when = l => l.ended || l.created || 0, live = list.filter(([, l]) => l.status !== 'done').sort(([, a], [, b]) => (b.status === 'play') - (a.status === 'play') || when(b) - when(a)), old = list.filter(([, l]) => l.status === 'done').sort(([, a], [, b]) => when(b) - when(a));
   v.put(
-    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'Nieuw spel (2 spelers)'), h('button', { onclick: () => newLobby(true) }, 'Solo-test (beide kanten)')),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'Nieuw spel (2 spelers)'), h('button', { onclick: () => newLobby(true) }, 'Solo-test (beide kanten)'), hasLook() ? h('button', { class: 'mylook', onclick: () => lookDialog() }, rugEl(rugOf(myLook())), 'Jouw speler') : null),
     h('p', { class: 'intro' }, 'Maak een spel en laat je tegenstander op deze pagina op "Meedoen" klikken. Kies allebei een deck en zet je op klaar; de maker start het spel. Nog geen deck? Maak er een onder Kaarten of Sealed.'),
     !S.db ? h('p', { class: 'mut', text: 'Wachten op de database…' }) : null,
     h('h3', { class: 'gh', text: `Actief (${live.length})` }),
@@ -726,7 +764,7 @@ function lobbyCard(id, l, deckOpts) {
           h('option', { value: '', text: '— kies deck —' }), deckOpts.map(([did, d]) => { const o = h('option', { value: did, text: `${d.name} (${deckSize(d.cards)})${d.pool ? ' · sealed' : ''}` }); if (did === se.deck) o.selected = true; return o; }));
         kids.push(h('span', { class: 'pick' }, sel, h('button', { class: 'sm' + (se.ready ? ' pri' : ''), disabled: !se.deck, onclick: () => ref.update({ seats: { [s]: { ready: !se.ready } } }) }, se.ready ? 'Klaar ✓' : 'Klaar?')));
       } else if (!se.tab) {
-        kids.push(h('button', { class: 'sm pri', onclick: () => { if (!needName()) ref.update({ seats: { [s]: { tab: S.tab, name: S.name } } }); } }, 'Meedoen'));
+        kids.push(h('button', { class: 'sm pri', onclick: () => { if (!needName()) ref.update({ seats: { [s]: { tab: S.tab, name: S.name, look: myLook() } } }); } }, 'Meedoen'));
       } else kids.push(h('span', { class: 'badge' + (se.ready ? ' ok' : ''), title: se.ready ? se.deckName || '' : '', text: se.ready ? 'klaar · ' + (se.deckName || '') : 'kiest deck' }));
     } else if (l.status === 'play' && !isMine && !l.solo) {
       kids.push(h('button', { class: 'sm', onclick: async () => { if (await confirmBox('Plaats overnemen', `Verder spelen als ${se.name}? Gebruik dit als je de pagina opnieuw hebt geopend.`)) takeSeat(id, s); } }, 'Speel verder als deze speler'));
@@ -785,7 +823,7 @@ async function startGame(id) {
     shuffle(ids).forEach((cid, i) => { cards[cid].s = i; if (i < 7) { cards[cid].z = 'hand'; cards[cid].hd = 1; } });
   }
   const first = Math.random() < .5 ? 'a' : 'b';
-  const seat = s => ({ tab: l.seats[s].tab, name: l.seats[s].name, deckName: l.seats[s].deckName || '' });
+  const seat = s => ({ tab: l.seats[s].tab, name: l.seats[s].name, deckName: l.seats[s].deckName || '', look: l.seats[s].look || {} });
   const g = {
     title: l.title, solo: !!l.solo, status: 'play', created: Date.now(),
     seats: { a: seat('a'), b: seat('b') }, life: { a: 20, b: 20 },
@@ -859,13 +897,13 @@ async function undo() {
   while (HIST.length && HIST[HIST.length - 1].gid !== S.gid) HIST.pop();
   const h0 = HIST[HIST.length - 1];
   if (!h0 || !G || S.spect) { toast('Niets meer om ongedaan te maken (alleen je eigen stappen in deze tab).'); return; }
-  const later = Object.values(G.log || {}).filter(e => e && e.ts > h0.ts && e.p && !mySeatsOrSolo().includes(e.p));
+  const later = Object.values(G.log || {}).filter(e => e && e.ts > h0.ts && e.p && !e.chat && !mySeatsOrSolo().includes(e.p));
   if (later.length && !(await confirmBox('Ongedaan maken', `Dit zet het spel terug naar vóór je laatste stap. Wat ${nm(later[0].p)} daarna deed, wordt ook teruggedraaid.`, 'Toch terugzetten'))) return;
   HIST.pop();
   const st = clone(h0.state);
   st.turn.step = (G.turn.step || 0) + 1;   // a fresh step, so the game does not skip ahead again
   if (st.turn.ack && st.turn.ack.a && st.turn.ack.b) st.turn.ack[st.turn.active] = false;
-  const ts = Date.now(); st.log = st.log || {}; st.log[ts.toString(36) + rid(3)] = { ts, p: S.persp, m: 'maakt een stap ongedaan', k: '' };
+  const ts = Date.now(); st.log = { ...(st.log || {}), ...Object.fromEntries(Object.entries(G.log || {}).filter(([, e]) => e && e.chat)) }; st.log[ts.toString(36) + rid(3)] = { ts, p: S.persp, m: 'maakt een stap ongedaan', k: '' };
   WQ = null;
   for (let i = 0; WBUSY && i < 50; i++) await new Promise(r => setTimeout(r, 100));
   G = st; S.lastStep = -1; CE.clear(); FX.snap = null; renderGame();
@@ -887,6 +925,24 @@ function logp(patch, p, m, k) {
   const keys = Object.keys((G && G.log) || {});
   if (keys.length > 140) keys.sort((x, y) => (G.log[x]?.ts || 0) - (G.log[y]?.ts || 0)).slice(0, 30).forEach(x => patch.log[x] = null);
   return patch;
+}
+// Chat: an entry in the log with chat: 1. It isn't a game action, so undo leaves it alone.
+function say(text) {
+  const m = String(text || '').trim().slice(0, 240), p = {}; if (!m || !G || S.spect) return;
+  logp(p, S.persp, m); Object.values(p.log).find(Boolean).chat = 1; AUTO++; try { upd(p); } finally { AUTO--; }
+}
+const SAID = { gid: '', at: new Map(), t: 0 };
+function renderSay() {   // the last thing each player said stays beside them for a few seconds, longer for a longer text
+  const now = Date.now(), all = Object.entries(G.log || {}).filter(([, e]) => e && e.chat).sort((x, y) => x[1].ts - y[1].ts), first = SAID.gid !== S.gid; let next = 0;
+  if (first) { SAID.gid = S.gid; SAID.at.clear(); }
+  for (const [id] of all) if (!SAID.at.has(id)) SAID.at.set(id, first ? 0 : now);
+  for (const side of ['me', 'opp']) {
+    const bar = $('.pbar.' + side), [id, e] = all.filter(([, e]) => e.p === sideSeat(side)).pop() || [], till = id ? SAID.at.get(id) + 4000 + 70 * e.m.length : 0, cur = bar.querySelector('.say');
+    if (till <= now) { if (cur) cur.remove(); continue; }
+    next = next ? Math.min(next, till) : till; if (cur && cur.dataset.id === id) continue;
+    if (cur) cur.remove(); bar.append(h('div', { class: 'say ' + side, 'data-id': id, role: 'status', text: e.m }));
+  }
+  clearTimeout(SAID.t); if (next) SAID.t = setTimeout(() => { if (G && S.view === 'game') renderSay(); }, next - now + 30);
 }
 const nm = s => (G && G.seats && G.seats[s] && G.seats[s].name) || s;
 let SEQ = 0;
@@ -3119,6 +3175,7 @@ function buildGameSkeleton() {
       h('div', { class: 'sbabox', id: 'sbabox' }),   // above the preview: its height changes on hover, which would move these buttons away from the mouse
       h('div', { class: 'preview', id: 'preview' }, h('div', { class: 'mut small', text: 'Ga met de muis over een kaart om hem groot te zien.' })),
       h('div', { class: 'logbox', id: 'logbox' }),
+      S.spect ? null : h('form', { class: 'chat', id: 'chat', onsubmit: e => { e.preventDefault(); const i = e.target.elements.t; say(i.value); i.value = ''; } }, h('input', { name: 't', maxlength: 240, autocomplete: 'off', placeholder: 'Zeg iets…', 'aria-label': 'Chatbericht', onkeydown: e => { if (e.key === 'Escape') { e.stopPropagation(); e.target.blur(); } } }), h('button', { class: 'sm', type: 'submit' }, 'Stuur')),
       h('div', { class: 'sidebtns', id: 'sidebtns' })));
   $('.board svg', v).id = 'blines';
   if (window.ResizeObserver) { if (FIT.ro) FIT.ro.disconnect(); FIT.ro = new ResizeObserver(() => { if (S.view === 'game' && G && !S.dragging) { fitBoard(); linesLater(); } }); v.querySelectorAll('.half').forEach(e => FIT.ro.observe(e)); }
@@ -3136,12 +3193,12 @@ function gameCardEl(cid, c, small) {
   const kws = !hidden && !c.f && onBf(c) && gIsCreature(c) ? kwBadges(c) : [];
   const up = !hidden && riderOf(c);
   const pts = !hidden && !c.f && onBf(c) && gIsCreature(c) ? ptParts(c) : null;
-  const sig = [hidden ? 'H' : 'F', kws.join(), pts ? JSON.stringify(pts) : '', up ? 'R' : '', c.k || '', c.f ? 1 : 0, JSON.stringify(c.tok || 0), JSON.stringify(c.cnt || 0), c.note || '', c.ab || '', typeof c.blk === 'string' ? c.blk : '', c.dmg || 0, small ? 's' : ''].join('|');
+  const sig = [hidden ? 'H' + (lookOf(c.o).rug || '') : 'F', kws.join(), pts ? JSON.stringify(pts) : '', up ? 'R' : '', c.k || '', c.f ? 1 : 0, JSON.stringify(c.tok || 0), JSON.stringify(c.cnt || 0), c.note || '', c.ab || '', typeof c.blk === 'string' ? c.blk : '', c.dmg || 0, small ? 's' : ''].join('|');
   let e = CE.get(cid);
   if (!e || e._sig !== sig) {
     const ne = h('div', { class: 'gc', 'data-cid': cid, draggable: hidden && c.z !== 'lib' && c.z !== 'hand' ? 'false' : 'true' });
     if (!hidden && c.k) ne.dataset.peek = c.art || c.k;
-    ne.append(hidden ? backEl() : faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null));
+    ne.append(hidden ? backEl(c.o) : faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null));
     if (!hidden && c.f) ne.append(h('span', { class: 'fdb', text: 'face down' }));
     if (!hidden && (c.tok || up)) ne.append(h('span', { class: 'tokb', text: [c.tok ? 'token' : '', up ? (LINKWORDS()[0] || 'gekoppeld') : ''].filter(Boolean).join(' · ') }));
     if (c.cnt) { const cs = Object.entries(c.cnt).filter(([, v]) => v); if (cs.length) ne.append(h('div', { class: 'cnts' }, cs.map(([k, v]) => h('span', { text: k === '+1/+1' || k === '-1/-1' ? (v > 1 ? v + '× ' : '') + k : `${k}: ${v}` })))); }
@@ -3228,13 +3285,14 @@ function fillRows(side, seat) {
   syncKids($(`[data-zone="${side}:land"]`), landEls(side, land)); syncKids($(`[data-zone="${side}:perm"]`), rest.map(([id, c]) => unitEl(id, c)));
 }
 const fanOf = el => [...el.children].filter(x => !x.classList.contains('fromex'));
-function fitHand() {   // the fan: a full hand overlaps more, so that every card stays in view, also the ones in exile beside it
-  const el = $('[data-hand]'), all = el ? [...el.children] : []; if (!all.length) return;
+function fitHand() { fitFan($('[data-hand]'), .35, 1); fitFan($('[data-ohand]'), .2, -1); }
+function fitFan(el, least, dir) {   // a full hand overlaps more, so that every card stays in view, also the ones in exile beside it; dir -1: seen from the other side of the table
+  const all = el ? [...el.children] : []; if (!all.length) return;
   const fan = fanOf(el), n = fan.length, ex = all.length - n, w = all[0].offsetWidth, ch = all[0].offsetHeight; if (!w) return;
-  const room = el.clientWidth - 30 - (ex ? 26 + ex * (w + 4) : 0), ov = n > 1 ? Math.min(.9, Math.max(.35, (n * w - room) / ((n - 1) * w))) : .35, half = (n - 1) / 2; el.style.setProperty('--ov', ov.toFixed(3));
+  const room = el.clientWidth - 30 - (ex ? 26 + ex * (w + 4) : 0), ov = n > 1 ? Math.min(.9, Math.max(least, (n * w - room) / ((n - 1) * w))) : least, half = (n - 1) / 2; el.style.setProperty('--ov', ov.toFixed(3));
   const rad = Math.PI / 180, wide = half * w * (1 - ov), sag = a => wide * Math.tan(a * rad / 2) + w / 2 * Math.sin(a * rad); let max = Math.min(11, half * 3.2); while (max > .5 && sag(max) > ch * .18) max -= .25;
-  const R = max ? wide / Math.sin(max * rad) : 0, low = sag(max);
-  fan.forEach((e, i) => { const a = half ? (i - half) / half * max : 0; e.style.setProperty('--fr', a.toFixed(2) + 'deg'); e.style.setProperty('--fy', (R * (1 - Math.cos(a * rad)) - low).toFixed(1) + 'px'); e.classList.toggle('up', !S.dragging && e.dataset.cid === S.hup); });
+  const R = max ? wide / Math.sin(max * rad) : 0, low = dir > 0 ? sag(max) : 0;
+  fan.forEach((e, i) => { const a = half ? (i - half) / half * max : 0; e.style.setProperty('--fr', (a * dir).toFixed(2) + 'deg'); e.style.setProperty('--fy', (dir * (R * (1 - Math.cos(a * rad)) - low)).toFixed(1) + 'px'); if (dir > 0) e.classList.toggle('up', !S.dragging && e.dataset.cid === S.hup); });
 }
 // Which card of the fan the pointer is on follows from its place along the hand, not from the turned cards themselves:
 // otherwise the card that comes forward would slip away from under the pointer.
@@ -3407,7 +3465,7 @@ function fxCopy(e) {
   q.classList.remove('cand', 'sel', 'under', 'lunder', 'new', 'up', 'fly', 'fromex', 'sick', 'due', 'front'); return q;
 }
 function fxGhost(q, w, box = q.box) {   // a copy of the card with width w, with its middle on the box
-  const c = G.cards[q.id], l = Math.round(w * 1.4), look = q.look || h('div', { class: 'gc' }, c && !isHiddenToMe(c) ? faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null) : backEl());
+  const c = G.cards[q.id], l = Math.round(w * 1.4), look = q.look || h('div', { class: 'gc' }, c && !isHiddenToMe(c) ? faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null) : backEl(q.o.o));
   const g = h('div', { class: 'fxg', style: `left:${box.x - w / 2}px;top:${box.y - l / 2}px;width:${w}px;height:${l}px;--cw:${w}px;--ch:${l}px` }, look);
   $('.fxl').append(g); return g;
 }
@@ -3591,7 +3649,7 @@ function renderGame() {
   priorityGlow(G.status === 'play' && !S.spect && pr === me && (G.solo || mySeats().includes(me)));
   renderSba();
   renderStack(stk);
-  renderLog();
+  renderLog(); renderSay();
   renderSide();
   if (S.pileModal) S.pileModal.refresh();
   fxPlay(fx);
@@ -3616,7 +3674,7 @@ function renderPiles(side, seat) {
   const el = $(`[data-piles="${side}"]`);
   const pile = (z, lab) => {
     const cs = zoneOf(seat, z); const top = cs[cs.length - 1];
-    const inner = !cs.length ? h('div', { class: 'empty' }) : z === 'lib' ? backEl() : faceEl(top[1].art || top[1].k, typeof top[1].tok === 'object' ? top[1].tok : null);
+    const inner = !cs.length ? h('div', { class: 'empty' }) : z === 'lib' ? backEl(seat) : faceEl(top[1].art || top[1].k, typeof top[1].tok === 'object' ? top[1].tok : null);
     const p = h('div', { class: 'pile', 'data-pile': seat + ':' + z, 'data-drop': side + ':' + z, title: lab }, inner, h('span', { class: 'num', text: cs.length }), h('span', { class: 'lab', text: lab }));
     if (top && z !== 'lib') p.dataset.peek = top[1].art || top[1].k || '';
     return p;
@@ -3661,7 +3719,7 @@ function renderLog() {
   const lb = $('#logbox');
   const ents = Object.values(G.log || {}).filter(Boolean).sort((a, b) => a.ts - b.ts).slice(-80);
   const atBottom = lb.scrollTop + lb.clientHeight >= lb.scrollHeight - 30;
-  lb.put(...ents.map(e => h('div', e.k ? { 'data-peek': e.k } : {}, e.p ? h('span', { class: 'p' + e.p, text: nm(e.p) + ' ' }) : null, h('span', { text: e.m }))));
+  lb.put(...ents.map(e => e.chat ? h('div', { class: 'talk' }, h('span', { class: 'p' + e.p, text: nm(e.p) + ': ' }), h('q', { text: e.m })) : h('div', e.k ? { 'data-peek': e.k } : {}, e.p ? h('span', { class: 'p' + e.p, text: nm(e.p) + ' ' }) : null, h('span', { text: e.m }))));
   if (atBottom) lb.scrollTop = lb.scrollHeight;
 }
 function renderSide() {
@@ -3672,6 +3730,7 @@ function renderSide() {
     btns.push(h('button', { class: 'sm', onclick: () => { const r = Math.random() < .5 ? 'kop' : 'munt'; upd(logp({}, S.persp, `gooit een munt: ${r}`)); } }, 'Munt'));
     btns.push(h('button', { class: 'sm', onclick: () => { const r = 1 + Math.floor(Math.random() * 6); upd(logp({}, S.persp, `gooit een d6: ${r}`)); } }, 'd6'));
     btns.push(h('button', { class: 'sm', onclick: stopsDialog }, 'Instellingen'));
+    if (hasLook() && canAct()) btns.push(h('button', { class: 'sm', onclick: () => lookDialog(S.persp) }, 'Jouw speler'));
     if (G.solo) btns.push(h('button', { class: 'sm', onclick: () => { S.persp = other(S.persp); CE.clear(); buildGameSkeleton(); renderGame(); } }, 'Wissel kant'));
     btns.push(h('button', { class: 'sm', onclick: endDialog }, 'Opgeven'));
   }

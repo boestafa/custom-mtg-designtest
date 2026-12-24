@@ -621,6 +621,17 @@ module.exports = test => {
     await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('en worden weer groter', maat, ruim, t.f);
   });
 
+  test('chatten: in het logboek en als tekstballon, en ongedaan maken laat het staan', async t => {
+    await t.setup({ bos: ['Forest', 'F', { z: 'hand' }] });
+    await t.f.waitForTimeout(300); await t.do(() => { playCard('bos'); }); await t.is('land gespeeld', t.zone('bos'), 'land');
+    const zeg = async (p, x) => { await p.locator('#chat input').fill(x); await p.locator('#chat input').press('Enter'); };
+    await zeg(t.o, 'Mooi landje <b>'); await t.is('in het logboek van de ander', "[...document.querySelectorAll('.logbox .talk q')].map(e => e.textContent).join()", 'Mooi landje <b>', t.f);
+    await t.is('ballon bij de tegenstander', "(document.querySelector('.say.opp') || {}).textContent", 'Mooi landje <b>', t.f);
+    await t.is('en bij jezelf', "(document.querySelector('.say.me') || {}).textContent", 'Mooi landje <b>');
+    await t.is('geen spelactie', 'G.turn.active + G.turn.ph', await t.f.evaluate(() => G.turn.active + PHIDX.main1), t.f);
+    await t.do(() => { undo(); }); await t.is('land terug', t.zone('bos'), 'hand'); await t.is('chat blijft', "document.querySelectorAll('.logbox .talk').length", 1);
+  });
+
   test('vanaf zes landjes: dezelfde op een stapel, met het aantal erop', async t => {
     const piles = "[...document.querySelectorAll('.lpile')].map(e => e.querySelector('.lcnt').textContent + ' ' + G.cards[e.querySelector('.gc').dataset.cid].k + (e.classList.contains('turned') ? ' getapt' : '')).join()";
     await t.setup({ ...t.lands(5) }); await t.is('vijf landjes: geen stapel', piles, '');
