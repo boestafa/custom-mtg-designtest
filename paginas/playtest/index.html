@@ -444,7 +444,7 @@ main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
 .av.me:not(.cand){cursor:pointer}.sidebtns:empty{display:none}
 .d20{grid-area:2/1/4/2;align-self:center;position:absolute;right:18px;translate:0 calc(var(--dz) * -.5 - 9px);z-index:1;width:var(--dz);height:var(--dz);padding:0;border:0;background:none;box-shadow:none;border-radius:50%}.d20:hover{background:none}.d20:not(:disabled):hover canvas{filter:brightness(1.18) drop-shadow(0 0 7px #e3c27a99)}.d20:disabled{cursor:default}
 .d20 canvas{position:absolute;inset:0;width:100%;height:100%}.d20 i{position:absolute;left:14%;right:14%;bottom:-5%;height:22%;border-radius:50%;background:#000;filter:blur(4px);opacity:.55}.d20 b{position:absolute;right:50%;bottom:104%;translate:50% 0;white-space:nowrap;padding:2px 10px 3px;border-radius:5px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 3px 9px #000a;opacity:0;transition:opacity .25s;pointer-events:none}.d20 b.on{opacity:1}
-.zone.bf{padding-left:calc(var(--dz) + 22px);padding-right:calc(var(--dz) + 22px)}.half{margin:0 calc(var(--rand) + 6px)}.half.opp{margin-top:var(--rand);border-bottom:1px solid #e3c27a4d}.half.me{margin-bottom:var(--rand)}
+.zone.bf{padding-left:calc(var(--dz) + 22px);padding-right:calc(var(--dz) + 22px)}.half{margin:0 calc(var(--rand) + 6px)}.half.opp{margin-top:var(--rand);border-bottom:1px solid #e3c27a4d}.half.me{margin-bottom:var(--rand)}.half.opp .zone.bf{padding-bottom:var(--midden)}.half.me .zone.bf{padding-top:var(--midden)}.half{--midden:clamp(10px,2.1vh,24px)}
 .half.opp::after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:#5d6b45}
 .rear{background:none}.gc>.cf{box-shadow:0 3px 8px #0009}
 .pbar{background:linear-gradient(#0000,#0003);}
@@ -3566,7 +3566,8 @@ function fitBoard() {
   const set = (e, v) => { e._fit = v; e.style.setProperty('--fit', v + 'px'); };
   // measured from the layout and not with scrollWidth, which also counts cards that are still moving or growing towards their place
   const inside = (c, z) => { const t = c.classList.contains('tapped') ? (c.offsetHeight - c.offsetWidth) / 2 : 0; return c.offsetLeft - t >= -4 && c.offsetLeft + c.offsetWidth + t <= z.clientWidth + 4; };
-  const fits = e => { const l = e.lastElementChild; return l.offsetTop + l.offsetHeight <= e.clientHeight && [...e.querySelectorAll('.zone')].every(z => [...z.querySelectorAll(':scope>:not(.zl), .hf>*')].every(c => inside(c, z))); };
+  // the 1 px is rounding: offsetTop and offsetHeight are each rounded, and without it the search below stops at cards that are far too small
+  const fits = e => { const l = e.lastElementChild; return l.offsetTop + l.offsetHeight <= e.clientHeight + 1 && [...e.querySelectorAll('.zone')].every(z => [...z.querySelectorAll(':scope>:not(.zl), .hf>*')].every(c => inside(c, z))); };
   for (const e of halves) {
     const key = [e.clientWidth, e.clientHeight, G.turn.n, groups, room, e.querySelectorAll('.gc').length].join(); const old = e._key === key ? e._fit : 0; let hi = FIT.max, lo = FIT.min; e._key = key;
     if (old) { const big = Math.min(FIT.max, Math.ceil(old * 1.25)); set(e, big); const roomy = big > old && fits(e); set(e, old); if (!roomy && fits(e)) continue; }
