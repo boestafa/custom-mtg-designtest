@@ -185,8 +185,8 @@ table.rev img{height:70px;border-radius:4px}
 .pbar.me{align-items:flex-end;padding-bottom:6px}
 .pbar{--av:clamp(92px, calc(var(--chr) * 1.14), 158px);display:grid;grid-template-columns:minmax(0,1fr) var(--av) minmax(0,1fr)}
 .pbar.opp{height:calc(var(--av) * .96)}
-.pl{display:flex;align-items:flex-end;gap:14px;min-width:0}.pbar.opp .pl{align-items:flex-start;padding-top:4px;align-self:start}
-.nmb{display:flex;flex-direction:column;gap:5px;flex:0 1 150px;min-width:0}.nmb .tinfo{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:12px}.nmb .tinfo .tl{font-weight:700;color:var(--acc)}.nmb .tinfo .wait{color:var(--mut)}.nmb .prio{font-size:11px;font-weight:700;color:#1a1205;background:var(--acc2);border-radius:10px;padding:1px 8px}
+.pl{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-width:0;align-self:start;padding-top:4px}.pbar.me .pl{flex-direction:column-reverse;align-self:end;padding-top:0}
+.nmb{display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center;min-width:0;max-width:100%}.nmb .tinfo{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:12px}.nmb .tinfo .tl{font-weight:700;color:var(--acc)}.nmb .tinfo .wait{color:var(--mut)}.nmb .prio{font-size:11px;font-weight:700;color:#1a1205;background:var(--acc2);border-radius:10px;padding:1px 8px}
 .nm{font-weight:600;display:flex;align-items:center;gap:6px}.nm [data-name]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* the avatar: a brass ring, a head that comes out of it at the top, and a shield with the life total */
 .av{position:relative;width:var(--av);height:var(--av);align-self:end;z-index:22;border-radius:50%}
@@ -194,11 +194,14 @@ table.rev img{height:70px;border-radius:4px}
 .av>*{position:absolute}.av .platebox,.av .ring{left:4.5%;top:12%;width:91%;height:91%}.plate{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#5a6b52,#1d2620);display:grid;place-items:center}.plate b{font-size:calc(var(--at,var(--av)) * .42);line-height:1;color:#f0e2bd;opacity:.9}.platebox{padding:6%}
 .av .kop{inset:0;width:100%;height:100%;pointer-events:none}.av .ring{filter:drop-shadow(0 3px 6px #000b);pointer-events:none}
 .av .platebox::after{content:"";position:absolute;inset:6%;border-radius:50%;box-shadow:inset 0 0 14px 4px #000a;pointer-events:none}
-.av .life{right:-17%;bottom:-3%;width:46%;height:51%;z-index:2}
+.av .life{right:-17%;bottom:7%;width:46%;height:51%;z-index:2}
 .shield{position:relative;width:100%;height:100%;cursor:pointer;filter:drop-shadow(0 3px 5px #000a)}.shield .sh{display:block;width:100%;height:100%}
 .shield .v{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:calc(var(--av) * .2);line-height:1;font-weight:800;color:#fff;-webkit-text-stroke:calc(var(--av) * .035) #1a0d05;paint-order:stroke fill;font-variant-numeric:lining-nums tabular-nums}.shield.leeg .v{bottom:28%;font-size:calc(var(--av) * .24)}.shield .v.lang{font-size:calc(var(--av) * .155)}
 .pbar.me .hand,.pbar.opp .ohand{margin-left:calc(var(--av) * .17 + 28px)}
-.life .pm{position:absolute;left:100%;top:18%;display:flex;flex-direction:column;gap:3px;margin-left:3px}.life .pm button{width:20px;height:20px;padding:0;line-height:16px;border-radius:50%;opacity:.55}.life .pm button:hover{opacity:1}
+.life .hp{position:absolute;left:0;width:100%;height:50%;padding:0;border:0;background:none;box-shadow:none;cursor:pointer}.life .hp.up{top:0}.life .hp.dn{top:50%}
+.life .hp i{position:absolute;left:50%;width:calc(var(--av) * .155);height:calc(var(--av) * .155);min-width:17px;min-height:17px;display:grid;place-items:center;transform:translateX(-50%);border-radius:50%;background:var(--brass,#c9a257);color:#24130a;font:800 calc(var(--av) * .15)/1 system-ui,sans-serif;box-shadow:0 0 0 1.5px #1d1007,0 2px 4px #000a;opacity:0;transition:opacity .12s}
+.life .hp.up i{top:-9%}.life .hp.dn i{bottom:-22%}.life .hp:hover i,.life .hp:focus-visible i{opacity:1}.life .hp:active i{filter:brightness(1.3)}
+.life:has(.up:hover) .sh{filter:brightness(1.18)}.life:has(.dn:hover) .sh{filter:brightness(.84)}.who.cand .hp{pointer-events:none}
 /* whose turn it is: light swirls behind the ring */
 .av .glow{left:4.5%;top:12%;width:91%;height:91%;border-radius:50%;opacity:0;transition:opacity .5s;pointer-events:none}
 .av .glow::before,.av .glow::after{content:"";position:absolute;inset:-24%;border-radius:50%;background:conic-gradient(from 0deg,#ffd76a00,#ffe9a8,#ff9d2e,#ffd76a00 38%,#ffe9a8 52%,#7fd7ff 60%,#ffd76a00 74%,#fff1c4 88%,#ffd76a00);filter:blur(9px);-webkit-mask:radial-gradient(closest-side,#000 74%,transparent);mask:radial-gradient(closest-side,#000 74%,transparent)}
@@ -405,7 +408,7 @@ table.rev img{height:70px;border-radius:4px}
 .bd-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}.bd-row{display:grid;grid-template-columns:auto 112px 1fr auto auto;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--line);border-radius:8px}.bd-row.top{border-color:var(--acc)}.bd-tot{font-size:17px;min-width:42px;text-align:right;font-variant-numeric:lining-nums tabular-nums}.bd-row.top .bd-tot{color:var(--acc)}
 
 /* ================= the look: a tavern =================
-   stijl.css holds the fonts and pictures of paginas/playtest/stijl as variables (--hout, --vilt, --leer, --vlecht, --hoek, --krullen, --ster).
+   stijl.css holds the fonts and pictures of paginas/playtest/stijl as variables (--hout, --vilt, --leer, --hoek, --krullen, --ster).
    Lobby, decks and results get the calm version: same colours and letters, one brass line. Only the table itself is dressed up. */
 :root{
   --bg:#1a110a; --panel:#241710; --panel2:#33221a; --line:#523b25; --fg:#f3e6c8; --mut:#c0aa80; --acc:#e3b95c; --acc2:#5aaede; --red:#d8553f; --grn:#6fae62;
@@ -429,18 +432,19 @@ main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
 .board::after{box-shadow:inset 0 0 0 3px var(--acc2),inset 0 0 22px 2px #5aaede88}
 
 /* the table: oak around a green cloth in a brass knotwork frame */
-.board{--rand:clamp(9px,1.7vh,15px);background:#2c1b10 var(--hout) 50%/100% 100%}
-.cloth{grid-area:2/1/4/2;position:absolute;inset:0 6px;z-index:0;pointer-events:none;border:var(--rand) solid #3a2512;border-image:var(--vlecht) 16/var(--rand) round;box-shadow:0 0 0 2px #150b05,0 4px 16px 3px #000b;background:#1e342b var(--vilt) 50%/cover}
-.cloth::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 46px 8px #000b;background:var(--ster) 50%/auto min(76%,330px) no-repeat;opacity:.17}.cloth::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 46px 8px #000a}
-.cloth i{position:absolute;width:calc(var(--rand) * 5.6);height:calc(var(--rand) * 5.6);background:var(--hoek) 0 0/100% 100%;filter:drop-shadow(0 2px 3px #000a);opacity:.95}
-.cloth i:nth-child(1){left:calc(var(--rand) * -1 - 3px);top:calc(var(--rand) * -1 - 3px)}.cloth i:nth-child(2){right:calc(var(--rand) * -1 - 3px);top:calc(var(--rand) * -1 - 3px);transform:scaleX(-1)}.cloth i:nth-child(3){left:calc(var(--rand) * -1 - 3px);bottom:calc(var(--rand) * -1 - 3px);transform:scaleY(-1)}.cloth i:nth-child(4){right:calc(var(--rand) * -1 - 3px);bottom:calc(var(--rand) * -1 - 3px);transform:scale(-1)}
+.board{--rand:5px;background:#2c1b10 var(--hout) 50%/100% 100%}
+.cloth{grid-area:2/1/4/2;position:absolute;inset:0 6px;z-index:0;pointer-events:none;border:2px solid #8a6a35;border-radius:8px;box-shadow:0 0 0 5px #24140a,0 4px 16px 6px #0009;background:#1e342b var(--vilt) 50%/cover}
+.cloth::before{content:"";position:absolute;inset:0;background:#8fbfa4;-webkit-mask:var(--ster) 50%/auto min(76%,330px) no-repeat;mask:var(--ster) 50%/auto min(76%,330px) no-repeat;opacity:.085}.cloth::after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 42px 4px #000b}
+.cloth i{--h:clamp(38px,7vh,60px);position:absolute;width:var(--h);height:var(--h);background:var(--hoek) 0 0/100% 100%;z-index:1}
+.cloth i:nth-child(1){left:-6px;top:-6px}.cloth i:nth-child(2){right:-6px;top:-6px;transform:scaleX(-1)}.cloth i:nth-child(3){left:-6px;bottom:-6px;transform:scaleY(-1)}.cloth i:nth-child(4){right:-6px;bottom:-6px;transform:scale(-1)}
 .half{margin:0 calc(var(--rand) + 6px)}.half.opp{margin-top:var(--rand);border-bottom:1px solid #e3c27a4d}.half.me{margin-bottom:var(--rand)}
-.half.opp::after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:#c39a4c;box-shadow:0 0 0 1px #1d1007}
+.half.opp::after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:#5d6b45}
 .rear{background:none}.gc>.cf{box-shadow:0 3px 8px #0009}
 .pbar{background:linear-gradient(#0000,#0003);}
-.nm [data-name]{font-size:23px;line-height:1.05;color:#fff3d6;text-shadow:0 1px 3px #000}.nmb .tinfo{font-size:13px}.manapool .pips{flex-wrap:wrap}
-.pbar::before{content:"";position:absolute;left:50%;top:calc(var(--av) * .57);width:calc(var(--av) * 2.72);aspect-ratio:440/156;transform:translate(-50%,-50%);background:var(--krullen) 50%/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #000a);pointer-events:none}.pbar.me::before{top:auto;bottom:calc(var(--av) * .43 + 6px);transform:translate(-50%,50%)}
-.life .pm button{background:#3b2415;border-color:var(--brass);color:#fff3d6}
+.av>.nm{left:50%;top:95%;transform:translateX(-50%);z-index:3;width:max-content;max-width:calc(var(--av) * 1.7);padding:1px 13px 2px;border:1.5px solid #c9a257;border-radius:4px;background:linear-gradient(#4a2c18,#29170c);box-shadow:0 0 0 2px #1d1007,0 3px 7px 1px #000b,inset 0 1px 0 #ffe9b033}.nm [data-name]{font-size:clamp(16px,calc(var(--av) * .155),22px);line-height:1.1;color:#fff3d6;text-shadow:0 1px 2px #000}
+.pbar.me>.av{margin-bottom:calc(var(--av) * .11 + 4px)}.pbar.opp{height:calc(var(--av) * .96 + 20px)}.nmb .tinfo{font-size:13px}.manapool .pips{flex-wrap:wrap}
+.pbar::before{content:"";position:absolute;left:50%;top:calc(var(--av) * .57);width:calc(var(--av) * 2.72);aspect-ratio:440/156;transform:translate(-50%,-50%);background:var(--krullen) 50%/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #000a);pointer-events:none}.pbar.me::before{top:auto;bottom:calc(var(--av) * .54 + 10px);transform:translate(-50%,50%)}
+.back,.back.img{border:2px solid #c39a4c;border-radius:5px;box-shadow:0 0 0 1px #1c1009,0 2px 5px 1px #0009}.ohand .back{box-shadow:0 0 0 1px #1c1009,-3px 1px 6px #000a}.pile:has(.back){outline-color:transparent}
 .piles{gap:11px}.pile{outline:2px solid #7d5c27;outline-offset:1px;background:#140a048c;box-shadow:0 2px 6px #0009}.pile .lab{background:#1c1009d9;color:#e8d3a3;font-size:10.5px}.pile .num{top:-7px;right:-7px;z-index:2;background:var(--paper);color:var(--ink);border-radius:9px;padding:0 6px;box-shadow:0 1px 3px #000}
 .gc .ptb{background:var(--paper);color:var(--ink);border-color:#6b4a22;border-radius:4px}.lcnt{background:linear-gradient(#e6c67d,#b58b40)}
 .gc .kws span{background:#2a180b}.pbar>.say.say{background:var(--paper);color:var(--ink);font-size:16px;border-radius:7px;box-shadow:0 4px 14px #000b,inset 0 0 18px #b08a4555}.say::after{border-left-color:var(--paper)}
@@ -474,7 +478,6 @@ main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
 /* questions during the game */
 #modal .bigt{font-size:18px}#modal .bigt .rt{background:var(--paper);color:var(--ink);border-left:0;border-radius:4px}
 .yn{border-radius:6px}.yn.yes{background:linear-gradient(#e6c67d,#b58b40);border-color:#f7e2ab;color:var(--ink);box-shadow:inset 0 -3px 0 #7d5c27}.yn.no{background:#4a2917;border:1px dashed #c9a257;color:#fff3d6;box-shadow:0 0 0 2px #4a2917}
-@media (max-height:680px){.nm [data-name]{font-size:19px}}
 </style>
 </head>
 <body>
@@ -3309,7 +3312,7 @@ function combatDialog() {
 function buildGameSkeleton() {
   const v = $('#v-game');
   const pbar = side => h('div', { class: 'pbar ' + side },
-    h('div', { class: 'pl' }, h('div', { class: 'nmb' }, h('div', { class: 'nm' }, h('span', { class: 'dot', 'data-dot': side }), h('span', { 'data-name': side })), side === 'opp' ? h('div', { class: 'tinfo', 'data-tinfo': side }) : null, h('div', { 'data-pool': side })), h('div', { class: 'piles', 'data-piles': side })),
+    h('div', { class: 'pl' }, h('div', { class: 'piles', 'data-piles': side }), h('div', { class: 'nmb' }, side === 'opp' ? h('div', { class: 'tinfo', 'data-tinfo': side }) : null, h('div', { 'data-pool': side }))),
     avatarEl(side),
     side === 'opp' ? h('div', { class: 'ohand', 'data-drop': 'opp:hand', 'data-ohand': '1' }) : h('div', { class: 'hand', 'data-drop': 'me:hand', 'data-hand': '1', onmousemove: handHover, onmouseleave: () => handUp(null) }));
   const zone = (side, z, cls, name) => h('div', { class: `zone ${cls} ${side}`, 'data-zone': side + ':' + z }, h('span', { class: 'zl', text: name }));
@@ -3484,7 +3487,7 @@ function sortDone(q) {   // the cards swap places among themselves, so a card th
   AUTO++; try { upd({ cards: Object.fromEntries(q.now.map((id, i) => [id, { so: [G.cards[id].s, v[i]] }])) }); } finally { AUTO--; }   // not a step to undo
 }
 // The largest card height at which a half of the table fits, without scrolling. A side gets smaller as soon as it must, and larger again only
-// when cards came or went, at a new turn or in a window of another size; otherwise the cards would jump with every land you tap.
+// when cards came or went, at a new turn, in a window of another size or when there is a lot of room; otherwise the cards would jump with every land you tap.
 const FIT = { min: 30, max: 170 };
 function fitBoard() {
   const halves = [...document.querySelectorAll('.board .half')], groups = document.querySelectorAll('.board .cg').length, room = $('.board.stkroom') ? 1 : 0; if (!halves.length || !halves[0].clientHeight) return;
@@ -3493,7 +3496,8 @@ function fitBoard() {
   const inside = (c, z) => { const t = c.classList.contains('tapped') ? (c.offsetHeight - c.offsetWidth) / 2 : 0; return c.offsetLeft - t >= -4 && c.offsetLeft + c.offsetWidth + t <= z.clientWidth + 4; };
   const fits = e => { const l = e.lastElementChild; return l.offsetTop + l.offsetHeight <= e.clientHeight && [...e.querySelectorAll('.zone')].every(z => [...z.querySelectorAll(':scope>:not(.zl), .hf>*')].every(c => inside(c, z))); };
   for (const e of halves) {
-    const key = [e.clientWidth, e.clientHeight, G.turn.n, groups, room, e.querySelectorAll('.gc').length].join(); let hi = e._key === key ? e._fit : FIT.max, lo = FIT.min; e._key = key;
+    const key = [e.clientWidth, e.clientHeight, G.turn.n, groups, room, e.querySelectorAll('.gc').length].join(); const old = e._key === key ? e._fit : 0; let hi = FIT.max, lo = FIT.min; e._key = key;
+    if (old) { const big = Math.min(FIT.max, Math.ceil(old * 1.25)); set(e, big); const roomy = big > old && fits(e); set(e, old); if (!roomy && fits(e)) continue; }
     set(e, hi); if (fits(e)) continue;
     while (hi - lo > 1) { const v = (hi + lo) >> 1; set(e, v); if (fits(e)) lo = v; else hi = v; }
     set(e, lo);
@@ -3592,16 +3596,18 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) head
 function kopFlat(x) { if (x.flat === x.q.id) return; x.flat = x.q.id; const i = new Image(); i.onload = () => kopClip(x.ctx, () => x.ctx.drawImage(i, 0, 0, x.ctx.canvas.width, x.ctx.canvas.width)); i.src = x.q.img; }   // no WebGL: the same head, but still
 function avatarEl(side) {
   const cv = h('canvas', { class: 'kop', width: 300, height: 300, 'aria-hidden': 'true' }); HEADS.side[side] = { ctx: cv.getContext('2d'), y: 0, p: 0, end: 0, seat: '', q: null };
-  return h('div', { class: 'who av ' + side, 'data-av': side }, h('div', { class: 'glow' }), h('div', { class: 'platebox' }), ringSvg(), cv, h('div', { class: 'life', 'data-life': side }));
+  return h('div', { class: 'who av ' + side, 'data-av': side }, h('div', { class: 'glow' }), h('div', { class: 'platebox' }), ringSvg(), cv, h('div', { class: 'life', 'data-life': side }),
+    side === 'vb' ? null : h('div', { class: 'nm' }, h('span', { class: 'dot', 'data-dot': side }), h('span', { 'data-name': side })));
 }
 function renderAvatar(side, seat) {
   const e = $(`[data-av="${side}"]`), x = HEADS.side[side], look = lookOf(seat), q = avOf(look, seat); e.dataset.pl = 'p:' + seat;
   e.classList.toggle('turn', G.status === 'play' && G.turn.active === seat); e.classList.toggle('cand', !!S.pick && S.pick.ids.has('p:' + seat)); e.title = nm(seat) + (q ? ' · ' + q.n : '');
   if (x.q !== q) { x.q = q; e.querySelector('.platebox').replaceChildren(plateEl(q)); x.ctx.clearRect(0, 0, 300, 300); } x.seat = seat;
   const n = (G.life || {})[seat] ?? 20, sh = shOf(look, seat), key = JSON.stringify([sh, seat]), lf = e.querySelector('.life');
-  if (x.key !== key || !lf.firstChild) { x.key = key; const s = lifeShield(sh, n); s.title = 'Levenstotaal. Klik om in te vullen';
-    s.onclick = async ev => { if (S.pick) return; ev.stopPropagation(); if (!canAct()) return; const v = await askNum('Levenstotaal', 'Leven van ' + nm(seat), (G.life || {})[seat]); if (v != null) setLife(seat, v); };
-    lf.replaceChildren(s, h('div', { class: 'pm' }, h('button', { title: '1 leven erbij', 'aria-label': 'Leven +1', onclick: () => life(seat, 1) }, '+'), h('button', { title: '1 leven eraf', 'aria-label': 'Leven −1', onclick: () => life(seat, -1) }, '−'))); }
+  if (x.key !== key || !lf.firstChild) { x.key = key; // the shield is two buttons: the upper half adds a life, the lower half takes one; a right click lets you fill in a number
+    const half = (d, c, t) => h('button', { class: 'hp ' + c, title: t + '\nRechtsklik: zelf invullen', 'aria-label': t, onclick: ev => { if (S.pick) return; ev.stopPropagation(); life(seat, d); } }, h('i', { text: d > 0 ? '+' : '−' }));
+    lf.replaceChildren(lifeShield(sh, n), half(1, 'up', '1 leven erbij'), half(-1, 'dn', '1 leven eraf'));
+    lf.oncontextmenu = async ev => { ev.preventDefault(); if (S.pick || !canAct()) return; ev.stopPropagation(); const v = await askNum('Levenstotaal', 'Leven van ' + nm(seat), (G.life || {})[seat]); if (v != null) setLife(seat, v); }; }
   const v = lf.querySelector('.v'); if (v.textContent !== String(n)) v.textContent = n; v.classList.toggle('lang', String(n).length > 2);
   headsGo();
 }

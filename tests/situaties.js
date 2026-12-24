@@ -580,6 +580,17 @@ module.exports = test => {
     await t.f.evaluate(s => life(s, -3), t.F); await t.is('leven op het schild', "document.querySelector('.av.opp .shield .v').textContent", '17', t.o);
   });
 
+  test('het schild: de bovenste helft is leven erbij, de onderste eraf, rechtsklik om in te vullen', async t => {
+    await t.setup({});
+    const leven = s => `(G.life || {})['${s}'] ?? 20`, klik = (side, y, opt) => t.f.locator(`.av.${side} .life`).click({ position: { x: 20, y }, ...opt });
+    const hoog = await t.f.evaluate(() => document.querySelector('.av.me .life').clientHeight);
+    await klik('me', hoog * .25); await t.is('boven: erbij', leven(t.F), 21, t.o);
+    await klik('me', hoog * .75); await klik('me', hoog * .75); await t.is('onder: eraf', leven(t.F), 19, t.o);
+    await klik('opp', hoog * .75); await t.is('ook bij de ander', leven(t.O), 19, t.o);
+    await klik('me', hoog * .5, { button: 'right' }); await t.f.locator('#modal input').fill('7'); await t.f.locator('#modal input').press('Enter');
+    await t.is('ingevuld', leven(t.F), 7, t.o);
+  });
+
   test('dodelijke schade: het creature gaat vanzelf naar de graveyard, met Klopt niet als uitweg', async t => {
     await t.setup({ prik: ['Testprikker', 'F'], beer: ['Cabbage Bear', 'O'], reus: ['Testkringloop', 'O', { dmg: 3 }], nul: ['Cabbage Bear', 'F', { cnt: { '-1/-1': 9 } }] });
     await t.do(() => automation());
@@ -626,7 +637,7 @@ module.exports = test => {
     const veel = (n, naam, wie, x) => Object.fromEntries([...Array(n)].map((_, i) => [`v${wie}${naam[0]}${i}`, [naam, wie, x || {}]]));
     const mis = `(() => { const out = []; for (const h of document.querySelectorAll('.half')) { const q = h.getBoundingClientRect(); if (h._fit < 34) out.push('te klein'); for (const e of h.querySelectorAll('.zone')) if (/auto|scroll/.test(getComputedStyle(e).overflow)) out.push('scrollbalk'); for (const e of h.querySelectorAll('.gc')) { const r = e.getBoundingClientRect(); if (r.left < q.left - 1 || r.right > q.right + 1 || r.top < q.top - 1 || r.bottom > q.bottom + 1) out.push(e.dataset.cid); } } return out.join(); })()`;
     const maat = "[...document.querySelectorAll('.half')].map(h => h._fit)";
-    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('klein bord', mis, '', t.f); await t.f.waitForTimeout(400); const ruim = await t.f.evaluate(maat);
+    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('klein bord', mis, '', t.f); await t.is('grote kaarten', `${maat}[1] > 90`, true, t.f); const ruim = await t.f.evaluate(maat);
     await t.setup({ ...veel(24, 'Cabbage Bear', 'F'), ...veel(9, 'Grill Goblin', 'O', { t: true }), ...veel(9, 'Shared Spatula', 'F'), ...t.lands(5), ...t.lands(5, 'Forest') });
     await t.is('vol bord', mis, '', t.f); await t.is('kaarten zijn kleiner', `${maat}[1] < ${ruim[1]}`, true, t.f);
     await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('en worden weer groter', maat, ruim, t.f);
