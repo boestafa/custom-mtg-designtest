@@ -453,7 +453,7 @@ main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
 .pbar::before{content:"";position:absolute;left:50%;top:calc(var(--av) * .57);width:calc(var(--av) * 2.72);aspect-ratio:440/156;transform:translate(-50%,-50%);background:var(--krullen) 50%/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #000a);pointer-events:none}.pbar.me::before{top:auto;bottom:calc(var(--av) * .54 + 10px);transform:translate(-50%,50%)}
 .back,.back.img{border:2px solid #c39a4c;border-radius:5px;box-shadow:0 0 0 1px #1c1009,0 2px 5px 1px #0009}.ohand .back{box-shadow:0 0 0 1px #1c1009,-3px 1px 6px #000a}.pile:has(.back){outline-color:transparent}
 #kwtip div{background:var(--paper);color:var(--ink);border-color:#8a6a35;box-shadow:0 4px 14px #000b,inset 0 0 18px #b08a4540}
-.piles{gap:11px}.pile{outline:2px solid #7d5c27;outline-offset:1px;background:#140a048c;box-shadow:0 2px 6px #0009}.pile .lab{background:#1c1009d9;color:#e8d3a3;font-size:10.5px}.pile .num{top:-7px;right:-7px;z-index:2;background:var(--paper);color:var(--ink);border-radius:9px;padding:0 6px;box-shadow:0 1px 3px #000}
+.piles{gap:11px}.pile{outline:2px solid #7d5c27;outline-offset:1px;background:#140a048c;box-shadow:0 2px 6px #0009}.piles{align-items:center}.pile.stapel .num{top:-3px}.pile[data-pile$=":lib"]{width:calc(var(--cw) * .744);height:calc(var(--ch) * .744)}.pile.stapel{transform:translate(calc(var(--dik) * -1),calc(var(--dik) * -1));margin:0 var(--dik) 0 calc(var(--dik) - 2px);box-shadow:none;background:none}.pile .lab{background:#1c1009d9;color:#e8d3a3;font-size:min(10.5px,calc(var(--cw) * .142))}.pile .num{top:-7px;right:-7px;z-index:2;background:var(--paper);color:var(--ink);border-radius:9px;padding:0 6px;box-shadow:0 1px 3px #000}
 .gc .ptb{background:var(--paper);color:var(--ink);border-color:#6b4a22;border-radius:4px}.lcnt{background:linear-gradient(#e6c67d,#b58b40)}
 .gc .kws span{background:#2a180b}.pbar>.say.say{background:var(--paper);color:var(--ink);font-size:16px;border-radius:7px;box-shadow:0 4px 14px #000b,inset 0 0 18px #b08a4555}.say::after{border-left-color:var(--paper)}
 .tbar,.tbar.act{background:linear-gradient(#3b2415,#26160c);border:0;border-top:2px solid var(--brass);box-shadow:0 -3px 10px #0007;position:relative}.tbar.idle{background:linear-gradient(#2a190f,#1f1209)}
@@ -3569,14 +3569,14 @@ function fitBoard() {
   // the 1 px is rounding: offsetTop and offsetHeight are each rounded, and without it the search below stops at cards that are far too small
   const fits = e => { const l = e.lastElementChild; return l.offsetTop + l.offsetHeight <= e.clientHeight + 1 && [...e.querySelectorAll('.zone')].every(z => [...z.querySelectorAll(':scope>:not(.zl), .hf>*')].every(c => inside(c, z))); };
   for (const e of halves) {
-    const key = [e.clientWidth, e.clientHeight, G.turn.n, groups, room, e.querySelectorAll('.gc').length].join(); const old = e._key === key ? e._fit : 0; let hi = FIT.max, lo = FIT.min; e._key = key;
+    const key = [e.clientWidth, e.clientHeight, G.turn.n, groups, room, e.querySelectorAll('.gc').length].join(); const old = e._key === key ? e._own : 0; let hi = FIT.max, lo = FIT.min; e._key = key;
     if (old) { const big = Math.min(FIT.max, Math.ceil(old * 1.25)); set(e, big); const roomy = big > old && fits(e); set(e, old); if (!roomy && fits(e)) continue; }
-    set(e, hi); if (fits(e)) continue;
+    set(e, e._own = hi); if (fits(e)) continue;
     while (hi - lo > 1) { const v = (hi + lo) >> 1; set(e, v); if (fits(e)) lo = v; else hi = v; }
-    set(e, lo);
+    set(e, e._own = lo);
   }
-  alignGroups(); if (!groups) return;
-  let v = Math.min(...halves.map(e => e._fit)); halves.forEach(e => set(e, v)); alignGroups();   // fighting creatures are equally large and stand opposite each other
+  // both halves get the size of the fullest one: a card is equally large on either side, so creatures and enchantments are always 25% larger than any land
+  let v = Math.min(...halves.map(e => e._own)); halves.forEach(e => set(e, v)); alignGroups(); if (!groups) return;
   while (v > FIT.min && !halves.every(fits)) { v -= 2; halves.forEach(e => set(e, v)); alignGroups(); }
 }
 function alignGroups() {   // both halves of a group equally wide, so they end up opposite each other
@@ -4111,7 +4111,12 @@ function renderPiles(side, seat) {
     if (top && z !== 'lib') p.dataset.peek = top[1].art || top[1].k || '';
     return p;
   };
-  el.put(pile('lib', 'Library'), pile('gy', 'Graveyard'), pile('ex', 'Exile'));
+  const lib = pile('lib', 'Library'), n = zoneOf(seat, 'lib').length, back = lib.querySelector('.back');
+  if (back) {   // the library is a real stack: one line per layer of cards at the side and the bottom, so you see it shrink
+    const l = Math.min(12, Math.ceil(n / 5)); lib.style.setProperty('--dik', (l + 1 >> 1) + 'px'); lib.classList.add('stapel');
+    back.style.boxShadow = [...Array.from({ length: l }, (_, i) => `${i + 1 + (i % 5 === 3 ? 1 : 0)}px ${i + 1}px 0 ${i % 2 ? '#3a2810' : '#e2cc99'}`), `${l + 1}px ${l + 1}px 0 #120a05`, `${l + 5}px ${l + 7}px 9px 1px #000c`].join();
+  }
+  el.put(pile('gy', 'Graveyard'), lib, pile('ex', 'Exile'));
 }
 function renderPresence() {
   if (!G) return;

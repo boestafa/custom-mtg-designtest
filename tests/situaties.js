@@ -669,6 +669,7 @@ module.exports = test => {
     await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('klein bord', mis, '', t.f); await t.is('grote kaarten', `${maat}[1] > 90`, true, t.f); const ruim = await t.f.evaluate(maat);
     await t.setup({ ...veel(24, 'Cabbage Bear', 'F'), ...veel(9, 'Grill Goblin', 'O', { t: true }), ...veel(9, 'Shared Spatula', 'F'), ...t.lands(5), ...t.lands(5, 'Forest') });
     await t.is('vol bord', mis, '', t.f); await t.is('kaarten zijn kleiner', `${maat}[1] < ${ruim[1]}`, true, t.f);
+    await t.is('beide helften even groot, landen altijd kleiner', `(() => { const m = q => [...document.querySelectorAll(q)].map(e => e.offsetHeight), c = m('.half .zone.bf .gc, .half .zone.perms .gc'), l = m('.half .zone.lands .gc'); return Math.max(...c) - Math.min(...c) <= 1 && Math.abs(c[0] / l[0] - 1.25) < .06; })()`, true, t.f);
     await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('en worden weer groter', `${maat}.every((v, i) => v >= ${JSON.stringify(ruim)}[i])`, true, t.f);
   });
 
