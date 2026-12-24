@@ -91,6 +91,7 @@ Tokens en basic lands zet je in dezelfde lijst, met `Token Creature — Goblin` 
 - `tafel`: de acht spelers aan de gesimuleerde tafel. Kies uit `signaallezer`, `forcer`, `rare-drafter`, `synergiebouwer` en `beginner`.
 - `mechanieken`: keywords van je eigen set met een manakost, zoals `Season {2}{W}`. De playtest maakt er een knop van. Betaal je de kost pas bij het resolven of binnenkomen ("je mag een land exilen; doe je dat, dan gebeurt dit"), geef dan in plaats van een vaste kost `bij_resolven` op, bijvoorbeeld `{"naam": "Oogst", "bij_resolven": "exile a land you control"}`. Een regel `Oogst — Scry 2.` vraagt dan bij het resolven altijd of je betaalt, ook als de app het effect erachter niet kent.
 - `toestanden`: woorden waarmee kaarten naar de toestand van een speler vragen, zoals `["haunted"]` bij "as long as an opponent is haunted". Een speler heeft die toestand zolang hij een permanent controleert dat van een ander is; via het kaartmenu zet je hem blijvend aan.
+- `uitleg`: uitleg bij de eigen keywords van je set, zoals `{"Season|seasoned": "Krijgt een +1/+1 counter."}`. Wie in de playtest even op een kaart blijft staan, ziet die uitleg ernaast; het deel voor de eerste `|` is de titel, de rest zijn vormen van hetzelfde woord. De gewone keywords van Magic zitten er al in.
 
 Een mechaniek ziet er zo uit:
 
@@ -102,7 +103,7 @@ Optioneel zijn ook `"vanuit": "hand"` of `"graveyard"`, `"cast": true` (je cast 
 
 ### Kaartachterkanten en avatars
 
-Beide zijn optioneel. In de playtest kiest elke speler via "Jouw speler" een avatar, een eigen schild en een kaartachterkant.
+Beide zijn optioneel. In de lobby van de playtest kiest elke speler via "Jouw speler" een avatar, een eigen schild en een kaartachterkant.
 
 - `set/ruggen/`: afbeeldingen voor de achterkant, staand in de verhouding 5:7. `standaard.png` is de achterkant van je set. De andere bestanden heten naar een kaartnummer (`104.png`) en krijgen de naam van die kaart. Zonder deze map tekent de playtest zelf een achterkant.
 - `set/avatars/`: hoofden die in 3D meedraaien. Per hoofd zijn dat `<kaartnummer>.webp` (400×400, uitgeknipt, met een doorzichtige achtergrond) en `<kaartnummer>-diepte.webp` (200×200, grijs: hoe lichter, hoe dichterbij), met eventueel `<kaartnummer>-achter.webp` als achtergrond. Zonder deze map kiezen spelers uit de planeswalkers, legendary creatures en andere creatures van je set, met de gewone kaartafbeelding.
@@ -143,7 +144,7 @@ De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf
 
 ### Resultaten
 
-Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop Opgeven, of met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Een solo-test telt niet mee. Onder Spelen kun je een spel ook beëindigen zonder het te openen; daarna staat het daar bij Gearchiveerd.
+Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met Opgeven in het menu van je avatar, of met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Een solo-test telt niet mee. Onder Spelen kun je een spel ook beëindigen zonder het te openen; daarna staat het daar bij Gearchiveerd.
 
 - **Kaarten** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
 - **Notities** schrijf je tijdens het spelen met de rechtermuisknop op een kaart. Na afloop staan ze bij elkaar.

@@ -226,7 +226,7 @@ table.rev img{height:70px;border-radius:4px}
 .rear{flex:none;display:flex;justify-content:space-between;gap:10px;padding:0 10px;background:rgba(0,0,0,.12)}
 .zone{display:flex;flex-wrap:wrap;align-content:center;gap:6px;padding:5px 0;min-width:0;min-height:calc(var(--ch) * .5);position:relative}
 .zone.bf{flex:1 0 auto;padding:5px 10px;justify-content:center}
-.zone.lands{--ch:calc(var(--fit, 120px) * .8);--cw:calc(var(--ch) / 1.4)}.zone.perms{justify-content:flex-end}
+.zone.lands{--ch:calc(var(--fit, 120px) * .8);--cw:calc(var(--ch) / 1.4)}.zone.lands{flex:3 1 auto;column-gap:10px}.zone.perms{flex:1 1 auto;justify-content:flex-end}
 .zone .zl{display:none}.zone.goal{z-index:2}.zone.goal::before{content:"";position:absolute;inset:2px 0;min-width:calc(var(--ch) / 1.4);border:1px dashed var(--acc);border-radius:8px;opacity:.55;pointer-events:none}.zone.perms.goal::before{left:auto;right:0;width:100%}
 .half.opp:not(.over) .zone.goal::before,.half.opp:not(.over) .zone.goal .zl{display:none}.half.over .zone.goal::before{opacity:1;background:rgba(224,168,74,.14)}.zone.goal .zl{display:block;position:absolute;left:10px;top:6px;white-space:nowrap;font-size:10px;color:var(--acc);pointer-events:none;text-transform:uppercase;letter-spacing:.08em}.zone.perms .zl{left:auto;right:8px}
 .pile.over,.hand.over,.stackbox.over{background:rgba(224,168,74,.12)}
@@ -244,7 +244,7 @@ table.rev img{height:70px;border-radius:4px}
 .tbar .phases::-webkit-scrollbar{display:none}
 .tbar .ph{flex:none}
 .tbar .tbtns{display:flex;gap:6px;flex:none;margin-left:auto}
-@container (max-width: 900px){.tbar .phases{order:9;flex-basis:100%}.tbar .passing .hint{display:none}}
+@container (max-width: 900px){.tbar .tbtns .ol{display:none}.tbar .tbtns button{padding-left:9px;padding-right:9px;min-width:0}.tbar .ph.ph{padding-right:3px}}@container (max-width: 740px){.tbar .phases{order:9;flex-basis:100%}}
 .tbar .prio{font-size:11px;font-weight:700;color:#1a1205;background:var(--acc2);border-radius:10px;padding:2px 8px;white-space:nowrap}
 .tbar .wait{font-size:12px;color:var(--mut)}
 .phases{display:flex;gap:2px;flex:1;flex-wrap:wrap}
@@ -387,6 +387,8 @@ table.rev img{height:70px;border-radius:4px}
 .mgrid .gc{--cw:110px;--ch:154px;cursor:pointer}
 #peek{position:fixed;z-index:60;pointer-events:none;width:270px;display:none;filter:drop-shadow(0 6px 18px #000)}
 #peek .cf{aspect-ratio:5/7;height:auto}
+#kwtip{position:fixed;z-index:61;pointer-events:none;width:248px;display:none;flex-direction:column;gap:7px}#kwtip.on{display:flex;animation:kwin .16s ease-out}@keyframes kwin{from{opacity:0;translate:0 5px}}
+#kwtip div{padding:8px 11px 9px;border-radius:5px;background:var(--panel);border:1px solid var(--acc);font-size:14px;line-height:1.32;box-shadow:0 4px 12px #000a}#kwtip b{display:flex;align-items:center;gap:6px;margin-bottom:2px;font-size:15px}#kwtip b svg{width:15px;height:15px;fill:currentColor;flex:none}#kwtip b .ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ynrow{display:flex;gap:10px}.yn{flex:1;min-width:120px;font-size:17px;font-weight:700;padding:10px 16px;color:#fff}.yn.yes{background:#2e7d4f;border-color:var(--grn)}.yn.no{background:#a93632;border-color:var(--red)}.yn:hover{filter:brightness(1.15)}
 .fxl{position:absolute;inset:0;z-index:24;overflow:hidden;pointer-events:none}.fxl>*{position:absolute}.fxg>.gc,.fxg>.sitem{margin:0;width:100%;height:100%;box-shadow:0 6px 18px #000a}.fxg>.gc.tapped{margin:0}
 .fxn{z-index:4;transform:translate(-50%,-50%);font-size:34px;font-weight:800;line-height:1;color:#ff6a55;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 8px #000}.fxn.plus{color:#7be08a}
@@ -432,12 +434,17 @@ main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
 .board::after{box-shadow:inset 0 0 0 3px var(--acc2),inset 0 0 22px 2px #5aaede88}
 
 /* the table: oak around a green cloth in a brass knotwork frame */
-.board{--rand:5px;background:#2c1b10 var(--hout) 50%/100% 100%}
+.board{--rand:5px;--dz:clamp(38px,6.6vh,62px);background:#2c1b10 var(--hout) 50%/100% 100%}
 .cloth{grid-area:2/1/4/2;position:absolute;inset:0 6px;z-index:0;pointer-events:none;border:2px solid #8a6a35;border-radius:8px;box-shadow:0 0 0 5px #24140a,0 4px 16px 6px #0009;background:#1e342b var(--vilt) 50%/cover}
 .cloth::before{content:"";position:absolute;inset:0;background:#8fbfa4;-webkit-mask:var(--ster) 50%/auto min(76%,330px) no-repeat;mask:var(--ster) 50%/auto min(76%,330px) no-repeat;opacity:.085}.cloth::after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inset 0 0 42px 4px #000b}
 .cloth i{--h:clamp(38px,7vh,60px);position:absolute;width:var(--h);height:var(--h);background:var(--hoek) 0 0/100% 100%;z-index:1}
 .cloth i:nth-child(1){left:-6px;top:-6px}.cloth i:nth-child(2){right:-6px;top:-6px;transform:scaleX(-1)}.cloth i:nth-child(3){left:-6px;bottom:-6px;transform:scaleY(-1)}.cloth i:nth-child(4){right:-6px;bottom:-6px;transform:scale(-1)}
-.half{margin:0 calc(var(--rand) + 6px)}.half.opp{margin-top:var(--rand);border-bottom:1px solid #e3c27a4d}.half.me{margin-bottom:var(--rand)}
+.phases{gap:0}.ophs{container-type:inline-size;position:absolute;left:0;right:0;bottom:3px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(var(--av) * 1.75 + 12px);pointer-events:none;z-index:2}.ophs>div{display:flex;gap:1px;min-width:0}.ophs>div:first-child{justify-content:flex-end}.ophs .ph{pointer-events:auto;flex:none;text-shadow:0 1px 2px #000}.phases:not(.on),.ophs:not(.on){opacity:.72}.phases:not(.on):hover,.ophs:not(.on):hover{opacity:1}
+.tbox{grid-area:2/1/4/2;align-self:center;position:absolute;right:15px;translate:0 calc(var(--dz) * 1.06 + 3px);z-index:1;width:calc(var(--dz) + 6px);height:calc(var(--dz) * .94);padding:0;border:0;background:none;box-shadow:none}.tbox:hover{background:none}.tbox svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 4px #000b)}.tbox .in{transition:transform .2s ease-out}.tbox:hover .in,.tbox:focus-visible .in{transform:translateY(-5px)}.tbox:hover svg{filter:drop-shadow(0 0 7px #e3c27a99) brightness(1.1)}
+.av.me:not(.cand){cursor:pointer}.sidebtns:empty{display:none}
+.d20{grid-area:2/1/4/2;align-self:center;position:absolute;right:18px;z-index:1;width:var(--dz);height:var(--dz);padding:0;border:0;background:none;box-shadow:none;border-radius:50%}.d20:hover{background:none}.d20:not(:disabled):hover canvas{filter:brightness(1.18) drop-shadow(0 0 7px #e3c27a99)}.d20:disabled{cursor:default}
+.d20 canvas{position:absolute;inset:0;width:100%;height:100%}.d20 i{position:absolute;left:14%;right:14%;bottom:-5%;height:22%;border-radius:50%;background:#000;filter:blur(4px);opacity:.55}.d20 b{position:absolute;right:50%;bottom:104%;translate:50% 0;white-space:nowrap;padding:2px 10px 3px;border-radius:5px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 3px 9px #000a;opacity:0;transition:opacity .25s;pointer-events:none}.d20 b.on{opacity:1}
+.zone.bf{padding-left:calc(var(--dz) + 22px);padding-right:calc(var(--dz) + 22px)}.half{margin:0 calc(var(--rand) + 6px)}.half.opp{margin-top:var(--rand);border-bottom:1px solid #e3c27a4d}.half.me{margin-bottom:var(--rand)}
 .half.opp::after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;transform:translateX(-50%) rotate(45deg);background:#5d6b45}
 .rear{background:none}.gc>.cf{box-shadow:0 3px 8px #0009}
 .pbar{background:linear-gradient(#0000,#0003);}
@@ -445,12 +452,15 @@ main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
 .pbar.me>.av{margin-bottom:calc(var(--av) * .11 + 4px)}.pbar.opp{height:calc(var(--av) * .96 + 20px)}.nmb .tinfo{font-size:13px}.manapool .pips{flex-wrap:wrap}
 .pbar::before{content:"";position:absolute;left:50%;top:calc(var(--av) * .57);width:calc(var(--av) * 2.72);aspect-ratio:440/156;transform:translate(-50%,-50%);background:var(--krullen) 50%/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #000a);pointer-events:none}.pbar.me::before{top:auto;bottom:calc(var(--av) * .54 + 10px);transform:translate(-50%,50%)}
 .back,.back.img{border:2px solid #c39a4c;border-radius:5px;box-shadow:0 0 0 1px #1c1009,0 2px 5px 1px #0009}.ohand .back{box-shadow:0 0 0 1px #1c1009,-3px 1px 6px #000a}.pile:has(.back){outline-color:transparent}
+#kwtip div{background:var(--paper);color:var(--ink);border-color:#8a6a35;box-shadow:0 4px 14px #000b,inset 0 0 18px #b08a4540}
 .piles{gap:11px}.pile{outline:2px solid #7d5c27;outline-offset:1px;background:#140a048c;box-shadow:0 2px 6px #0009}.pile .lab{background:#1c1009d9;color:#e8d3a3;font-size:10.5px}.pile .num{top:-7px;right:-7px;z-index:2;background:var(--paper);color:var(--ink);border-radius:9px;padding:0 6px;box-shadow:0 1px 3px #000}
 .gc .ptb{background:var(--paper);color:var(--ink);border-color:#6b4a22;border-radius:4px}.lcnt{background:linear-gradient(#e6c67d,#b58b40)}
 .gc .kws span{background:#2a180b}.pbar>.say.say{background:var(--paper);color:var(--ink);font-size:16px;border-radius:7px;box-shadow:0 4px 14px #000b,inset 0 0 18px #b08a4555}.say::after{border-left-color:var(--paper)}
 .tbar,.tbar.act{background:linear-gradient(#3b2415,#26160c);border:0;border-top:2px solid var(--brass);box-shadow:0 -3px 10px #0007;position:relative}.tbar.idle{background:linear-gradient(#2a190f,#1f1209)}
-.ph{background:none;font-size:12px;color:#cdb98f;padding:3px 6px 3px 19px;border-radius:5px}.ph::before{content:"";position:absolute;left:5px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:#5c4119;border:1px solid #c9a257}
-.ph.cur{background:none;color:#fff3d6}.ph.cur::before{background:#ffe08a;box-shadow:0 0 9px 3px #f0b84a}.ph.stop::after{top:1px;right:auto;left:1px}
+.ph{background:none;font-size:12px;color:#cdb98f;padding:3px 4px 3px 20px;border-radius:5px;white-space:nowrap}.ph::before{content:"";position:absolute;left:5px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:#5c4119;border:1px solid #c9a257}
+.ph.cur{background:none;color:#fff3d6}.ph.cur::before{background:#ffe08a;box-shadow:0 0 9px 3px #f0b84a}.ph.stop::after{top:50%;right:auto;left:1.5px;width:16px;height:18px;margin-top:-9px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36'%3E%3Cpath d='M16 1.500 30 5.500V17c0 8.500-5.500 14-14 17.500C7.500 31 2 25.500 2 17V5.500z' fill='%23b02a20' stroke='%23150b05' stroke-width='3'/%3E%3Cpath d='M16 4.200 27.600 7.500V17c0 7-4.300 11.500-11.600 14.700C8.700 28.500 4.400 24 4.400 17V7.500z' fill='none' stroke='%23e3c27a' stroke-width='2.400'/%3E%3Cpath d='M9 13.500h14v6H9z' fill='%23fff3d6'/%3E%3C/svg%3E") 50%/100% 100% no-repeat}
+.ph.cur.stop::after{filter:drop-shadow(0 0 4px #ffc75c) brightness(1.15)}@media (prefers-reduced-motion:no-preference){.ph.stop.drop::after{animation:stopval .34s cubic-bezier(.5,0,.8,.6)}}@keyframes stopval{0%{translate:0 -26px;scale:1.5;opacity:0}40%{opacity:1}72%{translate:0 0;scale:1}84%{translate:0 -3px}100%{translate:0 0}}
+@container (max-width:1070px){.ph.min:not(.cur){width:19px;padding-right:0;overflow:hidden;color:transparent}}@media (max-height:680px){.ophs{bottom:0}}
 #v-game .tbtns button:not(.pri),#v-game .sidebtns button,#v-game .chat button{background:#4a2917;border:1px dashed #c9a257;color:#fff3d6;box-shadow:0 0 0 2px #4a2917,0 2px 4px 2px #0006;border-radius:5px;margin:2px}#v-game .tbtns button:not(.pri):hover,#v-game .sidebtns button:hover,#v-game .chat button:hover{background:#5c351f}
 #v-game #passbtn.on{background:var(--acc2);border-color:#d5efff;color:#0a1218;box-shadow:0 0 0 2px var(--acc2)}
 #okbtn{border-radius:5px;font-size:16px;box-shadow:inset 0 -3px 0 #7d5c27,0 2px 5px #000a}
@@ -505,6 +515,7 @@ main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
 <div id="menu"></div>
 <div id="modal"><div class="box"></div></div>
 <div id="peek"></div>
+<div id="kwtip" role="tooltip"></div>
 <div id="toast"></div>
 <script>
 'use strict';
@@ -709,13 +720,73 @@ function peekAt(k, x, y) {
   PEEK.style.left = left + 'px';
   PEEK.style.top = Math.max(8, Math.min(y - 180, innerHeight - 390)) + 'px';
 }
+// ----- resting on a card for a moment shows what its keywords mean, in boxes next to it. The words of the set itself come from
+// "uitleg" in set.json: {"Season|seasoned": "what it means"}; the part before the first | is the title.
+const KWTEXT = {
+  'flying': 'Kan alleen geblokt worden door creatures met flying of reach.',
+  'reach': 'Kan ook creatures met flying blokken.',
+  'first strike': 'Deelt zijn gevechtsschade uit vóór creatures zonder first strike.',
+  'double strike': 'Deelt twee keer gevechtsschade uit: eerst als first strike en daarna gewoon mee.',
+  'deathtouch': 'Elke schade die dit aan een creature doet, is genoeg om dat creature te vernietigen.',
+  'lifelink': 'Schade die dit doet, levert de controller evenveel leven op.',
+  'trample': 'Wordt dit geblokt, dan gaat de schade die overblijft na dodelijke schade aan de blockers door naar wie het aanvalt.',
+  'vigilance': 'Tapt niet als het aanvalt.',
+  'haste': 'Kan meteen aanvallen en {T}-abilities gebruiken, ook in de beurt dat je het krijgt.',
+  'menace': 'Kan alleen geblokt worden door twee of meer creatures.',
+  'defender': 'Kan niet aanvallen.',
+  'ward': 'Wordt dit het target van een spell of ability van een tegenstander, dan wordt die gecounterd, tenzij die speler de ward-kosten betaalt.',
+  'hexproof': 'Kan niet het target zijn van spells en abilities van tegenstanders. Staat er “from” achter, dan geldt het alleen voor die soort.',
+  'shroud': 'Kan niet het target zijn van spells en abilities, ook niet van jezelf.',
+  'indestructible': 'Gaat niet dood aan schade of aan “destroy”. Offeren, exilen of toughness 0 werkt wel.',
+  'protection from|protection': 'Kan door de genoemde soort niet geblokt, beschadigd, getarget, enchanted of equipped worden.',
+  'prowess': 'Elke keer dat je een noncreature spell cast, krijgt dit +1/+1 tot het einde van de beurt.',
+  'flash': 'Mag je casten op elk moment dat je een instant mag casten.',
+  'equip': 'Betaal de kosten om dit vast te maken aan een creature dat je controlt. Alleen wanneer je een sorcery mag casten.',
+  'crew': 'Tap creatures met samen minstens zoveel power: dit wordt dan een artifact creature tot het einde van de beurt.',
+  'cycling|plainscycling|islandcycling|swampcycling|mountaincycling|forestcycling|landcycling': 'Betaal de kosten en discard deze kaart uit je hand om een kaart te trekken. Staat er een landtype voor, dan zoek je zo’n land in je library.',
+  'flashback': 'Mag je vanuit je graveyard casten voor de flashback-kosten. Daarna gaat de kaart naar exile.',
+  'kicker|kicked': 'Mag je bij het casten extra betalen voor een extra effect.',
+  'convoke': 'Je creatures kunnen meebetalen: elk creature dat je tapt, betaalt {1} of één mana van zijn kleur.',
+  'landfall': 'Gebeurt telkens als er een land onder jouw controle op het battlefield komt.',
+  'scry': 'Bekijk zoveel kaarten van de bovenkant van je library. Leg ze in elke volgorde terug, bovenop of onderop.',
+  'surveil': 'Bekijk zoveel kaarten van de bovenkant van je library. Leg ze in je graveyard of in elke volgorde terug bovenop.',
+  'mill|mills|milled': 'Leg zoveel kaarten van de bovenkant van de library in de graveyard.',
+  'fight|fights': 'De twee creatures doen elkaar schade: elk evenveel als zijn power.',
+  'proliferate': 'Kies permanents en spelers met counters. Elk krijgt er één counter bij van elke soort die er al op ligt.',
+  'investigate': 'Maak een Clue-token: een artifact met “{2}, Sacrifice this token: Draw a card.”',
+  'transform|transforms': 'Draai deze kaart om naar de andere kant.',
+  'treasure': 'Een artifact-token met “{T}, Sacrifice this token: Add one mana of any color.”',
+  'goad|goaded': 'Moet tot jouw volgende beurt elk gevecht aanvallen, en valt als het kan een ander aan dan jou.',
+  'regenerate': 'Gaat het deze beurt dood, dan blijft het in plaats daarvan liggen: getapt, uit het gevecht en zonder schade.',
+  'populate': 'Maak een kopie van een creature-token dat je controlt.',
+};
+let KWRE = null;
+const kwList = () => KWRE || (KWRE = Object.entries({ ...KWTEXT, ...(SET.uitleg || {}) }).map(([w, t]) => { const l = w.split('|'); return { t, name: l[0].replace(/ from$/, '').replace(/^./, x => x.toUpperCase()), icon: KWICON[l[0].toLowerCase()] ? l[0].toLowerCase() : '', re: new RegExp('\\b(?:' + l.map(escSrc).join('|') + ')\\b', 'i') }; }));
+function kwTips(k, c) {
+  const x = card(k) || {}, name = x.n || '', own = c && G ? [cardText(c), ...effectsOn(c).map(e => e.kw || ''), c.note || '', ...Object.keys(c.cnt || {}).filter(w => c.cnt[w] > 0)].join('\n') : x.x || '';
+  let text = String(own).replace(/\([^)]*\)/g, ''); for (const q of [name, name.split(',')[0]]) if (q) text = text.split(q).join('~');
+  return kwList().map(q => [text.search(q.re), q]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]).slice(0, 7).map(([, q]) => q);
+}
+const KWTIP = $('#kwtip');
+let tipT = 0, tipOn = null;
+function tipHide() { clearTimeout(tipT); tipOn = null; KWTIP.classList.remove('on'); }
+function tipWait(t, ms) { if (t === tipOn) return; tipHide(); tipOn = t; tipT = setTimeout(() => tipShow(t), ms); }
+function tipShow(t) {
+  if (!t.isConnected) return tipHide();
+  const c = S.view === 'game' && G && t.dataset.cid ? G.cards[t.dataset.cid] : null, l = kwTips(t.dataset.peek, c); if (!l.length) return;
+  KWTIP.replaceChildren(...l.map(q => h('div', {}, h('b', {}, q.icon ? kwIcon(q.icon).firstChild : null, q.name), richText(q.t)))); KWTIP.classList.add('on');
+  const r = (PEEK.style.display === 'block' ? PEEK : t).getBoundingClientRect(), w = KWTIP.offsetWidth, right = r.right + 10 + w <= innerWidth - 6;
+  KWTIP.style.left = Math.max(6, right ? r.right + 10 : r.left - 10 - w) + 'px'; KWTIP.style.top = Math.max(8, Math.min(r.top, innerHeight - KWTIP.offsetHeight - 8)) + 'px';
+}
+for (const ev of ['mousedown', 'wheel', 'keydown', 'dragstart']) document.addEventListener(ev, tipHide, { capture: true, passive: true });
 // In the sealed builder a click moves a card: the preview only comes after resting on a card,
 // never because of a click; after a click it waits until the mouse really moves to another card.
 let peekT = 0, peekHold = null;
 document.addEventListener('mouseover', e => {
   const t = e.target.closest('[data-peek]');
   clearTimeout(peekT);
-  if (!t) { PEEK.style.display = 'none'; return; }
+  if (!t) { PEEK.style.display = 'none'; tipHide(); return; }
+  tipWait(t, t.closest('#v-sealed') ? 1500 : 900);
   const k = t.dataset.peek;
   if (S.view === 'game' && !modalClose) { PEEK.style.display = 'none'; showPreview(k); return; }
   if (t.closest('#v-sealed')) {
@@ -3312,17 +3383,18 @@ function combatDialog() {
 function buildGameSkeleton() {
   const v = $('#v-game');
   const pbar = side => h('div', { class: 'pbar ' + side },
-    h('div', { class: 'pl' }, h('div', { class: 'piles', 'data-piles': side }), h('div', { class: 'nmb' }, side === 'opp' ? h('div', { class: 'tinfo', 'data-tinfo': side }) : null, h('div', { 'data-pool': side }))),
+    h('div', { class: 'pl' }, h('div', { class: 'piles', 'data-piles': side }), h('div', { class: 'nmb' }, h('div', { class: 'tinfo', 'data-tinfo': side }), h('div', { 'data-pool': side }))),
     avatarEl(side),
-    side === 'opp' ? h('div', { class: 'ohand', 'data-drop': 'opp:hand', 'data-ohand': '1' }) : h('div', { class: 'hand', 'data-drop': 'me:hand', 'data-hand': '1', onmousemove: handHover, onmouseleave: () => handUp(null) }));
+    side === 'opp' ? h('div', { class: 'ohand', 'data-drop': 'opp:hand', 'data-ohand': '1' }) : h('div', { class: 'hand', 'data-drop': 'me:hand', 'data-hand': '1', onmousemove: handHover, onmouseleave: () => handUp(null) }),
+    side === 'opp' ? h('div', { class: 'ophs', 'data-phases': 'opp' }) : null);
   const zone = (side, z, cls, name) => h('div', { class: `zone ${cls} ${side}`, 'data-zone': side + ':' + z }, h('span', { class: 'zl', text: name }));
   const half = side => { const l = [zone(side, 'bf', 'bf', 'creatures'), h('div', { class: 'rear' }, zone(side, 'land', 'lands', 'lands'), zone(side, 'perm', 'perms', 'overige'))]; return h('div', { class: 'half ' + side, 'data-drop': side + ':bf', 'data-half': side }, side === 'me' ? l : l.reverse()); };
   // one bar at the bottom, with the steps of the turn of whoever is active; how the opponent is doing stands beside their name
-  const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'tinfo', 'data-tinfo': side }), h('div', { class: 'phases', 'data-phases': side }),
-    side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶ Ongedaan')) : null));
+  const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'phases', 'data-phases': side }),
+    side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶', h('span', { class: 'ol', text: ' Ongedaan' }))) : null));
   v.put(
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
-    h('div', { class: 'board' }, h('div', { class: 'cloth', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
+    h('div', { class: 'board' }, h('div', { class: 'cloth', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), dieEl(), S.spect ? null : boxEl(), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
     h('div', { class: 'side' },
       h('div', { class: 'cdbox', id: 'cdbox' }),
       h('div', { class: 'sbabox', id: 'sbabox' }),   // above the preview: its height changes on hover, which would move these buttons away from the mouse
@@ -3581,6 +3653,73 @@ function headPose(seat, side, now) {
   if (l === 'lost') { pose.pitch += .42 * x.end; pose.yaw *= 1 - x.end * .8; pose.tint = [.75, .78, .85, .85 * x.end]; } else if (l === 'won' && live) { pose.pitch -= .12 * x.end; pose.size += .05 * x.end * (1 + Math.sin(now / 260)); }
   return pose;
 }
+// ----- the twenty-sided die on the right of the table: it rocks a little, and whoever clicks it rolls it for both players
+const D20 = { at: 0, last: '', raf: 0, t: 0, q: null, n: 20, roll: null,
+  // the corners, the faces and the number on each face, as on a real die: opposite faces add up to 21
+  v: (p => [-1, 1].flatMap(a => [-p, p].flatMap(b => [[0, a, b], [a, b, 0], [b, 0, a]])))((1 + Math.sqrt(5)) / 2).map(v => v.map(x => x / Math.hypot(1, (1 + Math.sqrt(5)) / 2))),
+  f: [[0, 1, 2], [0, 7, 1], [0, 2, 6], [0, 6, 5], [0, 5, 7], [1, 8, 2], [1, 7, 3], [1, 3, 8], [2, 4, 6], [2, 8, 4], [3, 7, 11], [3, 9, 8], [3, 11, 9], [4, 10, 6], [4, 8, 9], [4, 9, 10], [5, 6, 10], [5, 11, 7], [5, 10, 11], [9, 11, 10]],
+  num: [1, 7, 13, 5, 15, 19, 17, 3, 11, 9, 10, 16, 8, 4, 6, 14, 18, 12, 2, 20] };
+const V3 = { dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], x: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], n: a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); },
+  mul: (m, v) => m.map(w => V3.dot(w, v)), mm: (a, b) => { const c = [0, 1, 2].map(i => b.map(w => w[i])); return a.map(w => c.map(k => V3.dot(w, k))); },
+  rot: ([x, y, z], a) => { const c = Math.cos(a), s = Math.sin(a), t = 1 - c; return [[t * x * x + c, t * x * y - s * z, t * x * z + s * y], [t * x * y + s * z, t * y * y + c, t * y * z - s * x], [t * x * z - s * y, t * y * z + s * x, t * z * z + c]]; } };
+D20.face = D20.f.map(f => { const p = f.map(i => D20.v[i]), c = [0, 1, 2].map(k => (p[0][k] + p[1][k] + p[2][k]) / 3), n = V3.n(c), up = V3.n(p[0].map((x, k) => x - c[k])); return { p, c, n, up, side: V3.x(up, n) }; });
+const dieTo = n => { const f = D20.face[D20.num.indexOf(n)]; return [f.side, f.up, f.n]; };   // turns the die so that this number faces you, upright
+function dieEl() {
+  D20.box = h('button', { class: 'd20', id: 'd20', title: 'Klik: gooi de D20\nRechtsklik: D6 of munt', 'aria-label': 'Gooi de D20', oncontextmenu: dieMenu, onclick: ev => { ev.stopPropagation(); rollDie(); } }, h('i'), h('canvas', { width: 160, height: 160 }), h('b', { 'aria-live': 'polite' }));
+  D20.box.disabled = !!S.spect; D20.t = 0; dieGo(); return D20.box;
+}
+function boxEl() {   // a wooden box under the die, with the tokens in it
+  const b = h('button', { class: 'tbox', id: 'tbox', title: 'Tokens: pak er een uit het doosje', 'aria-label': 'Tokens', onclick: ev => { ev.stopPropagation(); if (canAct() && G && G.status === 'play') tokenDialog(); } });
+  b.innerHTML = `<svg viewBox="0 0 68 60"><path d="M9 25 14 7h40l5 18z" fill="#3b2110" stroke="#1a0d05" stroke-width="2"/><path d="M14.500 23 18 11h32l3.500 12z" fill="#24130a"/><path d="M12 8.500 13.600 5h40.800L56 8.500z" fill="#c39a4c" stroke="#1a0d05"/>
+<g class="in"><rect x="17" y="10" width="15" height="21" rx="2" transform="rotate(-9 24 20)" fill="#ead9ae" stroke="#3a2210" stroke-width="1.300"/><rect x="19.300" y="13" width="10.500" height="8" transform="rotate(-9 24 20)" fill="#4d7a58"/><rect x="34" y="8" width="15" height="21" rx="2" transform="rotate(8 41 18)" fill="#ead9ae" stroke="#3a2210" stroke-width="1.300"/><rect x="36.300" y="11" width="10.500" height="8" transform="rotate(8 41 18)" fill="#9b3527"/><circle cx="33" cy="24" r="6.500" fill="#d9b25c" stroke="#5a3b16" stroke-width="1.300"/><circle cx="33" cy="24" r="3.600" fill="none" stroke="#8a6222" stroke-width="1.200"/></g>
+<path d="M6 26h56l-3 28a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3z" fill="#6a3d1f" stroke="#1a0d05" stroke-width="2"/><path d="M8.200 36.500h51.600M9 46.500h50" stroke="#41230f" stroke-width="1.600"/><path d="M15 26h6l.8 31h-5zM47 26h6l-1.800 31h-5z" fill="#c39a4c" stroke="#3a2210"/><path d="M5 24h58v5H5z" fill="#7d4a26" stroke="#1a0d05" stroke-width="1.600"/><rect x="29" y="27" width="10" height="12" rx="2" fill="#d9b25c" stroke="#3a2210" stroke-width="1.300"/><path d="M34 31v4" stroke="#3a2210" stroke-width="2.200" stroke-linecap="round"/></svg>`;
+  return b;
+}
+function dieMenu(ev) {
+  ev.preventDefault(); ev.stopPropagation(); if (!canAct() || !G) return; const say1 = m => { AUTO++; try { upd(logp({}, S.persp, m)); } finally { AUTO--; } };
+  showMenu(ev.clientX, ev.clientY, 'Werpen', [['D20', rollDie], ['D6', () => say1(`gooit een D6: ${1 + Math.floor(Math.random() * 6)}`)], ['Munt opgooien', () => say1(`gooit een munt: ${Math.random() < .5 ? 'kop' : 'munt'}`)]]);
+}
+function seatMenu(ev) {   // on your own avatar: what you rarely need during a game
+  if (S.pick || S.spect || !G) return; ev.preventDefault(); ev.stopPropagation();
+  showMenu(ev.clientX, ev.clientY, nm(S.persp), [G.status === 'play' ? ['Instellingen', stopsDialog] : null, ['Naar de lobby', () => go('play')], G.status === 'play' ? ['Opgeven', endDialog] : null].filter(Boolean));
+}
+function rollDie() {
+  if (!canAct() || D20.roll) return; const n = 1 + crypto.getRandomValues(new Uint32Array(1))[0] % 20, p = { die: { n, s: S.persp, at: Date.now() } };
+  AUTO++; try { upd(logp(p, S.persp, `gooit een D20: ${n}`)); } finally { AUTO--; }   // not a step to undo
+}
+function renderDie() {   // a new roll in the game: play it, unless it is an old one from before this page was open
+  const d = G.die, key = d ? S.gid + ':' + d.at : S.gid + ':'; if (D20.last === key) return dieGo();
+  const first = !D20.last.startsWith(S.gid + ':'); D20.last = key; D20.n = d ? d.n : 20; D20.roll = null; if (D20.box) D20.box.querySelector('b').classList.remove('on');
+  if (d && !first && Date.now() - d.at < 15000) { const a = d.at % 628 / 100; D20.roll = { t: performance.now(), n: d.n, s: d.s, ax: V3.n([Math.cos(a), Math.sin(a) + .3, .35]), ms: fxOn() ? 1500 : 0 }; }
+  dieGo();
+}
+function dieDraw(m) {
+  const x = D20.box.querySelector('canvas').getContext('2d'), R = 74, L = V3.n([-.45, .75, .62]); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 160, 160); x.lineJoin = 'round';
+  D20.face.forEach((f, i) => {
+    const n = V3.mul(m, f.n); if (n[2] <= .02) return; const p = f.p.map(v => V3.mul(m, v)), l = Math.max(0, V3.dot(n, L)), k = .3 + .75 * l, gl = Math.pow(l, 9) * 60;
+    x.setTransform(1, 0, 0, 1, 80, 80); x.beginPath(); p.forEach((v, j) => x[j ? 'lineTo' : 'moveTo'](v[0] * R, -v[1] * R)); x.closePath();
+    x.fillStyle = `rgb(${142 * k + gl | 0},${30 * k + gl | 0},${26 * k + gl * .8 | 0})`; x.fill(); x.lineWidth = 2.6; x.strokeStyle = `rgba(227,188,112,${.45 + .5 * l})`; x.stroke();
+    const c = V3.mul(m, f.c), a = V3.mul(m, f.side), b = V3.mul(m, f.up), t = D20.num[i]; x.setTransform(a[0], -a[1], -b[0], b[1], 80 + c[0] * R, 80 - c[1] * R);
+    x.globalAlpha = Math.min(1, n[2] * 1.7); x.fillStyle = '#ffe2a0'; x.font = '800 31px "Alegreya Sans", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t === 6 || t === 9 ? t + '.' : t, 0, 3); x.globalAlpha = 1;
+  });
+}
+function dieGo() { if (!D20.raf) D20.raf = requestAnimationFrame(dieFrame); }
+function dieFrame(now) {
+  D20.raf = 0; const box = D20.box; if (!box || !box.isConnected || document.hidden || S.view !== 'game') return;
+  const q = D20.roll; if (!q && D20.t && now - D20.t < 45) return dieGo();
+  D20.t = now; let m = dieTo(D20.n); const cv = box.querySelector('canvas'), sh = box.querySelector('i');
+  if (q) {
+    const u = q.ms ? Math.min(1, (now - q.t) / q.ms) : 1, e = 1 - Math.pow(1 - u, 2.6), z = box.offsetWidth;
+    const hop = u < .5 ? Math.sin(u / .5 * Math.PI) : u < .78 ? .34 * Math.sin((u - .5) / .28 * Math.PI) : u < .93 ? .1 * Math.sin((u - .78) / .15 * Math.PI) : 0, dx = -Math.sin(e * Math.PI) * z * 1.5;
+    m = V3.mm(V3.rot(q.ax, (1 - e) * 19), m); cv.style.transform = `translate(${dx}px,${-hop * z * .95}px) scale(${1 + hop * .3})`; sh.style.transform = `translate(${dx}px) scale(${1 - hop * .4})`; sh.style.opacity = .55 - hop * .32;
+    if (u >= 1) {
+      D20.roll = null; const b = box.querySelector('b'); b.textContent = `${nm(q.s)}: ${q.n}`; b.classList.add('on'); clearTimeout(D20.off); D20.off = setTimeout(() => b.classList.remove('on'), 6000);
+      if (fxOn() && (q.n === 20 || q.n === 1)) { const r = box.getBoundingClientRect(); fxBits(r.x + r.width / 2, r.y + r.height / 2, 0, 26, { c: q.n === 20 ? ['#ffe7a8', '#ffc648', '#fff'] : ['#8d7f73', '#5c5049'], r: 90, up: 25, size: 6, ms: 950 }); }
+    }
+  }
+  if (fxOn() && !D20.roll) { const s = now / 1000; m = V3.mm(V3.mm(V3.rot([0, 1, 0], Math.sin(s * .9) * .24), V3.rot([1, 0, 0], .16 + Math.sin(s * .67) * .13)), m); }
+  dieDraw(m); if (D20.roll || fxOn()) dieGo();
+}
 function headsGo() { if (!HEADS.raf) HEADS.raf = requestAnimationFrame(headsFrame); }
 function headsFrame(now) {
   HEADS.raf = 0; if (document.hidden) return; let wait = false, any = false;
@@ -3592,16 +3731,16 @@ function headsFrame(now) {
   }
   if (any && fxOn() || wait || HEADS.ev.a.some(q => now - q.t < 1600) || HEADS.ev.b.some(q => now - q.t < 1600)) headsGo();
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) headsGo(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { headsGo(); dieGo(); } });
 function kopFlat(x) { if (x.flat === x.q.id) return; x.flat = x.q.id; const i = new Image(); i.onload = () => kopClip(x.ctx, () => x.ctx.drawImage(i, 0, 0, x.ctx.canvas.width, x.ctx.canvas.width)); i.src = x.q.img; }   // no WebGL: the same head, but still
 function avatarEl(side) {
   const cv = h('canvas', { class: 'kop', width: 300, height: 300, 'aria-hidden': 'true' }); HEADS.side[side] = { ctx: cv.getContext('2d'), y: 0, p: 0, end: 0, seat: '', q: null };
-  return h('div', { class: 'who av ' + side, 'data-av': side }, h('div', { class: 'glow' }), h('div', { class: 'platebox' }), ringSvg(), cv, h('div', { class: 'life', 'data-life': side }),
+  return h('div', { class: 'who av ' + side, 'data-av': side, onclick: side === 'me' ? seatMenu : null, oncontextmenu: side === 'me' ? seatMenu : null }, h('div', { class: 'glow' }), h('div', { class: 'platebox' }), ringSvg(), cv, h('div', { class: 'life', 'data-life': side }),
     side === 'vb' ? null : h('div', { class: 'nm' }, h('span', { class: 'dot', 'data-dot': side }), h('span', { 'data-name': side })));
 }
 function renderAvatar(side, seat) {
   const e = $(`[data-av="${side}"]`), x = HEADS.side[side], look = lookOf(seat), q = avOf(look, seat); e.dataset.pl = 'p:' + seat;
-  e.classList.toggle('turn', G.status === 'play' && G.turn.active === seat); e.classList.toggle('cand', !!S.pick && S.pick.ids.has('p:' + seat)); e.title = nm(seat) + (q ? ' · ' + q.n : '');
+  e.classList.toggle('turn', G.status === 'play' && G.turn.active === seat); e.classList.toggle('cand', !!S.pick && S.pick.ids.has('p:' + seat)); e.title = nm(seat) + (q ? ' · ' + q.n : '') + (side === 'me' && !S.spect ? '\nKlik voor instellingen, de lobby of opgeven' : '');
   if (x.q !== q) { x.q = q; e.querySelector('.platebox').replaceChildren(plateEl(q)); x.ctx.clearRect(0, 0, 300, 300); } x.seat = seat;
   const n = (G.life || {})[seat] ?? 20, sh = shOf(look, seat), key = JSON.stringify([sh, seat]), lf = e.querySelector('.life');
   if (x.key !== key || !lf.firstChild) { x.key = key; // the shield is two buttons: the upper half adds a life, the lower half takes one; a right click lets you fill in a number
@@ -3870,6 +4009,7 @@ function renderGame() {
   const me = S.persp, op = other(me);
   if (G.status === 'play' && S.bannerKey !== S.gid + ':' + G.turn.n) { const first = !String(S.bannerKey || '').startsWith(S.gid + ':'); S.bannerKey = S.gid + ':' + G.turn.n; if (!first || G.turn.n === 1) turnBanner(); }
   if (S.bsel && !(G.cards[S.bsel] && onBf(G.cards[S.bsel]) && !G.cards[S.bsel].blk && PH[G.turn.ph].id === 'block')) S.bsel = null;
+  renderDie(); if (tipOn && !tipOn.isConnected) tipHide();
   const fx = fxStart();
   // live set of card ids, drop stale cache
   for (const id of [...CE.keys()]) if (!G.cards[id]) { CE.get(id).remove(); CE.delete(id); }
@@ -3893,12 +4033,7 @@ function renderGame() {
     const act = G.status === 'play' && t.active === seat, you = side === 'me' && mySeats().includes(seat) && !G.solo;
     const bar = $('[data-tbar="me"]'); if (side === 'me') { bar.classList.toggle('act', act); bar.classList.toggle('idle', !act); }
     const lostWhy = ((G.life || {})[seat] ?? 20) <= 0 ? 'staat op 0 of minder en verliest (104.3b)' : (G.lostDraw || {})[seat] ? 'moest trekken uit een lege library en verliest (704.5b)' : '';
-    const parts = [], strip = $('[data-phases="me"]');
-    if (act || G.status !== 'play' && side === 'me') strip.put(...(act ? PH.filter(p => p.id !== 'untap' && p.id !== 'cleanup').map(p => {
-      const stop = !S.spect && wantsStopDisplay(me, p.id);
-      const fixed = S.spect || (seat === me && p.id === 'main1');   // you always stop in your own first main phase
-      return h('span', { class: 'ph' + (PH[t.ph].id === p.id ? ' cur' : '') + (stop ? ' stop' : '') + (fixed ? '' : ' can'), title: fixed ? (stop ? 'Je stopt hier altijd' : '') : stop ? 'Je stopt hier. Klik om deze stap voortaan over te slaan.' : 'Klik om hier voortaan te stoppen.', onclick: fixed ? null : () => toggleStop(p.id), text: p.n });
-    }) : []));
+    const parts = []; phaseStrip(side, seat);
     if (G.status === 'done') parts.push(h('span', { class: 'tl', text: side === 'me' ? 'Spel afgelopen' : nm(seat) }));
     else if (act) parts.push(h('span', { class: 'tl', text: side === 'opp' ? 'aan de beurt' : `Beurt ${t.n} · ${you ? 'jouw beurt' : nm(seat)}` }));
     else if (side === 'opp') parts.push(h('span', { class: 'wait', text: 'wacht' }));
@@ -3908,7 +4043,7 @@ function renderGame() {
     if (G.status === 'play' && side === 'me' && !S.spect && isPassing(seat)) parts.push(h('span', { class: 'passing' }, act ? 'past tot het einde van je beurt' : 'je slaat deze beurt over', h('span', { class: 'hint', text: act ? ' · klik nog eens om te stoppen' : ' · klik nog eens om weer mee te doen' })));
     if (lostWhy) parts.push(h('span', { class: 'alert', text: `${nm(seat)} ${lostWhy}` }));
     $(`[data-tinfo="${side}"]`).put(...parts);
-    const cur = act && strip.querySelector('.cur');
+    const strip = $('[data-phases="me"]'), cur = side === 'me' && act && strip.querySelector('.cur');
     if (cur) strip.scrollLeft = Math.max(0, cur.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + cur.offsetWidth / 2);
   }
   const pb = $('#passbtn');
@@ -3935,9 +4070,17 @@ function renderGame() {
   if (S.pileModal) S.pileModal.refresh();
   fxPlay(fx);
 }
-function wantsStopDisplay(seat, id) {
-  const st = stopsOf(seat, G.turn.active === seat ? 'mine' : 'opp');
-  return st.includes(id) || (G.turn.active === seat && id === 'main1');
+// the steps of a turn: yours in the bar at the bottom, your opponent's under their avatar. In both you see, and set, where you stop.
+function phaseStrip(side, seat) {
+  const me = S.persp, t = G.turn, role = seat === me ? 'mine' : 'opp', st = stopsOf(me, role), on = G.status === 'play' && t.active === seat, now = PH[t.ph].id, l = PH.filter(p => p.id !== 'untap' && p.id !== 'cleanup');
+  const el = p => {
+    const always = role === 'mine' && p.id === 'main1', stop = !S.spect && (always || st.includes(p.id)), fixed = S.spect || always;   // you always stop in your own first main phase
+    const drop = stop && S.stopNew && S.stopNew.k === role + p.id && Date.now() - S.stopNew.t < 400, when = role === 'mine' ? 'in je eigen beurt' : `in de beurt van ${nm(seat)}`;
+    return h('span', { class: 'ph' + (on && now === p.id ? ' cur' : '') + (stop ? ' stop' : '') + (drop ? ' drop' : '') + (/^(bcombat|damage|ecombat)$/.test(p.id) ? ' min' : '') + (fixed ? '' : ' can'), 'data-ph': p.id,
+      title: `${p.n}. ` + (fixed ? (stop ? 'Je stopt hier altijd.' : '') : stop ? `Je stopt hier ${when}. Klik om deze stap over te slaan.` : `Klik om hier ${when} te stoppen.`), onclick: fixed ? null : () => toggleStop(p.id, role), text: p.n });
+  };
+  const box = $(`[data-phases="${side}"]`); box.classList.toggle('on', on); if (G.status !== 'play') return box.put();
+  if (side === 'me') box.put(...l.map(el)); else box.put(h('div', {}, l.slice(0, 5).map(el)), h('div', {}, l.slice(5).map(el)));
 }
 // what the main button does right now, named after the decision (as in MTG Arena: To Combat, No Attacks, No Blocks, Resolve, Pass)
 function okLabel(seat) {
@@ -4006,16 +4149,8 @@ function renderLog() {
 function renderSide() {
   const b = $('#sidebtns');
   const btns = [];
-  if (!S.spect && G.status === 'play') {
-    btns.push(h('button', { class: 'sm', onclick: tokenDialog }, '+ Token'));
-    btns.push(h('button', { class: 'sm', onclick: () => { const r = Math.random() < .5 ? 'kop' : 'munt'; upd(logp({}, S.persp, `gooit een munt: ${r}`)); } }, 'Munt'));
-    btns.push(h('button', { class: 'sm', onclick: () => { const r = 1 + Math.floor(Math.random() * 6); upd(logp({}, S.persp, `gooit een d6: ${r}`)); } }, 'd6'));
-    btns.push(h('button', { class: 'sm', onclick: stopsDialog }, 'Instellingen'));
-    if (canAct()) btns.push(h('button', { class: 'sm', onclick: () => lookDialog(S.persp) }, 'Jouw speler'));
-    if (G.solo) btns.push(h('button', { class: 'sm', onclick: () => { S.persp = other(S.persp); CE.clear(); buildGameSkeleton(); renderGame(); } }, 'Wissel kant'));
-    btns.push(h('button', { class: 'sm', onclick: endDialog }, 'Opgeven'));
-  }
-  btns.push(h('button', { class: 'sm', onclick: () => go('play') }, '← Lobby'));
+  if (!S.spect && G.status === 'play' && G.solo) btns.push(h('button', { class: 'sm', onclick: () => { S.persp = other(S.persp); CE.clear(); buildGameSkeleton(); renderGame(); } }, 'Wissel kant'));
+  if (S.spect || G.status !== 'play') btns.push(h('button', { class: 'sm', onclick: () => go('play') }, '← Lobby'));
   b.put(...btns);
 }
 function showPreview(k) {
@@ -4340,9 +4475,9 @@ function tokenDialog() {
     h('h3', { text: 'Of kies een kaart als token (ook voor kopieën)' }), q, list), { wide: true });
   fill();
 }
-function toggleStop(id) {   // click a step in the turn bar: stop there or not, for this kind of turn (own or opponent's)
-  const seat = S.persp, role = G.turn.active === seat ? 'mine' : 'opp', cur = new Set(stopsOf(seat, role));
-  cur.has(id) ? cur.delete(id) : cur.add(id);
+function toggleStop(id, role) {   // click a step: stop there or not, in your own turns (mine) or in those of your opponent (opp)
+  const seat = S.persp, cur = new Set(stopsOf(seat, role));
+  cur.has(id) ? cur.delete(id) : cur.add(id); S.stopNew = cur.has(id) ? { k: role + id, t: Date.now() } : null;
   upd({ stops: { [seat]: { mine: stopsOf(seat, 'mine'), opp: stopsOf(seat, 'opp'), [role]: STOPPABLE.filter(x => cur.has(x)) } } });
   automation();
 }

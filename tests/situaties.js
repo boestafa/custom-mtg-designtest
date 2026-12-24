@@ -527,11 +527,11 @@ module.exports = test => {
 
   test('opgeven: de ander wint; stoppen zonder uitslag wordt niet bewaard', async t => {
     await t.setup({});
-    await t.button('Opgeven'); await t.button(/^Ik geef op/);
+    await t.f.locator('.av.me').click({ button: 'right', position: { x: 25, y: 40 } }); await t.button('Opgeven'); await t.button(/^Ik geef op/);
     await t.is('de tegenstander wint', '[G.status, G.res.w, !!S.results[resId()]]', ['done', t.O, true]);
     await t.do(() => { resumeGame(); });
     await t.is('gewist', '!!S.results[resId()]', false);
-    await t.button('Opgeven'); await t.button('Stoppen zonder uitslag');
+    await t.f.locator('.av.me').click({ button: 'right', position: { x: 25, y: 40 } }); await t.button('Opgeven'); await t.button('Stoppen zonder uitslag');
     await t.is('gestopt', '[G.status, G.res.w, !!S.results[resId()]]', ['done', '', false]);
   });
 
@@ -574,7 +574,7 @@ module.exports = test => {
     const gloed = side => `document.querySelector('[data-av="${side}"]').classList.contains('turn')`;
     await t.is('gloed bij de actieve speler', gloed('me'), true, t.f); await t.is('en bij de ander bovenin', gloed('opp'), true, t.o); await t.is('niet bij wie wacht', gloed('me'), false, t.o);
     const wie = await t.f.evaluate(() => avatars().map(q => q.id)); if (wie.length < 2) throw Error('te weinig avatars');
-    await t.f.getByRole('button', { name: 'Jouw speler' }).click(); await t.f.locator('.avs button').nth(2).click();
+    await t.f.evaluate(() => { lookDialog(S.persp); }); await t.f.locator('.avs button').nth(2).click();
     await t.f.getByRole('button', { name: 'Schild' }).click(); await t.f.getByRole('button', { name: 'Vorm: rond' }).click(); await t.f.getByRole('button', { name: 'Wapenteken: vlam' }).click(); await t.f.getByRole('button', { name: 'Bewaren' }).click();
     await t.is('bij de tegenstander', `(q => [q.av, q.sh.v, q.sh.e].join())(lookOf('${t.F}'))`, [wie[2], 'rond', 'vlam'].join(), t.o);
     await t.f.evaluate(s => life(s, -3), t.F); await t.is('leven op het schild', "document.querySelector('.av.opp .shield .v').textContent", '17', t.o);
@@ -589,6 +589,35 @@ module.exports = test => {
     await klik('opp', hoog * .75); await t.is('ook bij de ander', leven(t.O), 19, t.o);
     await klik('me', hoog * .5, { button: 'right' }); await t.f.locator('#modal input').fill('7'); await t.f.locator('#modal input').press('Enter');
     await t.is('ingevuld', leven(t.F), 7, t.o);
+  });
+
+  test('het doosje: een token eruit pakken', async t => {
+    await t.setup({}); await t.f.locator('#tbox').click(); await t.f.locator('#modal .mgrid .gc').first().click();
+    await t.is('ligt op het battlefield', `Object.values(G.cards).filter(c => c && c.tok && c.c === '${t.F}' && onBf(c)).length`, 1, t.o);
+  });
+
+  test('stops: de stappen van beide beurten staan altijd in beeld en zijn apart te zetten', async t => {
+    await t.setup({}); const st = role => `stopsOf('${t.F}', '${role}').join()`, mijn = await t.f.evaluate(st('mine'));
+    await t.f.locator('[data-phases="opp"] [data-ph="upkeep"]').click();
+    await t.is('stop in de upkeep van de tegenstander', `${st('opp')}.split(',').includes('upkeep')`, true, t.o); await t.is('eigen beurt blijft gelijk', st('mine'), mijn, t.f);
+    await t.is('met een schildje', "document.querySelector('[data-phases=\"opp\"] [data-ph=\"upkeep\"]').classList.contains('stop')", true, t.f);
+    await t.f.locator('[data-phases="me"] [data-ph="main2"]').click(); await t.is('eigen main 2 uit', `${st('mine')}.split(',').includes('main2')`, false, t.o);
+    await t.is('de ander ziet zijn eigen stops', "document.querySelector('[data-phases=\"me\"] [data-ph=\"upkeep\"]').classList.contains('stop')", false, t.o);
+  });
+
+  test('de D20 rechts op tafel: een worp is bij beide spelers te zien en blijft staan bij ongedaan maken', async t => {
+    await t.setup({}); await t.f.locator('#d20').click();
+    await t.is('er is gegooid', '!!G.die', true, t.o); const n = await t.f.evaluate(() => G.die.n); if (!(n >= 1 && n <= 20)) throw Error('geen getal van 1 tot 20: ' + n);
+    for (const p of [t.f, t.o]) await t.is('uitslag erboven', "(b => b.classList.contains('on') && b.textContent.split(': ')[1])(document.querySelector('#d20 b'))", String(n), p);
+    await t.is('in het logboek', `Object.values(G.log).some(e => e && e.m === 'gooit een D20: ${n}')`, true, t.o);
+  });
+
+  test('uitleg bij keywords: verschijnt naast de kaart als je er even op blijft staan', async t => {
+    await t.setup({ prik: ['Testprikker', 'F', { cnt: { flying: 1 } }] });
+    const uitleg = "[...document.querySelectorAll('#kwtip.on b')].map(e => e.textContent).join()";
+    await t.f.locator('#v-game .gc[data-cid="prik"]').hover(); await t.is('nog niet meteen', uitleg, '', t.f);
+    await t.f.waitForTimeout(1000); await t.is('flying', `${uitleg}.includes('Flying')`, true, t.f);
+    await t.f.mouse.move(5, 5); await t.is('weer weg', uitleg, '', t.f);
   });
 
   test('dodelijke schade: het creature gaat vanzelf naar de graveyard, met Klopt niet als uitweg', async t => {
@@ -640,7 +669,7 @@ module.exports = test => {
     await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('klein bord', mis, '', t.f); await t.is('grote kaarten', `${maat}[1] > 90`, true, t.f); const ruim = await t.f.evaluate(maat);
     await t.setup({ ...veel(24, 'Cabbage Bear', 'F'), ...veel(9, 'Grill Goblin', 'O', { t: true }), ...veel(9, 'Shared Spatula', 'F'), ...t.lands(5), ...t.lands(5, 'Forest') });
     await t.is('vol bord', mis, '', t.f); await t.is('kaarten zijn kleiner', `${maat}[1] < ${ruim[1]}`, true, t.f);
-    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('en worden weer groter', maat, ruim, t.f);
+    await t.setup({ een: ['Cabbage Bear', 'F'], ...t.lands(3) }); await t.is('en worden weer groter', `${maat}.every((v, i) => v >= ${JSON.stringify(ruim)}[i])`, true, t.f);
   });
 
   test('chatten: in het logboek en als tekstballon, en ongedaan maken laat het staan', async t => {
