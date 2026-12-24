@@ -623,4 +623,19 @@ module.exports = test => {
     if (got.join() !== Object.keys(c).join()) throw Error('kwam naar voren: ' + got.join());
     await t.f.mouse.move(500, 300); await t.is('daarna niet meer', "document.querySelectorAll('[data-hand] .up').length", 0, t.f);
   });
+
+  test('animaties: eerst de klap, dan pas dood; daarna de uitslag in beeld', async t => {
+    await t.f.emulateMedia({ reducedMotion: 'no-preference' });
+    try {
+      await t.setup({ ...t.lands(2), doel: ['Cabbage Bear', 'O'], vuur: ['Flambé', 'F', { z: 'hand' }] });
+      await t.f.evaluate(() => { window.SEEN = []; new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(e => { const c = e.className || ''; if (/^fx[nsbw]\b/.test(c)) window.SEEN.push(c.slice(0, 3) + (G.cards.doel ? G.cards.doel.z : '')); }))).observe($('.board'), { childList: true, subtree: true }); });
+      await cast(t, 'vuur'); await t.click('doel');
+      await t.is('dood', t.zone('doel'), 'gy');
+      await t.is('straal, getal, klap', "[...new Set(SEEN)].join()", 'fxbbf,fxnbf,fxsgy', t.f);
+      await t.is('ruimt zichzelf op', "document.querySelectorAll('.fxl>*').length", 0, t.f);
+      await t.do(O => { upd({ life: { [O]: 0 } }); }, t.O);
+      await t.is('de winnaar', "($('.fxw b') || {}).textContent", 'Gewonnen!', t.f);
+      await t.do(O => { upd({ life: { [O]: 20 } }); }, t.O);
+    } finally { await t.f.emulateMedia({ reducedMotion: 'reduce' }); }
+  });
 };

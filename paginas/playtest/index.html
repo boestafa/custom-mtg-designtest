@@ -344,6 +344,16 @@ table.rev img{height:70px;border-radius:4px}
 #peek{position:fixed;z-index:60;pointer-events:none;width:270px;display:none;filter:drop-shadow(0 6px 18px #000)}
 #peek .cf{aspect-ratio:5/7;height:auto}
 .ynrow{display:flex;gap:10px}.yn{flex:1;min-width:120px;font-size:17px;font-weight:700;padding:10px 16px;color:#fff}.yn.yes{background:#2e7d4f;border-color:var(--grn)}.yn.no{background:#a93632;border-color:var(--red)}.yn:hover{filter:brightness(1.15)}
+.fxl{position:absolute;inset:0;z-index:24;overflow:hidden;pointer-events:none}.fxl>*{position:absolute}.fxg>.gc,.fxg>.sitem{margin:0;width:100%;height:100%;box-shadow:0 6px 18px #000a}.fxg>.gc.tapped{margin:0}
+.fxn{z-index:4;transform:translate(-50%,-50%);font-size:34px;font-weight:800;line-height:1;color:#ff6a55;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 8px #000}.fxn.plus{color:#7be08a}
+.fxb{height:8px;margin-top:-4px;border-radius:4px;transform-origin:0 50%;background:linear-gradient(90deg,transparent,var(--c) 60%,#fff);box-shadow:0 0 14px var(--c)}
+.fxr,.fxh{width:var(--w);height:var(--h);transform:translate(-50%,-50%);border-radius:6px}.fxh{z-index:3}.fxr{box-shadow:0 0 0 3px var(--c,var(--acc)),0 0 26px 6px var(--c,var(--acc))}.fxh{background:radial-gradient(#ff3a2acc,#ff3a2a44);box-shadow:0 0 22px 4px #ff3a2a99}
+.fxs{position:absolute;left:-15%;top:calc(50% - 3px);width:130%;height:6px;transform:rotate(-42deg);border-radius:3px;background:linear-gradient(90deg,transparent,#ff5a4a 20%,#fff 50%,#ff5a4a 80%,transparent);box-shadow:0 0 12px #ff3a2a}
+.fxl>.fxv{inset:0;left:0!important;top:0!important;box-shadow:inset 0 0 130px 30px #ff2a1acc}
+.fxy{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:repeating-conic-gradient(#f2c14e66 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(#000 20%,transparent 68%);mask:radial-gradient(#000 20%,transparent 68%)}.fxg>.fxy{z-index:-1}
+.fxw{position:absolute;inset:0;z-index:35;overflow:hidden;pointer-events:none}.fxw>*{position:absolute}.fxd{left:0;right:0;height:50%;background:#0a0405b8;backdrop-filter:grayscale(1)}
+.fxp{width:var(--s);height:var(--s);background:#ff5a4a;clip-path:polygon(50% 0,100% 80%,10% 100%)}.fxc{width:var(--s);height:calc(var(--s) * 1.5);background:var(--c);border-radius:1px}.lost .fxc{height:var(--s);border-radius:50%}
+.fxt{left:0;right:0;top:36%;text-align:center;text-shadow:0 3px 18px #000,0 0 4px #000}.fxt b,.fxt span{position:relative;display:block}.fxt b{font-size:clamp(48px,9vw,104px);line-height:1.05;color:#f2c14e}.fxt span{font-size:20px;margin-top:8px;color:#fff}.lost .fxt b{color:#ff5a4a}.tie .fxt b{color:#d5dbe0}.fxt .fxy{width:900px;height:900px;margin:-450px 0 0 -450px}.lost .fxy,.tie .fxy{display:none}
 #modal.see{background:#0006}
 .bigq{display:flex;gap:16px;align-items:flex-start}.bigq>.gc{--cw:190px;--ch:266px}.bigr{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}.bigt{font-size:16px;line-height:1.5;overflow-wrap:anywhere}.bigt p{margin:0 0 8px}.bigt .rt{background:var(--panel2);border-left:3px solid var(--acc);border-radius:6px;padding:8px 11px}
 .bigb{display:flex;flex-direction:column;gap:10px}.bigb .yn{padding:13px 16px;text-align:left;white-space:normal;line-height:1.35}.ynt,.yns{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.yns{font-size:14px;font-weight:400;margin-top:3px;opacity:.92}
@@ -857,7 +867,7 @@ async function undo() {
   const ts = Date.now(); st.log = st.log || {}; st.log[ts.toString(36) + rid(3)] = { ts, p: S.persp, m: 'maakt een stap ongedaan', k: '' };
   WQ = null;
   for (let i = 0; WBUSY && i < 50; i++) await new Promise(r => setTimeout(r, 100));
-  G = st; S.lastStep = -1; CE.clear(); renderGame();
+  G = st; S.lastStep = -1; CE.clear(); FX.snap = null; renderGame();
   try { await S.db.doc('games/' + S.gid).set(st); if (S.room) S.room.emit('sync', { g: S.gid }).catch(() => {}); }
   catch (e) { toast('Ongedaan maken mislukt: ' + (e.message || e.code)); }
 }
@@ -1185,10 +1195,12 @@ function resolveTop() {
   // after resolving, the active player gets priority again (117.3b)
   p.turn = { step: (G.turn.step || 0) + 1, ack: { a: false, b: false }, pr: G.turn.active };
   p.rx = hand ? { step: (G.turn.step || 0) + 1, seat: null } : null;   // what is left of the effect may move, tap or draw cards until the next step
+  if (!gone) p.lr = { id: cid, s: G.turn.step || 0 };   // what resolved last; anything else that leaves the stack was countered
   upd(p);
 }
 function automation() {
   if (!G || G.status !== 'play' || S.spect) return;
+  if (fxBusy()) { if (!FX.timer) FX.timer = setTimeout(() => { FX.timer = 0; automation(); }, FX.until - Date.now() + 10); return; }   // first let the players see what just happened
   AUTO++;
   try { autoRun(); } finally { AUTO--; }
 }
@@ -1938,6 +1950,7 @@ async function runTrig(q, t0, again) {
   };
   try {
     for (let guard = 0; guard < 40 && alive() && it.x; guard++) {
+      if (fxBusy()) { await fxWait(); if (!alive()) return; }
       const p = { cards: {} }; let m;
       const rs = rsvOf(it.x);
       if (rs) {   // "Keyword — …" with bij_resolven: as this resolves, the player may pay for the rest of the line
@@ -1994,7 +2007,7 @@ function autoRun() {
   if (cdPending() && mine.includes(cdWho()) && S.cdOpen !== S.gid + G.turn.step) {   // once per step: an older snapshot must not deal the damage twice
     S.cdOpen = S.gid + G.turn.step;
     if (G.cdm && G.cdm.n === G.turn.n) { combatDialog(); return; }
-    const { info, v } = combatSetup(); applyCombat(info, v, simCombat(info, v, {}));
+    const { info, v } = combatSetup(); applyCombat(info, v, simCombat(info, v, {})); if (fxBusy()) return automation();
   }
   for (let i = 0; i < 3; i++) {   // auto-pass for my seats that hold priority where they don't stop
     const t = G.turn, pr = prioOf(t);
@@ -3014,7 +3027,7 @@ function combatLines(info, v, out) {   // the result in words
 function applyCombat(info, v, out, manual) {
   const act = G.turn.active, p = { cd: G.turn.n, cards: {}, _: { cd: out } }, pre = {};
   for (const id in v) { pre[id] = clone(G.cards[id]); for (const [x, c] of liveCards()) if (c.att === id || c.rd === id) pre[x] = clone(c); }
-  p.cdr = { n: G.turn.n, lines: combatLines(info, v, out), lose: out.lose, gain: out.gain, pre: JSON.stringify(pre), manual: !!manual };
+  p.cdr = { n: G.turn.n, hit: JSON.stringify(Object.fromEntries(Object.keys(v).map(id => [id, out.dmg[id] - v[id].dmg]).filter(([, n]) => n > 0))), lines: combatLines(info, v, out), lose: out.lose, gain: out.gain, pre: JSON.stringify(pre), manual: !!manual };
   for (const s of ['a', 'b']) if (out.lose[s] || out.gain[s]) p.life = Object.assign(p.life || {}, { [s]: ((G.life || {})[s] ?? 20) - out.lose[s] + out.gain[s] });
   const li = [];
   for (const s of ['a', 'b']) { if (out.lose[s]) li.push(`${nm(s)} −${out.lose[s]}`); if (out.gain[s]) li.push(`${nm(s)} +${out.gain[s]} (lifelink)`); }
@@ -3034,7 +3047,7 @@ function redoCombat() {   // "Klopt niet": back to the moment before the damage;
   for (const [id, c] of Object.entries(JSON.parse(q.pre))) { p.cards[id] = clone(c); for (const k of Object.keys(G.cards[id] || {})) if (!(k in c)) p.cards[id][k] = null; for (const k of ['cnt', 'au', 'vw']) if (c[k] && G.cards[id] && G.cards[id][k]) for (const j of Object.keys(G.cards[id][k])) if (!(j in c[k])) p.cards[id][k][j] = null; }
   for (const s of ['a', 'b']) p.life[s] = ((G.life || {})[s] ?? 20) + (q.lose[s] || 0) - (q.gain[s] || 0);
   p.turn = { ph: PHIDX.damage, step: (G.turn.step || 0) + 1, ack: { a: false, b: false }, pr: G.turn.active };
-  upd(logp(p, seat, 'draait de gevechtsschade terug en vult hem zelf in')); automation();
+  FX.snap = null; upd(logp(p, seat, 'draait de gevechtsschade terug en vult hem zelf in')); automation();
 }
 function renderCombatResult() {
   const el = $('#cdbox'); if (!el) return;
@@ -3319,8 +3332,177 @@ function turnBanner() {   // a short announcement when the turn changes, so unta
   b.put(h('b', { text: own ? 'Jouw beurt' : `Beurt van ${nm(G.turn.active)}` }), G.turn.n > 1 ? h('span', { text: own ? 'je permanents zijn ontapt en je hebt een kaart getrokken' : `permanents van ${nm(G.turn.active)} zijn ontapt` }) : null);
   b.classList.toggle('own', own); b.classList.add('show'); clearTimeout(bannerT); bannerT = setTimeout(() => b.classList.remove('show'), 2200);
 }
+/* ================= short animations ================= */
+// renderGame compares the table with what this tab showed last. What changed is played in a layer over the board, with copies of
+// the cards; the real card stays out of sight until its copy has arrived. The next automatic step waits for that (FX.until), so
+// a hit is seen before the creature dies, and a spell before what it does.
+const FX = { snap: null, until: 0, timer: 0, hide: new Map(), seen: new Map() };
+const FXCOL = { W: '#fff3c4', U: '#6fc3ff', B: '#b48cff', R: '#ff7a4a', G: '#7be08a' };
+const fxOn = () => S.prefs.anim !== false && !document.hidden && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fxBusy = () => FX.until > Date.now();
+const fxWait = () => new Promise(r => setTimeout(r, Math.max(0, FX.until - Date.now()) + 10));
+const fxFight = () => (G.cdr ? [G.cdr.n, G.cdr.hit || '', G.cdr.manual].join('|') : '');
+const fxEl = (id, z) => { const e = (z === 'stack' ? SE : CE).get(id), b = $('.board'); return e && b && b.contains(e) ? e : null; };
+function fxBox(e) { const b = $('.board').getBoundingClientRect(), q = e.getBoundingClientRect(); return { x: q.left + q.width / 2 - b.left, y: q.top + q.height / 2 - b.top, w: e.offsetWidth, h: e.offsetHeight }; }
+function fxSpot(id, c, z) { const e = fxEl(id, z) || $(`[data-pile="${c.o}:${z}"]`); return e ? fxBox(e) : null; }   // where a card is: its own place, or the pile it lies in
+const fxFace = seat => { const e = $(`.who[data-pl="p:${seat}"]`); return e ? fxBox(e) : null; };
+function fxUnits() {   // the cards on the battlefield, each with what is attached to it
+  const m = new Map();
+  for (const e of document.querySelectorAll('.board .zone>.gc,.board .zone>.stk,.board .zone>.lpile')) { const q = e.dataset.cid ? e : e.querySelector(':scope>.gc:not(.under):not(.lunder)'); if (q) m.set(q.dataset.cid, [e, fxBox(e)]); }
+  return m;
+}
+// how the game stands: 'w:a' when a wins, 'w:' for a draw, '' while nobody has lost. The same when a player loses and when that result is then confirmed
+function fxEnd() {
+  if (G.status === 'done') return G.res && G.res.keep ? 'w:' + (G.res.w || '') : '';
+  const l = ['a', 'b'].filter(lossOf); return !l.length ? '' : 'w:' + (l.length > 1 ? '' : other(l[0]));
+}
+function fxSnap() {
+  const cards = {};
+  for (const [id, c] of Object.entries(G.cards)) if (c && c.z !== 'lib') {
+    const e = c.z === 'bf' && CE.get(id), pt = e && e.querySelector('.ptb');
+    cards[id] = { z: c.z, o: c.o, c: c.c, k: c.k, ab: !!c.ab, tok: !!c.tok, dmg: c.dmg || 0, atk: !!c.atk, blk: typeof c.blk === 'string' ? c.blk : null, rs: !!c.rs, tg: c.z === 'stack' ? (c.tg || []).flatMap(g => g.ids) : [], pt: pt ? pt.textContent : '', hid: isHiddenToMe(c) };
+  }
+  FX.snap = { gid: S.gid, persp: S.persp, cards, life: { a: (G.life || {}).a ?? 20, b: (G.life || {}).b ?? 20 }, fight: fxFight(), end: fxEnd() };
+}
+function fxStart() {   // before the page changes: what is different, and where was it? null when there is nothing to show
+  const a = FX.snap, now = Date.now(); if (!a || a.gid !== S.gid || a.persp !== S.persp || !fxOn() || !$('.board')) return null;
+  if (FX.seen.size > 400) FX.seen.clear();
+  const fresh = (key, back) => { const old = now - (FX.seen.get(key) || 0) < 1500 || (back && now - (FX.seen.get(back) || 0) < 800); FX.seen.set(key, now); return !old; };   // a late snapshot can show an older table for a moment
+  const ev = { go: [], hurt: [], life: [], pop: [], cast: [], fight: null, end: '' }, bf = z => z === 'bf' || z === 'land';
+  for (const [id, o] of Object.entries(a.cards)) {
+    const c = G.cards[id], z = c ? c.z : 'weg';
+    if (bf(o.z) && bf(z) ? c.c !== o.c : z !== o.z) { if (fresh(`${id}:${o.z}${o.c}>${z}${c ? c.c : ''}`, `${id}:${z}${c ? c.c : ''}>${o.z}${o.c}`)) ev.go.push({ id, o, z }); }
+    else if (o.z === 'stack' && c.rs && !o.rs) ev.cast.push({ id, o });
+    else if (bf(o.z) && (c.dmg || 0) > o.dmg && fresh(`${id}:dmg${c.dmg}`)) ev.hurt.push({ id, n: c.dmg - o.dmg });
+  }
+  for (const [id, c] of Object.entries(G.cards)) if (c && c.z !== 'lib' && !a.cards[id] && !c.ab && fresh(`${id}:new${c.z}`)) { if (c.tok) { if (bf(c.z)) ev.pop.push(id); } else ev.go.push({ id, o: { z: 'lib', o: c.o, c: c.c, k: c.k, hid: true, tg: [] }, z: c.z }); }
+  for (const q of ['a', 'b']) { const n = ((G.life || {})[q] ?? 20) - a.life[q]; if (n && fresh(`life${q}${a.life[q]}>${n}`)) ev.life.push([q, n]); }
+  const lib = ev.go.filter(q => q.z === 'lib' || q.o.z === 'lib'); if (lib.length > 4) ev.go = ev.go.filter(q => !lib.includes(q));   // not for a new hand
+  if (ev.go.length > 24) return null;
+  const f = fxFight(); if (f && f !== a.fight && fresh('fight' + f)) ev.fight = Object.entries(a.cards).filter(([, o]) => o.z === 'bf' && (o.atk || (o.blk && a.cards[o.blk]))).map(([id, o]) => ({ id, o }));
+  const fin = fxEnd(); if (fin && fin !== a.end && fresh('end' + fin)) ev.end = fin;
+  if (!ev.end && ![ev.go, ev.hurt, ev.life, ev.pop, ev.cast, ev.fight || []].some(l => l.length)) return null;
+  for (const q of [...ev.go, ...(ev.fight || []), ...ev.cast]) { const e = fxEl(q.id, q.o.z); q.box = fxSpot(q.id, q.o, q.o.z); q.look = e && !q.o.hid ? fxCopy(e) : null; }
+  ev.units = fxUnits();
+  return ev;
+}
+function fxCopy(e) {
+  const q = e.cloneNode(true); for (const x of ['data-cid', 'data-peek', 'data-ex', 'data-due', 'draggable', 'title', 'style']) q.removeAttribute(x);
+  q.classList.remove('cand', 'sel', 'under', 'lunder', 'new', 'up', 'fly', 'fromex', 'sick', 'due', 'front'); return q;
+}
+function fxGhost(q, w, box = q.box) {   // a copy of the card with width w, with its middle on the box
+  const c = G.cards[q.id], l = Math.round(w * 1.4), look = q.look || h('div', { class: 'gc' }, c && !isHiddenToMe(c) ? faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null) : backEl());
+  const g = h('div', { class: 'fxg', style: `left:${box.x - w / 2}px;top:${box.y - l / 2}px;width:${w}px;height:${l}px;--cw:${w}px;--ch:${l}px` }, look);
+  $('.fxl').append(g); return g;
+}
+const fxGone = (e, ms) => setTimeout(() => e.remove(), ms + 30);
+const fxHide = (id, ms) => FX.hide.set(id, Math.max(FX.hide.get(id) || 0, Date.now() + ms));
+function fxAdd(cls, box, col, text) { const e = h('div', { class: cls, style: `left:${box.x}px;top:${box.y}px;${box.w ? `--w:${box.w}px;--h:${box.h}px;` : ''}${col ? '--c:' + col : ''}`, text }); $('.fxl').append(e); return e; }
+function fxNum(box, n, at) { const e = fxAdd('fxn' + (n > 0 ? ' plus' : ''), box, null, n > 0 ? '+' + n : '−' + -n); e.animate([{ opacity: 0, scale: .4 }, { opacity: 1, scale: 1.35, offset: .18 }, { opacity: 1, scale: 1, offset: .35 }, { opacity: 1, translate: '0 -14px', offset: .7 }, { opacity: 0, translate: '0 -34px' }], { duration: 950, delay: at, fill: 'both', easing: 'ease-out' }); fxGone(e, at + 950); }
+function fxFlash(cls, box, at, ms, col) { const e = fxAdd(cls, box, col); e.animate([{ opacity: 0 }, { opacity: 1, offset: .25 }, { opacity: 0 }], { duration: ms, delay: at, fill: 'both' }); fxGone(e, at + ms); }
+function fxBeam(from, to, col, at) {
+  const dx = to.x - from.x, dy = to.y - from.y, e = fxAdd('fxb', from, col); e.style.width = Math.hypot(dx, dy) + 'px'; e.style.rotate = Math.atan2(dy, dx) + 'rad';
+  e.animate([{ scale: '0 1', opacity: 1 }, { scale: '1 1', opacity: 1, offset: .55 }, { scale: '1 .3', opacity: 0 }], { duration: 480, delay: at, fill: 'both', easing: 'ease-in' }); fxGone(e, at + 480); fxFlash('fxr', to, at + 220, 420, col);
+}
+function fxFly(q, to, at, ms, turn) {   // from its old place to a new one, growing or shrinking on the way
+  const w = Math.max(q.box.w, to.w), g = fxGhost(q, w), s0 = q.box.w / w, s1 = to.w / w;
+  g.animate([{ translate: '0 0', scale: s0 }, { translate: `${to.x - q.box.x}px ${to.y - q.box.y}px`, scale: s1, rotate: turn ? '90deg' : '0deg' }], { duration: ms, delay: at, fill: 'both', easing: 'cubic-bezier(.4,.1,.3,1)' }); fxGone(g, at + ms); return at + ms;
+}
+function fxDie(q, to, at, slash, wait) {   // the card is struck, goes grey and then goes to the graveyard; a token falls apart
+  const g = fxGhost(q, q.box.w), look = g.firstChild; if (wait) look.animate([{ opacity: 0 }, { opacity: 0 }], { duration: at });
+  g.animate([{ translate: '0 0' }, { translate: '-5px 1px' }, { translate: '5px -1px' }, { translate: '-3px 0' }, { translate: '0 0' }], { duration: 200, delay: at });
+  look.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(.5)' }], { duration: 260, delay: at + 90, fill: 'both' });
+  if (slash) { const e = h('div', { class: 'fxs' }); g.append(e); e.animate([{ scale: '0 1', opacity: 1 }, { scale: '1 1', opacity: 1, offset: .45 }, { scale: '1 .2', opacity: 0 }], { duration: 380, delay: at + 40, fill: 'both', easing: 'ease-out' }); }
+  const out = to ? [{ translate: '0 0', scale: 1, opacity: 1 }, { translate: `${to.x - q.box.x}px ${to.y - q.box.y}px`, scale: to.w / q.box.w, opacity: .85 }] : [{ scale: 1, opacity: 1, filter: 'blur(0)' }, { scale: .8, opacity: 0, filter: 'blur(5px)' }];
+  g.animate(out, { duration: 330, delay: at + 400, fill: 'forwards', easing: 'cubic-bezier(.5,0,.7,.4)' }); fxGone(g, at + 730); return at + 730;
+}
+function fxShake(at, n) { $('.board').animate([0, -1, .9, -.7, .5, -.3, 0].map((m, i) => ({ translate: `${m * n}px ${(i % 2 ? .5 : -.4) * m * n}px` })), { duration: 420, delay: at }); }
+function fxStar(q, to, at, turn) {   // a mythic comes in: first large in the middle, then to its place
+  const b = $('.board'), w = Math.min(250, b.clientHeight * .32), mid = { x: b.clientWidth / 2 - q.box.x, y: b.clientHeight * .46 - q.box.y }, g = fxGhost(q, w), ray = h('div', { class: 'fxy' }), pos = (x, y, sc, more) => ({ translate: `${x}px ${y}px`, scale: sc, ...more });
+  g.prepend(ray); ray.animate([{ opacity: 0, rotate: '0deg', scale: .3 }, { opacity: 1, scale: 1, offset: .3 }, { opacity: 1, offset: .7 }, { opacity: 0, rotate: '70deg', scale: 1.2 }], { duration: 1000, delay: at, fill: 'both' });
+  g.animate([pos(0, 0, q.box.w / w, { easing: 'cubic-bezier(.2,.8,.3,1)' }), pos(mid.x, mid.y, 1, { offset: .26 }), pos(mid.x, mid.y, 1.05, { offset: .72, easing: 'cubic-bezier(.6,0,.8,.4)' }), pos(to.x - q.box.x, to.y - q.box.y, to.w / w, { rotate: turn ? '90deg' : '0deg' })], { duration: 1150, delay: at, fill: 'both' });
+  fxGone(g, at + 1150); fxShake(at + 1130, 5); return at + 1150;
+}
+function fxFinale(end, at) {   // somebody has lost: the life total bursts, that half of the table goes dark and the result appears
+  const b = $('.board'), w = end.slice(2), lose = w ? other(w) : '', own = !G.solo && !S.spect, won = own && w === S.persp, lost = own && w && !won, R = Math.random; $('.fxw') && $('.fxw').remove();
+  const why = w ? lossOf(lose) || (G.res || {}).why : (G.res || {}).why || ['a', 'b'].map(lossOf).filter(Boolean)[0] || '', el = h('div', { class: 'fxw ' + (!w ? 'tie' : lost ? 'lost' : 'won'), role: 'status' }), top = lose !== S.persp, ms = 4600;
+  b.append(el); const go = (e, kf, o) => e.animate(kf, { fill: 'both', ...o, delay: at + (o.delay || 0) });
+  if (w) {
+    const half = h('div', { class: 'fxd', style: top ? 'top:0' : 'bottom:0' }), x = fxFace(lose); el.append(half);
+    go(half, [{ opacity: 0, scale: '1 0' }, { opacity: 1, scale: '1 1' }], { duration: 650, delay: 250, easing: 'ease-in' }); half.style.transformOrigin = top ? '50% 0' : '50% 100%'; fxShake(at, 13);
+    if (x) for (let i = 0; i < 26; i++) { const a = R() * 6.28, d = 70 + R() * 230, q = h('i', { class: 'fxp', style: `left:${x.x + x.w * .1}px;top:${x.y}px;--s:${6 + R() * 16}px` }); el.append(q); go(q, [{ translate: '0 0', scale: 1, opacity: 1 }, { translate: `${Math.cos(a) * d}px ${Math.sin(a) * d + 90}px`, rotate: R() * 900 - 450 + 'deg', scale: .3, opacity: 0 }], { duration: 700 + R() * 600, easing: 'cubic-bezier(.1,.7,.4,1)' }); }
+  }
+  const mid = h('div', { class: 'fxt' }, h('div', { class: 'fxy' }), h('b', { text: !w ? 'Gelijkspel' : won ? 'Gewonnen!' : lost ? 'Verloren' : `${nm(w)} wint!` }), h('span', { text: (w ? `${nm(lose)} verliest` : 'Niemand wint') + (why ? ': ' + why : '') })); el.append(mid);
+  go(mid.firstChild, [{ rotate: '0deg' }, { rotate: '50deg' }], { duration: ms });
+  go(mid, [{ opacity: 0, scale: 2.6 }, { opacity: 1, scale: .94, offset: .6 }, { opacity: 1, scale: 1 }], { duration: 480, delay: 650, easing: 'ease-in' });
+  if (w) for (let i = 0; i < 46; i++) { const q = h('i', { class: 'fxc', style: `left:${R() * 100}%;top:-4%;--s:${5 + R() * 8}px;--c:${lost ? ['#5b6066', '#83888f', '#7a3a34'][i % 3] : ['#f2c14e', '#fff3c4', '#e0862f', '#7be08a', '#6fc3ff'][i % 5]}` }); el.append(q); go(q, [{ translate: '0 0', rotate: '0deg', opacity: 1 }, { opacity: 1, offset: .8 }, { translate: `${R() * 160 - 80}px ${b.clientHeight * (.75 + R() * .35)}px`, rotate: R() * 1400 - 700 + 'deg', opacity: 0 }], { duration: 1900 + R() * 1300, delay: 850 + R() * 900, easing: lost ? 'linear' : 'ease-in' }); }
+  go(el, [{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: ms - 500, fill: 'forwards' }); fxGone(el, at + ms);
+}
+function fxRun(ev) {
+  const b = $('.board'); if (!$('.fxl', b)) b.append(h('div', { class: 'fxl', 'aria-hidden': 'true' }));
+  const now = Date.now(), units = fxUnits(), hits = ev.fight && G.cdr ? JSON.parse(G.cdr.hit || '{}') : {}, spot = id => (seatOfP(id) ? fxFace(seatOfP(id)) : G.cards[id] ? fxSpot(id, G.cards[id], G.cards[id].z) : null), col = o => FXCOL[String(card(o.k).g || '')[0]] || 'var(--acc)';
+  for (const q of ev.go) q.to = q.z === 'weg' ? null : spot(q.id);   // measured before anything moves
+  let end = 0, leave = 0, hit = 0; const till = t => { end = Math.max(end, t); }, fights = new Set();
+  if (ev.fight && ev.fight.length) {   // everyone in combat strikes at the same moment; after that the dead leave and the rest closes up
+    hit = 250; leave = 430; till(560);
+    const by = Object.fromEntries(ev.fight.map(q => [q.id, q])), dies = q => !(G.cards[q.id] && G.cards[q.id].z === 'bf'), close = ev.fight.some(dies) ? 830 : 560;
+    for (const q of ev.fight) if (q.box) {
+      const foes = q.o.atk ? ev.fight.filter(x => x.o.blk === q.id && x.box) : [by[q.o.blk]].filter(x => x && x.box), t = foes.length ? { x: foes.reduce((n, x) => n + x.box.x, 0) / foes.length, y: foes.reduce((n, x) => n + x.box.y, 0) / foes.length } : fxFace(other(q.o.c)); if (!t) continue;
+      const dx = t.x - q.box.x, dy = t.y - q.box.y, len = Math.hypot(dx, dy) || 1, n = (foes.length ? len * (q.o.atk ? .36 : .14) : Math.min(120, len * .4)) / len, at = m => `${dx * n * m}px ${dy * n * m}px`; fights.add(q.id);
+      const dead = dies(q), g = dead ? null : fxGhost(q, q.box.w), move = [{ translate: '0 0' }, { translate: at(-.18), offset: .2, easing: 'cubic-bezier(.6,0,.9,.5)' }, { translate: at(1), offset: .45, easing: 'ease-out' }, { translate: '0 0' }];
+      if (dead) { const w = fxGhost({ ...q, look: q.look && q.look.cloneNode(true) }, q.box.w); w.animate(move, { duration: 560 }); fxGone(w, leave - 30); }
+      else {
+        const nw = units.has(q.id) || fxEl(q.id, 'bf') ? fxBox(fxEl(q.id, 'bf')) : q.box; g.animate(move, { duration: 560 }); fxHide(q.id, close + 200); fxGone(g, close + 200);
+        if (Math.abs(nw.x - q.box.x) + Math.abs(nw.y - q.box.y) > 2) { g.animate([{ translate: '0 0' }, { translate: `${nw.x - q.box.x}px ${nw.y - q.box.y}px` }], { duration: 200, delay: close, fill: 'forwards', easing: 'ease-in-out' }); till(close + 200); }
+      }
+      if (hits[q.id]) { fxFlash('fxh', q.box, hit, 330); fxNum(q.box, -hits[q.id], hit); }
+    }
+  }
+  for (const q of ev.cast) {   // a spell starts to resolve
+    const e = fxEl(q.id, 'stack'); if (!e) continue; const from = fxBox(e);
+    e.animate([{ scale: 1, filter: 'brightness(1)' }, { scale: 1.08, filter: 'brightness(1.5)' }, { scale: 1, filter: 'brightness(1)' }], { duration: 380 }); till(330);
+    for (const id of new Set(q.o.tg)) { const t = spot(id); if (t) { fxBeam(from, t, col(q.o), 60); till(460); } }
+  }
+  let nth = 0;
+  for (const q of ev.go) if (q.box) {
+    const { o, z } = q, late = leave + Math.min(nth++, 6) * 50, onBoard = !!(G.cards[q.id] && fxEl(q.id, z)), good = o.rs || (G.lr && G.lr.id === q.id), from = o.z === 'bf' || o.z === 'land'; let t;
+    if (o.z === 'stack' && z === 'weg') {   // an ability has resolved or was countered; a copy of a spell just ends
+      const g = fxGhost(q, q.box.w); g.animate(good ? [{ scale: 1, filter: 'brightness(1)', opacity: 1 }, { scale: 1.1, filter: 'brightness(1.5)', opacity: 1, offset: .4 }, { scale: 1.02, opacity: 0 }] : [{ filter: 'grayscale(1)', opacity: 1 }, { filter: 'grayscale(1)', opacity: 0, translate: '0 14px' }], { duration: 420 }); fxGone(g, 420); t = 330;
+      if (good && !o.rs) for (const id of new Set(o.tg)) { const x = spot(id); if (x) { fxBeam(q.box, x, col(o), 40); t = 440; } }
+    } else if (o.z === 'stack' && !good && q.to && (z === 'gy' || z === 'ex')) t = fxDie(q, q.to, 0, true);   // countered, or no legal target left
+    else if (from && (z === 'gy' || z === 'weg')) t = fxDie(q, q.to, late, !!o.pt, fights.has(q.id));
+    else if (from && z === 'ex' && !onBoard) { const g = fxGhost(q, q.box.w); g.animate([{ filter: 'brightness(1)', opacity: 1, scale: 1 }, { filter: 'brightness(2.2) drop-shadow(0 0 16px #fff)', opacity: 1, scale: 1.05, offset: .45 }, { filter: 'brightness(3) drop-shadow(0 0 24px #fff)', opacity: 0, scale: 1.1, translate: '0 -22px' }], { duration: 560, delay: late, fill: 'both' }); fxGone(g, late + 560); t = late + 480; }
+    else if (!q.to) continue;
+    else {
+      const start = from ? late : o.z === 'lib' ? Math.min(nth - 1, 6) * 90 : 0; const star = onBoard && o.z === 'stack' && z === 'bf' && card(o.k).r === 'M'; t = star ? fxStar(q, q.to, start, G.cards[q.id].t) : fxFly(q, q.to, start, o.z === 'hand' ? 260 : 340, onBoard && z !== 'hand' && G.cards[q.id].t);
+      if (onBoard) { fxHide(q.id, t); if ((z === 'bf' || z === 'land') && o.z !== 'hand') fxFlash('fxr', q.to, t - 40, 380, col(o)); }
+      if (o.z === 'stack' && !onBoard) t = 160;   // the spell itself going to the graveyard needs no waiting
+    }
+    till(t);
+  }
+  ev.pop.forEach((id, i) => { const e = CE.get(id), at = Math.min(i, 6) * 70; if (e) { e.animate([{ scale: .2, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .65 }, { scale: 1, opacity: 1 }], { duration: 340, delay: at, fill: 'backwards', easing: 'ease-out' }); fxFlash('fxr', fxBox(e), at + 200, 380); till(at + 320); } });
+  for (const { id, n } of ev.hurt) if (!fights.has(id)) { const e = fxEl(id, G.cards[id].z), at = hit; if (e) { const x = fxBox(e); e.animate([{ rotate: '0deg' }, { rotate: '-4deg' }, { rotate: '4deg' }, { rotate: '-2deg' }, { rotate: '0deg' }], { duration: 300, delay: at }); fxFlash('fxh', x, at, 380); fxNum(x, -n, at); till(at + 480); } }
+  for (const [q, n] of ev.life) {
+    const x = fxFace(q), v = $(`.who[data-pl="p:${q}"] .v`); if (!x) continue;
+    fxNum({ x: x.x + x.w * .3, y: x.y }, n, hit); if (v) v.animate([{ scale: 1, color: 'inherit' }, { scale: 1.5, color: n < 0 ? '#ff5a4a' : '#7be08a', offset: .3 }, { scale: 1 }], { duration: 520, delay: hit }); till(hit + 420);
+    if (n <= -5) { fxShake(hit, Math.min(12, 3 - n)); fxFlash('fxv', { x: 0, y: 0 }, hit, 700); }   // a heavy blow
+  }
+  if (ev.go.filter(q => q.o.pt && (q.z === 'gy' || q.z === 'weg' || q.z === 'ex')).length > 3) fxShake(leave + 60, 9);   // a board wipe
+  if (ev.end) fxFinale(ev.end, ev.fight ? 520 : 260);
+  const gap = ev.go.some(q => q.o.z === 'bf' || q.o.z === 'land') || ev.fight ? Math.max(leave + 400, 400) : 0;   // the others stay where they were until the card has gone
+  for (const [id, [e, x]] of units) { const o = ev.units.get(id); if (!o) continue; const dx = o[1].x - x.x, dy = o[1].y - x.y; if (Math.abs(dx) + Math.abs(dy) < 3 || Math.abs(dy) > x.h * .6) continue; const d = { translate: `${dx}px ${dy}px` }; e.animate([d, { ...d, offset: gap / (gap + 200) }, { translate: '0 0' }], { duration: gap + 200, easing: 'ease-in-out' }); }
+  FX.until = Math.max(FX.until, now + end);
+}
+function fxPlay(ev) {   // after the page has changed
+  const old = FX.snap;
+  if (ev) try { fxRun(ev); } catch (e) { console.error('animatie', e); }   // an animation must never stop the game
+  fxSnap();
+  if (old && fxOn()) for (const [id, o] of Object.entries(old.cards)) { const c = FX.snap.cards[id]; if (o.pt && c && c.pt && c.pt !== o.pt) { const e = CE.get(id).querySelector('.ptb'); e.animate([{ scale: 1 }, { scale: 1.5, offset: .35 }, { scale: 1 }], { duration: 420 }); } }
+  const now = Date.now();
+  for (const [id, t] of FX.hide) { const e = G.cards[id] && fxEl(id, G.cards[id].z); if (t <= now) FX.hide.delete(id); else if (e && e._fx !== t) { e._fx = t; e.animate([{ opacity: 0 }, { opacity: 0 }], { duration: t - now }); } }
+}
 function renderGame() {
-  if (S.view !== 'game') return;
+  if (S.view !== 'game') { FX.snap = null; return; }
   if (!G) { const ti = $('[data-tinfo="me"]'); if (ti) ti.textContent = 'Spel laden…'; return; }
   if (S.dragging) { S.renderPending = true; return; }
   if (G.solo && S.prefs.soloSwap !== false && G.status === 'play' && S.lastActive !== G.turn.active) {
@@ -3330,6 +3512,7 @@ function renderGame() {
   const me = S.persp, op = other(me);
   if (G.status === 'play' && S.bannerKey !== S.gid + ':' + G.turn.n) { const first = !String(S.bannerKey || '').startsWith(S.gid + ':'); S.bannerKey = S.gid + ':' + G.turn.n; if (!first || G.turn.n === 1) turnBanner(); }
   if (S.bsel && !(G.cards[S.bsel] && G.cards[S.bsel].z === 'bf' && !G.cards[S.bsel].blk && PH[G.turn.ph].id === 'block')) S.bsel = null;
+  const fx = fxStart();
   // live set of card ids, drop stale cache
   for (const id of [...CE.keys()]) if (!G.cards[id]) { CE.get(id).remove(); CE.delete(id); }
   for (const [side, seat] of [['me', me], ['opp', op]]) {
@@ -3395,6 +3578,7 @@ function renderGame() {
   renderLog();
   renderSide();
   if (S.pileModal) S.pileModal.refresh();
+  fxPlay(fx);
 }
 function wantsStopDisplay(seat, id) {
   const st = stopsOf(seat, G.turn.active === seat ? 'mine' : 'opp');
@@ -3812,6 +3996,7 @@ function stopsDialog() {
   const rulesI = h('input', { type: 'checkbox' }); rulesI.checked = rulesOn();
   const swapI = h('input', { type: 'checkbox' }); swapI.checked = S.prefs.soloSwap !== false;
   const skipI = h('input', { type: 'checkbox' }); skipI.checked = S.prefs.skipIdle !== false;
+  const animI = h('input', { type: 'checkbox' }); animI.checked = S.prefs.anim !== false;
   const close = openModal('Instellingen', h('div', {},
     h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:0 0 4px;color:var(--fg)' }, rulesI, 'Regels controleren en mana automatisch betalen'),
     h('p', { class: 'small mut', text: 'Controleert onder meer: één land per beurt, timing van spells en abilities, priority, genoeg mana van de juiste kleur, kaarten verplaatsen of trekken zonder effect, tappen en untappen, summoning sickness, defender, flying/reach, menace, "can\'t attack/block", gevechtsschade, state-based actions en de maximale handgrootte. Bij een overtreding krijg je een waarschuwing en kies je zelf.' }),
@@ -3823,7 +4008,8 @@ function stopsDialog() {
     h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, autoOwn, 'Na het casten van mijn eigen spell automatisch passen'),
     h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0 0;color:var(--fg)' }, skipI, 'In de beurt van je tegenstander overslaan als je niets kunt spelen'),
     h('p', { class: 'small mut', text: 'Je tegenstander kan daaraan merken dat je niets hebt. Zet dit uit als je wilt bluffen. Je krijgt nog wel de beurt om te blokkeren, bij een spell op de stack en op stappen die je zelf hebt aangevinkt. Zonder regelcontrole wordt er niets overgeslagen.' }),
-    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { S.prefs.autoOwn = autoOwn.checked; S.prefs.rules = rulesI.checked; S.prefs.soloSwap = swapI.checked; S.prefs.skipIdle = skipI.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); CE.clear(); const seats = G.solo ? ['a', 'b'] : [seat]; const p = { stops: {} }; seats.forEach(s => p.stops[s] = { mine: [...cur.mine], opp: [...cur.opp], ask: wantsAsk() }); upd(p); close(); automation(); } }, 'Opslaan'))));
+    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, animI, 'Korte animaties bij schade, spells en kaarten die van plek veranderen'),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { S.prefs.anim = animI.checked; S.prefs.autoOwn = autoOwn.checked; S.prefs.rules = rulesI.checked; S.prefs.soloSwap = swapI.checked; S.prefs.skipIdle = skipI.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); CE.clear(); const seats = G.solo ? ['a', 'b'] : [seat]; const p = { stops: {} }; seats.forEach(s => p.stops[s] = { mine: [...cur.mine], opp: [...cur.opp], ask: wantsAsk() }); upd(p); close(); automation(); } }, 'Opslaan'))));
 }
 
 /* ================= DECKS ================= */

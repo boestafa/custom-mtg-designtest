@@ -41,7 +41,7 @@ class Table {
   constructor(browser, id) { this.browser = browser; this.id = id; this.errors = []; this.fails = []; }
   async open() {
     const one = async name => {
-      const ctx = await this.browser.newContext({ viewport: { width: 1300, height: 850 } }), p = await ctx.newPage();
+      const ctx = await this.browser.newContext({ viewport: { width: 1300, height: 850 }, reducedMotion: process.env.ANIMATIES ? 'no-preference' : 'reduce' }), p = await ctx.newPage();
       p.setDefaultTimeout(6000);
       p.on('pageerror', e => this.errors.push(e.message));
       await p.goto(`http://localhost:${PORT}/playtest/`);
