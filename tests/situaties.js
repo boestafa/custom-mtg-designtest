@@ -773,7 +773,7 @@ module.exports = test => {
 
   test('sealed: het deck sorteren, en blijven waar je was', async t => {
     await t.setup({});
-    const kop = "[...document.querySelectorAll('.sl-deck .ch, .sl-deck h3')].map(e => e.textContent.trim().replace(/ \\(\\d+\\)$/, '')).join()", kies = name => t.f.getByRole('button', { name, exact: true }).click(), tel = "[...document.querySelectorAll('.sl-deck .dcols .ch')].reduce((a, e) => a + +/\\((\\d+)\\)/.exec(e.textContent)[1], 0)";
+    const kop = "[...document.querySelectorAll('.sl-deck .ch, .sl-deck h3')].map(e => e.textContent.trim().replace(/ \\(\\d+\\)$/, '')).join()", kies = name => t.f.locator('.sl-deck').getByRole('button', { name, exact: true }).click(), tel = "[...document.querySelectorAll('.sl-deck .dcols .ch')].reduce((a, e) => a + +/\\((\\d+)\\)/.exec(e.textContent)[1], 0)";
     try {
       await t.f.evaluate(() => { go('sealed'); S.deck = { id: null, name: 'Sealed 7', cards: {}, ...makeSealed(7) }; renderSealed(); applyBest(bestDecks()[0]); });
       const n = await t.f.evaluate(() => deckSize(S.deck.cards)); await t.is('eerst op mana value', kop, '0–1,2,3,4,5,6+,Lands', t.f);
@@ -785,6 +785,26 @@ module.exports = test => {
       await t.f.evaluate(() => { $('.sl-pool').scrollTop = 90; addToDeck($('.sl-pool .sc').dataset.peek, 1); }); await t.is('de pool springt niet terug', "$('.sl-pool').scrollTop", 90, t.f);
       await t.is('bewaard', "JSON.parse(store.get('mtgkit.prefs')).dsort", 'rarity', t.f);
     } finally { await t.f.evaluate(id => { delete S.prefs.dsort; delete S.prefs.dsplit; S.deckDirty = false; openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); }
+  });
+
+  test('sealed: de pool sorteren en filteren', async t => {
+    await t.setup({});
+    const bar = t.f.locator('.sl-pool'), kies = name => bar.getByRole('button', { name, exact: true }).click(), rij = "[...document.querySelectorAll('.sl-pool .rh b, .sl-pool h3')].map(e => e.lastChild.textContent.trim().replace(/ \\(\\d+\\)$/, '')).join()";
+    const tel = "[...document.querySelectorAll('.sl-pool .sc')].reduce((a, e) => a + (e.querySelector('.xn') ? +e.querySelector('.xn').textContent.slice(1) : 1), 0)", elke = f => `[...document.querySelectorAll('.sl-pool .sc')].every(e => { const c = card(e.dataset.peek); return ${f}; })`;
+    try {
+      await t.f.evaluate(() => { go('sealed'); S.deck = { id: null, name: 'Sealed 7', cards: {}, ...makeSealed(7) }; renderSealed(); });
+      const n = await t.f.evaluate(() => deckSize(S.deck.pool)); await t.is('eerst per kleur, alles erin', tel, n, t.f); await t.is('kleuren op een rij', rij + ".startsWith('Wit,Blauw,Zwart,Rood,Groen')", true, t.f);
+      await kies('Rarity'); await t.is('per rarity', rij + ".replace('Mythics,', '')", 'Rares,Uncommons,Commons,Lands', t.f); await t.is('alles', tel, n, t.f);
+      await kies('Creatures apart'); await t.is('creatures op een eigen rij', rij + ".split(',').filter(x => /Creat|Andere/.test(x)).join()", 'Creatures,Andere spells en lands', t.f); await t.is('nog steeds alles', tel, n, t.f);
+      await kies('Mana value'); await t.is('op mana value', rij, 'Creatures,Andere spells,Lands', t.f); await t.is('alles', tel, n, t.f); await t.is('het deck houdt zijn eigen keuze', "document.querySelector('.sl-deck .dsort .on').textContent + ' ' + JSON.parse(store.get('mtgkit.prefs')).psort", 'Mana value mv', t.f);
+      await kies('Type'); await t.is('per type', rij + ".split(',')[0]", 'Creatures', t.f); await t.is('alles', tel, n, t.f);
+      await bar.locator('.cfil button').nth(3).click(); await bar.locator('select').first().selectOption('creature'); await t.is('alleen rode creatures', elke("c.cols.includes('R') && isCreature(c)"), true, t.f); await t.is('met het aantal', `$('.sl-pool .sl-head').textContent.includes(${tel} + ' van ${n} kaarten')`, true, t.f);
+      const eerste = await t.f.evaluate(() => { const k = $('.sl-pool .sc').dataset.peek; addToDeck(k, 1); return card(k).n; }); await t.is('de filters blijven na een kaart', elke("c.cols.includes('R') && isCreature(c)") + ' && !!S.pfilt.type', true, t.f); await t.f.evaluate(() => { S.deck.cards = {}; renderSealed(); });
+      await bar.locator('input[type=search]').click(); await t.f.locator('.sl-pool input[type=search]').pressSequentially(eerste); await t.is('zoeken op naam, en je kunt doortypen', "[...document.querySelectorAll('.sl-pool .sc')].map(e => card(e.dataset.peek).n).join() + ' ' + (document.activeElement.type === 'search')", eerste + ' true', t.f);
+      await t.f.evaluate(() => { const q = $('.sl-pool input[type=search]'); q.setSelectionRange(1, 2); refreshView(); }); await t.is('ook als er iets binnenkomt', "(q => q.value + q.selectionStart + q.selectionEnd)(document.activeElement)", eerste + '12', t.f);
+      await bar.locator('input[type=search]').fill('bestaat niet'); await t.is('niets gevonden', "$('.sl-pool .sl-cards').textContent", 'Geen kaarten in je pool met deze filters.', t.f);
+      await kies('Filters wissen'); await t.is('alles weer terug', tel, n, t.f);
+    } finally { await t.f.evaluate(id => { for (const k of ['psort', 'psplit']) delete S.prefs[k]; S.pfilt = { q: '', cols: new Set(), type: '', r: '' }; S.deckDirty = false; openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); }
   });
 
   test('uitgezette kaarten: alleen de eigenaar ziet ze nog', async t => {
@@ -810,6 +830,7 @@ module.exports = test => {
         await t.f.getByRole('button', { name: 'Uit je deck' }).click(); await t.is('eraf', maat, 0, t.f);
         await v.tap('#v-decks .lade'); await t.is('de la gaat open', "$('#deckpane').getBoundingClientRect().top < 300", true, t.f); const y = await t.f.evaluate(() => $('#v-decks .lade').getBoundingClientRect().top + 30); await v.move([200, y], [200, y + 200]); await t.is('en weer dicht', "$('#deckpane').classList.contains('open')", false, t.f);
         await t.f.evaluate(() => { go('sealed'); S.deck = { id: null, name: 'Sealed 7', cards: {}, ...makeSealed(7) }; renderSealed(); }); await t.is('sealed past', breed, true, t.f); await v.tap('#v-sealed .pool .sc'); await t.is('tik = naar je deck', maat, 1, t.f);
+        await v.tap('#v-sealed .pool [aria-expanded]'); await v.tap('#v-sealed .pool .dsort button:last-child'); await t.is('de pool per rarity', "[...document.querySelectorAll('#v-sealed .pool h3')].map(e => e.textContent.trim().split(' ')[0]).filter(x => /s$/.test(x)).join() + ' ' + (document.documentElement.scrollWidth <= innerWidth)", 'Rares,Uncommons,Commons,Lands true', t.f); await t.f.evaluate(() => { delete S.prefs.psort; S.pfopen = false; renderSealed(); });
         await t.f.evaluate(() => { showPacks(S.deck); }); await t.is('een booster tegelijk', "$('.pn b').textContent", 'Booster 1 van ' + await t.f.evaluate(() => SEALED_PACKS), t.f); await t.f.getByRole('button', { name: 'Volgende booster' }).click(); await t.is('de volgende', "$('.pn b').textContent.slice(0, 9)", 'Booster 2', t.f); await t.f.evaluate(() => modalClose());
         for (const p of ['play', 'res']) { await t.f.evaluate(p => go(p), p); await t.is(p + ' past', breed, true, t.f); }
         await t.f.evaluate(() => { setName(''); needName(); }); await t.f.locator('#modal input').fill('Vera'); await t.f.locator('#modal button.pri').click(); await t.is('je naam', 'S.name', 'Vera', t.f);

@@ -126,8 +126,9 @@ section.on{display:block}
 .sc:hover{transform:translateY(-3px);z-index:2}
 .sc .xn{position:absolute;top:3px;right:3px;background:var(--acc);color:#1a1205;font-weight:700;font-size:11px;border-radius:9px;padding:0 6px;box-shadow:0 1px 3px #000}
 .dcols{display:grid;grid-template-columns:repeat(var(--kol),var(--sw,110px));gap:8px 10px;align-items:start}
-.dcols .ch{display:flex;justify-content:center;align-items:center;gap:4px;font-size:11px;color:var(--mut);margin-bottom:4px}.sl-deck h3{margin:0 0 4px}.dcols+h3{margin-top:14px}
+.dcols .ch{display:flex;justify-content:center;align-items:center;gap:4px;font-size:11px;color:var(--mut);margin-bottom:4px}:is(.sl-deck,.sl-pool) h3{margin:0 0 4px}:is(.dcols,.mx)+h3{margin-top:14px}
 .dsort{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.dsort button.on{border-color:var(--acc);color:var(--acc);background:var(--panel2)}.dsort button:last-child:nth-child(6){margin-left:8px}
+.sl-pool .filters{align-items:center}.sl-pool .filters>label{flex-direction:row;align-items:center;gap:6px}.sl-pool .filters :is(input,select){padding:4px 8px;font-size:14px}.sl-pool .cfil button{font-size:14px;min-height:28px}
 .dstat{display:flex;flex-direction:column;gap:8px;font-size:13px}
 .dstat .big{font-size:22px;font-weight:700}
 .dstat .warn{color:#ff8a80}
@@ -571,7 +572,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh}
   input,select,textarea{font-size:16px}#toast{bottom:calc(var(--balk) + 80px);width:max-content;max-width:92vw}
   .games{grid-template-columns:minmax(0,1fr)}#v-play button{min-height:44px}#v-play .mylook{order:-1;width:100%}.mylook .avt{--at:32px}
   #v-decks.on,#v-sealed.on{display:block;padding:0;position:relative;overflow:hidden}.pool{height:100%;overflow:auto;overscroll-behavior:contain;padding:10px 10px 76px}.pool>*{flex:none}.pool .grid,.deckpane .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));overflow:visible;padding:2px 2px 8px}
-  .pool h3,#v-sealed .deckpane h3{display:flex;align-items:center;gap:6px;margin:12px 0 6px}.pt{margin-bottom:8px}.pt button{flex:1;min-height:44px}
+  .pool h3,#v-sealed .deckpane h3{display:flex;align-items:center;gap:6px;margin:12px 0 6px}.pt{margin-bottom:8px}.pt button{flex:1;min-height:44px}.pt button.on{border-color:var(--acc);color:var(--acc)}.pool .dsort{margin-bottom:8px}.pool .dsort span{flex:1 1 100%;font-size:13px}.pool .dsort button{flex:1 1 auto;min-height:42px;font-size:15px}.filters>button{flex:1 1 100%;min-height:42px;font-size:15px}
   .filters{gap:8px}.filters>label:first-child{flex:1 1 100%}.filters>label:first-child input{width:100%;min-height:42px}.filters select{flex:1;min-width:0;min-height:42px}.cfil{flex:1 1 100%;flex-wrap:wrap;gap:6px}.cfil button{flex:1 1 auto;min-width:36px;min-height:38px}
   .pip{flex:none}.cfil .pip{width:20px;height:20px;font-size:12px}.tile .offb,.tile:hover .offb,.tile.off .offb{display:none}.tile:hover{transform:none}
   .grid .sc,.grid .sc+.sc{margin:0}.sc:hover{transform:none}.sc .xn{top:-5px;right:-5px;min-width:24px;height:22px;line-height:22px;font-size:13px;padding:0 6px;border-radius:12px;text-align:center}
@@ -772,7 +773,7 @@ const S = {
   tab: (() => { const q = new URLSearchParams(location.search).get('tab'); if (q) return q; let t = store.get('mtgkit.tab', true); if (!t) { t = rid(); store.set('mtgkit.tab', t, true); } return t; })(),
   gid: null, unsubGame: null, persp: 'a', peers: [],
   prefs: Object.assign({ autoOwn: true }, JSON.parse(store.get('mtgkit.prefs') || '{}')),
-  entered: new Set(), deck: null, filt: { q: '', cols: new Set(), type: '', r: '', inDeck: false },
+  entered: new Set(), deck: null, filt: { q: '', cols: new Set(), type: '', r: '', inDeck: false }, pfilt: { q: '', cols: new Set(), type: '', r: '' },
 };
 const PHONE = matchMedia('(max-width:760px),(max-height:500px)'), UPRIGHT = matchMedia('(max-width:760px) and (min-height:501px),(max-width:559px)');   // the same as the media queries for small screens in the style block
 let G = null;              // current game state (local view)
@@ -789,6 +790,13 @@ function go(v) {
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
   document.querySelectorAll('header nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
   renderView();
+}
+// Draw a tab again because the data changed, without taking the field away that you are typing in.
+function refreshView() {
+  const all = () => [...document.querySelectorAll('main section.on :is(input,textarea)')], a = document.activeElement, i = all().indexOf(a), at = i >= 0 && [a.type, a.value, a.selectionStart, a.selectionEnd];
+  renderView(); const b = all()[i];
+  if (!at || a.isConnected || !b || b.type !== at[0]) return;
+  if (b.value === at[1]) { b.focus({ preventScroll: true }); try { b.setSelectionRange(at[2], at[3]); } catch {} }
 }
 function renderView() {
   if (S.view === 'play') renderPlay();
@@ -1021,12 +1029,12 @@ document.addEventListener('mousedown', e => {
   db.collection('notities').onSnapshot(snap => { S.notes = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); if (S.view === 'res') renderRes(); if (S.view === 'game' && G && G.status === 'done') renderSba(); }, onErr);
   db.collection('uit').onSnapshot(snap => {
     S.off = new Set(snap.docs.map(d => d.id));
-    if (S.view !== 'game') renderView();
+    if (S.view !== 'game') refreshView();
   }, onErr);
   db.collection('cards').onSnapshot(snap => {
     S.imported = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
     buildLib(); CE.clear();
-    if (S.view !== 'game') renderView(); else renderGame();
+    if (S.view !== 'game') refreshView(); else renderGame();
   }, onErr);
   window.claude.use('assets').then(a => { S.assets = a; if (S.view === 'cards') renderCards(); });
   // only the owner adds cards (the database rule on "cards" enforces it; this hides the tab for everyone else)
@@ -1036,7 +1044,7 @@ document.addEventListener('mousedown', e => {
     S.owner = own;
     $('header nav button[data-view="cards"]').hidden = !own;
     if (!own && S.view === 'cards') go('play');
-    else if (own && (S.view === 'decks' || S.view === 'sealed')) renderView();
+    else if (own && (S.view === 'decks' || S.view === 'sealed')) refreshView();
   });
   window.claude.use('room').then(r => {
     if (!r) return; S.room = r;
@@ -4859,26 +4867,30 @@ function stopsDialog(only) {   // only: just the steps to stop at, for a tap on 
 
 /* ================= DECKS ================= */
 function newDeckBuf() { return { id: null, name: 'Nieuw deck', cards: {} }; }
+// Name, colour, type and rarity: the same controls in Kaarten and above a sealed pool.
+function filterBar(f, redraw, tokens) {
+  const q = h('input', { type: 'search', placeholder: 'naam of type', value: f.q, oninput: () => { f.q = q.value; redraw(); } });
+  const cbtn = c => { const b = h('button', { class: f.cols.has(c) ? 'on' : '', title: COLNAME[c] || (c === 'C' ? 'kleurloos' : c === 'M' ? 'meerkleurig' : 'lands') }, c === 'M' ? 'multi' : c === 'C' ? 'kleurloos' : c === 'L' ? 'land' : pip(c)); b.onclick = () => { f.cols.has(c) ? f.cols.delete(c) : f.cols.add(c); b.classList.toggle('on'); redraw(); }; return b; };
+  const ty = h('select', { onchange: () => { f.type = ty.value; redraw(); } }, [['', 'alle types'], ['creature', 'creatures'], ['noncreature', 'geen creatures'], ['instant', 'instants & sorceries'], ['land', 'lands'], ...(tokens ? [['token', 'tokens']] : [])].map(([v2, t]) => { const o = h('option', { value: v2, text: t }); if (v2 === f.type) o.selected = true; return o; }));
+  const ra = h('select', { onchange: () => { f.r = ra.value; redraw(); } }, [['', 'alle rarities'], ['C', 'common'], ['U', 'uncommon'], ['R', 'rare'], ['M', 'mythic']].map(([v2, t]) => { const o = h('option', { value: v2, text: t }); if (v2 === f.r) o.selected = true; return o; }));
+  return [h('label', {}, 'Zoek', q), h('div', { class: 'cfil' }, ['W', 'U', 'B', 'R', 'G', 'M', 'C', 'L'].map(cbtn)), ty, ra];
+}
+const filtered = f => !!(f.q.trim() || f.cols.size || f.type || f.r);
 function renderDecks() {
   if (!S.deck || S.deck.pool) S.deck = newDeckBuf();
   const v = $('#v-decks');
   const f = S.filt;
-  const q = h('input', { type: 'search', placeholder: 'naam of type', value: f.q, oninput: () => { f.q = q.value; renderPool(); } });
-  const cbtn = c => { const b = h('button', { class: f.cols.has(c) ? 'on' : '', title: COLNAME[c] || (c === 'C' ? 'kleurloos' : c === 'M' ? 'meerkleurig' : 'lands') }, c === 'M' ? 'multi' : c === 'C' ? 'kleurloos' : c === 'L' ? 'land' : pip(c)); b.onclick = () => { f.cols.has(c) ? f.cols.delete(c) : f.cols.add(c); b.classList.toggle('on'); renderPool(); }; return b; };
-  const ty = h('select', { onchange: () => { f.type = ty.value; renderPool(); } }, [['', 'alle types'], ['creature', 'creatures'], ['noncreature', 'geen creatures'], ['instant', 'instants & sorceries'], ['land', 'lands'], ['token', 'tokens']].map(([v2, t]) => { const o = h('option', { value: v2, text: t }); if (v2 === f.type) o.selected = true; return o; }));
-  const ra = h('select', { onchange: () => { f.r = ra.value; renderPool(); } }, [['', 'alle rarities'], ['C', 'common'], ['U', 'uncommon'], ['R', 'rare'], ['M', 'mythic']].map(([v2, t]) => { const o = h('option', { value: v2, text: t }); if (v2 === f.r) o.selected = true; return o; }));
   const inD = h('input', { type: 'checkbox' }); inD.checked = f.inDeck; inD.onchange = () => { f.inDeck = inD.checked; renderPool(); };
   v.put(
     h('div', { class: 'pool' },
-      h('div', { class: 'filters' }, h('label', {}, 'Zoek', q), h('div', { class: 'cfil' }, ['W', 'U', 'B', 'R', 'G', 'M', 'C', 'L'].map(cbtn)), ty, ra,
+      h('div', { class: 'filters' }, filterBar(f, renderPool, true),
         h('label', { style: 'flex-direction:row;align-items:center;gap:5px' }, inD, 'alleen in deck'), h('span', { class: 'small mut', id: 'poolcount' })),
       h('div', { class: 'small mut', style: 'margin-bottom:6px', text: PHONE.matches ? 'Tik = kaart erbij · ingedrukt houden = groot, en eraf' : 'Klik = kaart erbij · rechtsklik = kaart eraf · muis erboven = groot' }),
       h('div', { class: 'grid', id: 'pool' })),
     h('div', { class: 'deckpane', id: 'deckpane' }));
   renderPool(); renderDeckSide();
 }
-function cardMatches(c) {
-  const f = S.filt;
+function cardMatches(c, f = S.filt) {
   if (f.q) { const s = normName(f.q); if (!normName(c.n).includes(s) && !normName(c.t).includes(s)) return false; }
   if (f.cols.size) {
     const cols = c.cols || '';
@@ -4901,7 +4913,7 @@ function renderPool() {
   if (S.view === 'sealed') return renderSealedView();
   const el = $('#pool'); if (!el) return;
   const sp = S.deck.pool;
-  const cs = [...LIB.values()].filter(c => (!sp || sp[c.k] || c.basic) && !veiled(c.k)).filter(cardMatches).sort((a, b) => String(a.nr).localeCompare(String(b.nr)) || a.n.localeCompare(b.n));
+  const cs = [...LIB.values()].filter(c => (!sp || sp[c.k] || c.basic) && !veiled(c.k)).filter(c => cardMatches(c)).sort((a, b) => String(a.nr).localeCompare(String(b.nr)) || a.n.localeCompare(b.n));
   $('#poolcount').textContent = cs.length + (sp ? ' kaarten in je sealed pool' : ' kaarten');
   POOLT.clear();
   el.put(...cs.map(c => {
@@ -5193,33 +5205,58 @@ function sealedStats(D) {
     h('button', { class: 'sm', onclick: suggestLands, title: 'Vult aan tot 40 kaarten (minstens 17 lands), verdeeld naar de gekleurde manasymbolen in je deck' }, 'Basic lands aanvullen'));
   return { ent, stat, total };
 }
-// ---- how the deck is laid out: a column (on a phone: a row) per group, lands always last
+// ---- how the deck and the pool are sorted, each with its own choice; lands always last
 const DSORT = {
   mv: ['Mana value', curveBucket, [[1, '0–1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6+']]],
   kleur: ['Kleur', colorGroup, SL_ROWS.filter(([g]) => g !== 'L')],
   type: ['Type', c => (/Creature|Planeswalker|Instant|Sorcery|Artifact|Enchantment/.exec((c.t || '').replace(/.*Creature/, 'Creature')) || ['x'])[0], [['Creature', 'Creatures'], ['Planeswalker', 'Planeswalkers'], ['Instant', 'Instants'], ['Sorcery', 'Sorceries'], ['Artifact', 'Artifacts'], ['Enchantment', 'Enchantments']]],
   rarity: ['Rarity', c => c.r, [['M', 'Mythics'], ['R', 'Rares'], ['U', 'Uncommons'], ['C', 'Commons']]] };
-const deckSort = () => (DSORT[S.prefs.dsort] ? S.prefs.dsort : PHONE.matches ? 'type' : 'mv');
-const amount = l => l.reduce((a, x) => a + x[1], 0), groupPip = g => (g === 'L' || deckSort() !== 'kleur' || !'WUBRG'.includes(g) ? null : pip(g));
-function deckGroups(ent) {   // ent: [card, how many, key]; gives [group, label, cards] per group
-  const by = deckSort(), [, of, names] = DSORT[by], first = by === 'mv' ? (a, b) => isCreature(b[0]) - isCreature(a[0]) : (a, b) => (a[0].mv || 0) - (b[0].mv || 0), l = [...ent].sort((a, b) => first(a, b) || a[0].n.localeCompare(b[0].n)), spells = l.filter(([c]) => !isLand(c));
+const deckSort = () => (DSORT[S.prefs.dsort] ? S.prefs.dsort : PHONE.matches ? 'type' : 'mv'), poolSort = () => (DSORT[S.prefs.psort] ? S.prefs.psort : 'kleur');
+const amount = l => l.reduce((a, x) => a + x[1], 0), groupPip = (g, by = deckSort()) => (g === 'L' || by !== 'kleur' || !'WUBRG'.includes(g) ? null : pip(g));
+function deckGroups(ent, by = deckSort()) {   // ent: [card, how many, key]; gives [group, label, cards] per group
+  const [, of, names] = DSORT[by], first = by === 'mv' ? (a, b) => isCreature(b[0]) - isCreature(a[0]) : (a, b) => (a[0].mv || 0) - (b[0].mv || 0), l = [...ent].sort((a, b) => first(a, b) || a[0].n.localeCompare(b[0].n)), spells = l.filter(([c]) => !isLand(c));
   const out = names.map(([g, label]) => [g, label, spells.filter(([c]) => of(c) === g)]); out.push(['x', 'Andere', spells.filter(q => !out.some(o => o[2].includes(q)))]);
   return [...out.filter(q => q[2].length || by === 'mv' && q[0] !== 'x'), ['L', 'Lands', l.filter(([c]) => isLand(c))]];
 }
-function deckSorter() {
-  const keep = p => { Object.assign(S.prefs, p); store.set('mtgkit.prefs', JSON.stringify(S.prefs)); renderSealed(); }, by = deckSort(), btn = (on, text, fn, title) => h('button', { class: 'sm' + (on ? ' on' : ''), 'aria-pressed': String(on), title, onclick: fn }, text);
-  return h('div', { class: 'dsort' }, h('span', { class: 'mut', text: 'Sorteer op' }), Object.entries(DSORT).map(([k, [name]]) => btn(k === by, name, () => keep({ dsort: k }))),
-    PHONE.matches || by === 'type' ? null : btn(!!S.prefs.dsplit, 'Creatures apart', () => keep({ dsplit: !S.prefs.dsplit }), 'Creatures op een eigen rij, met de andere spells eronder'));
+function deckSorter(pool) {
+  const [sort, apart] = pool ? ['psort', 'psplit'] : ['dsort', 'dsplit'], by = pool ? poolSort() : deckSort();
+  const keep = p => { Object.assign(S.prefs, p); store.set('mtgkit.prefs', JSON.stringify(S.prefs)); renderSealed(); }, btn = (on, text, fn, title) => h('button', { class: 'sm' + (on ? ' on' : ''), 'aria-pressed': String(on), title, onclick: fn }, text);
+  return h('div', { class: 'dsort' }, h('span', { class: 'mut', text: 'Sorteer op' }), Object.entries(DSORT).map(([k, [name]]) => btn(k === by, name, () => keep({ [sort]: k }))),
+    PHONE.matches || by === 'type' ? null : btn(!!S.prefs[apart], 'Creatures apart', () => keep({ [apart]: !S.prefs[apart] }), 'Creatures op een eigen rij, met de andere spells eronder'));
 }
-// The builder on a phone: the pool per colour in rows of three, and the deck in the drawer.
+// Groups as rows of cards, for a phone.
+const cardRows = (groups, by, where) => groups.filter(q => q[2].length).map(([g, label, l]) => [h('h3', {}, groupPip(g, by), ` ${by === 'mv' && g !== 'L' ? 'Mana value ' : ''}${label} (${amount(l)})`), h('div', { class: 'grid' }, l.map(([, n, k]) => slCard(k, n, where)))]);
+// The pool on a computer: a row per group, a column per mana value.
+function poolMatrix(l) {
+  const by = poolSort(), split = S.prefs.psplit && by !== 'type', cre = ([c]) => isCreature(c) && !isLand(c), land = ([c]) => isLand(c), MVS = [0, 1, 2, 3, 4, 5, 6, 7], hue = c => SL_ROWS.findIndex(([g]) => g === colorGroup(c));
+  const order = ([a], [b]) => hue(a) - hue(b) || isCreature(b) - isCreature(a) || a.n.localeCompare(b.n);
+  const table = rows => h('div', { class: 'mx' }, h('div', { class: 'ch' }), MVS.map(m => h('div', { class: 'ch', text: m === 7 ? '7+' : String(m) })), rows.filter(q => q[2].length).map(([g, label, c]) => [
+    h('div', { class: 'rh' }, h('b', {}, groupPip(g, by), label), h('span', { class: 'mut', text: amount(c) === 1 ? '1 kaart' : amount(c) + ' kaarten' })),
+    MVS.map(m => h('div', { class: 'stk' }, c.filter(([x]) => (g === 'L' ? m === 0 : Math.min(7, x.mv || 0) === m)).sort(order).map(([, n, k]) => slCard(k, n, 'pool'))))]));
+  if (by === 'mv') return table([...(split ? [['c', 'Creatures', l.filter(cre)], ['s', 'Andere spells', l.filter(q => !cre(q) && !land(q))]] : [['s', 'Spells', l.filter(q => !land(q))]]), ['L', 'Lands', l.filter(land)]]);
+  if (!split) return table(deckGroups(l, by));
+  return [['Creatures', l.filter(cre)], ['Andere spells en lands', l.filter(q => !cre(q))]].filter(q => q[1].length).map(([t, c]) => [h('h3', { text: `${t} (${amount(c)})` }), table(deckGroups(c, by))]);
+}
+// What is left in the pool, sorted and filtered. A filter redraws only the cards, so you can keep typing.
+function poolPart(D, left) {
+  const f = S.pfilt, all = Object.keys(D.pool).filter(k => left(k) > 0).map(k => [card(k), left(k), k]), count = h('span', { class: 'mut' }), body = h('div', { class: 'sl-cards' });
+  const wipe = h('button', { class: 'sm', onclick: () => { Object.assign(f, { q: '', type: '', r: '' }); f.cols.clear(); renderSealed(); } }, 'Filters wissen');
+  const draw = () => {
+    const l = all.filter(([c]) => cardMatches(c, f)), on = filtered(f);
+    wipe.style.display = on ? '' : 'none'; count.textContent = on ? `${amount(l)} van ${amount(all)} kaarten` : `${amount(all)} kaarten over`;
+    body.put(l.length ? (PHONE.matches ? cardRows(deckGroups(l, poolSort()), poolSort(), 'pool') : poolMatrix(l)) : h('p', { class: 'mut', text: all.length ? 'Geen kaarten in je pool met deze filters.' : 'Alle kaarten uit je pool zitten in je deck.' }));
+  };
+  draw(); return { count, body, tools: h('div', { class: 'filters' }, filterBar(f, draw), wipe) };
+}
+// The builder on a phone: the pool in rows of three, and the deck in the drawer.
 function sealedPhone(v, top, left) {
-  const D = S.deck, sp = D.pool, { ent, stat, total } = sealedStats(D), was = v.querySelector('.pool'), at = was ? was.scrollTop : 0, inn = v.querySelector('.deckpane'), at2 = inn ? inn.scrollTop : 0;
-  const groups = SL_ROWS.map(([g, label]) => [g, label, Object.keys(sp).filter(k => left(k) > 0 && colorGroup(card(k)) === g).sort((a, b) => (card(a).mv || 0) - (card(b).mv || 0) || card(a).n.localeCompare(card(b).n))]).filter(q => q[2].length);
-  const pool = h('div', { class: 'pool' }, h('div', { class: 'row pt' }, h('button', { onclick: () => showPacks(D) }, 'Boosters bekijken'), h('button', { onclick: bestDeckDialog }, 'Snel deck…')), h('div', { class: 'small mut', text: 'Tik = naar je deck · ingedrukt houden = groot' }),
-    groups.length ? groups.map(([g, label, ks]) => [h('h3', {}, 'WUBRG'.includes(g) ? pip(g) : null, ` ${label} (${ks.reduce((a, k) => a + left(k), 0)})`), h('div', { class: 'grid' }, ks.map(k => slCard(k, left(k), 'pool')))]) : h('p', { class: 'mut', text: 'Alle kaarten uit je pool zitten in je deck.' }));
+  const D = S.deck, { ent, stat, total } = sealedStats(D), was = v.querySelector('.pool'), at = was ? was.scrollTop : 0, inn = v.querySelector('.deckpane'), at2 = inn ? inn.scrollTop : 0;
+  const { count, body, tools } = poolPart(D, left), fold = h('button', { 'aria-expanded': String(!!S.pfopen), class: filtered(S.pfilt) ? 'on' : '', onclick: () => { S.pfopen = !S.pfopen; renderSealed(); } }, S.pfopen ? 'Sorteren en filteren sluiten' : filtered(S.pfilt) ? 'Sorteren en filteren (filter aan)' : 'Sorteren en filteren');
+  const pool = h('div', { class: 'pool' }, h('div', { class: 'row pt' }, h('button', { onclick: () => showPacks(D) }, 'Boosters bekijken'), h('button', { onclick: bestDeckDialog }, 'Snel deck…')), h('div', { class: 'row pt' }, fold), S.pfopen ? [deckSorter(true), tools] : null,
+    h('div', { class: 'small mut' }, count, ' · tik = naar je deck · ingedrukt houden = groot'), body);
   const parts = deckGroups(ent.filter(([c]) => !c.basic)).filter(q => q[2].length);
   const deck = h('div', { class: 'deckpane' });
-  deck.append(drawerBar(D.name, total, deck), top, stat, parts.length ? deckSorter() : '', ...parts.flatMap(([g, t, l]) => [h('h3', {}, groupPip(g), `${deckSort() === 'mv' && g !== 'L' ? 'Mana value ' : ''}${t} (${amount(l)})`), h('div', { class: 'grid' }, l.map(([, q, k]) => slCard(k, q, 'deck')))]));
+  deck.append(drawerBar(D.name, total, deck), top, stat, parts.length ? deckSorter() : '', ...cardRows(parts, deckSort(), 'deck').flat());
   v.put(pool, deck); pool.scrollTop = at; deck.scrollTop = at2;
 }
 function renderSealedView() {
@@ -5254,23 +5291,8 @@ function renderSealed() {
     h('span', { class: 'small mut', text: `Pool ${D.seed} · ${Object.keys(sp).reduce((a, k) => a + (veiled(k) ? 0 : +sp[k] || 0), 0)} kaarten` }),
     h('label', { class: 'small', style: 'margin-left:auto' }, 'Kaartgrootte', size));
   if (PHONE.matches) return sealedPhone(v, top, left);
-  // ---- pool matrix: colour × mana value, with what is still left in the pool
-  const MVS = [0, 1, 2, 3, 4, 5, 6, 7];
-  const mx = h('div', { class: 'mx' }, h('div', { class: 'ch', text: '' }), MVS.map(m => h('div', { class: 'ch', text: m === 7 ? '7+' : m === 0 ? '0' : String(m) })));
-  let shown = 0;
-  for (const [g, label] of SL_ROWS) {
-    const ks = Object.keys(sp).filter(k => left(k) > 0 && colorGroup(card(k)) === g);
-    if (!ks.length) continue;
-    const n = ks.reduce((a, k) => a + left(k), 0); shown += n;
-    mx.append(h('div', { class: 'rh' }, h('b', {}, 'WUBRG'.includes(g) ? pip(g) : null, label), h('span', { class: 'mut', text: `${n} kaart${n === 1 ? '' : 'en'}` })));
-    for (const m of MVS) {
-      const cell = ks.filter(k => g === 'L' ? m === 0 : Math.min(7, card(k).mv || 0) === m)
-        .sort((a, b) => (isCreature(card(b)) - isCreature(card(a))) || card(a).n.localeCompare(card(b).n));
-      mx.append(h('div', { class: 'stk' }, cell.map(k => slCard(k, left(k), 'pool'))));
-    }
-  }
-  const pool = h('div', { class: 'sl-pool' }, h('div', { class: 'sl-head' }, h('b', { text: 'Pool' }), h('span', { class: 'mut', text: `${shown} kaarten over · per kleur en mana value · ×2 = die kaart heb je nog twee keer · klik of sleep naar je deck` })),
-    shown ? mx : h('p', { class: 'mut', text: 'Alle kaarten uit je pool zitten in je deck.' }));
+  const { count, body, tools } = poolPart(D, left);
+  const pool = h('div', { class: 'sl-pool' }, h('div', { class: 'sl-head' }, h('b', { text: 'Pool' }), deckSorter(true), count, h('span', { class: 'mut', text: '×2 = die kaart heb je nog twee keer · klik of sleep naar je deck' })), tools, body);
   dropZone(pool, 'deck', k => addToDeck(k, -1));
   // ---- deck: stats, curve, basics, columns by mana value
   const { ent, stat } = sealedStats(D);
