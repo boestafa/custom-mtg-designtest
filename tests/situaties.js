@@ -696,10 +696,44 @@ module.exports = test => {
     await t.f.locator('.gc[data-cid="beer"]').hover(); await t.is('grote kaart naast de kaart', "$('#peek').style.display", 'block', t.f);
     await t.f.locator('#fold').click(); await t.is('weer open, zonder stip', `${open} + ' ' + $('#fold').classList.contains('nieuw')`, 'true false', t.f);
     const size = t.f.viewportSize(); await t.f.setViewportSize({ width: 844, height: 390 });
-    await t.is('telefoon: ingeklapt', open, false, t.f); await t.f.locator('#fold').click(); await t.is('telefoon: open, over de tafel', `${open} + ' ' + (${breed} === innerWidth - 44)`, 'true true', t.f);
+    await t.is('telefoon: ingeklapt', open, false, t.f); await t.f.locator('#fold').click(); await t.is('telefoon: open, over de tafel', `${open} + ' ' + (${breed} === innerWidth)`, 'true true', t.f);
     await t.f.mouse.click(200, 200); await t.is('ernaast tikken klapt in', open, false, t.f);
     await t.do(() => { stopsDialog(); }); await t.is('een venster ligt over de strook', "!!document.elementFromPoint(innerWidth - 20, 200).closest('#modal')", true, t.f); await t.do(() => { modalClose(); });
     await t.f.setViewportSize(size); await t.is('computer: nog open', open, true, t.f);
+  });
+
+  test('telefoon: alles in beeld, rechtop en gekanteld', async t => {
+    const c = {}; for (let i = 0; i < 7; i++) c['h' + i] = ['Cabbage Bear', 'F', { z: 'hand' }];
+    await t.setup({ ...t.lands(5), ...t.lands(4, 'Forest', 'O'), beer: ['Cabbage Bear', 'F'], tegen: ['Cabbage Bear', 'O'], ...c });
+    const uit = `[...document.querySelectorAll('#v-game :is(button, .av, .ph, .pile, .half .gc, [data-hand] .gc, [data-name])')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).visibility !== 'hidden' && (r.left < -3 || r.right > innerWidth + 3 || r.top < -3 || r.top > innerHeight - 8); }).map(e => e.className || e.id).join() || 'niets'`;
+    for (const [w, h] of [[412, 760], [360, 640], [840, 372], [667, 331]]) await t.phone(w, h, async () => {
+      const op = `op ${w} bij ${h}: `;
+      await t.is(op + 'buiten beeld', uit, 'niets', t.f); await t.is(op + 'geen schuifbalk', 'document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight', true, t.f);
+      await t.is(op + 'kleine avatar', "$('.pbar.me>.av').offsetWidth <= 66", true, t.f); await t.is(op + 'alleen de naam van de stap waar je bent', "[...document.querySelectorAll('.tbar .ph')].filter(e => getComputedStyle(e).textIndent === '0px').map(e => e.dataset.ph).join()", 'main1', t.f);
+      await t.is(op + 'creatures groot genoeg', "$('.half.me .bf .gc').offsetWidth >= 38", true, t.f);
+    });
+    await t.is('computer: weer zoals het was', "$('.pbar.me>.av').offsetWidth > 90 && $('.tbar .ph').offsetWidth > 30", true, t.f);
+  });
+
+  test('telefoon: tikken, ingedrukt houden, schuiven en slepen', async t => {
+    const knoppen = "[...document.querySelectorAll('#menu .top button')].map(b => b.textContent).join()";
+    await t.setup({ ...t.lands(3, 'Forest'), beer: ['Cabbage Bear', 'F'], tegen: ['Cabbage Bear', 'O'], bos: ['Forest', 'F', { z: 'hand' }], een: ['Cabbage Bear', 'F', { z: 'hand' }], twee: ['Cabbage Bear', 'F', { z: 'hand' }] });
+    await t.phone(412, 760, async v => {
+      await v.hold('.gc[data-cid="beer"]'); await t.is('ingedrukt: de kaart in het groot', "!!$('#menu.vel .mk .cf') + ' ' + !!G.cards.beer.t", 'true false', t.f); await t.is('eerst wat nu kan', knoppen, 'Tap', t.f);
+      await t.f.locator('#menu .meer').click(); await t.is('de rest achter Meer', "[...document.querySelectorAll('#menu .mr button')].some(b => b.textContent === 'Naar exile' && b.offsetHeight >= 44)", true, t.f);
+      await v.tap('#menu .mx'); await t.is('dicht', "$('#menu').style.display", 'none', t.f);
+      await v.tap('.gc[data-cid="tegen"]'); await t.is('tik op een creature van de ander: alleen groot', "$('#menu').style.display + ' ' + !!G.cards.tegen.t", 'flex false', t.f); await v.tap('#menu .mx');
+      await v.tap('.half.me .lands .gc:not(.lunder)'); await t.is('tik op een land', 'Object.values(G.cards).filter(c => c && c.t).length', 1);
+      await v.move(await v.hand('bos'), await v.hand('twee')); await t.is('schuiven langs je hand', 'S.hup', 'twee', t.f);
+      await v.move(await v.hand('bos'), '.half.me', () => t.is('de kaart gaat mee', "!!$('.sleep') + ' ' + !!$('.half.me.over')", 'true true', t.f)); await t.is('land op tafel', t.zone('bos'), 'land'); await t.is('opgeruimd', "document.querySelectorAll('.sleep, .drag, .over, .goal').length", 0, t.f);
+      await v.tap(await v.hand('een')); await t.is('tik op een kaart in je hand', knoppen, 'Casten (op de stack)', t.f); await v.tap('#menu .top button'); await t.is('gecast', t.zone('een'), 'stack');
+    });
+    await t.resolve(); await t.is('en gekomen', t.zone('een'), 'bf');
+    await t.phone(412, 760, async v => {
+      await v.tap('.av.me .life'); await v.tap('.lev button:last-child'); await t.is('leven', t.life('F'), 25); await t.is('op het grote schild', "$('.lsh .v').textContent", '25', t.f); await t.f.evaluate(() => modalClose());
+      await v.tap('.tbar .phases'); await t.is('stops', "$('#modal h2').textContent + ' ' + document.querySelectorAll('#modal input[type=checkbox]').length", 'Waar wil je stoppen? 20', t.f); await t.f.evaluate(() => modalClose());
+      await v.tap('#cog'); await t.is('dobbelsteen en tokens in het menu', "[...document.querySelectorAll('#menu button')].filter(b => /Token|D20/.test(b.textContent)).length", 2, t.f);
+    });
   });
 
   test('vanaf zes landjes: dezelfde op een stapel, met het aantal erop', async t => {

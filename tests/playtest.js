@@ -109,6 +109,20 @@ class Table {
     const one = p => p.evaluate(() => [PH[G.turn.ph].id, 'kaarten ' + Object.entries(G.cards).filter(([, c]) => c && c.z !== 'lib').map(([i, c]) => i + ':' + c.z).join(' '), WQ || WBUSY ? 'nog aan het opslaan' : '', S.pick ? 'kiest ' + [...S.pick.ids].join() : '', modalClose ? 'venster ' + $('#modal').textContent.slice(0, 90) : ''].filter(Boolean).join(' | ')).catch(e => e.message.split('\n')[0]);
     return `\n      actief: ${await one(this.f)}\n      ander:  ${await one(this.o)}`;
   }
+  // the same page on a phone: a small screen and a finger. Afterwards the page is a computer again.
+  async phone(w, hgt, fn, page = this.f) {
+    const size = page.viewportSize(), cd = await page.context().newCDPSession(page), wait = ms => new Promise(r => setTimeout(r, ms));
+    const ev = (type, p) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] });
+    const at = async q => { if (Array.isArray(q)) return q; const b = await page.locator(q).first().boundingBox(); if (!b) throw Error('niet in beeld: ' + q); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    const finger = {
+      tap: async q => { await ev('touchStart', await at(q)); await ev('touchEnd'); await wait(60); },
+      hold: async q => { await ev('touchStart', await at(q)); await wait(450); await ev('touchEnd'); await wait(60); },
+      move: async (q, to, during) => { const a = await at(q), b = await at(to); await ev('touchStart', a); for (let i = 1; i <= 6; i++) await ev('touchMove', [0, 1].map(k => a[k] + (b[k] - a[k]) * i / 6)); if (during) await during(); await ev('touchEnd'); await wait(60); },
+      hand: id => page.evaluate(id => { const o = $('[data-hand]').getBoundingClientRect(), e = CE.get(id); return [o.left + e.offsetLeft - (e.offsetParent === $('[data-hand]').offsetParent ? $('[data-hand]').offsetLeft : 0) + 6, o.top + 40]; }, id),   // the strip of a card that sticks out of the fan
+    };
+    await page.setViewportSize({ width: w, height: hgt }); await cd.send('Emulation.setTouchEmulationEnabled', { enabled: true }); await wait(150);
+    try { await fn(finger); } finally { await cd.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await cd.detach(); await page.evaluate(() => { hideMenu(); if (modalClose) modalClose(); touch = false; }); await page.setViewportSize(size); }
+  }
   async phase(id, page = this.o) { await this.is('fase', 'PH[G.turn.ph].id', id, page); }
 }
 

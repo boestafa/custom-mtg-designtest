@@ -501,7 +501,89 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh}
 .dicht .sidebtns{padding:6px 0}.dicht .sidebtns button{writing-mode:vertical-rl;padding:9px 5px}
 .dicht .snotes{display:flex;flex-direction:column;gap:7px;position:absolute;right:calc(100% + 9px);top:9px;width:min(280px,62vw);max-height:calc(100vh - 90px)}
 .dicht .snotes>div{border:1.5px solid var(--brass);border-radius:6px;background:#2a190ff5;box-shadow:0 5px 18px #000c;min-height:0;overflow:auto}.dicht .snotes>div:not(.must,.vers){display:none}
-@media (max-width:760px),(max-height:500px){#v-game{--zij:44px}#v-game:not(.dicht) .side{position:absolute;z-index:39;top:0;right:0;bottom:0;width:min(300px,86vw)}#v-game:not(.dicht) .side::before{content:"";position:absolute;right:100%;top:0;bottom:0;width:100vw;background:#0008}}
+/* ----- fingers: menus and cards come up as a sheet from the bottom, with big buttons (class vel; also on a tablet) */
+.board{touch-action:none}.stackbox{touch-action:pan-y}[data-peek],[data-cid],.back{-webkit-touch-callout:none}@media (pointer:coarse){[data-peek],[data-cid]{-webkit-user-select:none;user-select:none}}
+#menu.vel{inset:0;min-width:0;max-height:none;padding:0;border:0;border-radius:0;background:#0009;box-shadow:none;overflow:hidden;align-items:flex-end;justify-content:center}
+.vel .mbox{position:relative;width:min(100%,460px);max-height:calc(100% - 44px);overflow:auto;overscroll-behavior:contain;background:#2a1a10;border:2px solid var(--brass);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -8px 30px #000c,inset 0 0 34px #0006;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:no-preference){.vel .mbox{animation:vel .17s ease-out}}@keyframes vel{from{translate:0 60px;opacity:.4}}
+.vel .mk{width:min(74vw,calc(50vh * 5 / 7),330px);aspect-ratio:5/7;margin:0 auto 10px}.vel .mk .cf{width:100%;height:100%;box-shadow:0 4px 16px #000}
+#menu.vel .mt{font-size:15px;padding:0 44px 8px 2px;color:var(--fg);font-weight:600}#menu.vel .own{font-weight:400;color:var(--mut)}#menu.vel .own.away{color:var(--acc)}
+#menu.vel button{min-height:48px;margin:0 0 7px;padding:9px 14px;font-size:17px;line-height:1.25;background:#3d2415;border:1px solid #7d5c27;border-radius:7px}#menu.vel button:active{background:#5c351f}#menu.vel hr{margin:4px 0 11px}
+#menu.vel .top button{background:#4a2917;border-color:#c9a257;font-weight:600;color:#fff3d6}#menu.vel .top button:first-child{background:linear-gradient(#e6c67d,#b58b40);border-color:#f0d9a0;color:var(--ink);font-weight:800}
+#menu.vel .meer{text-align:center;background:none;border-style:dashed}#menu.vel .mx{position:absolute;right:8px;top:8px;width:44px;min-height:44px;margin:0;padding:0;text-align:center;background:#2a1a10e0;border-color:#7d5c27;border-radius:50%;z-index:2}
+.vel .mr[hidden]{display:none}.vel .mw{display:flex;flex-direction:column;gap:7px;margin-top:6px}.vel .mw>div{padding:8px 11px 9px;border-radius:5px;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.35}.vel .mw b{display:flex;align-items:center;gap:6px;margin-bottom:2px;font-size:16px}.vel .mw svg{width:16px;height:16px;fill:currentColor;flex:none}.vel .mw .ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media (max-height:500px){.vel .mbox.kaart{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;width:min(100%,680px);overflow:hidden;padding-bottom:12px;height:calc(100% - 10px);max-height:none}.vel .kaart .mk{width:auto;height:100%;margin:0;min-height:0}.vel .kaart .ml{overflow:auto;min-height:0}}
+.sleep{position:fixed;left:0;top:0;z-index:65;width:96px;aspect-ratio:5/7;pointer-events:none;filter:drop-shadow(0 8px 14px #000c);opacity:.94}
+.lev{display:grid;grid-template-columns:1fr minmax(120px,150px) 1fr;gap:12px;align-items:center}.lev .lsh{--av:330px;aspect-ratio:46/51}.lev button{min-height:52px;font-size:19px;font-weight:700}.lev>button:nth-child(-n+3){height:100%;font-size:34px}.lev .zelf{font-size:15px;font-weight:400}
+/* ----- the table on a phone. Everything for small screens stands in the media queries below (the same ones as PHONE and UPRIGHT in the script),
+   so nothing here touches a computer or a tablet. */
+@media (max-width:760px),(max-height:500px){
+  body:has(#v-game.on) main{height:100dvh}
+  #v-game,#v-game.dicht{--zij:0px}
+  /* the log and the menu are two small buttons at the top right; the open log lies over the table */
+  #v-game:not(.dicht) .side{position:absolute;z-index:39;top:0;right:0;bottom:0;width:min(320px,88vw)}#v-game:not(.dicht) .side::before{content:"";position:absolute;right:100%;top:0;bottom:0;width:100vw;background:#0008}
+  #v-game:not(.dicht) .vouw,#v-game:not(.dicht) .cog{width:44px;height:44px;padding:9px}#v-game:not(.dicht) .vouw{padding:12px}
+  #v-game .preview{display:none}
+  .dicht .side{position:absolute;top:0;right:0;background:none;border:0}
+  .dicht .gtop{flex-direction:row;gap:0;padding:2px 2px 0 0;min-height:0}
+  .dicht .gtop .cog{width:40px;height:44px;padding:9px 7px}.dicht .gtop .vouw{flex:none;width:40px;height:44px;padding:10px 8px;border:0}
+  .dicht .gtop .vouw :is(svg,span){display:none}.dicht .gtop .vouw::before{content:"";width:24px;height:24px;background:#c9a257;filter:drop-shadow(0 1px 1px #000c);-webkit-mask:var(--boek) 50%/contain no-repeat;mask:var(--boek) 50%/contain no-repeat;--boek:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3h11l5 5v13H4zM7 9h7v1.800H7zM7 12.600h10v1.800H7zM7 16.200h10v1.800H7z' fill-rule='evenodd'/%3E%3C/svg%3E")}
+  .dicht .vouw.nieuw::after{position:absolute;right:5px;top:6px}
+  .dicht :is(.snotes,#gstat){right:6px;top:calc(100% + 4px)}.dicht .snotes{width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 60px)}
+  .dicht .sidebtns{display:none}.dicht .sidebtns.klaar{display:flex;position:absolute;right:6px;top:calc(100% + 4px);padding:0}.dicht .sidebtns.klaar button{writing-mode:horizontal-tb;padding:9px 14px;white-space:nowrap}
+  .tbanner{padding:10px 26px}.tbanner b{font-size:30px}
+  /* the players: a small avatar in the corner, everything else beside it */
+  .pbar{--av:56px}.pbar::before,.ophs,.tbox,.d20{display:none}
+  .d20.rolt{display:block;right:50%;translate:50% 0;z-index:25;width:76px;height:76px}
+  .av .life{right:-26%;bottom:-2%;width:58%;height:64%}.av .shield .v{font-size:15px;-webkit-text-stroke-width:3px}.av .shield.leeg .v{font-size:16px}.av .shield .v.lang{font-size:12px}
+  .av .life .hp i{display:none}
+  .av>.nm{left:calc(100% + 20px);top:2px;transform:none;width:max-content;max-width:44vw;padding:0;border:0;background:none;box-shadow:none}.nm [data-name]{font-size:17px}
+  .pile .lab{display:none}.pile .num,.pile.stapel .num{top:auto;bottom:-6px;right:-6px;font-size:11px;padding:0 4px}
+  .pbar.opp .tinfo{display:none}
+  #modal input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:46px;height:27px;margin:2px;padding:0;border:1px solid #7d5c27;border-radius:14px;background:#140c07;transition:background .15s}#modal input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#a8926a;transition:translate .15s}#modal input[type=checkbox]:checked{background:linear-gradient(#e6c67d,#b58b40)}#modal input[type=checkbox]:checked::after{translate:19px 0;background:#2a1a0c}#modal input[type=checkbox]:disabled{opacity:.55}
+  .stops .small{font-size:14px}.stopgrid{width:100%;border-collapse:collapse}.stopgrid :is(td,th){padding:5px 4px;font-size:16px;border-bottom:1px solid var(--line)}.stopgrid th{font-size:13px;color:var(--mut)}.stopgrid td:not(:first-child),.stopgrid th:not(:first-child){width:84px}
+  .nmb .tinfo{font-size:12px;gap:2px 6px}.nmb .passing .hint{display:none}
+  .zone.bf{padding-left:0;padding-right:0}.rear{padding:0 4px}.board{--rand:3px}
+  .board.stkroom .zone.bf{padding-right:118px}.stackbox{--sw:84px;right:4px;padding:5px 7px 7px;width:calc(var(--sw) + 14px)}
+  .pickhint{width:94%;justify-content:center;flex-wrap:wrap;padding:8px 10px}.pickhint button{min-height:42px;padding-left:16px;padding-right:16px}
+  .pbar>.say.say{left:calc(var(--av) + 26px);right:auto;max-width:min(280px,66vw);padding:7px 12px}.pbar>.say.opp{top:22px}.pbar>.say.me{top:auto;bottom:calc(100% - 46px)}
+  .say::after{left:auto;right:100%;border:8px solid transparent;border-right:12px solid var(--paper);border-left:0}
+  /* the steps: a row of dots, only the one you are in has its name */
+  .phases:not(.on){opacity:1}.tbar .ph,.tbar .ph.ph{flex:none;width:21px;height:22px;padding:3px 0;overflow:hidden;text-indent:60px}
+  .tbar .ph.cur{width:auto;overflow:visible;padding:0 6px 0 22px;font-size:14px;line-height:22px;text-indent:0}
+  #v-game .tbtns button{font-size:15px;box-sizing:border-box}
+}
+/* upright */
+@media (max-width:760px) and (min-height:501px),(max-width:559px){
+  .pbar.opp{height:64px;grid-template-columns:56px minmax(0,1fr) clamp(70px,22vw,92px);padding:3px 84px 3px 8px}
+  .pbar.opp>.av{grid-area:1/1;margin:0;align-self:center}.pbar.opp>.pl{grid-area:1/2;padding:23px 0 0 20px;gap:8px}.pbar.opp .nmb{padding:0}
+  .pbar.opp .ohand{grid-area:1/3;margin:0;padding:0;--chr:88px}
+  .pbar.me{grid-template-columns:56px minmax(0,1fr);grid-template-rows:58px auto;padding:3px 8px 0}
+  .pbar.me>.av{grid-area:1/1;margin:0;align-self:center}.pbar.me>.pl{grid-area:1/2;flex-direction:row;align-self:start;padding:21px 0 0 20px;gap:8px}.nmb{margin-left:auto;justify-content:flex-end}.nmb .tinfo{justify-content:flex-end}
+  .pbar.me>.hand{grid-area:2/1/3/3;margin:-6px 0 calc(var(--ch) * -.2);padding:0;--ch:clamp(96px,16.5vh,124px);--cw:calc(var(--ch) / 1.4)}
+  .piles{--ch:50px;--cw:36px;gap:7px}
+  .tbar.me{padding:3px 8px 6px}.tbar .tin{gap:4px}.tbar .phases{order:-1;flex:1 1 100%;justify-content:center}
+  .tbar .tbtns{width:100%;margin:0;gap:4px}#v-game .tbtns button{min-height:46px;order:1}#v-game #passbtn{flex:1;order:2}#v-game #okbtn{flex:2;order:3;font-size:17px}
+}
+/* tilted: the avatars at the left, the buttons at the right, and the hand under the table */
+@media (max-height:500px) and (min-width:560px){
+  .board{grid-template-columns:114px minmax(0,1fr) 136px;grid-template-rows:minmax(0,1fr) minmax(0,1fr) clamp(50px,16vh,66px)}
+  .half.opp{grid-area:1/2}.half.me{grid-area:2/2}.half{margin-left:4px;margin-right:4px}.cloth{grid-area:1/2/3/3;inset:0 2px}.stackbox{grid-area:1/2/3/3}.d20.rolt{grid-area:1/2/3/3}
+  .pbar{--av:clamp(50px,17vh,66px);background:none}.pbar.opp{grid-area:1/1;height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:4px 0 0 8px}.pbar.me{display:contents}
+  .pbar.opp>.av{order:-1;margin:0;align-self:flex-start}.pbar.me>.av{grid-area:2/1/4/2;align-self:end;margin:0 0 22px 8px}
+  .av>.nm{left:2px;top:103%;max-width:100px}.pbar.opp>.pl{margin-top:19px;gap:3px}.pbar.me>.pl{grid-area:2/1/4/2;align-self:end;margin:0 0 calc(var(--av) + 30px) 8px;gap:3px}.nmb{display:contents}.tinfo>:not(.alert){display:none}.pbar .manapool{max-width:94px}
+  .piles{--ch:44px;--cw:31px;gap:5px}.pile .num{font-size:10px;padding:0 3px}
+  .pbar.opp .ohand{position:absolute;left:calc(var(--av) * 1.26 + 10px);top:8px;margin:0;padding:0;width:19px;--chr:44px;flex:none}.ohand .gc:not(:last-child){display:none}.ohand .gc{transform:none}
+  .pbar.me>.hand{grid-area:3/2;margin:8px 0 0;padding:0;min-height:0;align-items:flex-start;--ch:clamp(84px,27vh,112px);--cw:calc(var(--ch) / 1.4);z-index:23}
+  .tbar.me{grid-area:1/3/4/4;container-type:normal;display:flex;min-width:0;padding:46px 6px 6px;border:0;border-left:2px solid var(--brass)}
+  .tbar .tin{flex:1;min-width:0;flex-flow:column;align-items:stretch;gap:4px}.tbar .phases{flex:1 1 0;flex-direction:column;flex-wrap:nowrap;justify-content:center;overflow:visible;min-height:0}
+  .tbar .ph,.tbar .ph.ph{height:auto;flex:0 1 18px;min-height:0;padding:0}.tbar .ph.cur{flex:none;height:21px;line-height:21px;padding:0 0 0 22px;font-size:13px}
+  .tbar .tbtns{flex-direction:column;margin:0;gap:3px}#v-game .tbtns button{min-width:0;min-height:36px;margin:1px 2px;padding:0 4px;order:1}#v-game #passbtn{order:2}#v-game #okbtn{order:3;min-height:50px;margin:0}
+  .pbar>.say.opp{top:4px}.pbar>.say.me{grid-area:2/1/4/4;align-self:end;bottom:70px}
+}
+@media (max-width:760px) and (min-height:501px),(max-width:559px){.ohand::after{content:attr(data-n);position:absolute;right:-2px;bottom:-4px;z-index:3}}
+@media (max-height:500px) and (min-width:560px){.ohand::after{content:attr(data-n);position:absolute;right:-5px;bottom:-7px;z-index:3}}
+@media (max-width:760px),(max-height:500px){.ohand{position:relative}.ohand::after{min-width:18px;padding:0 4px;border-radius:9px;background:var(--paper);color:var(--ink);font-size:11px;font-weight:700;line-height:1.45;text-align:center;box-shadow:0 1px 3px #000}}
 /* questions during the game */
 #modal .bigt{font-size:18px}#modal .bigt .rt{background:var(--paper);color:var(--ink);border-left:0;border-radius:4px}
 .yn{border-radius:6px}.yn.yes{background:linear-gradient(#e6c67d,#b58b40);border-color:#f7e2ab;color:var(--ink);box-shadow:inset 0 -3px 0 #7d5c27}.yn.no{background:#4a2917;border:1px dashed #c9a257;color:#fff3d6;box-shadow:0 0 0 2px #4a2917}
@@ -671,16 +753,26 @@ nameInp.onchange = () => { S.name = nameInp.value.trim().slice(0, 24); store.set
 
 /* ================= menus & modals ================= */
 const MENU = $('#menu');
-function showMenu(x, y, title, items) {
-  MENU.put(title ? h('div', { class: 'mt' }, title) : null,
-    ...items.map(it => it ? h('button', { onclick: () => { hideMenu(); it[1](); } }, it[0]) : h('hr')));
+// An item is [label, action], or null for a line. With a finger, or on a phone, the menu is a sheet that comes up from the bottom. When it is
+// about a card (opt.k) the card lies in it in large, with the items marked with a third value as big buttons and the others behind "Meer".
+function showMenu(x, y, title, items, opt = {}) {
+  const btn = it => it ? h('button', { onclick: () => { hideMenu(); it[1](); } }, it[0]) : h('hr'), sheet = touch || PHONE.matches; MENU.classList.toggle('vel', sheet); if (sheet && !opt.k) title = title || 'Menu'; title = title ? h('div', { class: 'mt' }, title) : null;
+  if (sheet) {
+    hidePeek(); MENU.style.left = MENU.style.top = ''; MENU.style.display = 'flex';
+    const top = opt.k ? items.filter(q => q && q[2]) : [], rest = items.filter((q, i, l) => q ? !top.includes(q) : l.slice(0, i).some(z => z && !top.includes(z)) && l[i + 1]), words = opt.k ? kwTips(opt.k, opt.c) : [];
+    const list = h('div', { class: 'mr' }, rest.map(btn)), more = opt.k && rest.filter(Boolean).length > (top.length ? 0 : 1) ? h('button', { class: 'meer', 'aria-expanded': 'false', onclick: () => { more.remove(); list.hidden = false; } }, 'Meer…') : null; list.hidden = !!more;
+    MENU.put(h('div', { class: 'mbox' + (opt.k ? ' kaart' : ''), role: 'dialog' }, h('button', { class: 'mx', 'aria-label': 'Sluiten', onclick: hideMenu }, '✕'), opt.k ? h('div', { class: 'mk' }, faceEl(opt.k, opt.tok)) : null, h('div', { class: 'ml' }, title, top.length ? h('div', { class: 'top' }, top.map(btn)) : null, more, list, words.length ? h('div', { class: 'mw' }, kwBoxes(words)) : null)));
+    return;
+  }
+  MENU.put(title, ...items.map(btn));
   MENU.style.display = 'block';
   const r = MENU.getBoundingClientRect();
   MENU.style.left = Math.min(x, innerWidth - r.width - 6) + 'px';
   MENU.style.top = Math.min(y, innerHeight - r.height - 6) + 'px';
 }
 function hideMenu() { MENU.style.display = 'none'; }
-addEventListener('mousedown', e => { if (!MENU.contains(e.target)) hideMenu(); });
+addEventListener('mousedown', e => { if (!MENU.contains(e.target) || e.target === MENU) hideMenu(); });
+const bigCard = (k, tok) => k && showMenu(0, 0, null, [], { k, tok });   // only the card in large, with what its keywords mean
 let modalClose = null, modalMust = false;   // modalMust: this question has to be answered, so Escape or a click beside it does nothing
 function openModal(title, body, opt = {}) {
   const box = $('#modal .box'); modalMust = !!opt.must; $('#modal').classList.toggle('see', !!opt.see);
@@ -785,6 +877,7 @@ function kwTips(k, c) {
   let text = String(own).replace(/\([^)]*\)/g, ''); for (const q of [name, name.split(',')[0]]) if (q) text = text.split(q).join('~');
   return kwList().map(q => [text.search(q.re), q]).filter(([i]) => i >= 0).sort((a, b) => a[0] - b[0]).slice(0, 7).map(([, q]) => q);
 }
+const kwBoxes = l => l.map(q => h('div', {}, h('b', {}, q.icon ? kwIcon(q.icon).firstChild : null, q.name), richText(q.t)));
 const KWTIP = $('#kwtip');
 let tipT = 0, tipOn = null;
 function tipHide() { clearTimeout(tipT); tipOn = null; KWTIP.classList.remove('on'); }
@@ -792,13 +885,13 @@ function tipWait(t, ms) { if (t === tipOn) return; tipHide(); tipOn = t; tipT = 
 function tipShow(t) {
   if (!t.isConnected) return tipHide();
   const c = S.view === 'game' && G && t.dataset.cid ? G.cards[t.dataset.cid] : null, l = kwTips(t.dataset.peek, c); if (!l.length) return;
-  KWTIP.replaceChildren(...l.map(q => h('div', {}, h('b', {}, q.icon ? kwIcon(q.icon).firstChild : null, q.name), richText(q.t)))); KWTIP.classList.add('on');
+  KWTIP.replaceChildren(...kwBoxes(l)); KWTIP.classList.add('on');
   const r = (PEEK.style.display === 'block' ? PEEK : t).getBoundingClientRect(), w = KWTIP.offsetWidth, right = r.right + 10 + w <= innerWidth - 6;
   KWTIP.style.left = Math.max(6, right ? r.right + 10 : r.left - 10 - w) + 'px'; KWTIP.style.top = Math.max(8, Math.min(r.top, innerHeight - KWTIP.offsetHeight - 8)) + 'px';
 }
 for (const ev of ['mousedown', 'wheel', 'keydown', 'dragstart']) document.addEventListener(ev, tipHide, { capture: true, passive: true });
 // With the log folded away there is no place for the large card: it comes up beside the card you rest on. Clicking puts it away until
-// you move to another card. On a touch screen a tap is all there is: there it comes after the tap, and the next touch puts it away.
+// you move to another card. A finger has no hover: there you hold a card to see it in large (see "fingers").
 let touch = false, peekOff = '';
 document.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; if (S.view === 'game' && !modalClose) { clearTimeout(peekT); PEEK.style.display = 'none'; } }, true);
 document.addEventListener('mousedown', e => { const t = e.target.closest('#v-game [data-peek]'); if (t && !touch) peekOff = t.dataset.peek; }, true);
@@ -817,7 +910,9 @@ function peekBeside(t, k) {
 // In the sealed builder a click moves a card: the preview only comes after resting on a card,
 // never because of a click; after a click it waits until the mouse really moves to another card.
 let peekT = 0, peekHold = null;
+function hidePeek() { clearTimeout(peekT); PEEK.style.display = 'none'; tipHide(); }
 document.addEventListener('mouseover', e => {
+  if (touch && !(S.view === 'game' && !modalClose && !sideShut())) return hidePeek();
   const t = e.target.closest('[data-peek]');
   clearTimeout(peekT);
   if (!t) { PEEK.style.display = 'none'; peekOff = ''; tipHide(); return; }
@@ -2450,7 +2545,7 @@ const notesOf = f => Object.entries(S.notes || {}).filter(([, y]) => y && y.x &&
 function doneBox() {
   const q = G.res || {}, l = notesOf(y => y.g === resId()), host = ((S.lobbies || {})[S.gid] || {}).host === S.tab;
   return [h('div', { class: 'it' }, h('span', { class: 'fw', text: q.w ? `${nm(q.w)} wint` : q.keep === false || !G.res ? 'Spel gestopt' : 'Gelijkspel' }), q.why ? h('span', { class: 'mut', text: `${q.why}, beurt ${q.n}` }) : null),
-    h('div', { class: 'it' }, h('span', { text: l.length ? 'Notities uit dit spel:' : 'Rechtsklik op een kaart om er een notitie bij te schrijven.' }), l.map(([, y]) => h('span', { 'data-peek': y.k }, h('b', { text: y.n + ': ' }), y.x))),
+    h('div', { class: 'it' }, h('span', { text: l.length ? 'Notities uit dit spel:' : (touch ? 'Houd een kaart ingedrukt' : 'Rechtsklik op een kaart') + ' om er een notitie bij te schrijven.' }), l.map(([, y]) => h('span', { 'data-peek': y.k }, h('b', { text: y.n + ': ' }), y.x))),
     h('div', { class: 'row' }, h('button', { class: 'sm pri', onclick: () => go('res') }, 'Resultaten'), host ? h('button', { class: 'sm', onclick: async () => { const id = S.gid; await rematch(id); go('play'); } }, 'Opnieuw') : null, S.spect ? null : h('button', { class: 'sm', title: 'De uitslag wordt gewist', onclick: resumeGame }, 'Toch verder spelen'))];
 }
 function cardStats(results) {   // per card: g decks it was in, h games in which it was drawn (hw won), p games in which it was played (pw won), pt average turn
@@ -2485,7 +2580,7 @@ function renderRes() {
       l.map(y => h('tr', { class: y.h < FEW ? 'few' : '', 'data-peek': y.k }, h('td', { text: card(y.k).n }), h('td', { class: 'num', text: y.h }), h('td', { class: 'num', text: pct(y.hp) }), h('td', { class: 'num', text: y.p }), h('td', { class: 'num', text: pct(y.pp) }), h('td', { class: 'num', text: dec(y.pt) })))))];
   } else {
     const by = {}; for (const [id, y] of nots) (by[y.k] = by[y.k] || []).push([id, y]);
-    body = !nots.length ? h('p', { class: 'mut', text: 'Nog geen notities. Klik tijdens het spelen met de rechtermuisknop op een kaart en kies "Notitie over deze kaart".' }) : h('div', { class: 'nots' }, Object.entries(by).map(([k, l]) => h('div', {}, h('div', { class: 'nk', 'data-peek': LIB.has(k) ? k : null, text: LIB.has(k) ? card(k).n : l[0][1].n }),
+    body = !nots.length ? h('p', { class: 'mut', text: 'Nog geen notities. Klik tijdens het spelen met de rechtermuisknop op een kaart (of houd hem met je vinger ingedrukt) en kies "Notitie over deze kaart".' }) : h('div', { class: 'nots' }, Object.entries(by).map(([k, l]) => h('div', {}, h('div', { class: 'nk', 'data-peek': LIB.has(k) ? k : null, text: LIB.has(k) ? card(k).n : l[0][1].n }),
       l.map(([id, y]) => h('div', { class: 'nt' }, h('span', { text: y.x }), h('span', { class: 'small mut', text: [y.by, day(y.ts), y.t ? 'beurt ' + y.t : ''].filter(Boolean).join(' · ') }), h('button', { class: 'sm ghost', title: 'Notitie verwijderen', onclick: del('notities/' + id, 'Deze notitie') }, '✕'))))));
   }
   v.put(bar, body);
@@ -3451,7 +3546,7 @@ function buildGameSkeleton() {
   const zone = (side, z, cls, name) => h('div', { class: `zone ${cls} ${side}`, 'data-zone': side + ':' + z }, h('span', { class: 'zl', text: name }));
   const half = side => { const l = [zone(side, 'bf', 'bf', 'creatures'), h('div', { class: 'rear' }, zone(side, 'land', 'lands', 'lands'), zone(side, 'perm', 'perms', 'overige'))]; return h('div', { class: 'half ' + side, 'data-drop': side + ':bf', 'data-half': side }, side === 'me' ? l : l.reverse()); };
   // one bar at the bottom, with the steps of the turn of whoever is active; how the opponent is doing stands beside their name
-  const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'phases', 'data-phases': side }),
+  const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'phases', 'data-phases': side, onclick: () => { if (PHONE.matches && !S.spect && G && G.status === 'play') stopsDialog(true); } }),
     side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶', h('span', { class: 'ol', text: ' Ongedaan' }))) : null));
   v.put(
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
@@ -3467,7 +3562,7 @@ function buildGameSkeleton() {
   if (window.ResizeObserver) { if (FIT.ro) FIT.ro.disconnect(); FIT.ro = new ResizeObserver(() => { if (S.view === 'game' && G && !S.dragging) { fitBoard(); linesLater(); } }); v.querySelectorAll('.half').forEach(e => FIT.ro.observe(e)); }
 }
 // ----- the log beside the table folds away. On a phone it starts folded in every game and opens over the table; elsewhere the page remembers it.
-const PHONE = matchMedia('(max-width:760px),(max-height:500px)');
+const PHONE = matchMedia('(max-width:760px),(max-height:500px)'), UPRIGHT = matchMedia('(max-width:760px) and (min-height:501px),(max-width:559px)');
 const sideShut = () => PHONE.matches ? !S.sideUp : !!S.prefs.shut;
 function foldSync() {
   const shut = sideShut(), b = $('#fold'); $('#v-game').classList.toggle('dicht', shut); if (!b) return;
@@ -3477,7 +3572,7 @@ function foldSide(shut) {
   if (PHONE.matches) { S.sideUp = !shut; const pv = $('#preview'); pv._k = ''; pv.put(); } else { S.prefs.shut = shut; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); }
   foldSync(); PEEK.style.display = 'none'; if (!G) return; renderGame(); const lb = $('#logbox'); lb.scrollTop = lb.scrollHeight;
 }
-PHONE.addEventListener('change', () => { foldSync(); if (S.view === 'game' && G) renderGame(); });
+for (const q of [PHONE, UPRIGHT]) q.addEventListener('change', () => { foldSync(); if (S.view === 'game' && G) renderGame(); });
 // A box above the log changed: with the log folded away it shows on the table for eight seconds, or for as long as it asks something (must).
 function noteBox(box, was, must) {
   box.classList.toggle('must', must); if (box.textContent === was) return;
@@ -3761,13 +3856,12 @@ function boxEl() {   // a wooden box under the die, with the tokens in it
 <path d="M51 45.500a2.800 2.800 0 0 1 1.700 5l1 5.500h-5.400l1-5.500a2.800 2.800 0 0 1 1.700-5z" fill="#0f0a07"/><path d="M12 40.500c14-1.200 24-.400 33-1M62 39.500c9 .800 18-.500 27-.200" stroke="#a88457" stroke-width="1.300" opacity=".7" fill="none"/></svg>`;
   return b;
 }
-function dieMenu(ev) {
-  ev.preventDefault(); ev.stopPropagation(); if (!canAct() || !G) return; const say1 = m => { AUTO++; try { upd(logp({}, S.persp, m)); } finally { AUTO--; } };
-  showMenu(ev.clientX, ev.clientY, 'Werpen', [['D20', rollDie], ['D6', () => say1(`gooit een D6: ${1 + Math.floor(Math.random() * 6)}`)], ['Munt opgooien', () => say1(`gooit een munt: ${Math.random() < .5 ? 'kop' : 'munt'}`)]]);
-}
+const dieItems = () => { const say1 = m => { if (!canAct()) return; AUTO++; try { upd(logp({}, S.persp, m)); } finally { AUTO--; } }; return [['D20', rollDie], ['D6', () => say1(`gooit een D6: ${1 + Math.floor(Math.random() * 6)}`)], ['Munt opgooien', () => say1(`gooit een munt: ${Math.random() < .5 ? 'kop' : 'munt'}`)]]; };
+function dieMenu(ev) { ev.preventDefault(); ev.stopPropagation(); if (canAct() && G) showMenu(ev.clientX, ev.clientY, 'Werpen', dieItems()); }
 function gameMenu(ev) {   // the cog at the top right: the tabs of the top bar, which is hidden during a game, and ending the game
   ev.stopPropagation(); const r = ev.currentTarget.getBoundingClientRect(), play = G && G.status === 'play' && !S.spect;
-  showMenu(r.right - 190, r.bottom + 5, null, [...[...document.querySelectorAll('header nav button')].filter(b => !b.hidden).map(b => [b.dataset.view === 'play' ? 'Lobby' : b.textContent, () => go(b.dataset.view)]), play ? null : false, play ? ['Instellingen', stopsDialog] : false, play ? ['Spel beëindigen', endDialog] : false].filter(q => q !== false));
+  const more = play && PHONE.matches ? [['Token pakken…', tokenDialog], ['D20 gooien', rollDie], ['D6 of munt…', () => showMenu(r.right - 190, r.bottom + 5, 'Werpen', dieItems().slice(1))], G.solo ? ['Naar de andere kant', flipSide] : false, null] : [];   // on a phone the die and the box of tokens are not on the table
+  showMenu(r.right - 190, r.bottom + 5, null, [...more, ...[...document.querySelectorAll('header nav button')].filter(b => !b.hidden).map(b => [b.dataset.view === 'play' ? 'Lobby' : b.textContent, () => go(b.dataset.view)]), play ? null : false, play ? ['Instellingen', stopsDialog] : false, play ? ['Spel beëindigen', endDialog] : false].filter(q => q !== false));
 }
 function cogEl() {   // a hand-forged cog: eight teeth of brass
   const n = 8, p = []; for (let i = 0; i < n; i++) for (const [d, q] of [[-.34, 8.6], [-.2, 11.4], [.2, 11.4], [.34, 8.6]]) { const a = (i + d) * 2 * Math.PI / n; p.push(`${(12 + q * Math.cos(a)).toFixed(2)} ${(12 + q * Math.sin(a)).toFixed(2)}`); }
@@ -3780,7 +3874,7 @@ function rollDie() {
 function renderDie() {   // a new roll in the game: play it, unless it is an old one from before this page was open
   const d = G.die, key = d ? S.gid + ':' + d.at : S.gid + ':'; if (D20.last === key) return dieGo();
   const first = !D20.last.startsWith(S.gid + ':'); D20.last = key; D20.n = d ? d.n : 20; D20.roll = null; if (D20.box) D20.box.querySelector('b').classList.remove('on');
-  if (d && !first && Date.now() - d.at < 15000) { const a = d.at % 628 / 100; D20.roll = { t: performance.now(), n: d.n, s: d.s, ax: V3.n([Math.cos(a), Math.sin(a) + .3, .35]), ms: fxOn() ? 1500 : 0 }; }
+  if (d && !first && Date.now() - d.at < 15000) { const a = d.at % 628 / 100; D20.roll = { t: performance.now(), n: d.n, s: d.s, ax: V3.n([Math.cos(a), Math.sin(a) + .3, .35]), ms: fxOn() ? 1500 : 0 }; D20.box.classList.add('rolt'); }
   dieGo();
 }
 function dieDraw(m) {
@@ -3803,7 +3897,7 @@ function dieFrame(now) {
     const hop = u < .5 ? Math.sin(u / .5 * Math.PI) : u < .78 ? .34 * Math.sin((u - .5) / .28 * Math.PI) : u < .93 ? .1 * Math.sin((u - .78) / .15 * Math.PI) : 0, dx = -Math.sin(e * Math.PI) * z * 1.5;
     m = V3.mm(V3.rot(q.ax, (1 - e) * 19), m); cv.style.transform = `translate(${dx}px,${-hop * z * .95}px) scale(${1 + hop * .3})`; sh.style.transform = `translate(${dx}px) scale(${1 - hop * .4})`; sh.style.opacity = .55 - hop * .32;
     if (u >= 1) {
-      D20.roll = null; const b = box.querySelector('b'); b.textContent = `${nm(q.s)}: ${q.n}`; b.classList.add('on'); clearTimeout(D20.off); D20.off = setTimeout(() => b.classList.remove('on'), 6000);
+      D20.roll = null; const b = box.querySelector('b'); b.textContent = `${nm(q.s)}: ${q.n}`; b.classList.add('on'); clearTimeout(D20.off); D20.off = setTimeout(() => { b.classList.remove('on'); box.classList.remove('rolt'); }, 6000);
       if (fxOn() && (q.n === 20 || q.n === 1)) { const r = box.getBoundingClientRect(); fxBits(r.x + r.width / 2, r.y + r.height / 2, 0, 26, { c: q.n === 20 ? ['#ffe7a8', '#ffc648', '#fff'] : ['#8d7f73', '#5c5049'], r: 90, up: 25, size: 6, ms: 950 }); }
     }
   }
@@ -3834,9 +3928,9 @@ function renderAvatar(side, seat) {
   if (x.q !== q) { x.q = q; e.querySelector('.platebox').replaceChildren(plateEl(q)); x.ctx.clearRect(0, 0, 300, 300); } x.seat = seat;
   const n = (G.life || {})[seat] ?? 20, sh = shOf(look, seat), key = JSON.stringify([sh, seat]), lf = e.querySelector('.life');
   if (x.key !== key || !lf.firstChild) { x.key = key; // the shield is two buttons: the upper half adds a life, the lower half takes one; a right click lets you fill in a number
-    const half = (d, c, t) => h('button', { class: 'hp ' + c, title: t + '\nRechtsklik: zelf invullen', 'aria-label': t, onclick: ev => { if (S.pick) return; ev.stopPropagation(); life(seat, d); } }, h('i', { text: d > 0 ? '+' : '−' }));
+    const half = (d, c, t) => h('button', { class: 'hp ' + c, title: t + '\nRechtsklik: zelf invullen', 'aria-label': t, onclick: ev => { if (S.pick) return; ev.stopPropagation(); if (PHONE.matches) lifeDialog(seat); else life(seat, d); } }, h('i', { text: d > 0 ? '+' : '−' }));
     lf.replaceChildren(lifeShield(sh, n), half(1, 'up', '1 leven erbij'), half(-1, 'dn', '1 leven eraf'));
-    lf.oncontextmenu = async ev => { ev.preventDefault(); if (S.pick || !canAct()) return; ev.stopPropagation(); const v = await askNum('Levenstotaal', 'Leven van ' + nm(seat), (G.life || {})[seat]); if (v != null) setLife(seat, v); }; }
+    lf.oncontextmenu = async ev => { ev.preventDefault(); if (S.pick || !canAct() || PHONE.matches) return; ev.stopPropagation(); const v = await askNum('Levenstotaal', 'Leven van ' + nm(seat), (G.life || {})[seat]); if (v != null) setLife(seat, v); }; }
   const v = lf.querySelector('.v'); if (v.textContent !== String(n)) v.textContent = n; v.classList.toggle('lang', String(n).length > 2);
   headsGo();
 }
@@ -4111,7 +4205,7 @@ function renderGame() {
     renderPiles(side, seat);
   }
   fillZone($('[data-hand]'), [...zoneOf(me, 'hand'), ...liveCards().filter(([, c]) => mayPlay(c, me)).sort((x, y) => x[1].s - y[1].s)]);   // cards in exile that may be played float beside the hand
-  fillZone($('[data-ohand]'), zoneOf(op, 'hand'), true);
+  fillZone($('[data-ohand]'), zoneOf(op, 'hand'), true); $('[data-ohand]').dataset.n = zoneOf(op, 'hand').length;
   fitBoard(); fitHand(); renderHint(); renderCombatResult(); linesLater();
   renderPresence();
   const t = G.turn;
@@ -4157,7 +4251,7 @@ function renderGame() {
   renderStack(stk);
   renderLog(); renderSay();
   renderSide();
-  if (S.pileModal) S.pileModal.refresh();
+  if (S.pileModal) S.pileModal.refresh(); if (S.lifeUp) S.lifeUp();
   fxPlay(fx);
 }
 // the steps of a turn: yours in the bar at the bottom, your opponent's under their avatar. In both you see, and set, where you stop.
@@ -4167,9 +4261,10 @@ function phaseStrip(side, seat) {
     const always = role === 'mine' && p.id === 'main1', stop = !S.spect && (always || st.includes(p.id)), fixed = S.spect || always;   // you always stop in your own first main phase
     const drop = stop && S.stopNew && S.stopNew.k === role + p.id && Date.now() - S.stopNew.t < 400, when = role === 'mine' ? 'in je eigen beurt' : `in de beurt van ${nm(seat)}`;
     return h('span', { class: 'ph' + (on && now === p.id ? ' cur' : '') + (stop ? ' stop' : '') + (drop ? ' drop' : '') + (/^(bcombat|damage|ecombat)$/.test(p.id) ? ' min' : '') + (fixed ? '' : ' can'), 'data-ph': p.id,
-      title: `${p.n}. ` + (fixed ? (stop ? 'Je stopt hier altijd.' : '') : stop ? `Je stopt hier ${when}. Klik om deze stap over te slaan.` : `Klik om hier ${when} te stoppen.`), onclick: fixed ? null : () => toggleStop(p.id, role), text: p.n });
+      title: `${p.n}. ` + (fixed ? (stop ? 'Je stopt hier altijd.' : '') : stop ? `Je stopt hier ${when}. Klik om deze stap over te slaan.` : `Klik om hier ${when} te stoppen.`), onclick: fixed || PHONE.matches ? null : () => toggleStop(p.id, role), text: p.n });
   };
   const box = $(`[data-phases="${side}"]`); box.classList.toggle('on', on); if (G.status !== 'play') return box.put();
+  if (PHONE.matches) { if (on) $('[data-phases="me"]').put(...l.map(el)); return; }   // one row of dots, for whoever is active
   if (side === 'me') box.put(...l.map(el)); else box.put(h('div', {}, l.slice(0, 5).map(el)), h('div', {}, l.slice(5).map(el)));
 }
 // what the main button does right now, named after the decision (as in MTG Arena: To Combat, No Attacks, No Blocks, Resolve, Pass)
@@ -4261,10 +4356,12 @@ function renderLog() {
   const said = ents.filter(e => e.chat && e.p !== S.persp).length, shut = sideShut();   // folded away: a dot when the other player said something since
   S.chatSeen = !shut || S.chatSeen == null ? said : Math.min(S.chatSeen, said); $('#fold').classList.toggle('nieuw', said > S.chatSeen);
 }
+function flipSide() { S.persp = other(S.persp); CE.clear(); buildGameSkeleton(); renderGame(); }
 function renderSide() {
   const b = $('#sidebtns');
   const btns = [];
-  if (!S.spect && G.status === 'play' && G.solo) btns.push(h('button', { class: 'sm', onclick: () => { S.persp = other(S.persp); CE.clear(); buildGameSkeleton(); renderGame(); } }, 'Wissel kant'));
+  if (!S.spect && G.status === 'play' && G.solo) btns.push(h('button', { class: 'sm', onclick: flipSide }, 'Wissel kant'));
+  b.classList.toggle('klaar', !!S.spect || G.status !== 'play');
   if (S.spect || G.status !== 'play') btns.push(h('button', { class: 'sm', onclick: () => go('play') }, '← Lobby'));
   b.put(...btns);
 }
@@ -4274,11 +4371,17 @@ function showPreview(k) {
   pv.put(h('div', { class: 'pv' }, faceEl(k)));
 }
 function life(seat, d) { if (canAct()) upd(logp({ _: { nt: true }, life: { [seat]: ((G.life || {})[seat] ?? 20) + d } }, S.persp, `${nm(seat)}: ${d > 0 ? '+' : ''}${d} leven → ${((G.life || {})[seat] ?? 20) + d}`)); }
+function lifeDialog(seat) {   // on a phone the shield is too small for two halves: a tap shows it in large, with the buttons beside it
+  if (!canAct()) return; const now = () => (G.life || {})[seat] ?? 20, big = h('div', { class: 'lsh' }), btn = d => h('button', { onclick: () => life(seat, d), 'aria-label': `${Math.abs(d)} leven ${d > 0 ? 'erbij' : 'eraf'}` }, (d > 0 ? '+' : '−') + Math.abs(d));
+  S.lifeUp = () => big.put(lifeShield(shOf(lookOf(seat), seat), now())); S.lifeUp();
+  openModal('Leven van ' + nm(seat), h('div', { class: 'lev' }, btn(-1), big, btn(1), btn(-5), h('button', { class: 'zelf', onclick: async () => { const v = await askNum('Levenstotaal', 'Leven van ' + nm(seat), now()); if (v != null) setLife(seat, v); } }, 'Zelf invullen'), btn(5)), { onclose: () => { S.lifeUp = null; } });
+}
 function setLife(seat, n) { if (canAct()) upd(logp({ _: { nt: true }, life: { [seat]: n } }, S.persp, `${nm(seat)} staat nu op ${n} leven`)); }
 
 /* ================= GAME INTERACTION ================= */
 const GV = $('#v-game');
 GV.addEventListener('dblclick', e => {
+  if (touch) return;
   const el = e.target.closest('[data-cid]'); if (!el || !canAct()) return;
   const c = G.cards[el.dataset.cid]; if (!c) return;
   if ((c.z === 'hand' && !isHiddenToMe(c)) || mayPlay(c, S.persp)) playCard(el.dataset.cid);
@@ -4287,10 +4390,13 @@ GV.addEventListener('click', e => {
   const pile = e.target.closest('[data-pile]');
   if (pile) { const [seat, z] = pile.dataset.pile.split(':'); return pileClick(seat, z, e); }
   const pl = S.pick && e.target.closest('.who.cand'); if (pl) return endPick(pl.dataset.pl);
-  const el = e.target.closest('[data-cid]'); if (!el || !canAct() || !G) return;
-  const cid = el.dataset.cid, c = G.cards[cid]; if (!c) return;
+  if (touch && !S.pick && canAct() && G && e.target.closest('[data-ohand]')) return oppHandMenu(other(S.persp), e);
+  const el = e.target.closest('[data-cid]'); if (el && G) cardClick(el.dataset.cid, e, el);
+});
+function cardClick(cid, e, el) {
+  const c = G.cards[cid]; if (!c) return; if (!canAct()) { if (touch) cardMenu(cid, e); return; }
   if (S.pick) { if (S.pick.ids.has(cid)) endPick(cid); else toast('Kies een van de oplichtende kaarten, of klik op Annuleren.'); return; }
-  if (el.classList.contains('sitem')) return cardMenu(cid, e);
+  if (el && el.classList.contains('sitem')) return cardMenu(cid, e);
   if (c.z === 'bf' || c.z === 'land') {
     const ph = PH[G.turn.ph].id;
     if (onBf(c) && ph === 'attack' && c.c === G.turn.active && mySeatsOrSolo().includes(c.c) && (!c.t || c.atk)) return toggleAttack(cid);
@@ -4299,10 +4405,12 @@ GV.addEventListener('click', e => {
       if (S.bsel) return toggleBlock(S.bsel, e, cid);
       if (!G.solo) return toast('Klik eerst op je eigen creature dat moet blokken, en daarna op deze aanvaller.');
     }
-    return tapToggle(cid, e);
+    return touch && !mySeatsOrSolo().includes(c.c) ? cardMenu(cid, e) : tapToggle(cid, e);
   }
-});
+  if (touch) cardMenu(cid, e);   // a card in your hand
+}
 GV.addEventListener('contextmenu', e => {
+  if (touch) return e.preventDefault();   // some phones send this too when you hold a card; the finger code below already did the work
   const pile = e.target.closest('[data-pile]');
   if (pile) { e.preventDefault(); const [seat, z] = pile.dataset.pile.split(':'); return z === 'lib' ? libMenu(seat, e) : pileClick(seat, z, e); }
   const oh = e.target.closest('[data-ohand]');
@@ -4320,12 +4428,16 @@ const dragOff = () => { document.querySelectorAll('#v-game .drag').forEach(x => 
 function showGoal(c) {   // while you drag: the zone where this card ends up by itself, wherever on that half you let it go
   const q = c && !onBf(c) && (c.f || !isInstSorc(card(c.k))) ? laneOf(c) : ''; document.querySelectorAll('.half .zone').forEach(z => z.classList.toggle('goal', !!q && z.dataset.zone.endsWith(':' + q)));
 }
-GV.addEventListener('dragend', () => { S.dragging = null; S.sort = null; dragOff(); document.querySelectorAll('.over').forEach(x => x.classList.remove('over')); if (S.renderPending) { S.renderPending = false; renderGame(); } });
+function dragEnd() { S.dragging = null; S.sort = null; dragOff(); document.querySelectorAll('.over').forEach(x => x.classList.remove('over')); if (S.renderPending) { S.renderPending = false; renderGame(); } }
+GV.addEventListener('dragend', dragEnd);
 const dragAlong = e => { const d = e.target.closest('[data-drop]'); if (d && S.dragging) { e.preventDefault(); document.querySelectorAll('.over').forEach(x => x !== d && x.classList.remove('over')); d.classList.add('over'); if (S.sort && d.dataset.drop === S.sort.drop) sortOver(S.sort, e.clientX, e.clientY); } };
 for (const t of ['dragenter', 'dragover']) GV.addEventListener(t, dragAlong);   // dragenter too: the row shifts under the pointer, and a card let go at that moment must land as well
 GV.addEventListener('drop', e => {
   const d = e.target.closest('[data-drop]'); if (!d) return; e.preventDefault();
-  const cid = e.dataTransfer.getData('text/plain') || S.dragging, sort = S.sort; S.dragging = null; S.sort = null; dragOff();
+  dropCard(e.dataTransfer.getData('text/plain') || S.dragging, d);
+});
+function dropCard(cid, d) {
+  const sort = S.sort; S.dragging = null; S.sort = null; dragOff();
   document.querySelectorAll('.over').forEach(x => x.classList.remove('over'));
   const c = G && G.cards[cid]; if (!c) return;
   if (sort && sort.cid === cid && sort.drop === d.dataset.drop) { S.renderPending = false; sortDone(sort); return renderGame(); }
@@ -4338,7 +4450,40 @@ GV.addEventListener('drop', e => {
   else if (z === 'bf') moveCard(cid, z, { ctrl: seat });
   else moveCard(cid, z);
   S.renderPending = false; renderGame();
-});
+}
+/* ----- fingers. Holding a card shows it in large with what you can do; in your hand a tap does that too. Sliding along your hand lifts the cards
+   one by one, and dragging a card (out of your hand, or from the table) works as with a mouse. A phone sends mouse events after a tap: a tap on the
+   table uses those, in all other cases they are held back with preventDefault. */
+let TP = null;
+function fingerOff() { if (!TP) return; clearTimeout(TP.t); if (TP.ghost) TP.ghost.remove(); if (TP.drag) dragEnd(); TP = null; }
+document.addEventListener('touchstart', e => {
+  fingerOff(); if (e.touches.length > 1 || e.target.closest('#menu')) return;
+  const p = e.touches[0], game = S.view === 'game' && !!G && !modalClose, hand = game && e.target.closest('[data-hand]'), at = e.target.closest('[data-cid],[data-peek]'); let cid = game && at ? at.dataset.cid : null;
+  if (hand && !(at && at.classList.contains('fromex'))) { const i = fanAt(p.clientX, true); cid = i < 0 ? null : fanOf(hand)[i].dataset.cid; handUp(cid); }
+  if (!at && !cid || e.target.closest('button')) return;
+  TP = { x: p.clientX, y: p.clientY, cid, hand, k: at ? at.dataset.peek : '', opp: game && !!e.target.closest('[data-ohand]'), stack: game && !!e.target.closest('.sitem'), game };
+  TP.t = setTimeout(() => { if (!TP || TP.moved) return; TP.held = true; const ev = { clientX: TP.x, clientY: TP.y }; if (TP.opp) { if (canAct() && !S.pick) oppHandMenu(other(S.persp), ev); } else if (TP.cid && !S.pick) cardMenu(TP.cid, ev); else if (TP.cid && !isHiddenToMe(G.cards[TP.cid])) bigCard(G.cards[TP.cid].art || G.cards[TP.cid].k); else if (!TP.cid) bigCard(TP.k); }, 380);
+}, { passive: true, capture: true });
+document.addEventListener('touchmove', e => {
+  if (!TP) return; const p = e.touches[0], dx = p.clientX - TP.x, dy = p.clientY - TP.y; if (TP.held) { if (e.cancelable) e.preventDefault(); return; }
+  if (!TP.moved && Math.hypot(dx, dy) < 10) return; TP.moved = true; clearTimeout(TP.t); if (!TP.game || TP.stack || TP.opp) return; if (e.cancelable) e.preventDefault();
+  if (!TP.drag && TP.hand && !(dy < -24 && -dy > Math.abs(dx)) && p.clientY > TP.hand.getBoundingClientRect().top - 8) { const i = fanAt(p.clientX, true); if (i >= 0 && !(G.cards[TP.cid] || {}).pl) { TP.cid = fanOf(TP.hand)[i].dataset.cid; handUp(TP.cid); } return; }
+  if (!TP.drag) {
+    const c = G.cards[TP.cid]; if (!c || !canAct() || S.pick || G.status !== 'play' || c.z === 'lib' || isHiddenToMe(c)) return;
+    TP.drag = true; S.dragging = TP.cid; S.sort = null; S.hup = null; showGoal(c); const el = CE.get(TP.cid); if (el) { el.classList.remove('up'); el.classList.add('drag'); }
+    document.body.append(TP.ghost = h('div', { class: 'sleep' }, faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null)));
+  }
+  TP.ghost.style.transform = `translate(${p.clientX}px,${p.clientY}px) translate(-50%,-72%)`;
+  const u = document.elementFromPoint(p.clientX, p.clientY), d = u && u.closest('[data-drop]'); TP.to = d; document.querySelectorAll('.over').forEach(x => x !== d && x.classList.remove('over')); if (d) d.classList.add('over');
+}, { passive: false });
+document.addEventListener('touchend', e => {
+  const q = TP; if (!q) return; clearTimeout(q.t); const stop = () => { if (e.cancelable) e.preventDefault(); };
+  if (q.held) stop(); else if (q.drag) { stop(); if (q.to && G.cards[q.cid]) { q.ghost.remove(); TP = null; return dropCard(q.cid, q.to); } } else if (q.hand) { stop(); if (!q.moved && q.cid && G.cards[q.cid]) cardClick(q.cid, { clientX: q.x, clientY: q.y }); }
+  fingerOff();
+}, { passive: false });
+document.addEventListener('touchcancel', fingerOff);
+document.addEventListener('dragstart', e => { if (touch) { e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('click', e => { const t = touch && e.target.closest('.cn[data-peek]'); if (t) bigCard(t.dataset.peek); });   // a card name in the log
 const mySeatsOrSolo = () => G.solo ? ['a', 'b'] : mySeats();
 async function tapToggle(cid, e) {
   const c = G.cards[cid]; if (!c) return;
@@ -4439,21 +4584,23 @@ function cardMenu(cid, e) {
   const c = G.cards[cid]; if (!c) return;
   const hidden = isHiddenToMe(c);
   const title = hidden ? 'Verborgen kaart' : cardLabel(c);
-  if (!canAct()) return;
-  if (G.status === 'done') { if (!hidden && c.k) showMenu(e.clientX, e.clientY, title, [['Notitie over deze kaart…', () => noteDialog(c.k)]]); return; }
-  const it = []; const mv = (l, z, o) => it.push([l, () => moveCard(cid, z, o)]);
+  const big = hidden || c.f && isHiddenToMe(c) ? {} : { k: c.art || c.k, tok: typeof c.tok === 'object' ? c.tok : null, c };
+  if (!canAct()) { if (touch && big.k) bigCard(big.k); return; }
+  if (G.status === 'done') { if (!hidden && c.k) showMenu(e.clientX, e.clientY, title, [['Notitie over deze kaart…', () => noteDialog(c.k)]], big); return; }
+  const it = []; const mv = (l, z, o, top) => it.push([l, () => moveCard(cid, z, o), top]);   // the third value: a big button when the menu is a sheet
   const k = card(c.k);
   if (c.z === 'hand') {
     if (hidden) return;
-    it.push([isLand(k) ? 'Land spelen' : 'Casten (op de stack)', () => playCard(cid)]);
+    it.push([isLand(k) ? 'Land spelen' : 'Casten (op de stack)', () => playCard(cid), 1]);
     if (!isLand(k) && !isInstSorc(k)) it.push(['Direct op het battlefield (betalen, zonder stack)', () => castFlow(cid, 'bf', { ctrl: c.o })]);
-    for (const ab of altWays(c)) it.push([h('span', {}, ab.cast ? 'Casten voor ' : 'Activeer ', h('b', { text: ab.name }), ' ', pips(abManaOf(ab.cost))), () => playAlt(cid, ab)]);
+    for (const ab of altWays(c)) it.push([h('span', {}, ab.cast ? 'Casten voor ' : 'Activeer ', h('b', { text: ab.name }), ' ', pips(abManaOf(ab.cost))), () => playAlt(cid, ab), 1]);
     if (!isInstSorc(k)) it.push(['Face down op het battlefield', () => moveCard(cid, 'bf', { ctrl: c.o, f: true })]);
     it.push(null); mv('Afleggen (graveyard)', 'gy'); mv('Naar exile', 'ex'); mv('Bovenop library', 'lib'); mv('Onderop library', 'lib', { bottom: true });
     it.push(['Laten zien aan tegenstander', () => upd(logp({}, c.o, `laat ${k.n} zien`, c.k))]);
   } else if (c.z === 'bf' || c.z === 'land') {
-    it.push([c.t ? 'Untap' : 'Tap', () => tapToggle(cid, e)]);
-    if (onBf(c)) { it.push([c.atk ? 'Niet aanvallen' : 'Aanvallen', () => toggleAttack(cid)]); it.push([c.blk ? 'Niet blokkeren' : 'Blokkeren', () => toggleBlock(cid)]); }
+    const mine = mySeatsOrSolo().includes(c.c), ph = PH[G.turn.ph].id, act = G.turn.active === c.c;   // for a finger: what makes sense now comes first
+    it.push([c.t ? 'Untap' : 'Tap', () => tapToggle(cid, e), mine]);
+    if (onBf(c)) { it.push([c.atk ? 'Niet aanvallen' : 'Aanvallen', () => toggleAttack(cid), mine && ph === 'attack' && act && gIsCreature(c)]); it.push([c.blk ? 'Niet blokkeren' : 'Blokkeren', () => toggleBlock(cid), mine && ph === 'block' && !act && gIsCreature(c)]); }
     if (!gIsCreature(c) && !isLand(k)) it.push([hostOf(c) ? 'Verplaatsen naar een andere kaart…' : 'Vastmaken aan…', () => attachTo(cid)]);
     { const q = gIsCreature(c) && MECHS.find(q => q.koppel && abilitiesOf(c).some(a => a.link === q.koppel)); if (q) it.push([`${q.naam}: op een creature zetten zonder te betalen (door een effect)…`, () => linkFree(cid)]); }
     if (hostOf(c)) it.push(['Losmaken', () => upd(logp({ cards: { [cid]: { att: null } } }, S.persp, `maakt ${cardLabel(c)} los`, c.k))]);
@@ -4473,7 +4620,7 @@ function cardMenu(cid, e) {
     }
     for (const st of STATES()) if (new RegExp('\\b' + escSrc(st) + '\\b', 'i').test(cardText(c))) for (const s of ['a', 'b']) { const on = !!((G.vw || {})[s] || {})['altijd ' + st]; it.push([`${on ? '✓ ' : ''}${nm(s)} blijft ${st}`, () => upd(logp({ vw: { [s]: { ['altijd ' + st]: on ? 0 : 1 } } }, S.persp, `${nm(s)} ${on ? 'is niet meer blijvend' : 'blijft de rest van het spel'} ${st}`))]); }
     it.push(['Notitie (tot einde beurt)…', async () => { const n = await ask('Notitie', 'Bijv. +2/+0, 3/3 (nieuwe basis) of hexproof; telt mee', c.note || ''); if (n != null) upd({ cards: { [cid]: { note: n.trim().slice(0, 40) || null } } }); }]);
-    for (const ab of abilitiesOf(c).filter(a => a.zone === 'bf')) it.push([h('span', {}, 'Activeer ', h('b', { text: ab.name || 'ability' }), ': ', pips(abManaOf(ab.cost)), ' ', h('span', { class: 'mut', text: shortTxt(ab.eff, 46) })), () => activate(cid, ab)]);
+    for (const ab of abilitiesOf(c).filter(a => a.zone === 'bf')) it.push([h('span', {}, 'Activeer ', h('b', { text: ab.name || 'ability' }), ': ', pips(abManaOf(ab.cost)), ' ', h('span', { class: 'mut', text: shortTxt(ab.eff, 46) })), () => activate(cid, ab), mine]);
     it.push(['Andere ability of trigger op de stack…', async () => { const n = await ask('Ability / trigger', 'Wat doet de ability?', ''); if (n) { const id = 't' + rid(6); const p = { cards: { [id]: { k: c.k, ab: n.trim().slice(0, 120), z: 'stack', s: nextS(), o: c.c, c: c.c, by: S.persp } } }; logp(p, S.persp, `zet een ability op de stack: ${n}`, c.k); resetAcks(p, S.persp); p.rx = { step: (G.turn.step || 0) + 1, seat: S.persp }; upd(p); automation(); } }]);
     if (gIsCreature(c)) { it.push(['Schade toebrengen…', async () => { const n = await askNum('Schade', `Hoeveel schade krijgt ${cardLabel(c)}?`, 1); if (n > 0) upd(logp({ cards: { [cid]: { dmg: (c.dmg || 0) + n } } }, S.persp, `${cardLabel(c)} krijgt ${n} schade (nu ${(c.dmg || 0) + n})`, c.k)); }]);
       if (c.dmg) it.push(['Schade weghalen', () => upd(logp({ cards: { [cid]: { dmg: null, dtd: null } } }, S.persp, `haalt de schade van ${cardLabel(c)} weg`, c.k))]); }
@@ -4493,9 +4640,9 @@ function cardMenu(cid, e) {
     if (!c.ab) { mv('Counteren → graveyard', 'gy'); mv('Terug naar hand', 'hand'); mv('Naar exile', 'ex'); if (!isInstSorc(k)) mv('Direct op battlefield', isLand(k) ? 'land' : 'bf'); }
     else it.push(['Ability weghalen', () => upd(logp({ cards: { [cid]: null } }, S.persp, 'haalt een ability van de stack'))]);
   } else {
-    if (c.z === 'gy') for (const ab of abilitiesOf(c).filter(a => a.zone === 'gy')) it.push(ab.cast ? [h('span', {}, h('b', { text: ab.name }), ': casten voor ', pips(abManaOf(ab.cost))), () => castFlow(cid, 'stack', { cost: ab.cost, free: true, fb: true })] : [h('span', {}, 'Activeer: ', pips(abManaOf(ab.cost)), ' ', h('span', { class: 'mut', text: shortTxt(ab.eff, 46) })), () => activate(cid, ab)]);
-    if (mayPlay(c, S.persp)) it.push([isLand(k) ? 'Land spelen vanuit exile' : 'Casten vanuit exile (op de stack)', () => playCard(cid)], null);
-    mv('Naar hand', 'hand'); if (!isInstSorc(k)) mv('Op het battlefield', 'bf', { ctrl: S.persp });
+    if (c.z === 'gy') for (const ab of abilitiesOf(c).filter(a => a.zone === 'gy')) it.push(ab.cast ? [h('span', {}, h('b', { text: ab.name }), ': casten voor ', pips(abManaOf(ab.cost))), () => castFlow(cid, 'stack', { cost: ab.cost, free: true, fb: true }), 1] : [h('span', {}, 'Activeer: ', pips(abManaOf(ab.cost)), ' ', h('span', { class: 'mut', text: shortTxt(ab.eff, 46) })), () => activate(cid, ab), 1]);
+    if (mayPlay(c, S.persp)) it.push([isLand(k) ? 'Land spelen vanuit exile' : 'Casten vanuit exile (op de stack)', () => playCard(cid), 1], null);
+    mv('Naar hand', 'hand', undefined, 1); if (!isInstSorc(k)) mv('Op het battlefield', 'bf', { ctrl: S.persp }, 1);
     if (!isLand(k) && !mayPlay(c, S.persp)) it.push(['Casten (op de stack)', () => castFlow(cid, 'stack')]);
     if (c.z !== 'gy') mv('Naar graveyard', 'gy'); if (c.z !== 'ex') mv('Naar exile', 'ex');
     mv('Bovenop library', 'lib'); mv('Onderop library', 'lib', { bottom: true });
@@ -4503,7 +4650,7 @@ function cardMenu(cid, e) {
   }
   if (!hidden && c.k) it.push(null, ['Notitie over deze kaart…', () => noteDialog(c.k)]);
   const own = hidden ? '' : `eigenaar: ${nm(c.o)}` + (onBf(c) && c.c !== c.o ? `, nu van ${nm(c.c)}` : '');
-  showMenu(e.clientX, e.clientY, own ? h('span', {}, title, h('span', { class: 'own' + (onBf(c) && c.c !== c.o ? ' away' : ''), text: own })) : title, it);
+  showMenu(e.clientX, e.clientY, own ? h('span', {}, title, h('span', { class: 'own' + (onBf(c) && c.c !== c.o ? ' away' : ''), text: own })) : title, it, big);
 }
 function libMenu(seat, e) {
   if (!canAct()) return;
@@ -4595,7 +4742,7 @@ function toggleStop(id, role) {   // click a step: stop there or not, in your ow
   upd({ stops: { [seat]: { mine: stopsOf(seat, 'mine'), opp: stopsOf(seat, 'opp'), [role]: STOPPABLE.filter(x => cur.has(x)) } } });
   automation();
 }
-function stopsDialog() {
+function stopsDialog(only) {   // only: just the steps to stop at, for a tap on the row of dots on a phone
   const seat = S.persp;
   const cur = { mine: new Set(stopsOf(seat, 'mine')), opp: new Set(stopsOf(seat, 'opp')) };
   const cb = (role, id) => { const i = h('input', { type: 'checkbox' }); i.checked = cur[role].has(id) || (role === 'mine' && id === 'main1'); if (role === 'mine' && id === 'main1') i.disabled = true; i.onchange = () => { i.checked ? cur[role].add(id) : cur[role].delete(id); }; return i; };
@@ -4604,19 +4751,19 @@ function stopsDialog() {
   const swapI = h('input', { type: 'checkbox' }); swapI.checked = S.prefs.soloSwap !== false;
   const skipI = h('input', { type: 'checkbox' }); skipI.checked = S.prefs.skipIdle !== false;
   const animI = h('input', { type: 'checkbox' }); animI.checked = S.prefs.anim !== false;
-  const close = openModal('Instellingen', h('div', {},
-    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:0 0 4px;color:var(--fg)' }, rulesI, 'Regels controleren en mana automatisch betalen'),
-    h('p', { class: 'small mut', text: 'Controleert onder meer: één land per beurt, timing van spells en abilities, priority, genoeg mana van de juiste kleur, kaarten verplaatsen of trekken zonder effect, tappen en untappen, summoning sickness, defender, flying/reach, menace, "can\'t attack/block", gevechtsschade, state-based actions en de maximale handgrootte. Bij een overtreding krijg je een waarschuwing en kies je zelf.' }),
-    G.solo ? h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:4px 0;color:var(--fg)' }, swapI, 'Solo-test: bij een nieuwe beurt automatisch naar de kant van de actieve speler') : null,
-    h('h3', { text: 'Waar wil je stoppen?' }),
-    h('p', { class: 'small mut', text: 'Je kunt ook tijdens het spel op een stap in de beurtbalk klikken. In fases zonder vinkje geef je automatisch akkoord, zolang de stack leeg is. Blockers en Damage worden overgeslagen als er niemand aanvalt.' }),
+  const close = openModal(only ? 'Waar wil je stoppen?' : 'Instellingen', h('div', { class: 'stops' },
+    only ? null : [h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:0 0 4px;color:var(--fg)' }, rulesI, 'Regels controleren en mana automatisch betalen'),
+    h('p', { class: 'small mut', text: 'Controleert onder meer: één land per beurt, timing van spells en abilities, priority, genoeg mana van de juiste kleur, kaarten verplaatsen of trekken zonder effect, tappen en untappen, summoning sickness, defender, flying/reach, menace, "can\'t attack/block", gevechtsschade, state-based actions en de maximale handgrootte. Bij een overtreding krijg je een waarschuwing en kies je zelf.' })],
+    G.solo && !only ? h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:4px 0;color:var(--fg)' }, swapI, 'Solo-test: bij een nieuwe beurt automatisch naar de kant van de actieve speler') : null,
+    only ? null : h('h3', { text: 'Waar wil je stoppen?' }),
+    h('p', { class: 'small mut', text: `${only ? '' : 'Je kunt ook tijdens het spel op een stap in de beurtbalk klikken. '}In fases zonder vinkje geef je automatisch akkoord, zolang de stack leeg is. Blockers en Damage worden overgeslagen als er niemand aanvalt.` }),
     h('table', { class: 'stopgrid' }, h('tr', {}, h('th', { text: 'Fase' }), h('th', { text: 'Mijn beurt' }), h('th', { text: 'Beurt tegenstander' })),
       STOPPABLE.map(id => h('tr', {}, h('td', { text: PH[PHIDX[id]].n }), h('td', {}, cb('mine', id)), h('td', {}, cb('opp', id))))),
-    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, autoOwn, 'Na het casten van mijn eigen spell automatisch passen'),
+    only ? null : [h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, autoOwn, 'Na het casten van mijn eigen spell automatisch passen'),
     h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0 0;color:var(--fg)' }, skipI, 'In de beurt van je tegenstander overslaan als je niets kunt spelen'),
     h('p', { class: 'small mut', text: 'Je tegenstander kan daaraan merken dat je niets hebt. Zet dit uit als je wilt bluffen. Je krijgt nog wel de beurt om te blokkeren, bij een spell op de stack en op stappen die je zelf hebt aangevinkt. Zonder regelcontrole wordt er niets overgeslagen.' }),
-    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, animI, 'Korte animaties bij schade, spells en kaarten die van plek veranderen'),
-    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { S.prefs.anim = animI.checked; S.prefs.autoOwn = autoOwn.checked; S.prefs.rules = rulesI.checked; S.prefs.soloSwap = swapI.checked; S.prefs.skipIdle = skipI.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); CE.clear(); const seats = G.solo ? ['a', 'b'] : [seat]; const p = { stops: {} }; seats.forEach(s => p.stops[s] = { mine: [...cur.mine], opp: [...cur.opp], ask: wantsAsk() }); upd(p); close(); automation(); } }, 'Opslaan'))));
+    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, animI, 'Korte animaties bij schade, spells en kaarten die van plek veranderen')],
+    h('div', { class: 'row voet' }, h('button', { class: 'pri', onclick: () => { S.prefs.anim = animI.checked; S.prefs.autoOwn = autoOwn.checked; S.prefs.rules = rulesI.checked; S.prefs.soloSwap = swapI.checked; S.prefs.skipIdle = skipI.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); CE.clear(); const seats = G.solo ? ['a', 'b'] : [seat]; const p = { stops: {} }; seats.forEach(s => p.stops[s] = { mine: [...cur.mine], opp: [...cur.opp], ask: wantsAsk() }); upd(p); close(); automation(); } }, 'Opslaan'))));
 }
 
 /* ================= DECKS ================= */
