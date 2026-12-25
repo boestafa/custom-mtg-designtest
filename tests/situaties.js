@@ -386,6 +386,19 @@ module.exports = test => {
     await t.is('stack leeg', 'stackCards().length', 0);
   });
 
+  test('schade van een permanent dat al weg is: zoals het er het laatst uitzag', async t => {
+    await t.setup({ ...t.lands(4), ...t.lands(2, 'Island', 'O'), nee: ['Return to Sender', 'O', { z: 'hand' }], rek: ['Testrek', 'F', { cnt: { '+1/+1': 4 } }], kanon: ['Testkanon', 'F', { cnt: { '+1/+1': 1 } }], een: ['Prize Pumpkin', 'O'], twee: ['Cabbage Bear', 'O'], f: ['Cabbage Bear', 'F'] });
+    await t.do(() => { activate('rek', abilitiesOf(G.cards.rek)[0]); }); await t.click('f'); await t.pass(t.o);
+    await t.is('counter verplaatst', "[G.cards.rek.cnt['+1/+1'], G.cards.f.cnt['+1/+1']]", [3, 1]);
+    await t.do(() => { upd({ cards: { rek: { t: false } } }); });
+    await t.do(() => { activate('rek', abilitiesOf(G.cards.rek)[1]); }); await t.click('een');
+    await t.is('geofferd als kost', t.zone('rek'), 'gy'); await t.pass(t.o);
+    await t.is('3 counters, dus 3 schade', 'G.cards.een.dmg', 3);
+    await t.do(() => { activate('kanon', abilitiesOf(G.cards.kanon)[0]); }); await t.click('twee');
+    await t.do(() => moveCard('kanon', 'gy', { ok: true })); await t.pass(t.o);
+    await t.is('het kanon is weg, zijn power telt nog', "G.cards.twee.z + ' ' + Object.values(G.log).some(e => e && /Testkanon doet 4 schade/.test(e.m))", 'gy true');
+  });
+
   test('een spreuk kopiëren met een nieuw doelwit', async t => {
     await t.setup({ ...t.lands(4), ...t.lands(2, 'Island', 'O'), nee: ['Return to Sender', 'O', { z: 'hand' }], een: ['Prize Pumpkin', 'O'], twee: ['Prize Pumpkin', 'O'], vuur: ['Flambé', 'F', { z: 'hand' }], kopie: ['Testkopie', 'F', { z: 'hand' }] });
     await cast(t, 'vuur'); await t.click('een'); await t.pass(t.o);

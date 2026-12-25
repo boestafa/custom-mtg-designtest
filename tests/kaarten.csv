@@ -34,3 +34,5 @@ nr;naam;kost;type;pt;r;tekst;maakt
 933;Testmengsel;{X}{G};Sorcery;;C;"Put X counters on target creature. For each of those counters, choose +1/+1, trample, vigilance, or reach.\n\nIf X is 2 or less, draw a card.\n\nIf X is 3 or greater, that creature fights up to one target creature you don't control.";
 934;Testsage;{1}{W};Enchantment — Saga;;C;"Goblins you control have menace.\nI — Exile up to one target nontoken creature until this enchantment leaves the battlefield.\nII — You gain 2 life.\nIII — Whenever a creature blocks this turn, destroy it at end of combat. You may play an additional land this turn.";
 935;Testruiter;{W};Creature — Human Knight;1/1;C;"First strike\nDraagtocht {1}\n{2}: You gain 1 life.";
+936;Testrek;{4};Artifact;;C;"This artifact enters with four +1/+1 counters on it.\n{T}: Move a +1/+1 counter from this artifact onto target creature. Activate only as a sorcery.\n{2}, {T}, Sacrifice this artifact: It deals damage equal to the number of counters on this artifact to target creature or planeswalker.";
+937;Testkanon;{R};Creature — Goblin;3/3;C;"{1}: This creature deals damage equal to its power to target creature.";

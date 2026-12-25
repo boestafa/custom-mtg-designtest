@@ -1503,6 +1503,7 @@ function movePatch(patch, cid, z, opt = {}) {
   if (onBf(c) && z !== 'bf' && z !== 'land') for (const [id, x] of liveCards()) if (x.xb === cid && x.z === 'ex') {   // "exile … until this leaves the battlefield"
     movePatch(patch, id, isLand(card(x.k)) ? 'land' : 'bf', { quiet: true, ctrl: x.o, actor }); logp(patch, x.o, `${cardLabel(x)} keert terug op het battlefield, want ${cardLabel(c)} is weg`, x.k);
   }
+  if (onBf(c) && z !== 'bf' && z !== 'land') for (const [id, x] of stackCards()) if (x.src === cid) patch.cards[id] = dmerge(patch.cards[id] || {}, { was: lastKnown(c) });
   hint(patch, 'who')[cid] = opt.actor || c.c; if (opt.sac) hint(patch, 'sac')[cid] = actor;
   if ((c.tok || c.ab) && !['bf', 'land', 'stack'].includes(z)) {
     patch.cards[cid] = null; hint(patch, 'z')[cid] = z;
@@ -1775,12 +1776,12 @@ function resolveTop() {
   const top = stackCards()[0]; if (!top) return;
   const [cid, c] = top, k = card(c.k), by = c.by || c.c, name = cardLabel(c), p = { cards: {} };
   if (c.rs) { if (!trigs().some(([, x]) => x.sp === cid)) { leaveStack(p, cid); upd(p); } return; }
-  const from = c.src && G.cards[c.src] && onBf(G.cards[c.src]) ? { ...G.cards[c.src], c: by } : { k: c.k, c: by, o: c.o, tok: c.tok };
+  const from = c.src && G.cards[c.src] && onBf(G.cards[c.src]) ? { ...G.cards[c.src], c: by } : { k: c.k, c: by, o: c.o, tok: c.tok, ...(c.was || {}), c: by };
   const ok = (c.tg || []).filter(g => g.t !== 'enchant').flatMap(g => { const q = { ...targetGroups(g.t)[0], mine: !!g.m }; return g.ids.map(id => stillLegal(id, q, from, c.src || cid)); });
   const gone = ok.length && !ok.includes(true);   // 608.2b: every target is illegal now, so it doesn't resolve
   let hand = false;   // true = players carry out (part of) the effect themselves
   const run = () => {
-    if (rulesOn() && (trigParts(c.fx).some(q => q.ok) || c.fx.split('\n').some(rsvOf))) { p.etb = { ['e' + rid(6)]: { s: c.src || null, k: c.k || '', by, x: c.fx, ent: null, n: nextS(), tg: c.tg || null, sp: cid } }; p.cards[cid] = { rs: true }; return; }
+    if (rulesOn() && (trigParts(c.fx).some(q => q.ok) || c.fx.split('\n').some(rsvOf))) { p.etb = { ['e' + rid(6)]: { s: c.src || null, k: c.k || '', by, x: c.fx, ent: null, n: nextS(), tg: c.tg || null, sp: cid, ...(c.was ? { lk: c.was } : {}) } }; p.cards[cid] = { rs: true }; return; }
     hand = true; leaveStack(p, cid); if (c.fx) logp(p, by, `${c.ab ? card(c.k).n || name : name}, doe dit zelf: ${shortTxt(c.fx.replace(/\n/g, ' ').replace(/~/g, name) + ((c.tg || []).some(g => g.ids.length) ? ` [${c.tg.flatMap(g => g.ids).map(targetName).join(', ')}]` : ''), 200)}`, c.k);
   };
   if (gone) { logp(p, by, `${c.ab ? 'de ability van ' + (card(c.k).n || name) : name} heeft geen geldig doelwit meer en doet niets (608.2b)`, c.k); leaveStack(p, cid); }
@@ -2062,7 +2063,8 @@ function evLines(c) {   // [{ ph: the event, x: what happens, line, once }] of a
 }
 // everything on the battlefield that has triggers: [id, card, the card whose text it is]. A linked card adds its text to the one that carries it.
 const evSources = cards => Object.entries(cards).filter(([, c]) => c && onBf(c) && !c.f).sort((a, b) => (b[1].c === G.turn.active) - (a[1].c === G.turn.active) || a[1].s - b[1].s).flatMap(([id, c]) => { const u = c.rh && cards[c.rh] && cards[c.rh].rd === id ? cards[c.rh] : null; return u ? [[id, c, c], [id, c, u]] : [[id, c, c]]; });
-const lastKnown = c => { const { k, tok, o, cnt, att, note, rh } = c; return clone({ k: k || '', tok: tok || null, o, c: c.c, cnt: cnt || null, att: att || null, note: note || null, rh: rh || null }); };
+// how a permanent last looked on the battlefield (608.2h): an effect of its own that resolves after it is gone still counts with that
+const lastKnown = c => { const { k, tok, o, cnt, att, note, rh } = c; return clone({ pp: gIsCreature(c) ? ptOf(c) : null, k: k || '', tok: tok || null, o, c: c.c, cnt: cnt || null, att: att || null, note: note || null, rh: rh || null }); };
 function evFire(p, sid, src, own, L, r) {   // the trigger goes on the list, unless its own "if" says otherwise
   const q = /^if ([^,]+), /i.exec(L.x); if (q && condNow(q[1].replace(/~/g, 'this creature'), src, src) === false) return;
   if (L.once) { const key = '1:' + sid + ':' + L.line.slice(0, 40).replace(/[^\w]/g, ''); if (((G.tc || {})[key] || 0) === G.turn.n || ((p.tc || {})[key] || 0) === G.turn.n) return; (p.tc = p.tc || {})[key] = G.turn.n; }
@@ -2297,8 +2299,9 @@ const TRIG = [
     for (const [i, id] of ids.entries()) { const rest = ids.length - i - 1, n = rest ? await askNum('Schade verdelen', `Hoeveel van de ${left} schade krijgt ${targetName(id)}?`, Math.max(1, Math.ceil(left / (rest + 1)))) : left, q = Math.max(0, Math.min(left - rest, n ?? 1)); left -= q; x.deal(p, id, q, x.src); x.log(p, `${q} schade aan ${targetName(id)}`); }
   }],
   [new RegExp(`^(~|it|that creature|target [^,]+?) deals damage equal to (?:its (power|toughness)|the number of (.+?)) to (each opponent|each player|${TGTI})$`, 'i'), async (m, x, p) => {
-    const [a] = m[1] === '~' || (/^it$/i.test(m[1]) && !x.it.ref) ? [x.src.z ? x.it.s : null] : await x.what(m[1]), A = G.cards[a] || x.src; if (!m[3] && !G.cards[a]) return false;
-    const n = m[3] ? await x.n(m[3]) : Math.max(0, (ptOf(A) || { p: 0, t: 0 })[/^p/i.test(m[2]) ? 'p' : 't']), ids = /^each /i.test(m[4]) ? (await x.whos(m[4])).map(s => 'p:' + s) : await x.pick(m[4], '', a ? [a] : []); if (!n || !ids.length) return false;
+    const [a] = m[1] === '~' || (/^it$/i.test(m[1]) && !x.it.ref) ? [x.src.z ? x.it.s : null] : await x.what(m[1]), A = G.cards[a] || x.src, now = G.cards[a] ? ptOf(A) : A.pp; if (!m[3] && !now) return false;
+    const n = m[3] ? await x.n(m[3]) : Math.max(0, (now || { p: 0, t: 0 })[/^p/i.test(m[2]) ? 'p' : 't']), ids = /^each /i.test(m[4]) ? (await x.whos(m[4])).map(s => 'p:' + s) : await x.pick(m[4], '', a ? [a] : []); if (!ids.length) return false;
+    if (!n) { x.log(p, `${cardLabel(A)} doet 0 schade`); return false; }
     for (const id of ids) x.deal(p, id, n, A); x.log(p, `${cardLabel(A)} doet ${n} schade aan ${x.names(ids)}`);
   }],
   [new RegExp(`^(it|~|that creature|target [^,]+?) fights ${TGT}$`, 'i'), async (m, x, p) => {
@@ -3498,7 +3501,7 @@ async function activate(cid, ab, opt = {}) {
   const id = 't' + rid(6);
   p.cards[id] = { k: c.k || '', ab: noFx(ab.eff) ? ab.name : shortTxt((ab.name ? ab.name + ': ' : '') + (ab.name === 'Equip' && opt.att && G.cards[opt.att] ? `vastmaken aan ${cardLabel(G.cards[opt.att])}` : ab.eff), 120), z: 'stack', s: nextS(), o: seat, c: seat, by: seat };
   hint(p, 'act')[id] = { name: String(ab.name || '').toLowerCase(), i: ab.i }; p._.by = seat;
-  Object.assign(p.cards[id], { src: cid, ...(fx ? { fx } : {}), ...(tg ? { tg } : {}) });
+  Object.assign(p.cards[id], { src: cid, ...(onBf(c) ? { was: lastKnown(c) } : {}), ...(fx ? { fx } : {}), ...(tg ? { tg } : {}) });
   if (ab.cy) p.cards[id].cy = ab.cy;
   if (opt.att) Object.assign(p.cards[id], { eq: cid, att: opt.att, ...(ab.link ? { lk: true } : {}) });
   if (isTokObj(c)) p.cards[id].tok = { n: c.tok.n, t: 'Ability', x: '' };
