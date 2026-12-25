@@ -777,7 +777,7 @@ const S = {
 };
 const PHONE = matchMedia('(max-width:760px),(max-height:500px)'), UPRIGHT = matchMedia('(max-width:760px) and (min-height:501px),(max-width:559px)');   // the same as the media queries for small screens in the style block
 let G = null;              // current game state (local view)
-let WQ = null, WBUSY = false; // write queue
+let WQ = null, WIP = null, WBUSY = false, MISSED = false, SENT = 0, HEARD = 0;   // write queue; WIP = the change that is being saved now; MISSED = something came in meanwhile; SENT and HEARD count what was saved here and what the subscription delivered
 const CE = new Map();      // game card element cache
 
 /* ================= navigation ================= */
@@ -1048,7 +1048,7 @@ document.addEventListener('mousedown', e => {
   });
   window.claude.use('room').then(r => {
     if (!r) return; S.room = r;
-    r.on('sync', m => { const d = m && m.data; if (d && d.g === S.gid && S.db && !WBUSY && !(m.isMe && m.sameTab)) S.db.doc('games/' + S.gid).get().then(s => s.exists && onGameData(s.data())).catch(() => {}); });
+    r.on('sync', m => { const d = m && m.data; if (d && d.g === S.gid && !(m.isMe && m.sameTab)) pull(); });
     r.onPeers(ch => { S.peers = (ch && ch.peers) || []; if (S.view === 'game') renderPresence(); });
     if (S.gid) r.presence({ g: S.gid, tab: S.tab, name: S.name }).catch(() => {});
   }).catch(() => {});
@@ -1320,7 +1320,7 @@ async function startGame(id) {
 function openGame(id) {
   if (!S.db) return;
   if (S.unsubGame) S.unsubGame();
-  S.gid = id; S.lastActive = null; S.entered.add(id); store.set('mtgkit.gid', id, true); G = null; CE.clear(); WRAP.clear(); S.pick = S.bsel = null; WQ = null; S.lastStep = -1; S.pileModal = null; S.sideUp = false; S.chatSeen = null;
+  clearTimeout(S.pullT); S.gid = id; S.lastActive = null; S.entered.add(id); store.set('mtgkit.gid', id, true); G = null; CE.clear(); WRAP.clear(); S.pick = S.bsel = null; WQ = WIP = null; MISSED = false; S.lastStep = -1; S.pileModal = null; S.sideUp = false; S.chatSeen = null;
   S.view = 'game';
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-game'));
   document.querySelectorAll('header nav button').forEach(b => b.classList.remove('on'));
@@ -1329,6 +1329,7 @@ function openGame(id) {
   S.unsubGame = S.db.doc('games/' + id).onSnapshot(snap => {
     clearTimeout(slow);
     if (!snap.exists) { if (!snap.metadata.fromCache) { store.set('mtgkit.gid', '', true); if (S.view === 'game') { go('play'); } } return; }
+    if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) HEARD++;
     onGameData(snap.data());
   }, e => { clearTimeout(slow); toast('Verbinding met spel verbroken (' + e.code + ').'); });
   if (S.room) S.room.presence({ g: id, tab: S.tab, name: S.name }).catch(() => {});
@@ -1337,14 +1338,30 @@ function leaveGame() {
   if (S.unsubGame) S.unsubGame(); S.unsubGame = null; S.gid = null; G = null; store.set('mtgkit.gid', '', true);
   if (S.room) S.room.presence({ g: '', tab: S.tab, name: S.name }).catch(() => {});
 }
-function onGameData(d) {
-  G = clone(d);
-  if (WQ) dmerge(G, WQ);
+// What comes in can be older than what this tab shows: it was read just before the last change, or while a change of this tab was
+// being saved. Own changes that are not in it yet are put back on top. If the game would still go back to an earlier step, it is
+// left alone and read once more; that second answer always counts (again). Undo raises the step, so that does get through.
+function onGameData(d, again) {
+  const n = clone(d);
+  if (WIP && !hasPatch(d, WIP)) { MISSED = true; dmerge(n, WIP); }
+  if (WQ) dmerge(n, WQ);
+  if (!again && G && ((n.turn || {}).step || 0) < (G.turn.step || 0)) { clearTimeout(S.pullT); S.pullT = setTimeout(() => pull(true), 600); return; }
+  clearTimeout(S.pullT);
+  G = n;
   const mine = mySeats();
   S.spect = mine.length === 0;
   if (!mine.includes(S.persp)) S.persp = mine[0] || 'a';
   renderGame();
   automation();
+}
+const hasPatch = (d, p) => Object.entries(p).every(([k, v]) => { const o = d ? d[k] : null; return v && typeof v === 'object' && !Array.isArray(v) ? o != null && hasPatch(o, v) : JSON.stringify(o ?? null) === JSON.stringify(v ?? null); });
+async function pull(again = false) {   // read the game now, without waiting for the subscription
+  if (WBUSY) { MISSED = true; return; }   // after saving
+  const id = S.gid, sent = SENT, heard = HEARD; if (!id || !S.db) return;
+  let s; try { s = await S.db.doc('games/' + id).get(); } catch (e) { return; }   // the subscription follows
+  if (S.gid !== id || HEARD !== heard || !s.exists) return;   // the subscription was faster, so this answer can be the older one
+  if (SENT !== sent) return pull(again);                      // read before my last change
+  onGameData(s.data(), again);
 }
 function mySeats() { if (!G || !G.seats) return []; return ['a', 'b'].filter(s => G.seats[s] && G.seats[s].tab === S.tab); }
 const canAct = () => !S.spect;
@@ -1380,23 +1397,26 @@ async function undo() {
   const later = Object.values(G.log || {}).filter(e => e && e.ts > h0.ts && e.p && !e.chat && !mySeatsOrSolo().includes(e.p));
   if (later.length && !(await confirmBox('Ongedaan maken', `Dit zet het spel terug naar vóór je laatste stap. Wat ${nm(later[0].p)} daarna deed, wordt ook teruggedraaid.`, 'Toch terugzetten'))) return;
   HIST.pop();
+  WQ = null;
+  for (let i = 0; WBUSY && i < 50; i++) await new Promise(r => setTimeout(r, 100));   // first, so that the step below is higher than any that came in
+  if (!G || S.gid !== h0.gid) return;
   const st = clone(h0.state);
   st.turn.step = (G.turn.step || 0) + 1;   // a fresh step, so the game does not skip ahead again
   if (st.turn.ack && st.turn.ack.a && st.turn.ack.b) st.turn.ack[st.turn.active] = false;
   const ts = Date.now(); st.log = { ...(st.log || {}), ...Object.fromEntries(Object.entries(G.log || {}).filter(([, e]) => e && e.chat)) }; st.log[ts.toString(36) + rid(3)] = { ts, p: S.persp, m: 'maakt een stap ongedaan', k: '' };
-  WQ = null;
-  for (let i = 0; WBUSY && i < 50; i++) await new Promise(r => setTimeout(r, 100));
-  G = st; S.lastStep = -1; CE.clear(); FX.snap = null; renderGame();
+  G = st; S.lastStep = -1; CE.clear(); FX.snap = null; WBUSY = true; SENT++; renderGame();
   try { await S.db.doc('games/' + S.gid).set(st); if (S.room) S.room.emit('sync', { g: S.gid }).catch(() => {}); }
   catch (e) { toast('Ongedaan maken mislukt: ' + (e.message || e.code)); }
+  saved();
 }
+function saved() { WBUSY = false; if (WQ) flush(); else if (MISSED) { MISSED = false; pull(); } }
 async function flush() {
   if (WBUSY || !WQ) return;
-  WBUSY = true; const p = WQ; WQ = null;
+  WBUSY = true; SENT++; const p = WIP = WQ; WQ = null;
   try { await S.db.doc('games/' + S.gid).update(p); if (S.room) S.room.emit('sync', { g: S.gid }).catch(() => {}); }
   catch (e) { toast('Opslaan mislukt: ' + (e.message || e.code)); }
-  WBUSY = false;
-  if (WQ) flush();
+  if (WIP === p) WIP = null;
+  saved();
 }
 function logp(patch, p, m, k) {
   patch.log = patch.log || {};
@@ -4290,7 +4310,8 @@ function renderGame() {
     if (S.persp !== G.turn.active) { S.persp = G.turn.active; hideMenu(); CE.clear(); buildGameSkeleton(); }
   }
   const me = S.persp, op = other(me);
-  if (G.status === 'play' && S.bannerKey !== S.gid + ':' + G.turn.n) { const first = !String(S.bannerKey || '').startsWith(S.gid + ':'); S.bannerKey = S.gid + ':' + G.turn.n; if (!first || G.turn.n === 1) turnBanner(); }
+  const was = S.banner && S.banner.g === S.gid ? S.banner.n : 0;   // the turn this tab showed last
+  if (G.status === 'play' && was !== G.turn.n) { S.banner = { g: S.gid, n: G.turn.n }; if (was ? G.turn.n > was : G.turn.n === 1) turnBanner(); }   // not when undo goes back to an earlier turn
   if (S.bsel && !(G.cards[S.bsel] && onBf(G.cards[S.bsel]) && !G.cards[S.bsel].blk && PH[G.turn.ph].id === 'block')) S.bsel = null;
   renderDie(); if (tipOn && !tipOn.isConnected) tipHide();
   const fx = fxStart();

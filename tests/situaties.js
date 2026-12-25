@@ -74,6 +74,32 @@ module.exports = test => {
     await t.is('aanvaller leeft', t.zone('groot'), 'bf');
   });
 
+  test('gegevens die te laat binnenkomen zetten de tafel niet terug', async t => {
+    await t.setup({ beer: ['Cabbage Bear', 'O', { t: true }] });
+    const n = await t.o.evaluate(() => {
+      window.BAN = []; window.OUD = clone(G); const b = $('#tbanner'), put = b.put;
+      b.put = (...a) => { put.apply(b, a); window.BAN.push(b.textContent); }; return G.turn.n;
+    });
+    await t.do(() => passTurn()); await t.do(() => passTurn(), null, t.o);
+    await t.is('nieuwe beurt', '[G.turn.n, G.cards.beer.t]', [n + 1, false]);
+    await t.do(() => { onGameData(window.OUD); onGameData(window.OUD); }, null, t.o);   // read before the turn changed, but it arrives after it
+    await t.is('blijft in de nieuwe beurt', '[G.turn.n, G.cards.beer.t]', [n + 1, false]);
+    // a slow connection: while my own change is being saved, something of the other player comes in
+    await t.o.evaluate(() => { const db = S.db; window.DB = db; S.db = { ...db, doc: p => { const r = db.doc(p); const wait = i => new Promise(k => setTimeout(k, window.TRAAG[i])); return { ...r, update: async d => { await wait(0); return r.update(d); }, get: async () => { const s = await r.get(); await wait(1); return s; } }; } }; window.TRAAG = [700, 0]; });
+    try {
+      await t.do(([F, O]) => { upd({ life: { [F]: 13 } }); window.ZAG = []; const r = renderGame; window.RG = r; renderGame = () => { r(); window.ZAG.push(G.life[F] + ' ' + G.life[O]); }; }, [t.F, t.O], t.o);
+      await t.do(O => { upd({ life: { [O]: 17 } }); }, t.O);
+      await t.is('beide wijzigingen', `[${t.life('F')}, ${t.life('O')}]`, [13, 17]);
+      await t.is('ook bij de ander', `[${t.life('F')}, ${t.life('O')}]`, [13, 17], t.f);
+      await t.is('mijn wijziging viel niet weg', "[...new Set(ZAG)].filter(x => !x.startsWith('13')).join()", '');
+      await t.do(F => { window.TRAAG = [0, 500]; window.ZAG = []; pull(); upd({ life: { [F]: 12 } }); return new Promise(k => setTimeout(k, 1300)); }, t.F, t.o);   // read, changed, and only then the answer
+      await t.is('ook niet door een oud antwoord', '[...new Set(ZAG)].join()', '12 17');
+    } finally { await t.o.evaluate(() => { S.db = window.DB; if (window.RG) renderGame = window.RG; }); }
+    await t.is('één melding over de nieuwe beurt', 'BAN.length', 1);
+    [t.f, t.o, t.F, t.O] = [t.o, t.f, t.O, t.F];   // the other player is active now
+    await t.do(() => upd({ pass: { a: 0, b: 0 } }));
+  });
+
   test('beurt: de volgende speler untapt en trekt', async t => {
     await t.setup({ ...t.lands(1, 'Forest', 'O'), beer: ['Cabbage Bear', 'O', { t: true }] });
     const n = await t.o.evaluate(() => G.turn.n);
