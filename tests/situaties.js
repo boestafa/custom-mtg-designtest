@@ -325,6 +325,19 @@ module.exports = test => {
     await t.is('daarna in de graveyard', t.zone('oogst'), 'gy');
   });
 
+  test('kost bij het resolven: het doelwit daarvan kies je pas als je betaalt', async t => {
+    const kaarten = () => ({ ...t.lands(2, 'Swamp'), bos: ['Forest', 'F'], beer: ['Cabbage Bear', 'F'], doel: ['Grill Goblin', 'O'], oogst: ['Testoogst met doelwit', 'F', { z: 'hand' }] });
+    await t.setup(kaarten()); await cast(t, 'oogst'); await t.click('doel');
+    await t.is('één doelwit gekozen bij het casten', "$('#modal h2').textContent + ' ' + !!S.pick", 'Oogst betalen voor Testoogst met doelwit? false', t.f);
+    await t.f.locator('#modal .yn.no').click();
+    await t.is('niet betaald: klaar', `[${t.zone('doel')}, ${t.zone('oogst')}, JSON.stringify(G.cards.beer.cnt || {})]`, ['gy', 'gy', '{}']);
+    await t.is('geen vraag naar een doelwit', '!!S.pick', false, t.f);
+    await t.setup(kaarten()); await cast(t, 'oogst'); await t.click('doel');
+    await t.f.locator('#modal .yn.yes').click(); await t.f.locator('#modal .mgrid .gc').nth(1).click();
+    await t.is('nu pas de keuze', picks, 'beer,lFS0,lFS1', t.f); await t.click('beer');
+    await t.is('counters', '(G.cards.beer.cnt || {}).study', 3); await t.is('spreuk klaar', t.zone('oogst'), 'gy');
+  });
+
   test('kost bij het resolven: niet betalen, of niets om mee te betalen', async t => {
     await t.setup({ ...t.lands(2, 'Swamp'), doel: ['Grill Goblin', 'O'], oogst: ['Testoogst', 'F', { z: 'hand' }] });
     await cast(t, 'oogst'); await t.click('doel'); await t.f.locator('#modal .yn.no').click();

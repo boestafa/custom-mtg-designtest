@@ -1877,8 +1877,8 @@ function trigTarget(txt) {   // "up to one target creature you control" → how 
 }
 const tgKind = d => /^(?:\w+ )?(?:player|opponent)(?:'s\b.*)?$/i.test(d) ? 'player' : /\bcard\b/i.test(d) ? 'gy' : /\b(?:spell|ability)\b/i.test(d) && !/\bwith an? \w+ ability\b/i.test(d) ? 'stack' : 'perm';
 function targetGroups(text) {   // every target the text asks for, in order
-  const out = [];
-  for (const m of String(text || '').matchAll(TGTSCAN)) {
+  const out = []; text = String(text || '').split('\n').filter(l => !rsvOf(l)).join('\n');   // a line with a cost at resolution asks for its target once that is paid
+  for (const m of text.matchAll(TGTSCAN)) {
     const t = trigTarget(m[0]); if (!t) continue;
     out.push({ ...t, t: m[0].trim(), kind: t.any ? 'perm' : tgKind(t.d), mine: /^ from your graveyard/i.test(text.slice(m.index + m[0].length)), line: text.slice(0, m.index).split(/\n|\.\s/).pop() + m[0] + (/^[^.\n]*/.exec(text.slice(m.index + m[0].length)) || [''])[0] });
   }
