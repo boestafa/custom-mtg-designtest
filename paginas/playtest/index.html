@@ -318,7 +318,12 @@ table.rev img{height:70px;border-radius:4px}
 .gc .note{position:absolute;left:2px;right:2px;top:35%;background:rgba(10,20,30,.85);font-size:10px;padding:2px 4px;border-radius:4px;text-align:center}
 .gc .fdb{position:absolute;top:3px;left:3px;font-size:9px;background:#000a;padding:0 4px;border-radius:4px}
 .gc.sick::after{content:"nieuw";position:absolute;left:3px;top:3px;font-size:9px;background:#000b;color:#9fd;padding:0 4px;border-radius:4px}
-.gc.due::before{content:attr(data-due);position:absolute;left:50%;top:-7px;transform:translateX(-50%);z-index:3;background:var(--acc);color:#1b1408;font-size:10px;font-weight:700;line-height:1.3;padding:1px 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 3px #000}
+.gc.due[data-due]::before{content:attr(data-due);position:absolute;left:50%;top:-7px;transform:translateX(-50%);z-index:3;background:var(--acc);color:#1b1408;font-size:10px;font-weight:700;line-height:1.3;padding:1px 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 3px #000}
+.gc .dueb{position:absolute;left:50%;top:-9px;translate:-50% 0;z-index:3;display:flex;align-items:center;gap:3px;margin:0;min-height:0;font-size:10px;font-weight:700;line-height:1.4;padding:1px 7px;border-radius:9px;white-space:nowrap;background:#2a211a;color:#cbb98f;border:1px solid #6d5a35;box-shadow:0 1px 3px #000;cursor:pointer}
+.gc .dueb.nu{background:var(--acc);color:#1b1408;border-color:#ffe9bd;box-shadow:0 2px 0 #7a5a20,0 3px 5px #000}.gc .dueb.nu:hover{filter:brightness(1.15)}.gc .dueb.nu:active{top:-7px;box-shadow:0 0 0 #7a5a20}
+.gc .dueb.klaar{top:-7px;background:#4a3c25;color:#b9a574;border-color:#2b2115;box-shadow:inset 0 2px 4px #000c;opacity:.72;cursor:default}
+.gc .dueb i{font-style:normal;font-size:9px;line-height:13px;width:13px;text-align:center;border-radius:50%;background:#1b1408;color:#ffe9bd}
+.gc .dueb::after{content:"";position:absolute;inset:-7px -4px}
 .gc .ptb{position:absolute;right:-3px;bottom:-3px;min-width:42%;text-align:center;font-size:clamp(13px,calc(var(--cw) * .2),19px);line-height:1.35;font-weight:800;background:#f3ecd9;color:#1b1a18;border:1px solid #1b1a18;border-radius:7px;padding:0 5px;box-shadow:0 1px 4px #000;white-space:nowrap}
 .gc.tapped .ptb{rotate:-90deg;right:0;bottom:4px}
 .gc.tapped .dmgb{right:auto;bottom:auto;left:50%;top:50%;translate:-50% -50%;rotate:-90deg}
@@ -1680,6 +1685,7 @@ function wantsStop(seat, t, id, cards) {
   const mine = t.active === seat;
   if (G.pass && G.pass[seat] === t.n) {   // passing the turn: only blocking still asks for a decision
     const cs = Object.values(cards || G.cards);
+    if (mine && id === 'main2' && unpaidOf(seat).some(([cid, c]) => dueAt(c) && !(S.dueLet || new Set()).has(dueKey(cid)))) return true;   // the app still activates these, or couldn't
     return !mine && id === 'block' && cs.some(c => c && c.atk) && cs.some(c => c && onBf(c) && c.c === seat && !c.t && gIsCreature(c));
   }
   if (id === 'untap' || id === 'cleanup') return false;
@@ -2742,6 +2748,7 @@ function autoRun() {
     if (G.cdm && G.cdm.n === G.turn.n) { combatDialog(); return; }
     const { info, v } = combatSetup(); applyCombat(info, v, simCombat(info, v, {})); if (fxBusy()) return automation();
   }
+  if (mine.includes(G.turn.active) && dueNow(G.turn.active).length) runDue(G.turn.active);
   for (let i = 0; i < 3; i++) {   // auto-pass for my seats that hold priority where they don't stop
     const t = G.turn, pr = prioOf(t);
     if (!pr || !mine.includes(pr) || (stackCards().length ? !skipsTop(pr, t) : wantsStop(pr, t, PH[t.ph].id) && (effWindow() || cdPending() || !idles(pr, t))) || effWindow() || cdPending()) break;
@@ -3489,20 +3496,47 @@ function abilitiesOf(c) {
 }
 // A keyword with "offer_eindstap": at the beginning of its controller's end step the permanent is sacrificed unless that ability
 // was activated this turn. unpaid() gives the ability that is still due, or null.
+const dueAbs = c => !G || !c || !onBf(c) || c.f || !MECHS.some(q => q.offer_eindstap && q.woord.test(cardText(c))) ? [] : abilitiesOf(c).filter(a => a.due && a.zone === 'bf' && !new RegExp('\\bloses ' + escSrc(a.name) + '\\b', 'i').test(c.note || ''));
 function unpaid(c) {
-  if (!G || !c || !onBf(c) || c.f || !MECHS.some(q => q.offer_eindstap && q.woord.test(cardText(c)))) return null;
-  const n = G.turn.n, l = abilitiesOf(c).filter(a => a.due && a.zone === 'bf' && !new RegExp('\\bloses ' + escSrc(a.name) + '\\b', 'i').test(c.note || ''));
+  const l = dueAbs(c), n = G && G.turn.n;
   if (!l.length || l.some(a => c.au && c.au[a.i] === n)) return null;
   const w = escSrc(l[0].name), did = (G.tc || {})['act:' + c.c + ':' + l[0].name.toLowerCase()];   // "as long as you've activated a … ability this turn, … abilities can't cause you to sacrifice permanents"
   if (did && did[0] === n && ownText(c.c, new RegExp(`as long as you['’]ve activated an? ${w} ability this turn, ${w} abilities can['’]t cause you to sacrifice`, 'i'))) return null;
   return l[0];
 }
+// The player can have the app activate it at a fixed moment: at the start of the first or the second main phase, or as soon after that
+// as it can be paid. The choice belongs to the card, so it also holds for a second copy and in the next game.
+const DUEAT = { main1: 'aan het begin van Main 1', main2: 'aan het begin van Main 2' };
+const dueAt = c => (S.prefs.dueAt || {})[c.k] || '';
+async function dueAtDialog(c, a) {
+  const ks = ['main1', 'main2', ''], now = dueAt(c), i = await optionDialog(`${cardLabel(c)}: wanneer ${a.name} activeren?`, ks.map(k => (k ? `Vanzelf ${DUEAT[k]}` : 'Niet vanzelf, ik doe het zelf') + (k === now ? ' (nu gekozen)' : '')), 'Kan het dan nog niet, bijvoorbeeld omdat er mana ontbreekt, dan gebeurt het zodra het wel kan. Vraagt de ability een keuze, dan krijg je die gewoon. Dit geldt voor elke kaart met deze naam, ook in volgende spellen.');
+  if (i < 0) return; const d = { ...(S.prefs.dueAt || {}) }; if (ks[i]) d[c.k] = ks[i]; else delete d[c.k];
+  S.prefs.dueAt = d; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); S.dueTry = null; if (G) { renderGame(); automation(); }
+}
+const dueKey = id => [S.gid, G.turn.n, id].join();
+function dueNow(seat) {   // is there one to activate at this moment? Each is tried once per turn: cancelling means the player does it
+  const t = G.turn, id = PH[t.ph].id; if (t.active !== seat || !/^main[12]$/.test(id) || stackCards().length || prioOf(t) !== seat || S.dueBusy || S.pick || modalClose || S.dragging) return [];
+  return unpaidOf(seat).filter(([cid, c]) => dueAt(c) && PHIDX[dueAt(c)] <= t.ph && !(S.dueTry || new Set()).has(dueKey(cid)));
+}
+async function runDue(seat) {
+  const l = dueNow(seat); if (!l.length) return; S.dueBusy = true;
+  try {
+    for (const [cid, c, a] of l) {
+      const src = { ...c, c: seat }, cp = parseAbCost(a.cost, c), can = [!(cp.tap && (c.t || isSick(c))), bestPayment(seat, cp.mana, 0, cp.tap ? cid : null, cid).ok, !targetGroups(etbNorm(a.eff, cardLabel(c))).some(g => g.min && !targetIds(g, src, cid).length)];
+      for (const q of cp.extra) can.push(await askExtra(q, cid, src, cardLabel(c), { dry: true }) !== false);
+      if (can.includes(false)) continue;
+      if (!G || !G.cards[cid] || !onBf(G.cards[cid])) return; (S.dueTry = S.dueTry || new Set()).add(dueKey(cid));
+      await activate(cid, a); return;
+    }
+  } finally { S.dueBusy = false; }
+}
 const unpaidOf = seat => rulesOn() ? ownPerms(seat).map(([id, c]) => [id, c, unpaid(c)]).filter(x => x[2]) : [];
 async function payFirst(seat) {   // before the last chance to activate is gone: true = go on
-  const l = unpaidOf(seat); if (!l.length) return true;
+  const l = unpaidOf(seat).filter(([, c]) => !(dueAt(c) && PHIDX[dueAt(c)] > G.turn.ph)); if (!l.length) return true;   // what the app still activates later this turn needs no question
   const id = PH[G.turn.ph].id, now = (id === 'main1' || id === 'main2') && !stackCards().length, names = l.map(([, c]) => cardLabel(c)), all = names.length > 1 ? names.slice(0, -1).join(', ') + ' en ' + names[names.length - 1] : names[0];
   const i = await optionDialog(`${[...new Set(l.map(([,, a]) => a.name))].join(' en ')} nog niet geactiveerd`, [...(now ? l.map(([, c, a]) => /^(\{[^}]+\})+$/.test(a.cost) ? h('span', {}, `${cardLabel(c)}: `, pips(a.cost)) : `${cardLabel(c)}: ${shortTxt(a.cost, 80)}`) : []), `Doorgaan en ${all} offeren`], now ? 'Kies wat je nu nog wilt betalen. Wat je niet betaalt, offer je aan het begin van je end step.' : 'Betalen kan nog in je tweede main phase. Wat je dan niet betaalt, offer je aan het begin van je end step.');
   if (now && i >= 0 && i < l.length) { activate(l[i][0], l[i][2]); return false; }
+  if (i >= 0) { S.dueLet = S.dueLet || new Set(); l.forEach(([cid]) => S.dueLet.add(dueKey(cid))); }   // the player lets these go
   return i >= 0;
 }
 function manaAbilities(c) {   // mana abilities that cost more than {T}: "{1}, {T}: Add …", "{T}, Sacrifice this token: Add …"
@@ -3921,11 +3955,26 @@ function gameCardEl(cid, c, small) {
   e.classList.toggle('sel', S.bsel === cid);
   e.classList.toggle('cand', S.pick ? S.pick.ids.has(cid) : !!S.bsel && !!c.atk && !!G.cards[S.bsel] && c.c !== G.cards[S.bsel].c);
   const ex = c.z === 'ex' && !c.rd && mayPlay(c); e.classList.toggle('fromex', ex); if (ex) { e.dataset.ex = c.pl === G.turn.n ? 'laatste beurt' : 'exile'; e.title = `Ligt in exile en telt niet als handkaart. ${(c.plb || c.o) === S.persp ? 'Je' : nm(c.plb || c.o)} mag hem spelen${c.pl < 9999 ? ` tot en met beurt ${c.pl}` : ' zolang hij in exile ligt'}.`; } else if (e.dataset.ex) { delete e.dataset.ex; e.title = ''; }
-  const due = !hidden && !small && onBf(c) && G.status === 'play' && c.c === G.turn.active && G.turn.ph <= PHIDX.main2 && rulesOn() ? unpaid(c) : null; e.classList.toggle('due', !!due); if (due) e.dataset.due = due.name + '?'; else if (e.dataset.due) delete e.dataset.due;
+  const due = !hidden && !small && onBf(c) && G.status === 'play' && c.c === G.turn.active && G.turn.ph <= PHIDX.main2 && rulesOn() ? unpaid(c) : null, own = !hidden && !small && !S.spect && G.status === 'play' && mySeatsOrSolo().includes(c.c) && dueAbs(c)[0];
+  e.classList.toggle('due', !!due); if (due && !own) e.dataset.due = due.name + '?'; else if (e.dataset.due) delete e.dataset.due;
+  dueButton(e, cid, c, own, due);
   const fly = kws.includes('flying') || ex;
   if (fly !== e.classList.contains('fly')) { e.classList.toggle('fly', fly); e.style.animationDelay = fly ? -(parseInt(cid.slice(-3), 36) % 36) / 10 + 's' : ''; }   // out of step with each other
   e.classList.toggle('sick', !hidden && onBf(c) && rulesOn() && isSick(c));
   return e;
+}
+function dueButton(e, cid, c, a, due) {   // on every permanent of yours with such a keyword: one click activates it
+  let b = e.querySelector(':scope>.dueb'); if (!a) { if (b) b.remove(); return; }
+  if (!b) {
+    e.append(b = h('button', { class: 'dueb', type: 'button' })); b.ondblclick = ev => ev.stopPropagation();
+    b.onclick = ev => {
+      if (S.pick || S.bsel) return; ev.stopPropagation(); const c = G.cards[cid], a = dueAbs(c)[0]; if (!a) return;
+      if (rulesOn() && G.turn.active !== c.c) return toast(`${a.name} activeer je in je eigen beurt.`); if (rulesOn() && !unpaid(c)) return toast(`${a.name} van ${cardLabel(c)} is deze beurt al betaald.`); activate(cid, a);
+    };
+  }
+  const paid = !due && G.turn.active === c.c && G.turn.ph <= PHIDX.main2 && rulesOn(), at = dueAt(c), key = [a.name, !!due, paid, at].join(); if (b._k === key) return; b._k = key;
+  b.className = 'dueb' + (due ? ' nu' : paid ? ' klaar' : ''); b.setAttribute('aria-disabled', String(!due)); b.title = `${paid ? `${a.name} is deze beurt al geactiveerd` : `${a.name} activeren`}${at ? `; gebeurt vanzelf ${DUEAT[at]}` : ''}. Rechtsklik op de kaart om een vast moment te kiezen.`;
+  b.replaceChildren(a.name + (paid ? ' ✓' : ''), ...(at ? [h('i', { text: at === 'main1' ? '1' : '2' })] : []));
 }
 const fillZone = (el, items, small) => syncKids(el, items.map(([id, c]) => gameCardEl(id, c, small)));
 function syncKids(el, want) {   // only touch the page when something changed
@@ -4918,6 +4967,7 @@ function cardMenu(cid, e) {
     const mine = mySeatsOrSolo().includes(c.c), ph = PH[G.turn.ph].id, act = G.turn.active === c.c;   // for a finger: what makes sense now comes first
     it.push([c.t ? 'Untap' : 'Tap', () => tapToggle(cid, e), mine]);
     if (onBf(c)) { it.push([c.atk ? 'Niet aanvallen' : 'Aanvallen', () => toggleAttack(cid), mine && ph === 'attack' && act && gIsCreature(c)]); it.push([c.blk ? 'Niet blokkeren' : 'Blokkeren', () => toggleBlock(cid), mine && ph === 'block' && !act && gIsCreature(c)]); }
+    if (mine) for (const a of dueAbs(c).slice(0, 1)) it.push([`${a.name} vanzelf: ${dueAt(c) ? DUEAT[dueAt(c)] : 'niet'}…`, () => dueAtDialog(c, a)]);
     if (mine) it.push([`Sacrifice${c.f ? '' : ' ' + cardLabel(c)}`, () => sacrifice(cid)]);
     if (!gIsCreature(c) && !isLand(k)) it.push([hostOf(c) ? 'Verplaatsen naar een andere kaart…' : 'Vastmaken aan…', () => attachTo(cid)]);
     { const q = gIsCreature(c) && MECHS.find(q => q.koppel && abilitiesOf(c).some(a => a.link === q.koppel)); if (q) it.push([`${q.naam}: op een creature zetten zonder te betalen (door een effect)…`, () => linkFree(cid)]); }

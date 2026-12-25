@@ -667,6 +667,33 @@ module.exports = test => {
     await t.is('die van de tegenstander niet', t.zone('zijn'), 'bf');
   });
 
+  test('de knop op de kaart: één klik activeert, daarna ligt hij verzonken', async t => {
+    await t.setup({ ...t.lands(2, 'Forest'), een: ['Testplicht', 'F'], twee: ['Testplicht', 'F'], zijn: ['Testplicht', 'O'] });
+    const knop = "[...document.querySelectorAll('#v-game .dueb')].map(b => b.closest('.gc').dataset.cid + ':' + b.className).sort().join()";
+    await t.is('alleen op je eigen kaarten', knop, 'een:dueb nu,twee:dueb nu', t.f);
+    await t.is('bij de ander nog niet aan de beurt', knop, 'zijn:dueb');
+    await t.f.locator('.gc[data-cid="een"] .dueb').click(); await t.resolve();
+    await t.is('verzonken', knop, 'een:dueb klaar,twee:dueb nu', t.f);
+    await t.f.locator('.gc[data-cid="een"] .dueb').click({ force: true });
+    await t.is('niet nog een keer', "[stackCards().length, G.cards.een.t, unpaidOf(G.turn.active).length].join()", '0,false,1');
+    await t.phone(390, 780, async v => { await v.tap('.gc[data-cid="twee"] .dueb'); await t.resolve(); await t.is('ook met een vinger', knop, 'een:dueb klaar,twee:dueb klaar', t.f); });
+  });
+
+  test('op een vast moment vanzelf geactiveerd, ook als je de beurt past of de mana pas later hebt', async t => {
+    const set = at => t.f.evaluate(at => { S.prefs.dueAt = at ? { [G.cards.een.k]: at } : {}; S.dueTry = null; automation(); }, at);
+    try {
+      await t.setup({ een: ['Testplicht', 'F'], bos: ['Forest', 'F', { z: 'hand' }] });
+      await set('main1'); await t.is('zonder mana nog niet', 'unpaidOf(G.turn.active).length', 1);
+      await t.do(() => { playCard('bos'); }); await t.is('zodra het land er ligt', 'unpaidOf(G.turn.active).length', 0); await t.resolve();
+      await set(''); await t.setup({ ...t.lands(1, 'Forest'), een: ['Testplicht', 'F'] });
+      await t.f.locator('#v-game .gc[data-cid="een"]').first().click({ button: 'right', force: true }); await t.button(/^Plicht vanzelf: niet/); await t.button(/Main 2/);
+      await t.is('nog niet in Main 1', '[PH[G.turn.ph].id, unpaidOf(G.turn.active).length].join()', 'main1,1');
+      await t.do(() => { passTurn(); });
+      await t.is('zonder vraag naar de volgende beurt', 'G.turn.active', t.O);
+      await t.is('niet geofferd', t.zone('een'), 'bf');
+    } finally { await set(''); }
+  });
+
   test('niet geactiveerd: het spel stopt in de tweede main phase', async t => {
     await t.setup({ een: ['Testplicht', 'F', { note: 'Plicht cost {0}' }] });
     for (const id of ['attack', 'main2']) { await t.do(() => { okClick(); }); await t.phase(id); }
