@@ -344,7 +344,6 @@ table.rev img{height:70px;border-radius:4px}
 .preview{padding:10px;border-bottom:1px solid var(--line)}
 .preview .pv{width:100%;aspect-ratio:5/7;max-height:42vh;margin:0 auto}
 .preview .pv .cf{max-height:42vh;aspect-ratio:5/7;width:auto;margin:0 auto}
-.preview .txt{font-size:12px;white-space:pre-wrap;color:var(--mut);margin-top:6px;max-height:90px;overflow:auto}
 .stackbox{--sw:clamp(88px,15.5vh,150px);--pk:calc(var(--sw) * .2);position:absolute;right:8px;grid-area:2/1/4/2;align-self:center;z-index:18;width:calc(var(--sw) + 20px);max-height:100%;overflow:auto;display:none;flex-direction:column;gap:6px;padding:7px 10px 9px;border-radius:12px;background:rgba(10,14,17,.88);border:1px solid var(--acc);box-shadow:0 6px 22px #000a}
 .stackbox.has{display:flex}
 .shead{font-size:11px;color:var(--mut);white-space:nowrap}
@@ -4206,8 +4205,7 @@ function renderSide() {
 function showPreview(k) {
   const pv = $('#preview'); if (!pv || !k) return;
   if (pv._k === k) return; pv._k = k;
-  const c = card(k);
-  pv.put(h('div', { class: 'pv' }, faceEl(k)), c.x ? h('div', { class: 'txt', text: c.x }) : null);
+  pv.put(h('div', { class: 'pv' }, faceEl(k)));
 }
 function life(seat, d) { if (canAct()) upd(logp({ _: { nt: true }, life: { [seat]: ((G.life || {})[seat] ?? 20) + d } }, S.persp, `${nm(seat)}: ${d > 0 ? '+' : ''}${d} leven → ${((G.life || {})[seat] ?? 20) + d}`)); }
 function setLife(seat, n) { if (canAct()) upd(logp({ _: { nt: true }, life: { [seat]: n } }, S.persp, `${nm(seat)} staat nu op ${n} leven`)); }
