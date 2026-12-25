@@ -70,7 +70,7 @@ class Table {
       for (const [i, c] of Object.entries(G.cards)) if (c && c.z !== 'lib') p[i] = null;
       const etb = {}; for (const i of Object.keys(G.etb || {})) etb[i] = null;
       let i = 0;
-      for (const [id, [n, s, x]] of Object.entries(cs)) p[id] = { k: key(n), z: 'bf', o: s === 'F' ? F : O, c: s === 'F' ? F : O, et: -3, s: i++, t: false, ...(x || {}) };
+      for (const [id, [n, s, x]] of Object.entries(cs)) p[id] = { ...Object.fromEntries(Object.keys(G.cards[id] || {}).map(k => [k, null])), k: key(n), z: 'bf', o: s === 'F' ? F : O, c: s === 'F' ? F : O, et: -3, s: i++, t: false, ...(x || {}) };   // patches are merged: without the nulls a card keeps the damage or counters that a card with the same id had in the test before
       upd({ status: 'play', res: null, over: null, lostDraw: null, cd: 0, cdr: null, cdm: null, etb, find: { a: null, b: null }, dl: Object.fromEntries(Object.keys(G.dl || {}).map(k => [k, null])), tc: Object.fromEntries(Object.keys(G.tc || {}).map(k => [k, null])), _: { nt: true }, rx: null, life: { a: 20, b: 20 }, cards: p, lp: { a: 0, b: 0 },
         pass: { a: 0, b: 0 }, turn: { n: G.turn.n, active: F, ph: PHIDX.main1, ack: { a: false, b: false }, pr: F, step: G.turn.step + 1 }, ...more });
     }, [this.F, this.O, cards, more]);
