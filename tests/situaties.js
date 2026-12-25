@@ -684,6 +684,23 @@ module.exports = test => {
     await t.do(() => { undo(); }); await t.is('land terug', t.zone('bos'), 'hand'); await t.is('chat blijft', "document.querySelectorAll('.logbox .talk').length", 1);
   });
 
+  test('logboek: kaartnamen herkenbaar, en inklapbaar; op een telefoon begint het ingeklapt', async t => {
+    await t.setup({ bos: ['Forest', 'F', { z: 'hand' }], beer: ['Cabbage Bear', 'F'] });
+    await t.do(() => { upd(logp({}, S.persp, 'kiest Cabbage Bear, niet Cabbage Bears en een Forest.', G.cards.beer.k)); });
+    await t.is('namen gemerkt', "[...document.querySelectorAll('#logbox>div:last-child .cn')].map(e => e.textContent + ' ' + e.dataset.peek).join()", await t.f.evaluate(() => `Cabbage Bear ${G.cards.beer.k},Forest ${G.cards.bos.k}`), t.f);
+    await t.is('de regel zelf klopt nog', "document.querySelector('#logbox>div:last-child>span:last-child').textContent", 'kiest Cabbage Bear, niet Cabbage Bears en een Forest.', t.f);
+    const breed = "document.querySelector('#v-game .board').offsetWidth", was = await t.f.evaluate(breed), open = "($('#logbox').offsetHeight > 0)";
+    await t.f.locator('#fold').click(); await t.is('ingeklapt', open, false, t.f); await t.is('meer tafel', `${breed} > ${was} + 200`, true, t.f);
+    await t.is('de ander merkt er niets van', open, true);
+    await t.o.locator('#chat input').fill('Hoi'); await t.o.locator('#chat input').press('Enter'); await t.is('stip bij een bericht', "$('#fold').classList.contains('nieuw')", true, t.f);
+    await t.f.locator('.gc[data-cid="beer"]').hover(); await t.is('grote kaart naast de kaart', "$('#peek').style.display", 'block', t.f);
+    await t.f.locator('#fold').click(); await t.is('weer open, zonder stip', `${open} + ' ' + $('#fold').classList.contains('nieuw')`, 'true false', t.f);
+    const size = t.f.viewportSize(); await t.f.setViewportSize({ width: 844, height: 390 });
+    await t.is('telefoon: ingeklapt', open, false, t.f); await t.f.locator('#fold').click(); await t.is('telefoon: open, over de tafel', `${open} + ' ' + (${breed} === innerWidth - 44)`, 'true true', t.f);
+    await t.f.mouse.click(200, 200); await t.is('ernaast tikken klapt in', open, false, t.f);
+    await t.f.setViewportSize(size); await t.is('computer: nog open', open, true, t.f);
+  });
+
   test('vanaf zes landjes: dezelfde op een stapel, met het aantal erop', async t => {
     const piles = "[...document.querySelectorAll('.lpile')].map(e => e.querySelector('.lcnt').textContent + ' ' + G.cards[e.querySelector('.gc').dataset.cid].k + (e.classList.contains('turned') ? ' getapt' : '')).join()";
     await t.setup({ ...t.lands(5) }); await t.is('vijf landjes: geen stapel', piles, '');

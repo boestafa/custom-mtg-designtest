@@ -178,7 +178,7 @@ table.rev img{height:70px;border-radius:4px}
 #v-res h3{margin:26px 0 6px;font-size:15px}.nots{display:flex;flex-direction:column;gap:12px;max-width:760px}.nots .nk{font-weight:600}.nots .nt{display:flex;gap:10px;align-items:baseline;padding:3px 0}.nots .nt span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 
 /* --- game --- */
-#v-game{position:relative;grid-template-columns:minmax(0,1fr) 300px}
+#v-game{--zij:300px;position:relative;grid-template-columns:minmax(0,1fr) var(--zij)}#v-game.dicht{--zij:44px}
 .board{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto auto;min-height:0;min-width:0;
   background:radial-gradient(ellipse at 50% 50%,#1f3a37 0%,#14231f 55%,#0c1513 100%)}
 .pbar{display:flex;align-items:center;gap:12px;padding:5px 10px;background:rgba(0,0,0,.35)}
@@ -262,7 +262,7 @@ table.rev img{height:70px;border-radius:4px}
 @media (prefers-reduced-motion:reduce){.board.myprio::after,.board.myprio.gain::after{animation:none}}
 #passbtn{min-width:124px}#passbtn.on{background:var(--acc2);border-color:var(--acc2);color:#0a1218;font-weight:700}
 .ph.can{cursor:pointer}.ph.can:hover{outline:1px solid var(--acc2)}
-.tbanner{position:absolute;left:calc((100% - 300px) / 2);top:45%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(10,14,17,.93);border:1px solid var(--line);border-radius:12px;padding:12px 26px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.tbanner{position:absolute;left:calc((100% - var(--zij)) / 2);top:45%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(10,14,17,.93);border:1px solid var(--line);border-radius:12px;padding:12px 26px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .tbanner b{font-size:24px}.tbanner span{font-size:13px;color:var(--mut)}.tbanner.own{border-color:var(--acc)}.tbanner.own b{color:var(--acc)}.tbanner.show{opacity:1}
 .tbar .passing{font-size:12px;color:var(--acc2)}
 #okbtn.want{animation:pulse 1.6s infinite}
@@ -380,7 +380,7 @@ table.rev img{height:70px;border-radius:4px}
 #modal{position:fixed;inset:0;background:#000a;z-index:40;display:none;align-items:center;justify-content:center}
 #modal .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:min(92vw,520px);max-height:88vh;overflow:auto;min-width:300px}
 #modal .box.wide{max-width:94vw;width:1100px}
-#modal .box.mid{max-width:min(92vw,660px)}@media (min-width:900px) and (max-width:1260px){#modal .box.mid{margin-right:290px}}
+#modal .box.mid{max-width:min(92vw,660px)}@media (min-width:900px) and (max-width:1260px){body:not(:has(#v-game.dicht)) #modal .box.mid{margin-right:290px}}
 #modal form{display:flex;flex-direction:column;gap:10px}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
 .mgrid .gc{--cw:110px;--ch:154px;cursor:pointer}
@@ -489,6 +489,19 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh}
 .logbox::before{content:"Logboek";display:block;font-family:var(--kop);font-size:23px;line-height:1.25;font-weight:600;font-size-adjust:none;color:#e3c27a;border-bottom:1px solid #8a6a3566;margin-bottom:4px}
 .logbox div{border-bottom-color:#e3c27a14}.logbox .pa{color:#f0c46c}.logbox .pb{color:#8fcbe6}.logbox .talk q{font-size:14px;color:#fff3d6}
 .chat,.sidebtns{border-top:0;padding-top:4px}
+.logbox .cn,.cdbox .cn,.sbabox .cn{color:#fff6de;text-decoration:underline dotted #c9a257b3 1.5px;text-underline-offset:3px;cursor:help}.logbox .cn:hover,.cdbox .cn:hover,.sbabox .cn:hover{color:#ffe08a;text-decoration-style:solid}
+/* the log folds away to a strip; what needs the player then lies on the table for a while */
+.vouw{position:relative;width:32px;height:32px;padding:6px;border:0;background:none;box-shadow:none;flex:none;color:#c9a257}.vouw:hover{background:none;color:#ffe08a}.vouw svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.vouw span{display:none}
+.gtop{padding-left:5px}.snotes{display:contents}.preview:empty{display:none}
+.dicht .side{position:relative;z-index:41}.dicht :is(.preview,.logbox,.chat){display:none}
+.dicht .gtop{flex:1;flex-direction:column-reverse;justify-content:flex-end;align-items:center;gap:6px;padding:6px 0}
+.dicht .vouw{flex:1;width:100%;height:auto;padding:8px 0;display:flex;flex-direction:column;align-items:center;gap:8px;border-top:1px solid #8a6a3566;border-radius:0}.dicht .vouw svg{transform:scaleX(-1)}.dicht .vouw span{display:block;writing-mode:vertical-rl;font-family:var(--kop);font-size:21px;line-height:1.2;font-weight:600;color:#e3c27a}
+.dicht .vouw.nieuw::after{content:"";width:11px;height:11px;border-radius:50%;background:#d6402f;box-shadow:0 0 0 1.5px #ffd98a,0 0 9px 2px #d6402f99}
+.dicht #gstat{position:absolute;right:calc(100% + 8px);top:8px;width:max-content;max-width:46vw;padding:4px 10px;border-radius:5px;background:#26160ceb;color:#fff3d6}.dicht #gstat:empty{display:none}
+.dicht .sidebtns{padding:6px 0}.dicht .sidebtns button{writing-mode:vertical-rl;padding:9px 5px}
+.dicht .snotes{display:flex;flex-direction:column;gap:7px;position:absolute;right:calc(100% + 9px);top:9px;width:min(280px,62vw);max-height:calc(100vh - 90px)}
+.dicht .snotes>div{border:1.5px solid var(--brass);border-radius:6px;background:#2a190ff5;box-shadow:0 5px 18px #000c;min-height:0;overflow:auto}.dicht .snotes>div:not(.must,.vers){display:none}
+@media (max-width:760px),(max-height:500px){#v-game{--zij:44px}#v-game:not(.dicht) .side{position:absolute;z-index:41;top:0;right:0;bottom:0;width:min(300px,86vw)}#v-game:not(.dicht) .side::before{content:"";position:absolute;right:100%;top:0;bottom:0;width:100vw;background:#0008}}
 /* questions during the game */
 #modal .bigt{font-size:18px}#modal .bigt .rt{background:var(--paper);color:var(--ink);border-left:0;border-radius:4px}
 .yn{border-radius:6px}.yn.yes{background:linear-gradient(#e6c67d,#b58b40);border-color:#f7e2ab;color:var(--ink);box-shadow:inset 0 -3px 0 #7d5c27}.yn.no{background:#4a2917;border:1px dashed #c9a257;color:#fff3d6;box-shadow:0 0 0 2px #4a2917}
@@ -784,16 +797,33 @@ function tipShow(t) {
   KWTIP.style.left = Math.max(6, right ? r.right + 10 : r.left - 10 - w) + 'px'; KWTIP.style.top = Math.max(8, Math.min(r.top, innerHeight - KWTIP.offsetHeight - 8)) + 'px';
 }
 for (const ev of ['mousedown', 'wheel', 'keydown', 'dragstart']) document.addEventListener(ev, tipHide, { capture: true, passive: true });
+// With the log folded away there is no place for the large card: it comes up beside the card you rest on. Clicking puts it away until
+// you move to another card. On a touch screen a tap is all there is: there it comes after the tap, and the next touch puts it away.
+let touch = false, peekOff = '';
+document.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; if (S.view === 'game' && !modalClose) { clearTimeout(peekT); PEEK.style.display = 'none'; } }, true);
+document.addEventListener('mousedown', e => { const t = e.target.closest('#v-game [data-peek]'); if (t && !touch) peekOff = t.dataset.peek; }, true);
+function peekBeside(t, k) {
+  if (k === peekOff) return; peekOff = '';
+  let r = t.getBoundingClientRect(); const max = innerWidth - 50, hand = t.closest('.hand');
+  peekT = setTimeout(() => {
+    if (S.view !== 'game' || modalClose || S.dragging || MENU.style.display === 'block') return;
+    if (t.isConnected) r = t.getBoundingClientRect(); PEEK.put(faceEl(k)); PEEK.style.display = 'block'; const w = PEEK.offsetWidth;
+    if (hand) { PEEK.style.left = Math.max(6, Math.min(r.left + r.width / 2 - w / 2, max - w)) + 'px'; PEEK.style.top = Math.max(6, r.top - PEEK.offsetHeight - 10) + 'px'; return; }   // above the hand: the other cards and the buttons stay in view
+    const right = r.right + 12 + w <= max;
+    PEEK.style.left = Math.max(6, right ? r.right + 12 : r.left - 12 - w >= 6 ? r.left - 12 - w : r.left + r.width / 2 > max / 2 ? 6 : max - w) + 'px';
+    PEEK.style.top = Math.max(6, Math.min(r.top + r.height / 2 - PEEK.offsetHeight / 2, innerHeight - PEEK.offsetHeight - 8)) + 'px';
+  }, 420);
+}
 // In the sealed builder a click moves a card: the preview only comes after resting on a card,
 // never because of a click; after a click it waits until the mouse really moves to another card.
 let peekT = 0, peekHold = null;
 document.addEventListener('mouseover', e => {
   const t = e.target.closest('[data-peek]');
   clearTimeout(peekT);
-  if (!t) { PEEK.style.display = 'none'; tipHide(); return; }
+  if (!t) { PEEK.style.display = 'none'; peekOff = ''; tipHide(); return; }
   tipWait(t, t.closest('#v-sealed') ? 1500 : 900);
   const k = t.dataset.peek;
-  if (S.view === 'game' && !modalClose) { PEEK.style.display = 'none'; showPreview(k); return; }
+  if (S.view === 'game' && !modalClose) { PEEK.style.display = 'none'; if (sideShut()) peekBeside(t, k); else showPreview(k); return; }
   if (t.closest('#v-sealed')) {
     PEEK.style.display = 'none';
     if (peekHold) return;
@@ -1096,7 +1126,7 @@ async function startGame(id) {
 function openGame(id) {
   if (!S.db) return;
   if (S.unsubGame) S.unsubGame();
-  S.gid = id; S.lastActive = null; S.entered.add(id); store.set('mtgkit.gid', id, true); G = null; CE.clear(); WRAP.clear(); S.pick = S.bsel = null; WQ = null; S.lastStep = -1; S.pileModal = null;
+  S.gid = id; S.lastActive = null; S.entered.add(id); store.set('mtgkit.gid', id, true); G = null; CE.clear(); WRAP.clear(); S.pick = S.bsel = null; WQ = null; S.lastStep = -1; S.pileModal = null; S.sideUp = false; S.chatSeen = null;
   S.view = 'game';
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-game'));
   document.querySelectorAll('header nav button').forEach(b => b.classList.remove('on'));
@@ -3223,9 +3253,9 @@ function sbaBack(q) {   // "Klopt niet": the permanent returns as it was, and st
   upd(logp(p, q.c, `zet ${cardLabel(q.pre)} terug op het battlefield (state-based action klopte niet)`, q.pre.k)); automation();
 }
 function renderSba() {
-  const box = $('#sbabox'); if (!box) return; box.classList.toggle('fin', !!G && G.status === 'done');
-  if (G && G.status === 'done') { box.put(...doneBox()); return; }
-  if (!rulesOn() || S.spect || !G || G.status !== 'play') { box.put(); return; }
+  const box = $('#sbabox'); if (!box) return; const was = box.textContent; box.classList.toggle('fin', !!G && G.status === 'done');
+  if (G && G.status === 'done') { box.put(...doneBox()); return noteBox(box, was, true); }
+  if (!rulesOn() || S.spect || !G || G.status !== 'play') { box.put(); return noteBox(box, was, false); }
   S.sbaIgn = S.sbaIgn || new Set();
   const items = [];
   const lost = ['a', 'b'].map(x => [x, lossOf(x)]).filter(([, y]) => y), lkey = 'V|' + JSON.stringify([lost, lost.map(([x]) => (G.life || {})[x])]);
@@ -3240,7 +3270,7 @@ function renderSba() {
       const sb = sbaOf(cid, c); if (!sb) continue;
       const key = sbaKey(cid, c);
       if (S.sbaIgn.has(key) || (sbaAuto(c, sb) && resolving())) continue;
-      items.push(h('div', { class: 'it', 'data-peek': c.art || c.k || '' }, h('span', { text: sb.why + (c.tok ? ' en verdwijnt.' : ' en gaat naar de graveyard.') }),
+      items.push(h('div', { class: 'it', 'data-peek': c.art || c.k || '' }, h('span', {}, namesIn(sb.why + (c.tok ? ' en verdwijnt.' : ' en gaat naar de graveyard.'), c.k)),
         h('div', { class: 'row' }, h('button', { class: 'sm pri', onclick: () => { const p = movePatch({}, cid, 'gy', { quiet: true, actor: seat }); upd(logp(p, seat, `${sb.why}: ${c.tok ? 'de token verdwijnt' : 'naar de graveyard'}`, c.k)); automation(); } }, c.tok ? 'Token weghalen' : 'Naar graveyard'),
           h('button', { class: 'sm', title: 'Bijvoorbeeld omdat een ander effect hem groter maakt', onclick: () => { S.sbaIgn.add(key); renderSba(); } }, 'Klopt niet'))));
     }
@@ -3254,8 +3284,8 @@ function renderSba() {
     }
   }
   const did = sbaLast().filter(q => mySeatsOrSolo().includes(q.c) && (q.tok ? !G.cards[q.id] : G.cards[q.id] && G.cards[q.id].z === 'gy')).slice(-3).map(q => h('div', { class: 'it', 'data-peek': q.pre.art || q.pre.k || '' },
-    h('span', { text: q.why + (q.tok ? ' en is verdwenen.' : ' en ging naar de graveyard.') }), h('div', { class: 'row' }, h('button', { class: 'sm', title: 'Zet hem terug, bijvoorbeeld omdat een ander effect hem groter maakt', onclick: () => sbaBack(q) }, 'Klopt niet'))));
-  box.put(...(items.length || did.length ? [h('b', { text: 'State-based actions' }), ...items, ...did] : []));
+    h('span', {}, namesIn(q.why + (q.tok ? ' en is verdwenen.' : ' en ging naar de graveyard.'), q.pre.k)), h('div', { class: 'row' }, h('button', { class: 'sm', title: 'Zet hem terug, bijvoorbeeld omdat een ander effect hem groter maakt', onclick: () => sbaBack(q) }, 'Klopt niet'))));
+  box.put(...(items.length || did.length ? [h('b', { text: 'State-based actions' }), ...items, ...did] : [])); noteBox(box, was, items.length > 0);
 }
 // ----- combat damage (510): the active player's tab works it out and applies it. The side panel shows the result with a button
 // "Klopt niet", which takes the damage back and opens a window where that player can change the numbers.
@@ -3371,10 +3401,10 @@ function redoCombat() {   // "Klopt niet": back to the moment before the damage;
 function renderCombatResult() {
   const el = $('#cdbox'); if (!el) return;
   const q = G.status === 'play' && G.cdr && G.cdr.n === G.turn.n ? G.cdr : null;
-  if (!q) { el._k = ''; return el.put(); }
+  const was = el.textContent; if (!q) { el._k = ''; el.put(); return noteBox(el, was, false); }
   const key = [q.n, G.cd, JSON.stringify(q.lines), cdUndoable(), S.spect].join('|'); if (el._k === key) return; el._k = key;
-  el.put(h('b', { text: 'Gevechtsschade' }), h('ul', {}, Object.values(q.lines).map(l => h('li', l.w ? { class: 'k' } : {}, l.w ? kwIcon(l.w) : null, h('span', { text: l.x })))),
-    !S.spect && cdUndoable() ? h('button', { class: 'sm', title: 'Draait de schade terug en opent een venster waarin je de getallen zelf aanpast', onclick: redoCombat }, 'Klopt niet') : null);
+  el.put(h('b', { text: 'Gevechtsschade' }), h('ul', {}, Object.values(q.lines).map(l => h('li', l.w ? { class: 'k' } : {}, l.w ? kwIcon(l.w) : null, h('span', {}, namesIn(l.x))))),
+    !S.spect && cdUndoable() ? h('button', { class: 'sm', title: 'Draait de schade terug en opent een venster waarin je de getallen zelf aanpast', onclick: redoCombat }, 'Klopt niet') : null); noteBox(el, was, false);
 }
 function combatDialog() {
   if (modalClose) return;
@@ -3426,16 +3456,32 @@ function buildGameSkeleton() {
   v.put(
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
     h('div', { class: 'board' }, h('div', { class: 'cloth', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), dieEl(), S.spect ? null : boxEl(), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
-    h('div', { class: 'side' },
-      h('div', { class: 'gtop' }, h('span', { id: 'gstat' }), cogEl()),
-      h('div', { class: 'cdbox', id: 'cdbox' }),
-      h('div', { class: 'sbabox', id: 'sbabox' }),   // above the preview: its height changes on hover, which would move these buttons away from the mouse
+    h('div', { class: 'side', onclick: e => { if (PHONE.matches && e.clientX < e.currentTarget.getBoundingClientRect().left && e.target === e.currentTarget) foldSide(true); } },
+      h('div', { class: 'gtop' }, h('button', { class: 'vouw', id: 'fold', 'aria-controls': 'logbox', onclick: () => foldSide(!sideShut()) }, svgEl('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true' }, svgEl('path', { d: 'M4 4l6 6-6 6M10.500 4l6 6-6 6' })), h('span', { text: 'Logboek' })), h('span', { id: 'gstat' }), cogEl()),
+      h('div', { class: 'snotes' }, h('div', { class: 'cdbox', id: 'cdbox' }), h('div', { class: 'sbabox', id: 'sbabox' })),   // above the preview: its height changes on hover, which would move these buttons away from the mouse
       h('div', { class: 'preview', id: 'preview' }, h('div', { class: 'mut small', text: 'Ga met de muis over een kaart om hem groot te zien.' })),
       h('div', { class: 'logbox', id: 'logbox' }),
       S.spect ? null : h('form', { class: 'chat', id: 'chat', onsubmit: e => { e.preventDefault(); const i = e.target.elements.t; say(i.value); i.value = ''; } }, h('input', { name: 't', maxlength: 240, autocomplete: 'off', placeholder: 'Zeg iets…', 'aria-label': 'Chatbericht', onkeydown: e => { if (e.key === 'Escape') { e.stopPropagation(); e.target.blur(); } } }), h('button', { class: 'sm', type: 'submit' }, 'Stuur')),
       h('div', { class: 'sidebtns', id: 'sidebtns' })));
-  $('.board>svg', v).id = 'blines'; gameStatus();
+  $('.board>svg', v).id = 'blines'; gameStatus(); foldSync();
   if (window.ResizeObserver) { if (FIT.ro) FIT.ro.disconnect(); FIT.ro = new ResizeObserver(() => { if (S.view === 'game' && G && !S.dragging) { fitBoard(); linesLater(); } }); v.querySelectorAll('.half').forEach(e => FIT.ro.observe(e)); }
+}
+// ----- the log beside the table folds away. On a phone it starts folded in every game and opens over the table; elsewhere the page remembers it.
+const PHONE = matchMedia('(max-width:760px),(max-height:500px)');
+const sideShut = () => PHONE.matches ? !S.sideUp : !!S.prefs.shut;
+function foldSync() {
+  const shut = sideShut(), b = $('#fold'); $('#v-game').classList.toggle('dicht', shut); if (!b) return;
+  b.title = shut ? 'Logboek openen' : 'Logboek inklappen'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', String(!shut));
+}
+function foldSide(shut) {
+  if (PHONE.matches) { S.sideUp = !shut; const pv = $('#preview'); pv._k = ''; pv.put(); } else { S.prefs.shut = shut; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); }
+  foldSync(); PEEK.style.display = 'none'; if (!G) return; renderGame(); const lb = $('#logbox'); lb.scrollTop = lb.scrollHeight;
+}
+PHONE.addEventListener('change', () => { foldSync(); if (S.view === 'game' && G) renderGame(); });
+// A box above the log changed: with the log folded away it shows on the table for eight seconds, or for as long as it asks something (must).
+function noteBox(box, was, must) {
+  box.classList.toggle('must', must); if (box.textContent === was) return;
+  clearTimeout(box._t); box.classList.toggle('vers', !!box.textContent); const end = () => { if (box.matches(':hover')) box._t = setTimeout(end, 2000); else box.classList.remove('vers'); }; box._t = setTimeout(end, 8000);
 }
 function sideSeat(side) { return side === 'me' ? S.persp : other(S.persp); }
 function isHiddenToMe(c) {
@@ -4188,12 +4234,32 @@ function renderStack(stk) {
   const bd = $('.board'); bd.classList.remove('stkroom'); const left = box.getBoundingClientRect().left;
   if ([...bd.querySelectorAll('.zone.bf .gc, .zone.bf .stk')].some(q => q.getBoundingClientRect().right > left - 6)) { bd.classList.add('stkroom'); fitBoard(); }
 }
+// The names of cards in a line of the log look different, and resting on one shows that card. Tokens are often named after a creature type,
+// so a token only counts while it is in the game or when the line is about it (k).
+const NAMES = { lib: null, sig: '', re: null, by: new Map() };
+function namesIn(text, k) {
+  const inG = Object.values(G.cards || {}).filter(c => c && c.k), sig = [...new Set([...inG.map(c => c.k), k || ''])].filter(x => /\bToken\b/.test(card(x).t)).sort().join();
+  if (NAMES.lib !== LIB || NAMES.sig !== sig) {
+    const by = new Map(); for (const c of LIB.values()) if (c.n && !/\bToken\b/.test(c.t) && !by.has(c.n)) by.set(c.n, c.k); for (const x of sig ? sig.split(',') : []) if (!by.has(card(x).n)) by.set(card(x).n, x);
+    const l = [...by.keys()].sort((a, b) => b.length - a.length).map(escSrc);
+    Object.assign(NAMES, { lib: LIB, sig, by, re: l.length ? new RegExp('(?<![\\p{L}\\p{N}])(?:' + l.join('|') + ')(?![\\p{L}\\p{N}])', 'gu') : null });
+  }
+  if (!NAMES.re) return [text];
+  const out = []; let i = 0;
+  for (const m of text.matchAll(NAMES.re)) {
+    const c = inG.find(c => card(c.k).n === m[0]), key = k && card(k).n === m[0] ? k : c ? c.art || c.k : NAMES.by.get(m[0]);
+    out.push(text.slice(i, m.index), h('span', { class: 'cn', 'data-peek': key, text: m[0] })); i = m.index + m[0].length;
+  }
+  return [...out, text.slice(i)];
+}
 function renderLog() {
   const lb = $('#logbox');
   const ents = Object.values(G.log || {}).filter(Boolean).sort((a, b) => a.ts - b.ts).slice(-80);
   const atBottom = lb.scrollTop + lb.clientHeight >= lb.scrollHeight - 30;
-  lb.put(...ents.map(e => e.chat ? h('div', { class: 'talk' }, h('span', { class: 'p' + e.p, text: nm(e.p) + ': ' }), h('q', { text: e.m })) : h('div', e.k ? { 'data-peek': e.k } : {}, e.p ? h('span', { class: 'p' + e.p, text: nm(e.p) + ' ' }) : null, h('span', { text: e.m }))));
+  lb.put(...ents.map(e => e.chat ? h('div', { class: 'talk' }, h('span', { class: 'p' + e.p, text: nm(e.p) + ': ' }), h('q', { text: e.m })) : h('div', e.k ? { 'data-peek': e.k } : {}, e.p ? h('span', { class: 'p' + e.p, text: nm(e.p) + ' ' }) : null, h('span', {}, namesIn(e.m, e.k)))));
   if (atBottom) lb.scrollTop = lb.scrollHeight;
+  const said = ents.filter(e => e.chat && e.p !== S.persp).length, shut = sideShut();   // folded away: a dot when the other player said something since
+  S.chatSeen = !shut || S.chatSeen == null ? said : Math.min(S.chatSeen, said); $('#fold').classList.toggle('nieuw', said > S.chatSeen);
 }
 function renderSide() {
   const b = $('#sidebtns');
