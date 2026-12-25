@@ -140,7 +140,15 @@ Heb je alleen een kaarttekst veranderd, dan is `python kit.py bouw --zonder-sim`
 - **Op afstand**: laat Claude de playtest als artifact publiceren en deel die met je medespeler. Hoe dat werkt, staat in `CLAUDE.md`.
 - **Alleen**: kies "Solo-test" en speel beide kanten.
 
-Het speelveld past zich aan het venster aan: kaarten worden kleiner als het vol raakt en zoeken zelf hun plek (creatures vooraan, landen linksachter, de rest rechtsachter). Onder het logboek kun je chatten. Met de pijltjes erboven klap je het logboek in; op een telefoon begint het ingeklapt. Kaartnamen in het logboek zijn onderstreept: ga erop staan om de kaart te zien. Animaties zet je uit onder Instellingen.
+Het speelveld past zich aan het venster aan: kaarten worden kleiner als het vol raakt en zoeken zelf hun plek (creatures vooraan, landen linksachter, de rest rechtsachter). Onder het logboek kun je chatten. Met de pijltjes erboven klap je het logboek in; op een telefoon en een staande tablet begint het ingeklapt. Kaartnamen in het logboek zijn onderstreept: ga erop staan om de kaart te zien. Animaties zet je uit onder Instellingen.
+
+Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, en staan de tabbladen onderaan. Een tablet houdt de indeling van de computer. Op beide speel je met je vinger:
+
+- **Een kaart in je hand**: tik erop om hem groot te zien, met knoppen voor wat je ermee kunt doen. Schuif langs je hand om je kaarten te bekijken.
+- **Een kaart op tafel**: een tik doet wat een klik doet; houd hem ingedrukt voor de grote kaart met knoppen.
+- **Slepen** speelt of verplaatst een kaart.
+- **In Kaarten en Sealed** zet een tik de kaart in je deck. Houd hem ingedrukt om hem groot te zien.
+- **Op een telefoon** zit je deck bij Kaarten en Sealed in een la onderaan: tik erop of veeg hem open.
 
 De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf uit: spells, abilities en triggers. Wat hij niet kan lezen, staat als "doe dit zelf" in het logboek. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
 

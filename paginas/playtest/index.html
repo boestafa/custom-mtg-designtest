@@ -444,6 +444,7 @@ main{background:linear-gradient(180deg,#211510,#1a110a 220px)}
 body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh}
 .gtop{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:5px 7px 0;flex:none;min-height:34px}#gstat{flex:1;min-width:0;font-size:12px;color:var(--mut);padding-left:4px}.cog{width:32px;height:32px;padding:3px;border:0;background:none;flex:none}.cog:hover{background:none}.cog svg{display:block;width:100%;height:100%;overflow:visible;fill:#c9a257;stroke:#1c1009;stroke-width:.9;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #000c);transition:transform .35s}.cog:hover svg{fill:#ecca7f;transform:rotate(45deg)}
 .sidebtns:empty{display:none}
+#v-game.kijkt :is(.tbtns button:not(#okbtn),.tbox,.chat){display:none}   /* watching: only what tells you something */
 .d20{grid-area:2/1/4/2;align-self:center;position:absolute;right:18px;translate:0 calc(var(--dz) * -.5 - 9px);z-index:1;width:var(--dz);height:var(--dz);padding:0;border:0;background:none;box-shadow:none;border-radius:50%}.d20:hover{background:none}.d20:not(:disabled):hover canvas{filter:brightness(1.18) drop-shadow(0 0 7px #e3c27a99)}.d20:disabled{cursor:default}
 .d20 canvas{position:absolute;inset:0;width:100%;height:100%}.d20 i{position:absolute;left:14%;right:14%;bottom:-5%;height:22%;border-radius:50%;background:#000;filter:blur(4px);opacity:.55}.d20 b{position:absolute;right:50%;bottom:104%;translate:50% 0;white-space:nowrap;padding:2px 10px 3px;border-radius:5px;background:var(--paper);color:var(--ink);font-size:14px;font-weight:700;box-shadow:0 3px 9px #000a;opacity:0;transition:opacity .25s;pointer-events:none}.d20 b.on{opacity:1}
 .zone.bf{padding-left:calc(var(--dz) + 22px);padding-right:calc(var(--dz) + 22px)}.half{margin:0 calc(var(--rand) + 6px)}.half.opp{margin-top:var(--rand);border-bottom:1px solid #e3c27a4d}.half.me{margin-bottom:var(--rand)}.half.opp .zone.bf{padding-bottom:var(--midden)}.half.me .zone.bf{padding-top:var(--midden)}.half{--midden:clamp(10px,2.1vh,24px)}
@@ -539,7 +540,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh}
   .av .life .hp i{display:none}
   .av>.nm{left:calc(100% + 20px);top:2px;transform:none;width:max-content;max-width:44vw;padding:0;border:0;background:none;box-shadow:none}.nm [data-name]{font-size:17px}
   .pile .lab{display:none}.pile .num,.pile.stapel .num{top:auto;bottom:-6px;right:-6px;font-size:11px;padding:0 4px}
-  .pbar.opp .tinfo{display:none}
+  .pbar.opp .tinfo{display:none}.pbar.opp [data-pool]{position:absolute;z-index:23;left:84px;top:calc(100% - 7px);width:max-content;max-width:72vw}.pbar.opp .manapool{background:#0c0703e0}
   #modal input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:46px;height:27px;margin:2px;padding:0;border:1px solid #7d5c27;border-radius:14px;background:#140c07;transition:background .15s}#modal input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#a8926a;transition:translate .15s}#modal input[type=checkbox]:checked{background:linear-gradient(#e6c67d,#b58b40)}#modal input[type=checkbox]:checked::after{translate:19px 0;background:#2a1a0c}#modal input[type=checkbox]:disabled{opacity:.55}
   .stops .small{font-size:14px}.stopgrid{width:100%;border-collapse:collapse}.stopgrid :is(td,th){padding:5px 4px;font-size:16px;border-bottom:1px solid var(--line)}.stopgrid th{font-size:13px;color:var(--mut)}.stopgrid td:not(:first-child),.stopgrid th:not(:first-child){width:84px}
   .nmb .tinfo{font-size:12px;gap:2px 6px}.nmb .passing .hint{display:none}
@@ -552,6 +553,51 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh}
   .phases:not(.on){opacity:1}.tbar .ph,.tbar .ph.ph{flex:none;width:21px;height:22px;padding:3px 0;overflow:hidden;text-indent:60px}
   .tbar .ph.cur{width:auto;overflow:visible;padding:0 6px 0 22px;font-size:14px;line-height:22px;text-indent:0}
   #v-game .tbtns button{font-size:15px;box-sizing:border-box}
+}
+/* the other pages on a phone: the tabs at the bottom, the deck in a drawer, windows that come up from the bottom */
+@media (max-width:760px),(max-height:500px){
+  :root{--balk:calc(58px + env(safe-area-inset-bottom))}
+  header{position:fixed;left:0;right:0;bottom:0;z-index:20;height:var(--balk);padding:0 0 env(safe-area-inset-bottom);border-bottom:0;border-top:2px solid #7d6130}header :is(.logo,.sp,label){display:none}header .logo,header label{display:none}
+  header nav{flex:1;height:100%;gap:0}header nav button,header nav button.on{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 2px;border:0;border-radius:0;background:none;color:#cdb98f;font-size:13px}header nav button[hidden]{display:none}header nav button.on{color:#ffe08a;box-shadow:inset 0 3px 0 #e3c27a}
+  header nav button::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) 50%/contain no-repeat;mask:var(--ic) 50%/contain no-repeat}
+  header nav button:nth-child(1){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M3 3l4 .5L16 12.500l1.500-1.500 1.500 1.500-2 2 4 4-2.500 2.500-4-4-2 2L11 17.500l1.500-1.500L3.500 7z'/%3E%3C/svg%3E")}
+  header nav button:nth-child(2){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M4 5h9v14H4zM15 5.500l5.500 1.500-3.500 13-2-.5z'/%3E%3C/svg%3E")}
+  header nav button:nth-child(3){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 3h14v4H5zM5 8h14v13H5zM12 10.500l1.400 2.800 3.100.4-2.300 2.100.6 3.100-2.800-1.500-2.800 1.500.6-3.100-2.300-2.100 3.100-.4z'/%3E%3C/svg%3E")}
+  header nav button:nth-child(4){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M4 13h4v8H4zM10 4h4v17h-4zM16 9h4v12h-4z'/%3E%3C/svg%3E")}
+  header nav button:nth-child(5){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M4 5h10v2H4zM17 3h2v6h-2zM19 5h2v2h-2zM4 11h3v2H4zM9 9h2v6H9zM11 11h10v2H11zM4 17h10v2H4zM17 15h2v6h-2zM19 17h2v2h-2z'/%3E%3C/svg%3E")}
+  #status{display:none}#status.let{display:block;position:fixed;left:0;right:0;bottom:var(--balk);padding:5px 12px;background:#1c1009;border-top:1px solid #7d6130;text-align:center}#status.let:empty{display:none}
+  main{height:calc(100vh - var(--balk));height:calc(100dvh - var(--balk))}section{padding:14px 12px}
+  input,select,textarea{font-size:16px}#toast{bottom:calc(var(--balk) + 80px);width:max-content;max-width:92vw}
+  .games{grid-template-columns:minmax(0,1fr)}#v-play button{min-height:44px}#v-play .mylook{order:-1;width:100%}.mylook .avt{--at:32px}
+  #v-decks.on,#v-sealed.on{display:block;padding:0;position:relative;overflow:hidden}.pool{height:100%;overflow:auto;overscroll-behavior:contain;padding:10px 10px 76px}.pool>*{flex:none}.pool .grid,.deckpane .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));overflow:visible;padding:2px 2px 8px}
+  .pool h3{display:flex;align-items:center;gap:6px;margin:12px 0 6px}.pt{margin-bottom:8px}.pt button{flex:1;min-height:44px}
+  .filters{gap:8px}.filters>label:first-child{flex:1 1 100%}.filters>label:first-child input{width:100%;min-height:42px}.filters select{flex:1;min-width:0;min-height:42px}.cfil{flex:1 1 100%;flex-wrap:wrap;gap:6px}.cfil button{flex:1 1 auto;min-width:36px;min-height:38px}
+  .pip{flex:none}.cfil .pip{width:20px;height:20px;font-size:12px}.tile .offb,.tile:hover .offb,.tile.off .offb{display:none}.tile:hover{transform:none}
+  .grid .sc,.grid .sc+.sc{margin:0}.sc:hover{transform:none}.sc .xn{top:-5px;right:-5px;min-width:24px;height:22px;line-height:22px;font-size:13px;padding:0 6px;border-radius:12px;text-align:center}
+  /* the drawer */
+  .deckpane{position:absolute;left:0;right:0;bottom:0;z-index:5;height:min(86%,640px);padding:0 14px 16px;border:2px solid var(--brass);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 20px #000b;translate:0 calc(100% - 58px);overflow:hidden;overscroll-behavior:contain;gap:10px}.deckpane.open{translate:0 0;overflow:auto}
+  @media (prefers-reduced-motion:no-preference){.deckpane{transition:translate .22s ease-out}}
+  .lade{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;width:calc(100% + 28px);height:56px;margin:0 -14px;padding:6px 16px 0;border:0;border-radius:12px 12px 0 0;background:linear-gradient(#3b2415,#26160c);text-align:left;touch-action:none}.lade:hover{background:linear-gradient(#3b2415,#26160c)}.lade::before{content:"";position:absolute;left:50%;top:6px;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:#c9a257}
+  .lade b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--kop);font-size-adjust:none;font-size:22px;font-weight:600;color:#e3c27a}.lade span{flex:none;font-size:15px}.lade .weinig{color:var(--mut)}.lade::after{content:"";width:10px;height:10px;margin:4px 4px 0;border:solid #c9a257;border-width:3px 0 0 3px;rotate:45deg}.open>.lade::after{rotate:225deg;margin-top:-6px}
+  .deckpane :is(select,input){min-height:42px;max-width:100%}.deckpane button.sm:not(.lade){min-width:42px;min-height:42px;font-size:16px}.deckpane .row>.pri,.deckpane .row>button{min-height:42px}.dl-row{font-size:16px;gap:10px}.deckpane label{width:100%}.deckpane .sl-top{align-items:center}.deckpane .sl-top button.sm{font-size:15px}.deckpane .sl-top :is(label:last-child,.np){display:none}.deckpane .dstat{font-size:15px}
+  /* windows */
+  #modal{align-items:flex-end}#modal .box,#modal .box.wide,#modal .box.mid{width:100%;max-width:640px;min-width:0;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);padding:0 14px calc(14px + env(safe-area-inset-bottom));border-bottom:0;border-radius:14px 14px 0 0;overscroll-behavior:contain}
+  #modal .bh{position:sticky;top:0;z-index:6;flex-wrap:nowrap;margin:0 -14px 8px;padding:10px 12px 8px 14px;background:#2a1a10;border-bottom:1px solid #7d5c2766}#modal .bh h2{min-width:0;font-size:24px}#modal .bh button{flex:none;width:44px;height:44px;border-radius:50%;background:#3d2415}
+  #modal .box button{min-height:44px}#modal .voet{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));z-index:5;margin:10px -14px 0;padding:10px 14px;background:#2a1a10;border-top:1px solid #7d5c2766}#modal .voet button{flex:1}#modal label input:not([type=checkbox]){width:100%}#modal form .row button{flex:1}
+  .mgrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.mgrid .gc{width:100%;height:auto;aspect-ratio:5/7}
+  .bigq{gap:12px}.bigq>.gc{display:block;--cw:92px;--ch:129px}#modal .bigt{font-size:17px}
+  .lkv{flex-direction:row;gap:14px;--av:96px}.lkv .av{margin:0 16px 0 0;align-self:center}.lkv .av .life{right:-17%;bottom:7%;width:46%;height:51%}.lkv .av .shield .v{font-size:19px}.look{gap:10px}.lknm{width:100%;margin-bottom:10px;font-size:14px}.lkb .tabs button{flex:1}.lkm{min-height:0}.avs{--at:84px;grid-template-columns:repeat(3,1fr);gap:6px}.rugs{grid-template-columns:repeat(3,1fr)}.lko{flex-wrap:wrap;gap:5px}.lkn{flex-basis:100%}#modal .lkr button{width:44px;min-height:44px;height:44px}
+  .packs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;overscroll-behavior-x:contain;scrollbar-width:none}.packs::-webkit-scrollbar{display:none}.pk{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;align-content:start;padding:5px}.pk>div{aspect-ratio:5/7;border-radius:8px}
+  .pn{justify-content:space-between;margin-bottom:6px;font-size:17px}#modal .pn button{width:60px;font-size:26px;line-height:1}.pn button:disabled{opacity:.35}
+  .bd-row{grid-template-columns:auto minmax(0,1fr) auto}.bd-row>.small{grid-area:2/1/3/3}.bd-row>button{grid-area:2/3}
+  /* results: every row of a table is a block */
+  #v-res .tabs button{flex:1;min-height:44px}#v-res .wide{overflow:visible}#v-res :is(table,tbody){display:block}#v-res tr{display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}#v-res tr:first-child{display:none}#v-res tr:first-child:has(button){display:flex;gap:6px}
+  #v-res :is(td,th){border:0;padding:0;font-size:15px}#v-res td:first-child{flex:1 1 100%;font-size:17px;font-weight:600}#v-res td:nth-child(n+2)[data-l]:not([data-l=""])::before{content:attr(data-l) " ";font-size:13px;color:var(--mut)}#v-res th button{min-height:38px;padding:4px 11px;border:1px solid var(--line);border-radius:19px;white-space:normal}#v-res th button.on{border-color:var(--acc)}#v-res tr{position:relative}#v-res tr:has(td[data-l=""]){padding-right:52px}#v-res td[data-l=""]{position:absolute;right:0;top:6px}#v-res td button{min-width:42px;min-height:42px}
+  table.rev,table.rev :is(tbody,tr,td){display:block;border:0}table.rev tr:first-child{display:none}table.rev tr{padding:10px 0;border-bottom:1px solid var(--line)}table.rev :is(input,select){width:100%}
+}
+@media (max-height:500px) and (min-width:560px){
+  :root{--balk:42px}header nav button,header nav button.on{flex-direction:row;gap:7px;font-size:14px}header nav button::before{width:19px;height:19px}
+  .pool{padding-bottom:60px}.filters>label:first-child{flex:1 1 150px}.filters select{flex:1 1 110px}.cfil{order:9;flex-wrap:nowrap}.deckpane{height:calc(100% - 8px);translate:0 calc(100% - 46px)}.lade{height:44px}.pk{grid-template-columns:repeat(5,1fr)}#modal .box,#modal .box.wide,#modal .box.mid{max-height:calc(100dvh - 10px)}#modal .bh{padding-top:5px;padding-bottom:4px}.avs,.rugs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.look{grid-template-columns:200px minmax(0,1fr)}.lkv{flex-direction:column}.lkv .av{margin:0 22px 8px 0}.bigq>.gc{--cw:130px;--ch:182px}#toast{bottom:60px}
 }
 /* upright */
 @media (max-width:760px) and (min-height:501px),(max-width:559px){
@@ -571,7 +617,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh}
   .half.opp{grid-area:1/2}.half.me{grid-area:2/2}.half{margin-left:4px;margin-right:4px}.cloth{grid-area:1/2/3/3;inset:0 2px}.stackbox{grid-area:1/2/3/3}.d20.rolt{grid-area:1/2/3/3}
   .pbar{--av:clamp(50px,17vh,66px);background:none}.pbar.opp{grid-area:1/1;height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:4px 0 0 8px}.pbar.me{display:contents}
   .pbar.opp>.av{order:-1;margin:0;align-self:flex-start}.pbar.me>.av{grid-area:2/1/4/2;align-self:end;margin:0 0 22px 8px}
-  .av>.nm{left:2px;top:103%;max-width:100px}.pbar.opp>.pl{margin-top:19px;gap:3px}.pbar.me>.pl{grid-area:2/1/4/2;align-self:end;margin:0 0 calc(var(--av) + 30px) 8px;gap:3px}.nmb{display:contents}.tinfo>:not(.alert){display:none}.pbar .manapool{max-width:94px}
+  .av>.nm{left:2px;top:103%;max-width:100px}.pbar.opp>.pl{margin-top:19px;gap:3px}.pbar.me>.pl{grid-area:2/1/4/2;align-self:end;margin:0 0 calc(var(--av) + 30px) 8px;gap:3px}.nmb{display:contents}.tinfo>:not(.alert){display:none}.pbar.me .manapool{max-width:94px}.pbar.opp [data-pool]{left:118px;top:3px}
   .piles{--ch:44px;--cw:31px;gap:5px}.pile .num{font-size:10px;padding:0 3px}
   .pbar.opp .ohand{position:absolute;left:calc(var(--av) * 1.26 + 10px);top:8px;margin:0;padding:0;width:19px;--chr:44px;flex:none}.ohand .gc:not(:last-child){display:none}.ohand .gc{transform:none}
   .pbar.me>.hand{grid-area:3/2;margin:8px 0 0;padding:0;min-height:0;align-items:flex-start;--ch:clamp(84px,27vh,112px);--cw:calc(var(--ch) / 1.4);z-index:23}
@@ -653,7 +699,7 @@ function dmerge(t, p) {
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 4500); }
-function setStatus(m) { $('#status').textContent = m; gameStatus(); }
+function setStatus(m) { const e = $('#status'); e.textContent = m; e.classList.toggle('let', m !== 'verbonden'); gameStatus(); }
 function gameStatus() { const e = $('#gstat'), m = $('#status').textContent; if (e) e.textContent = m === 'verbonden' ? '' : m; }   // during a game the top bar is hidden; only a problem is worth showing
 
 /* ================= card library ================= */
@@ -725,6 +771,7 @@ const S = {
   prefs: Object.assign({ autoOwn: true }, JSON.parse(store.get('mtgkit.prefs') || '{}')),
   entered: new Set(), deck: null, filt: { q: '', cols: new Set(), type: '', r: '', inDeck: false },
 };
+const PHONE = matchMedia('(max-width:760px),(max-height:500px)'), UPRIGHT = matchMedia('(max-width:760px) and (min-height:501px),(max-width:559px)');   // the same as the media queries for small screens in the style block
 let G = null;              // current game state (local view)
 let WQ = null, WBUSY = false; // write queue
 const CE = new Map();      // game card element cache
@@ -749,7 +796,7 @@ function renderView() {
   else if (S.view === 'game') renderGame();
 }
 const nameInp = $('#myname'); nameInp.value = S.name;
-nameInp.onchange = () => { S.name = nameInp.value.trim().slice(0, 24); store.set('mtgkit.name', S.name); };
+nameInp.onchange = () => setName(nameInp.value);
 
 /* ================= menus & modals ================= */
 const MENU = $('#menu');
@@ -777,7 +824,7 @@ let modalClose = null, modalMust = false;   // modalMust: this question has to b
 function openModal(title, body, opt = {}) {
   const box = $('#modal .box'); modalMust = !!opt.must; $('#modal').classList.toggle('see', !!opt.see);
   box.className = 'box' + (opt.wide ? ' wide' : opt.mid ? ' mid' : '');
-  box.put(h('div', { class: 'row', style: 'justify-content:space-between;margin-bottom:8px' }, h('h2', { style: 'margin:0', text: title }), opt.must ? null : h('button', { class: 'ghost', onclick: () => close() }, '✕')), body);
+  box.put(h('div', { class: 'row bh', style: 'justify-content:space-between;margin-bottom:8px' }, h('h2', { style: 'margin:0', text: title }), opt.must ? null : h('button', { class: 'ghost', onclick: () => close() }, '✕')), body);
   $('#modal').style.display = 'flex';
   let done = false;
   const close = () => { if (done) return; done = true; $('#modal').style.display = 'none'; modalClose = null; opt.onclose && opt.onclose(); };
@@ -815,7 +862,7 @@ function decide(title, k, body, opts, must) {
   return new Promise(res => {
     let v = -1;
     const btns = opts.map(([a, b, cls], i) => h('button', { class: 'yn ' + (cls || ''), onclick: () => { v = i; close(); } }, h('span', { class: 'ynt' }, a), b ? h('span', { class: 'yns' }, b) : null));
-    const close = openModal(title, h('div', { class: 'bigq' }, k ? h('div', { class: 'gc' }, faceEl(k)) : null, h('div', { class: 'bigr' }, body ? h('div', { class: 'bigt' }, body) : null, h('div', { class: 'bigb' }, btns))), { mid: true, see: true, must, onclose: () => res(v) });
+    const close = openModal(title, h('div', { class: 'bigq' }, k ? h('div', { class: 'gc', 'data-peek': PHONE.matches ? k : null }, faceEl(k)) : null, h('div', { class: 'bigr' }, body ? h('div', { class: 'bigt' }, body) : null, h('div', { class: 'bigb' }, btns))), { mid: true, see: true, must, onclose: () => res(v) });
   });
 }
 const yesNo = async (title, k, body, yes = 'Ja', no = 'Nee') => await decide(title, k, body, [[yes, null, 'yes'], [no, null, 'no']], true) === 0;
@@ -892,7 +939,7 @@ function tipShow(t) {
 for (const ev of ['mousedown', 'wheel', 'keydown', 'dragstart']) document.addEventListener(ev, tipHide, { capture: true, passive: true });
 // With the log folded away there is no place for the large card: it comes up beside the card you rest on. Clicking puts it away until
 // you move to another card. A finger has no hover: there you hold a card to see it in large (see "fingers").
-let touch = false, peekOff = '';
+let touch = matchMedia('(hover:none)').matches, peekOff = '';
 document.addEventListener('pointerdown', e => { touch = e.pointerType === 'touch'; if (S.view === 'game' && !modalClose) { clearTimeout(peekT); PEEK.style.display = 'none'; } }, true);
 document.addEventListener('mousedown', e => { const t = e.target.closest('#v-game [data-peek]'); if (t && !touch) peekOff = t.dataset.peek; }, true);
 function peekBeside(t, k) {
@@ -1031,11 +1078,16 @@ function lookDialog(seat, tab = 'av') {   // resolves with true when the player 
         h('button', { class: 'sm', onclick: () => { const l = Object.keys(TINT), c1 = any(l), c2 = any(l.filter(k => k !== c1)); setSh({ v: any(Object.keys(SVORM)), p: any(Object.keys(SVLAK)), c1, c2, e: any(Object.keys(STEKEN).slice(1)), ec: any(l.filter(k => k !== c1 && k !== c2)), r: any(Object.keys(SRAND)) }); } }, 'Verras me')].filter(Boolean)));
     show();
   };
-  const close = openModal('Jouw speler', h('div', { class: 'look' }, side, h('div', { class: 'lkb' }, tabs, main, h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => { kept = true; saveLook(look, seat); close(); } }, 'Bewaren'), h('button', { onclick: () => close() }, 'Annuleer')))),
+  const close = openModal('Jouw speler', h('div', { class: 'look' }, side, h('div', { class: 'lkb' }, PHONE.matches && !seat ? h('label', { class: 'lknm' }, 'Je naam', h('input', { value: S.name, maxlength: 24, placeholder: 'naam', oninput: e => { setName(e.target.value); show(); } })) : null, tabs, main, h('div', { class: 'row voet' }, h('button', { class: 'pri', onclick: () => { kept = true; saveLook(look, seat); close(); } }, 'Bewaren'), h('button', { onclick: () => close() }, 'Annuleer')))),
     { wide: true, onclose: () => { delete HEADS.side.vb; res(kept); if (S.view === 'play') renderPlay(); } }); draw();
   });
 }
-function needName() { if (S.name) return false; toast('Vul eerst rechtsboven je naam in.'); nameInp.focus(); return true; }
+function setName(v) { S.name = nameInp.value = String(v || '').trim().slice(0, 24); store.set('mtgkit.name', S.name); }
+function needName() {
+  if (S.name) return false;
+  if (PHONE.matches) { ask('Hoe heet je?', 'Je naam').then(v => { if (v && v.trim()) { setName(v); renderView(); } }); return true; }   // the field in the top bar is not there on a phone
+  toast('Vul eerst rechtsboven je naam in.'); nameInp.focus(); return true;
+}
 async function newLobby(solo) {
   if (needName() || !S.db) return;
   const ref = S.db.collection('lobby').doc();
@@ -1049,7 +1101,7 @@ function renderPlay() {
   const deckOpts = Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
   const when = l => l.ended || l.created || 0, live = list.filter(([, l]) => l.status !== 'done').sort(([, a], [, b]) => (b.status === 'play') - (a.status === 'play') || when(b) - when(a)), old = list.filter(([, l]) => l.status === 'done').sort(([, a], [, b]) => when(b) - when(a));
   v.put(
-    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'Nieuw spel (2 spelers)'), h('button', { onclick: () => newLobby(true) }, 'Solo-test (beide kanten)'), h('button', { class: 'mylook', onclick: () => lookDialog() }, avThumb(myLook()), 'Jouw speler')),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'Nieuw spel (2 spelers)'), h('button', { onclick: () => newLobby(true) }, 'Solo-test (beide kanten)'), h('button', { class: 'mylook', onclick: () => lookDialog() }, avThumb(myLook()), PHONE.matches && S.name ? S.name : 'Jouw speler')),
     h('p', { class: 'intro' }, 'Maak een spel en laat je tegenstander op deze pagina op "Meedoen" klikken. Kies allebei een deck en zet je op klaar; de maker start het spel. Nog geen deck? Maak er een onder Kaarten of Sealed.'),
     !S.db ? h('p', { class: 'mut', text: 'Wachten op de database…' }) : null,
     h('h3', { class: 'gh', text: `Actief (${live.length})` }),
@@ -2584,6 +2636,7 @@ function renderRes() {
       l.map(([id, y]) => h('div', { class: 'nt' }, h('span', { text: y.x }), h('span', { class: 'small mut', text: [y.by, day(y.ts), y.t ? 'beurt ' + y.t : ''].filter(Boolean).join(' · ') }), h('button', { class: 'sm ghost', title: 'Notitie verwijderen', onclick: del('notities/' + id, 'Deze notitie') }, '✕'))))));
   }
   v.put(bar, body);
+  for (const t of v.querySelectorAll('.wide table')) { const l = [...t.rows[0].cells].map(e => e.textContent.replace(' ↓', '')); for (const q of [...t.rows].slice(1)) [...q.cells].forEach((e, i) => { e.dataset.l = l[i]; }); }   // on a phone every row is a block, with these names in it
 }
 
 /* ================= RULES (soft checks) ================= */
@@ -3550,20 +3603,20 @@ function buildGameSkeleton() {
     side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶', h('span', { class: 'ol', text: ' Ongedaan' }))) : null));
   v.put(
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
-    h('div', { class: 'board' }, h('div', { class: 'cloth', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), dieEl(), S.spect ? null : boxEl(), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
+    h('div', { class: 'board' }, h('div', { class: 'cloth', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), dieEl(), boxEl(), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
     h('div', { class: 'side', onclick: e => { if (PHONE.matches && e.clientX < e.currentTarget.getBoundingClientRect().left && e.target === e.currentTarget) foldSide(true); } },
       h('div', { class: 'gtop' }, h('button', { class: 'vouw', id: 'fold', 'aria-controls': 'logbox', onclick: () => foldSide(!sideShut()) }, svgEl('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true' }, svgEl('path', { d: 'M4 4l6 6-6 6M10.500 4l6 6-6 6' })), h('span', { text: 'Logboek' })), h('span', { id: 'gstat' }), cogEl()),
       h('div', { class: 'snotes' }, h('div', { class: 'cdbox', id: 'cdbox' }), h('div', { class: 'sbabox', id: 'sbabox' })),   // above the preview: its height changes on hover, which would move these buttons away from the mouse
       h('div', { class: 'preview', id: 'preview' }, h('div', { class: 'mut small', text: 'Ga met de muis over een kaart om hem groot te zien.' })),
       h('div', { class: 'logbox', id: 'logbox' }),
-      S.spect ? null : h('form', { class: 'chat', id: 'chat', onsubmit: e => { e.preventDefault(); const i = e.target.elements.t; say(i.value); i.value = ''; } }, h('input', { name: 't', maxlength: 240, autocomplete: 'off', placeholder: 'Zeg iets…', 'aria-label': 'Chatbericht', onkeydown: e => { if (e.key === 'Escape') { e.stopPropagation(); e.target.blur(); } } }), h('button', { class: 'sm', type: 'submit' }, 'Stuur')),
+      h('form', { class: 'chat', id: 'chat', onsubmit: e => { e.preventDefault(); const i = e.target.elements.t; say(i.value); i.value = ''; } }, h('input', { name: 't', maxlength: 240, autocomplete: 'off', placeholder: 'Zeg iets…', 'aria-label': 'Chatbericht', onkeydown: e => { if (e.key === 'Escape') { e.stopPropagation(); e.target.blur(); } } }), h('button', { class: 'sm', type: 'submit' }, 'Stuur')),
       h('div', { class: 'sidebtns', id: 'sidebtns' })));
   $('.board>svg', v).id = 'blines'; gameStatus(); foldSync();
   if (window.ResizeObserver) { if (FIT.ro) FIT.ro.disconnect(); FIT.ro = new ResizeObserver(() => { if (S.view === 'game' && G && !S.dragging) { fitBoard(); linesLater(); } }); v.querySelectorAll('.half').forEach(e => FIT.ro.observe(e)); }
 }
 // ----- the log beside the table folds away. On a phone it starts folded in every game and opens over the table; elsewhere the page remembers it.
-const PHONE = matchMedia('(max-width:760px),(max-height:500px)'), UPRIGHT = matchMedia('(max-width:760px) and (min-height:501px),(max-width:559px)');
-const sideShut = () => PHONE.matches ? !S.sideUp : !!S.prefs.shut;
+const TABLET = matchMedia('(hover:none) and (max-width:1000px)');   // there the log starts folded away too, until the player opens it
+const sideShut = () => PHONE.matches ? !S.sideUp : !!(S.prefs.shut ?? TABLET.matches);
 function foldSync() {
   const shut = sideShut(), b = $('#fold'); $('#v-game').classList.toggle('dicht', shut); if (!b) return;
   b.title = shut ? 'Logboek openen' : 'Logboek inklappen'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', String(!shut));
@@ -3572,7 +3625,7 @@ function foldSide(shut) {
   if (PHONE.matches) { S.sideUp = !shut; const pv = $('#preview'); pv._k = ''; pv.put(); } else { S.prefs.shut = shut; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); }
   foldSync(); PEEK.style.display = 'none'; if (!G) return; renderGame(); const lb = $('#logbox'); lb.scrollTop = lb.scrollHeight;
 }
-for (const q of [PHONE, UPRIGHT]) q.addEventListener('change', () => { foldSync(); if (S.view === 'game' && G) renderGame(); });
+for (const q of [PHONE, UPRIGHT]) q.addEventListener('change', () => { foldSync(); if (S.view === 'game' ? G : !modalClose) renderView(); });
 // A box above the log changed: with the log folded away it shows on the table for eight seconds, or for as long as it asks something (must).
 function noteBox(box, was, must) {
   box.classList.toggle('must', must); if (box.textContent === was) return;
@@ -4186,6 +4239,7 @@ function renderGame() {
   if (S.view !== 'game') { FX.snap = null; return; }
   if (!G) { const ti = $('[data-tinfo="me"]'); if (ti) ti.textContent = 'Spel laden…'; return; }
   if (S.dragging) { S.renderPending = true; return; }
+  $('#v-game').classList.toggle('kijkt', !!S.spect);
   if (G.solo && S.prefs.soloSwap !== false && G.status === 'play' && S.lastActive !== G.turn.active) {
     S.lastActive = G.turn.active;
     if (S.persp !== G.turn.active) { S.persp = G.turn.active; hideMenu(); CE.clear(); buildGameSkeleton(); }
@@ -4361,8 +4415,8 @@ function renderSide() {
   const b = $('#sidebtns');
   const btns = [];
   if (!S.spect && G.status === 'play' && G.solo) btns.push(h('button', { class: 'sm', onclick: flipSide }, 'Wissel kant'));
-  b.classList.toggle('klaar', !!S.spect || G.status !== 'play');
-  if (S.spect || G.status !== 'play') btns.push(h('button', { class: 'sm', onclick: () => go('play') }, '← Lobby'));
+  const over = !S.spect && G.status !== 'play';   // watching: the lobby is under the cogwheel, like during a game
+  b.classList.toggle('klaar', over); if (over) btns.push(h('button', { class: 'sm', onclick: () => go('play') }, '← Lobby'));
   b.put(...btns);
 }
 function showPreview(k) {
@@ -4459,10 +4513,10 @@ function fingerOff() { if (!TP) return; clearTimeout(TP.t); if (TP.ghost) TP.gho
 document.addEventListener('touchstart', e => {
   fingerOff(); if (e.touches.length > 1 || e.target.closest('#menu')) return;
   const p = e.touches[0], game = S.view === 'game' && !!G && !modalClose, hand = game && e.target.closest('[data-hand]'), at = e.target.closest('[data-cid],[data-peek]'); let cid = game && at ? at.dataset.cid : null;
-  if (hand && !(at && at.classList.contains('fromex'))) { const i = fanAt(p.clientX, true); cid = i < 0 ? null : fanOf(hand)[i].dataset.cid; handUp(cid); }
+  if (hand && !(at && at.classList.contains('fromex'))) { const i = fanAt(p.clientX, true); cid = i < 0 ? null : fanOf(hand)[i].dataset.cid; handUp(cid); } else if (game) handUp(null);
   if (!at && !cid || e.target.closest('button')) return;
   TP = { x: p.clientX, y: p.clientY, cid, hand, k: at ? at.dataset.peek : '', opp: game && !!e.target.closest('[data-ohand]'), stack: game && !!e.target.closest('.sitem'), game };
-  TP.t = setTimeout(() => { if (!TP || TP.moved) return; TP.held = true; const ev = { clientX: TP.x, clientY: TP.y }; if (TP.opp) { if (canAct() && !S.pick) oppHandMenu(other(S.persp), ev); } else if (TP.cid && !S.pick) cardMenu(TP.cid, ev); else if (TP.cid && !isHiddenToMe(G.cards[TP.cid])) bigCard(G.cards[TP.cid].art || G.cards[TP.cid].k); else if (!TP.cid) bigCard(TP.k); }, 380);
+  TP.t = setTimeout(() => { if (!TP || TP.moved) return; TP.held = true; const ev = { clientX: TP.x, clientY: TP.y }; if (TP.opp) { if (canAct() && !S.pick) oppHandMenu(other(S.persp), ev); } else if (TP.cid && !S.pick) cardMenu(TP.cid, ev); else if (TP.cid && !isHiddenToMe(G.cards[TP.cid])) bigCard(G.cards[TP.cid].art || G.cards[TP.cid].k); else if (!TP.cid) { if (at.matches('.tile, .sc, .dl-row')) poolCard(TP.k); else bigCard(TP.k); } }, 380);
 }, { passive: true, capture: true });
 document.addEventListener('touchmove', e => {
   if (!TP) return; const p = e.touches[0], dx = p.clientX - TP.x, dy = p.clientY - TP.y; if (TP.held) { if (e.cancelable) e.preventDefault(); return; }
@@ -4781,7 +4835,7 @@ function renderDecks() {
     h('div', { class: 'pool' },
       h('div', { class: 'filters' }, h('label', {}, 'Zoek', q), h('div', { class: 'cfil' }, ['W', 'U', 'B', 'R', 'G', 'M', 'C', 'L'].map(cbtn)), ty, ra,
         h('label', { style: 'flex-direction:row;align-items:center;gap:5px' }, inD, 'alleen in deck'), h('span', { class: 'small mut', id: 'poolcount' })),
-      h('div', { class: 'small mut', style: 'margin-bottom:6px', text: 'Klik = kaart erbij · rechtsklik = kaart eraf · muis erboven = groot' }),
+      h('div', { class: 'small mut', style: 'margin-bottom:6px', text: PHONE.matches ? 'Tik = kaart erbij · ingedrukt houden = groot, en eraf' : 'Klik = kaart erbij · rechtsklik = kaart eraf · muis erboven = groot' }),
       h('div', { class: 'grid', id: 'pool' })),
     h('div', { class: 'deckpane', id: 'deckpane' }));
   renderPool(); renderDeckSide();
@@ -4819,10 +4873,21 @@ function renderPool() {
     const t = h('div', { class: 'tile' + (sp && !c.basic && n >= sp[c.k] ? ' dim' : '') + (off ? ' off' : ''), 'data-peek': c.k }, faceEl(c.k), (n || (sp && !c.basic)) ? h('span', { class: 'cnt', text: cntText(c.k) }) : null,
       S.owner === true && !c.basic ? h('button', { class: 'offb', title: off ? 'Weer aanzetten' : 'Tijdelijk uitzetten: niet in decks en niet in nieuwe boosters', onclick: e => { e.stopPropagation(); toggleOff(c.k); } }, off ? '↺' : '⦸') : null);
     t.onclick = () => addToDeck(c.k, 1);
-    t.oncontextmenu = e => { e.preventDefault(); addToDeck(c.k, -1); };
+    t.oncontextmenu = e => { e.preventDefault(); if (!touch) addToDeck(c.k, -1); };
     POOLT.set(c.k, t);
     return t;
   }));
+}
+function poolCard(k) {   // holding a card in Kaarten or Sealed: in large, with adding and removing
+  const sp = S.deck && S.deck.pool, n = S.deck ? S.deck.cards[k] || 0 : 0, c = card(k); if (!S.deck || !(S.view === 'decks' || S.view === 'sealed')) return bigCard(k);
+  const it = []; if (!sp || c.basic || n < (sp[k] || 0)) it.push(['In je deck', () => addToDeck(k, 1), 1]); if (n) it.push(['Uit je deck', () => addToDeck(k, -1), 1]); if (S.owner === true && !c.basic) it.push([isOff(k) ? 'Weer aanzetten' : 'Tijdelijk uitzetten', () => toggleOff(k), 1]);
+  showMenu(0, 0, n ? `${n}× in je deck` : 'Niet in je deck', it, { k });
+}
+// On a phone the deck lies in a drawer at the bottom: this bar is always in view, a tap or a swipe opens and closes it.
+function drawerBar(name, total, box) {
+  let y = 0; const set = on => { S.lade = on; box.classList.toggle('open', on); bar.setAttribute('aria-expanded', String(on)); };
+  const bar = h('button', { class: 'lade', 'aria-expanded': String(!!S.lade), onclick: () => set(!S.lade), ontouchstart: e => { y = e.touches[0].clientY; }, ontouchmove: e => { if (e.cancelable) e.preventDefault(); }, ontouchend: e => { const d = e.changedTouches[0].clientY - y; if (Math.abs(d) > 24) { e.preventDefault(); set(d < 0); } } }, h('b', { text: name }), h('span', { class: total < 40 ? 'weinig' : '', text: `${total} kaarten` }));
+  box.classList.toggle('open', !!S.lade); return bar;
 }
 const isOff = k => !!(S.off && S.off.has(k)) && !card(k).basic;
 async function toggleOff(k) {
@@ -4864,6 +4929,7 @@ function renderDeckSide() {
   const mx = Math.max(1, ...curve);
   const basics = h('div', { class: 'row' }, BASICS.map(([c]) => { const k = 'basic_' + c; return h('span', { class: 'row', style: 'gap:3px', 'data-peek': k }, pip(c), h('button', { class: 'sm', onclick: () => addToDeck(k, -1) }, '−'), h('b', { text: D.cards[k] || 0 }), h('button', { class: 'sm', onclick: () => addToDeck(k, 1) }, '+')); }));
   el.put(
+    PHONE.matches ? drawerBar(D.name, total, el) : null,
     h('div', { class: 'row' }, sel, h('button', { class: 'sm', onclick: quickDeckDialog }, 'Snel deck…')),
     h('label', {}, 'Naam', name),
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: saveDeck }, 'Opslaan'), D.id ? h('button', { onclick: () => { S.deck = { ...clone(D), id: null, name: D.name + ' (kopie)' }; S.deckDirty = true; renderDeckSide(); } }, 'Kopie') : null,
@@ -5067,6 +5133,39 @@ function suggestLands() {
   for (const [c, n] of out) if (n) D.cards['basic_' + c] = n;
   S.deckDirty = true; renderSealed();
 }
+function sealedStats(D) {
+  const ent = Object.entries(D.cards).map(([k, q]) => [card(k), q, k]);
+  const lands = ent.filter(([c]) => isLand(c)), spells = ent.filter(([c]) => !isLand(c));
+  const nL = lands.reduce((a, x) => a + x[1], 0), nS = spells.reduce((a, x) => a + x[1], 0), total = nL + nS;
+  const nCr = spells.filter(([c]) => isCreature(c)).reduce((a, x) => a + x[1], 0);
+  const cr = Array(8).fill(0), ot = Array(8).fill(0);
+  for (const [c, q] of spells) (isCreature(c) ? cr : ot)[Math.min(7, c.mv || 0)] += q;
+  const mx2 = Math.max(1, ...cr.map((x, i) => x + ot[i]));
+  const avg = nS ? (spells.reduce((a, [c, q]) => a + (c.mv || 0) * q, 0) / nS).toFixed(2) : '–';
+  const colsUsed = 'WUBRG'.split('').filter(x => spells.some(([c]) => (c.cols || '').includes(x)));
+  const stat = h('div', { class: 'dstat' },
+    h('div', {}, h('span', { class: 'big' + (total < 40 ? ' warn' : ''), text: total }), h('span', { class: 'mut', text: ' / minimaal 40 kaarten' })),
+    h('div', { text: `${nS} spells (${nCr} creatures) · ${nL} lands · gem. MV ${avg}` }),
+    colsUsed.length ? h('div', { class: 'row', style: 'gap:4px' }, 'Kleuren:', colsUsed.map(pip)) : null,
+    h('div', { class: 'curve2' }, cr.map((x, i) => h('div', { class: 'bar' },
+      h('i', { class: 'cr', style: `height:${x / mx2 * 100}%` }), h('i', { style: `height:${ot[i] / mx2 * 100}%` }),
+      h('b', { style: `bottom:${(x + ot[i]) / mx2 * 100}%`, text: (x + ot[i]) || '' }), h('span', { text: i === 7 ? '7+' : i })))),
+    h('div', { class: 'legend' }, h('span', {}, h('i', { style: 'background:var(--acc)' }), 'creatures'), h('span', {}, h('i', { style: 'background:var(--acc2)' }), 'andere spells')),
+    h('div', { class: 'row', style: 'gap:6px;margin-top:4px' }, BASICS.map(([c]) => { const k = 'basic_' + c; return h('span', { class: 'row', style: 'gap:2px', 'data-peek': k }, pip(c), h('button', { class: 'sm', onclick: () => addToDeck(k, -1) }, '−'), h('b', { text: D.cards[k] || 0 }), h('button', { class: 'sm', onclick: () => addToDeck(k, 1) }, '+')); })),
+    h('button', { class: 'sm', onclick: suggestLands, title: 'Vult aan tot 40 kaarten (minstens 17 lands), verdeeld naar de gekleurde manasymbolen in je deck' }, 'Basic lands aanvullen'));
+  return { ent, stat, total };
+}
+// The builder on a phone: the pool per colour in rows of three, and the deck in the drawer.
+function sealedPhone(v, top, left) {
+  const D = S.deck, sp = D.pool, { ent, stat, total } = sealedStats(D), was = v.querySelector('.pool'), at = was ? was.scrollTop : 0, inn = v.querySelector('.deckpane'), at2 = inn ? inn.scrollTop : 0;
+  const groups = SL_ROWS.map(([g, label]) => [g, label, Object.keys(sp).filter(k => left(k) > 0 && colorGroup(card(k)) === g).sort((a, b) => (card(a).mv || 0) - (card(b).mv || 0) || card(a).n.localeCompare(card(b).n))]).filter(q => q[2].length);
+  const pool = h('div', { class: 'pool' }, h('div', { class: 'row pt' }, h('button', { onclick: () => showPacks(D) }, 'Boosters bekijken'), h('button', { onclick: bestDeckDialog }, 'Snel deck…')), h('div', { class: 'small mut', text: 'Tik = naar je deck · ingedrukt houden = groot' }),
+    groups.length ? groups.map(([g, label, ks]) => [h('h3', {}, 'WUBRG'.includes(g) ? pip(g) : null, ` ${label} (${ks.reduce((a, k) => a + left(k), 0)})`), h('div', { class: 'grid' }, ks.map(k => slCard(k, left(k), 'pool')))]) : h('p', { class: 'mut', text: 'Alle kaarten uit je pool zitten in je deck.' }));
+  const parts = [['Creatures', c => isCreature(c) && !isLand(c)], ['Andere spells', c => !isCreature(c) && !isLand(c)], ['Lands', c => isLand(c) && !c.basic]].map(([t, f]) => [t, ent.filter(([c]) => f(c)).sort((a, b) => (a[0].mv || 0) - (b[0].mv || 0) || a[0].n.localeCompare(b[0].n))]).filter(q => q[1].length);
+  const deck = h('div', { class: 'deckpane' });
+  deck.append(drawerBar(D.name, total, deck), top, stat, ...parts.flatMap(([t, l]) => [h('h3', { text: `${t} (${l.reduce((a, x) => a + x[1], 0)})` }), h('div', { class: 'grid' }, l.map(([, q, k]) => slCard(k, q, 'deck')))]));
+  v.put(pool, deck); pool.scrollTop = at; deck.scrollTop = at2;
+}
 function renderSealedView() {
   const v = $('#v-sealed');
   if (S.deck && S.deck.pool) return renderSealed();
@@ -5091,13 +5190,14 @@ function renderSealed() {
   const name = h('input', { value: D.name, size: 22, oninput: () => { D.name = name.value; S.deckDirty = true; } });
   const top = h('div', { class: 'sl-top' }, h('label', {}, 'Deck', sel), h('label', {}, 'Naam', name),
     h('button', { class: 'pri', onclick: saveDeck }, 'Opslaan'),
-    h('button', { onclick: () => showPacks(D) }, 'Boosters bekijken'),
-    h('button', { onclick: bestDeckDialog, title: 'Bouwt het sterkste deck in twee kleuren uit je pool: op kracht, curve en synergie' }, 'Snel deck…'),
+    h('button', { class: 'np', onclick: () => showPacks(D) }, 'Boosters bekijken'),
+    h('button', { class: 'np', onclick: bestDeckDialog, title: 'Bouwt het sterkste deck in twee kleuren uit je pool: op kracht, curve en synergie' }, 'Snel deck…'),
     h('button', { onclick: () => { if (Object.keys(D.cards).length) { D.cards = {}; S.deckDirty = true; renderSealed(); } } }, 'Deck leegmaken'),
     h('button', { class: 'sm pri', onclick: sealedDialog }, 'Nieuwe pool…'),
     D.id ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Deck verwijderen', `"${D.name}" verwijderen?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = null; S.deckDirty = false; renderSealedView(); } } }, 'Verwijderen') : null,
     h('span', { class: 'small mut', text: `Pool ${D.seed} · ${deckSize(sp)} kaarten` }),
     h('label', { class: 'small', style: 'margin-left:auto' }, 'Kaartgrootte', size));
+  if (PHONE.matches) return sealedPhone(v, top, left);
   // ---- pool matrix: colour × mana value, with what is still left in the pool
   const MVS = [0, 1, 2, 3, 4, 5, 6, 7];
   const mx = h('div', { class: 'mx' }, h('div', { class: 'ch', text: '' }), MVS.map(m => h('div', { class: 'ch', text: m === 7 ? '7+' : m === 0 ? '0' : String(m) })));
@@ -5117,25 +5217,7 @@ function renderSealed() {
     shown ? mx : h('p', { class: 'mut', text: 'Alle kaarten uit je pool zitten in je deck.' }));
   dropZone(pool, 'deck', k => addToDeck(k, -1));
   // ---- deck: stats, curve, basics, columns by mana value
-  const ent = Object.entries(D.cards).map(([k, q]) => [card(k), q, k]);
-  const lands = ent.filter(([c]) => isLand(c)), spells = ent.filter(([c]) => !isLand(c));
-  const nL = lands.reduce((a, x) => a + x[1], 0), nS = spells.reduce((a, x) => a + x[1], 0), total = nL + nS;
-  const nCr = spells.filter(([c]) => isCreature(c)).reduce((a, x) => a + x[1], 0);
-  const cr = Array(8).fill(0), ot = Array(8).fill(0);
-  for (const [c, q] of spells) (isCreature(c) ? cr : ot)[Math.min(7, c.mv || 0)] += q;
-  const mx2 = Math.max(1, ...cr.map((x, i) => x + ot[i]));
-  const avg = nS ? (spells.reduce((a, [c, q]) => a + (c.mv || 0) * q, 0) / nS).toFixed(2) : '–';
-  const colsUsed = 'WUBRG'.split('').filter(x => spells.some(([c]) => (c.cols || '').includes(x)));
-  const stat = h('div', { class: 'dstat' },
-    h('div', {}, h('span', { class: 'big' + (total < 40 ? ' warn' : ''), text: total }), h('span', { class: 'mut', text: ' / minimaal 40 kaarten' })),
-    h('div', { text: `${nS} spells (${nCr} creatures) · ${nL} lands · gem. MV ${avg}` }),
-    colsUsed.length ? h('div', { class: 'row', style: 'gap:4px' }, 'Kleuren:', colsUsed.map(pip)) : null,
-    h('div', { class: 'curve2' }, cr.map((x, i) => h('div', { class: 'bar' },
-      h('i', { class: 'cr', style: `height:${x / mx2 * 100}%` }), h('i', { style: `height:${ot[i] / mx2 * 100}%` }),
-      h('b', { style: `bottom:${(x + ot[i]) / mx2 * 100}%`, text: (x + ot[i]) || '' }), h('span', { text: i === 7 ? '7+' : i })))),
-    h('div', { class: 'legend' }, h('span', {}, h('i', { style: 'background:var(--acc)' }), 'creatures'), h('span', {}, h('i', { style: 'background:var(--acc2)' }), 'andere spells')),
-    h('div', { class: 'row', style: 'gap:6px;margin-top:4px' }, BASICS.map(([c]) => { const k = 'basic_' + c; return h('span', { class: 'row', style: 'gap:2px', 'data-peek': k }, pip(c), h('button', { class: 'sm', onclick: () => addToDeck(k, -1) }, '−'), h('b', { text: D.cards[k] || 0 }), h('button', { class: 'sm', onclick: () => addToDeck(k, 1) }, '+')); })),
-    h('button', { class: 'sm', onclick: suggestLands, title: 'Vult aan tot 40 kaarten (minstens 17 lands), verdeeld naar de gekleurde manasymbolen in je deck' }, 'Basic lands aanvullen'));
+  const { ent, stat } = sealedStats(D);
   const DC = [['0–1', c => !isLand(c) && (c.mv || 0) <= 1], ['2', c => !isLand(c) && c.mv === 2], ['3', c => !isLand(c) && c.mv === 3], ['4', c => !isLand(c) && c.mv === 4], ['5', c => !isLand(c) && c.mv === 5], ['6+', c => !isLand(c) && (c.mv || 0) >= 6], ['Lands', c => isLand(c)]];
   const cols = h('div', { class: 'dcols' }, DC.map(([lab, f]) => {
     const items = ent.filter(([c]) => f(c)).sort((a, b) => (isCreature(b[0]) - isCreature(a[0])) || a[0].n.localeCompare(b[0].n));
@@ -5241,6 +5323,12 @@ const packKey = k => { const c = card(k); return [isBasicCard(c) ? 2 : isLand(c)
 const packSort = b => [...b].sort((x, y) => { const p = packKey(x), q = packKey(y); for (let i = 0; i < p.length; i++) if (p[i] !== q[i]) return p[i] < q[i] ? -1 : 1; return 0; });
 function showPacks(D) {
   const rc = { C: '#111', U: '#c3ccd4', R: '#d4a63c', M: '#e2561c', L: '#111' };   // the colours of the expansion symbol in Magic
+  if (PHONE.matches) {   // one booster at a time; swipe for the next
+    const ps = D.packs || [], nr = h('b'), box = h('div', { class: 'packs' }, ps.map(b => h('div', { class: 'pk' }, packSort(b).map(k => h('div', { 'data-peek': k, style: `box-shadow:0 0 0 3px ${rc[card(k).r] || '#111'},0 0 0 4px rgba(255,255,255,.28)` }, faceEl(k))))));
+    const at = () => Math.round(box.scrollLeft / (box.clientWidth || 1)), show = () => { const i = at(); nr.textContent = `Booster ${i + 1} van ${ps.length}`; back.disabled = i <= 0; next.disabled = i >= ps.length - 1; }, to = d => box.scrollTo({ left: (at() + d) * box.clientWidth, behavior: 'smooth' });
+    const back = h('button', { 'aria-label': 'Vorige booster', onclick: () => to(-1) }, '‹'), next = h('button', { 'aria-label': 'Volgende booster', onclick: () => to(1) }, '›'); box.onscroll = show;
+    openModal('Je boosters', h('div', {}, h('div', { class: 'row pn' }, back, nr, next), box, h('p', { class: 'small mut', text: 'Rand: zwart common, zilver uncommon, goud rare, oranjerood mythic. Houd een kaart ingedrukt om hem groot te zien.' }))); show(); return;
+  }
   openModal(`Je ${(D.packs || []).length} boosters · code ${D.seed}`, h('div', {},
     (D.packs || []).map((b, i) => h('div', { style: 'margin-bottom:14px' },
       h('div', { class: 'small mut', style: 'margin-bottom:4px', text: `Booster ${i + 1}` + (() => { const rm = b.map(card).filter(c => 'RM'.includes(c.r)); return rm.length ? ' · ' + rm.map(c => `${c.n} (${c.r === 'M' ? 'mythic' : 'rare'})`).join(', ') : ''; })() }),

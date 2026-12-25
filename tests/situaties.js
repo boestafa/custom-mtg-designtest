@@ -736,6 +736,44 @@ module.exports = test => {
     });
   });
 
+  test('telefoon: mana van de ander verschuift niets', async t => {
+    const maat = "(() => { const r = $('.pbar.opp>.av').getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round).join(); })()";
+    await t.setup({ beer: ['Cabbage Bear', 'F'], tegen: ['Cabbage Bear', 'O'] });
+    for (const [w, h] of [[412, 760], [840, 372]]) await t.phone(w, h, async () => {
+      const was = await t.o.evaluate(maat); await t.do(F => upd({ pool: { [F]: { W: 3, U: 2, B: 1, R: 4, G: 2, C: 1 } } }), t.F); await t.is('de mana is er', "!!$('.pbar.opp .manapool')", true); await t.is('de avatar blijft staan', maat, was);
+      await t.do(F => upd({ pool: { [F]: ZPOOL() } }), t.F); await t.is('en weer weg', "!!$('.pbar.opp .manapool')", false);
+    }, t.o);
+  });
+
+  test('kijken: geen lobbyknop of knoppen die niets doen, de lobby staat onder het tandwiel', async t => {
+    await t.setup({ beer: ['Cabbage Bear', 'F'] });
+    const kijk = aan => t.f.evaluate(aan => { S.spect = aan; renderGame(); }, aan);
+    const knoppen = "[...document.querySelectorAll('#v-game .tbtns button, #v-game .sidebtns button, #tbox, #chat')].filter(x => x.offsetWidth).length";
+    await t.is('als speler: OK, passen, ongedaan, tokens en chat', knoppen, 5, t.f);
+    await kijk(true);
+    try {
+      await t.is('alleen wie aan zet is', knoppen, 1, t.f); await t.f.locator('#cog').click();
+      await t.is('lobby in het menu', "[...document.querySelectorAll('#menu button')].some(b => b.textContent === 'Lobby')", true, t.f); await t.f.evaluate(() => hideMenu());
+    } finally { await kijk(false); }
+    await t.is('en weer terug', knoppen, 5, t.f);
+  });
+
+  test('telefoon: kaarten, sealed, boosters, resultaten en je naam', async t => {
+    const breed = 'document.documentElement.scrollWidth <= innerWidth', maat = 'deckSize(S.deck.cards)';
+    await t.phone(412, 760, async v => {
+      try {
+        await t.f.evaluate(() => go('decks')); await t.is('kaarten in rijen van drie', "getComputedStyle($('#pool')).gridTemplateColumns.split(' ').length", 3, t.f);
+        await v.tap('#pool .tile'); await t.is('tik = erbij', maat, 1, t.f); await v.hold('#pool .tile'); await t.is('ingedrukt = groot', "!!$('#menu.vel .mk') + ' ' + [...document.querySelectorAll('#menu .top button')].some(b => b.textContent === 'Uit je deck')", 'true true', t.f);
+        await t.f.getByRole('button', { name: 'Uit je deck' }).click(); await t.is('eraf', maat, 0, t.f);
+        await v.tap('#v-decks .lade'); await t.is('de la gaat open', "$('#deckpane').getBoundingClientRect().top < 300", true, t.f); const y = await t.f.evaluate(() => $('#v-decks .lade').getBoundingClientRect().top + 30); await v.move([200, y], [200, y + 200]); await t.is('en weer dicht', "$('#deckpane').classList.contains('open')", false, t.f);
+        await t.f.evaluate(() => { go('sealed'); S.deck = { id: null, name: 'Sealed 7', cards: {}, ...makeSealed(7) }; renderSealed(); }); await t.is('sealed past', breed, true, t.f); await v.tap('#v-sealed .pool .sc'); await t.is('tik = naar je deck', maat, 1, t.f);
+        await t.f.evaluate(() => { showPacks(S.deck); }); await t.is('een booster tegelijk', "$('.pn b').textContent", 'Booster 1 van ' + await t.f.evaluate(() => SEALED_PACKS), t.f); await t.f.getByRole('button', { name: 'Volgende booster' }).click(); await t.is('de volgende', "$('.pn b').textContent.slice(0, 9)", 'Booster 2', t.f); await t.f.evaluate(() => modalClose());
+        for (const p of ['play', 'res']) { await t.f.evaluate(p => go(p), p); await t.is(p + ' past', breed, true, t.f); }
+        await t.f.evaluate(() => { setName(''); needName(); }); await t.f.locator('#modal input').fill('Vera'); await t.f.locator('#modal button.pri').click(); await t.is('je naam', 'S.name', 'Vera', t.f);
+      } finally { await t.f.evaluate(id => { S.deckDirty = false; S.lade = false; setName('A'); openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G && !S.spect", true, t.f); }
+    });
+  });
+
   test('vanaf zes landjes: dezelfde op een stapel, met het aantal erop', async t => {
     const piles = "[...document.querySelectorAll('.lpile')].map(e => e.querySelector('.lcnt').textContent + ' ' + G.cards[e.querySelector('.gc').dataset.cid].k + (e.classList.contains('turned') ? ' getapt' : '')).join()";
     await t.setup({ ...t.lands(5) }); await t.is('vijf landjes: geen stapel', piles, '');
