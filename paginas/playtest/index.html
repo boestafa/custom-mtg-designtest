@@ -267,7 +267,9 @@ table.rev img{height:70px;border-radius:4px}
 .tbanner{position:absolute;left:calc((100% - var(--zij)) / 2);top:45%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(10,14,17,.93);border:1px solid var(--line);border-radius:12px;padding:12px 26px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .tbanner b{font-size:24px}.tbanner span{font-size:13px;color:var(--mut)}.tbanner.own{border-color:var(--acc)}.tbanner.own b{color:var(--acc)}.tbanner.show{opacity:1}
 .tbar .passing{font-size:12px;color:var(--acc2)}
-#okbtn.want{animation:pulse 1.6s infinite}#okbtn.aftel{position:relative;overflow:hidden}#okbtn.aftel::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:#1b0f07;transform-origin:0 0;animation:aftel 3s linear forwards}@keyframes aftel{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#okbtn.want{animation:pulse 1.6s infinite}
+#okbtn.aftel{position:relative;overflow:hidden}#okbtn.aftel::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:#1b0f07;transform-origin:0 0;animation:aftel 3s linear forwards}@keyframes aftel{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+#v-game{-webkit-user-select:none;user-select:none}#v-game :is(.logbox,.preview,input,textarea){-webkit-user-select:text;user-select:text}   /* the table is no text; the log and the card on the side are */
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,168,74,.6)}50%{box-shadow:0 0 0 6px rgba(224,168,74,0)}}
 /* the hand is a fan: fitHand sets the overlap (--ov) and per card the angle (--fr) and height (--fy); the card under the pointer (.up) stands upright in front */
 .hand{display:flex;align-items:flex-end;justify-content:center;flex:1;min-width:0;padding:4px 6px 0;min-height:calc(var(--ch) * 1.18 + 6px)}
@@ -4591,7 +4593,7 @@ GV.addEventListener('contextmenu', e => {
   e.preventDefault(); cardMenu(el.dataset.cid, e);
 });
 GV.addEventListener('dragstart', e => {
-  const el = e.target.closest('[data-cid]'); if (!el || !canAct()) { e.preventDefault(); return; }
+  const el = e.target.closest && e.target.closest('[data-cid]'); if (!el || !canAct()) { e.preventDefault(); return; }
   const c = G.cards[el.dataset.cid]; if (!c || c.z === 'lib' || (c.z === 'hand' && isHiddenToMe(c))) { e.preventDefault(); return; }
   e.dataTransfer.setData('text/plain', el.dataset.cid); e.dataTransfer.effectAllowed = 'move'; S.dragging = el.dataset.cid; S.sort = sortRow(el.dataset.cid); S.hup = null; showGoal(c);
   setTimeout(() => { if (S.dragging) { const u = S.sort ? unitOf(S.dragging) : el; u.classList.add('drag'); el.classList.remove('up'); } });   // after the browser has taken its picture of the card
@@ -4654,6 +4656,8 @@ document.addEventListener('touchend', e => {
   fingerOff();
 }, { passive: false });
 document.addEventListener('touchcancel', fingerOff);
+// With text selected, the browser drags the whole selection along with the card you take hold of, so that goes first.
+document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('[draggable="true"]')) getSelection().removeAllRanges(); }, true);
 document.addEventListener('dragstart', e => { if (touch) { e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('click', e => { const t = touch && e.target.closest('.cn[data-peek]'); if (t) bigCard(t.dataset.peek); });   // a card name in the log
 const mySeatsOrSolo = () => G.solo ? ['a', 'b'] : mySeats();

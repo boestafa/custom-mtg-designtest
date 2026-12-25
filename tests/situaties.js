@@ -565,7 +565,7 @@ module.exports = test => {
 
   test('niet offeren: bescherming na één activering, of het keyword kwijt', async t => {
     await t.setup({ hoeder: ['Testhoeder', 'F'], een: ['Testplicht', 'F', { note: 'Plicht cost {0}' }], twee: ['Testplicht', 'F'], drie: ['Testplicht', 'F', { note: 'loses Plicht' }] });
-    await t.is('twee te betalen', `unpaidOf(${JSON.stringify(t.F)}).map(([id]) => id).join()`, 'een,twee');
+    await t.is('twee te betalen', `unpaidOf(${JSON.stringify(t.F)}).map(([id]) => id).sort().join()`, 'een,twee');
     await t.do(() => { activate('een', abilitiesOf(G.cards.een)[0]); });
     await t.is('daarna geen enkele', `unpaidOf(${JSON.stringify(t.F)}).length`, 0);
     await t.do(() => { passTurn(); });
@@ -799,6 +799,20 @@ module.exports = test => {
       await t.is(op + 'creatures groot genoeg', "$('.half.me .bf .gc').offsetWidth >= 38", true, t.f);
     });
     await t.is('computer: weer zoals het was', "$('.pbar.me>.av').offsetWidth > 90 && $('.tbar .ph').offsetWidth > 30", true, t.f);
+  });
+
+  test('slepen met geselecteerde tekst: alleen die ene kaart komt mee', async t => {
+    await t.setup({ h1: ['Forest', 'F', { z: 'hand' }], h2: ['Cabbage Bear', 'F', { z: 'hand' }], h3: ['Prize Pumpkin', 'F', { z: 'hand' }] });
+    await t.f.evaluate(() => {
+      window.MEE = null; addEventListener('dragstart', e => { const s = getSelection(); window.MEE = [e.target.dataset.cid, s.isCollapsed ? 0 : [...document.querySelectorAll('#v-game .gc')].filter(x => s.containsNode(x, true)).length]; }, { once: true });
+      const r = document.createRange(); r.selectNodeContents($('#v-game')); getSelection().removeAllRanges(); getSelection().addRange(r);
+    });
+    await t.f.locator('[data-hand] .gc[data-cid="h1"]').dragTo(t.f.locator('[data-zone="me:bf"]'));
+    await t.is('de kaart, en verder niets', 'MEE', ['h1', 0], t.f);
+    await t.is('zones', "['h1', 'h2', 'h3'].map(i => G.cards[i].z)", ['land', 'hand', 'hand']);
+    await t.f.evaluate(() => { document.activeElement.blur(); getSelection().removeAllRanges(); }); await t.f.keyboard.press('Control+A');
+    await t.is('de tafel zelf is niet te selecteren', "getSelection().toString().includes('Main 1')", false, t.f);
+    await t.f.evaluate(() => getSelection().removeAllRanges());
   });
 
   test('telefoon: tikken, ingedrukt houden, schuiven en slepen', async t => {
