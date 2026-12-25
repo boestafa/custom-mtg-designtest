@@ -243,7 +243,7 @@ table.rev img{height:70px;border-radius:4px}
 .tbar .phases:empty{display:none}
 .tbar .phases::-webkit-scrollbar{display:none}
 .tbar .ph{flex:none}
-.tbar .tbtns{display:flex;gap:6px;flex:none;margin-left:auto}
+.tbar .tbtns{display:flex;gap:6px;flex:none;margin-left:auto}#extra{display:none}#extra svg{display:block;width:22px;height:22px;margin:auto;fill:none;stroke:#e6c67d;stroke-width:1.3;stroke-linejoin:round}
 @container (max-width: 900px){.tbar .tbtns .ol{display:none}.tbar .tbtns button{padding-left:9px;padding-right:9px;min-width:0}.tbar .ph.ph{padding-right:3px}}@container (max-width: 740px){.tbar .phases{order:9;flex-basis:100%}}
 .tbar .prio{font-size:11px;font-weight:700;color:#1a1205;background:var(--acc2);border-radius:10px;padding:2px 8px;white-space:nowrap}
 .tbar .wait{font-size:12px;color:var(--mut)}
@@ -552,7 +552,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh}
   /* the steps: a row of dots, only the one you are in has its name */
   .phases:not(.on){opacity:1}.tbar .ph,.tbar .ph.ph{flex:none;width:21px;height:22px;padding:3px 0;overflow:hidden;text-indent:60px}
   .tbar .ph.cur{width:auto;overflow:visible;padding:0 6px 0 22px;font-size:14px;line-height:22px;text-indent:0}
-  #v-game .tbtns button{font-size:15px;box-sizing:border-box}
+  #v-game .tbtns button{font-size:15px;box-sizing:border-box}#extra{display:block}
 }
 /* the other pages on a phone: the tabs at the bottom, the deck in a drawer, windows that come up from the bottom */
 @media (max-width:760px),(max-height:500px){
@@ -624,7 +624,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh}
   .tbar.me{grid-area:1/3/4/4;container-type:normal;display:flex;min-width:0;padding:46px 6px 6px;border:0;border-left:2px solid var(--brass)}
   .tbar .tin{flex:1;min-width:0;flex-flow:column;align-items:stretch;gap:4px}.tbar .phases{flex:1 1 0;flex-direction:column;flex-wrap:nowrap;justify-content:center;overflow:visible;min-height:0}
   .tbar .ph,.tbar .ph.ph{height:auto;flex:0 1 18px;min-height:0;padding:0}.tbar .ph.cur{flex:none;height:21px;line-height:21px;padding:0 0 0 22px;font-size:13px}
-  .tbar .tbtns{flex-direction:column;margin:0;gap:3px}#v-game .tbtns button{min-width:0;min-height:36px;margin:1px 2px;padding:0 4px;order:1}#v-game #passbtn{order:2}#v-game #okbtn{order:3;min-height:50px;margin:0}
+  .tbar .tbtns{display:grid;grid-template-columns:1fr 1fr;margin:0;gap:3px}.tbar .tbtns .ol{display:none}#v-game .tbtns button{min-width:0;min-height:36px;margin:1px 2px;padding:0 4px;order:1}#v-game #passbtn{order:2;grid-column:1/3}#v-game #okbtn{order:3;grid-column:1/3;min-height:50px;margin:0}
   .pbar>.say.opp{top:4px}.pbar>.say.me{grid-area:2/1/4/4;align-self:end;bottom:70px}
 }
 @media (max-width:760px) and (min-height:501px),(max-width:559px){.ohand::after{content:attr(data-n);position:absolute;right:-2px;bottom:-4px;z-index:3}}
@@ -1278,7 +1278,7 @@ function openGame(id) {
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-game'));
   document.querySelectorAll('header nav button').forEach(b => b.classList.remove('on'));
   buildGameSkeleton();
-  const slow = setTimeout(() => toast('Het spel laadt nog niet: misschien is de verbinding traag.'), 10000);
+  const slow = setTimeout(() => { if (S.gid === id && !G) toast('Het spel laadt nog niet: misschien is de verbinding traag.'); }, 10000);   // the game can be opened twice in a row; then the first timer is still running
   S.unsubGame = S.db.doc('games/' + id).onSnapshot(snap => {
     clearTimeout(slow);
     if (!snap.exists) { if (!snap.metadata.fromCache) { store.set('mtgkit.gid', '', true); if (S.view === 'game') { go('play'); } } return; }
@@ -2563,10 +2563,10 @@ function resultDoc(w, why, g = G) {
   const seat = x => ({ name: who(x), deckName: ((g.seats || {})[x] || {}).deckName || '', life: (g.life || {})[x] ?? 20, cards: cs[x] });
   return { ts: Date.now(), n: g.turn.n, first: g.turn.first, w: w || '', why, seats: { a: seat('a'), b: seat('b') } };
 }
-async function finishGame(w, why, keep = true) {   // w: the winning seat, '' for a draw; keep = false: stop without a result
+async function finishGame(w, why) {   // from the table; w: the winning seat, '' for a draw. Ending a game in any other way happens in the lobby (endFromList)
   if (!G || G.status !== 'play' || S.spect) return;
-  const g = clone(G), id = S.gid; upd(endPatch(g, w, why, keep));
-  try { await storeEnd(id, g, w, why, keep, true); } catch (e) { toast('De uitslag kon niet worden bewaard: ' + (e.message || e.code)); }
+  const g = clone(G), id = S.gid; upd(endPatch(g, w, why, true));
+  try { await storeEnd(id, g, w, why, true, true); } catch (e) { toast('De uitslag kon niet worden bewaard: ' + (e.message || e.code)); }
 }
 function endPatch(g, w, why, keep) {
   const who = x => ((g.seats || {})[x] || {}).name || x, n = g.turn.n;
@@ -2583,11 +2583,6 @@ async function resumeGame() {   // finished by mistake
   if (!G || G.status !== 'done' || S.spect) return; const id = resId();
   upd(logp({ status: 'play', res: null, over: null }, S.persp, 'zet het spel weer aan; de uitslag vervalt'));
   S.db.doc('lobby/' + S.gid).update({ status: 'play', w: null, tie: null, ended: null }).catch(() => {}); S.db.doc('uitslagen/' + id).delete().catch(() => {});
-}
-async function endDialog() {
-  const me = mySeatsOrSolo().includes(S.persp) ? S.persp : mySeatsOrSolo()[0], o = other(me);
-  const i = await optionDialog('Spel afronden', [`Ik geef op: ${nm(o)} wint`, `${nm(o)} geeft op: ${nm(me)} wint`, 'Gelijkspel', 'Stoppen zonder uitslag'], G.solo ? 'Een solo-test telt niet mee in de resultaten.' : 'De uitslag komt in het tabblad Resultaten.');
-  if (i === 0) finishGame(o, `${nm(me)} geeft op`); else if (i === 1) finishGame(me, `${nm(o)} geeft op`); else if (i === 2) finishGame('', 'afgesproken'); else if (i === 3) finishGame('', '', false);
 }
 async function noteDialog(k) {
   if (!S.db || !k) return; const n = card(k).n || k, x = await ask(`Notitie over ${n}`, 'Wat valt je op?'); if (!x || !x.trim()) return;
@@ -2619,7 +2614,7 @@ function renderRes() {
   if (tab === 'games') {
     const tally = f => { const o = {}; for (const [, x] of res) for (const s of ['a', 'b']) { const n = f(x.seats[s]); if (!n) continue; const y = o[n] = o[n] || { n, g: 0, w: 0 }; y.g++; if (x.w === s) y.w++; } return Object.values(o).sort((a, b) => b.w / b.g - a.w / a.g || b.g - a.g); };
     const tbl = (t, l) => l.length ? [h('h3', { text: t }), h('div', { class: 'wide' }, h('table', {}, h('tr', {}, h('th', { text: 'Naam' }), h('th', { class: 'num', text: 'Potjes' }), h('th', { class: 'num', text: 'Gewonnen' })), l.map(y => h('tr', {}, h('td', { text: y.n }), h('td', { class: 'num', text: y.g }), h('td', { class: 'num', text: `${y.w} (${pct(y.w / y.g)})` })))))] : null;
-    body = !res.length ? h('p', { class: 'mut', text: 'Nog geen potjes. Rond een spel af via het tandwiel, of met de knop die verschijnt als iemand verliest; daarna staat het hier.' }) : [
+    body = !res.length ? h('p', { class: 'mut', text: 'Nog geen potjes. Beëindig een spel onder Spelen, of met de knop die verschijnt als iemand verliest; daarna staat het hier.' }) : [
       h('div', { class: 'wide' }, h('table', {}, h('tr', {}, ['Wanneer', 'Winnaar', 'Tegen', 'Beurten', 'Hoe', ''].map(t => h('th', { text: t }))), res.map(([id, x]) => {
         const w = x.w || 'a', l = w === 'a' ? 'b' : 'a', who = (...q) => h('td', {}, q.map(s => [h('div', { text: x.seats[s].name }), h('div', { class: 'small mut', text: x.seats[s].deckName })]));
         return h('tr', {}, h('td', { text: day(x.ts) }), x.w ? [who(w), who(l)] : [h('td', { class: 'mut', text: 'gelijkspel' }), who('a', 'b')], h('td', { text: x.n }), h('td', { text: x.why }), h('td', {}, h('button', { class: 'sm ghost', title: 'Uitslag verwijderen', onclick: del('uitslagen/' + id, 'Deze uitslag') }, '✕')));
@@ -3600,7 +3595,8 @@ function buildGameSkeleton() {
   const half = side => { const l = [zone(side, 'bf', 'bf', 'creatures'), h('div', { class: 'rear' }, zone(side, 'land', 'lands', 'lands'), zone(side, 'perm', 'perms', 'overige'))]; return h('div', { class: 'half ' + side, 'data-drop': side + ':bf', 'data-half': side }, side === 'me' ? l : l.reverse()); };
   // one bar at the bottom, with the steps of the turn of whoever is active; how the opponent is doing stands beside their name
   const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'phases', 'data-phases': side, onclick: () => { if (PHONE.matches && !S.spect && G && G.status === 'play') stopsDialog(true); } }),
-    side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶', h('span', { class: 'ol', text: ' Ongedaan' }))) : null));
+    side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶', h('span', { class: 'ol', text: ' Ongedaan' })),
+      h('button', { id: 'extra', title: 'Dobbelsteen en tokens', 'aria-label': 'Dobbelsteen en tokens', onclick: extraMenu }, svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svgEl('path', { d: 'M12 2l8.700 5v10L12 22l-8.700-5V7zM12 7l5 8.500H7zM12 2v5M3.300 7L12 7l8.700 0M3.300 7L7 15.500 3.300 17M20.700 7L17 15.500l3.700 1.500M7 15.500L12 22l5-6.500' })))) : null));
   v.put(
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
     h('div', { class: 'board' }, h('div', { class: 'cloth', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), dieEl(), boxEl(), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
@@ -3911,14 +3907,16 @@ function boxEl() {   // a wooden box under the die, with the tokens in it
 }
 const dieItems = () => { const say1 = m => { if (!canAct()) return; AUTO++; try { upd(logp({}, S.persp, m)); } finally { AUTO--; } }; return [['D20', rollDie], ['D6', () => say1(`gooit een D6: ${1 + Math.floor(Math.random() * 6)}`)], ['Munt opgooien', () => say1(`gooit een munt: ${Math.random() < .5 ? 'kop' : 'munt'}`)]]; };
 function dieMenu(ev) { ev.preventDefault(); ev.stopPropagation(); if (canAct() && G) showMenu(ev.clientX, ev.clientY, 'Werpen', dieItems()); }
-function gameMenu(ev) {   // the cog at the top right: the tabs of the top bar, which is hidden during a game, and ending the game
-  ev.stopPropagation(); const r = ev.currentTarget.getBoundingClientRect(), play = G && G.status === 'play' && !S.spect;
-  const more = play && PHONE.matches ? [['Token pakken…', tokenDialog], ['D20 gooien', rollDie], ['D6 of munt…', () => showMenu(r.right - 190, r.bottom + 5, 'Werpen', dieItems().slice(1))], G.solo ? ['Naar de andere kant', flipSide] : false, null] : [];   // on a phone the die and the box of tokens are not on the table
-  showMenu(r.right - 190, r.bottom + 5, null, [...more, ...[...document.querySelectorAll('header nav button')].filter(b => !b.hidden).map(b => [b.dataset.view === 'play' ? 'Lobby' : b.textContent, () => go(b.dataset.view)]), play ? null : false, play ? ['Instellingen', stopsDialog] : false, play ? ['Spel beëindigen', endDialog] : false].filter(q => q !== false));
+function gameMenu(ev) {   // the cog at the top right; everything else (cards, results, ending the game) is in the lobby
+  ev.stopPropagation(); const r = ev.currentTarget.getBoundingClientRect();
+  showMenu(r.right - 190, r.bottom + 5, null, [S.spect || !G ? null : ['Instellingen', () => stopsDialog()], ['Wedstrijd verlaten', () => go('play')]].filter(Boolean));
+}
+function extraMenu(ev) {   // on a phone the die and the box of tokens are not on the table, but under this button
+  ev.stopPropagation(); if (canAct() && G) showMenu(0, 0, 'Dobbelsteen en tokens', [['Token pakken…', tokenDialog], ...dieItems().map(([n, f]) => [/^D/.test(n) ? n + ' gooien' : n, f]), ...(G.solo ? [['Naar de andere kant', flipSide]] : [])]);
 }
 function cogEl() {   // a hand-forged cog: eight teeth of brass
   const n = 8, p = []; for (let i = 0; i < n; i++) for (const [d, q] of [[-.34, 8.6], [-.2, 11.4], [.2, 11.4], [.34, 8.6]]) { const a = (i + d) * 2 * Math.PI / n; p.push(`${(12 + q * Math.cos(a)).toFixed(2)} ${(12 + q * Math.sin(a)).toFixed(2)}`); }
-  return h('button', { class: 'cog', id: 'cog', title: 'Menu: lobby, kaarten, instellingen, spel beëindigen', 'aria-label': 'Menu', onclick: gameMenu }, svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svgEl('path', { d: `M${p.join('L')}ZM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z`, 'fill-rule': 'evenodd' })));
+  return h('button', { class: 'cog', id: 'cog', title: 'Menu: instellingen, wedstrijd verlaten', 'aria-label': 'Menu', onclick: gameMenu }, svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svgEl('path', { d: `M${p.join('L')}ZM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z`, 'fill-rule': 'evenodd' })));
 }
 function rollDie() {
   if (!canAct() || D20.roll) return; const n = 1 + crypto.getRandomValues(new Uint32Array(1))[0] % 20, p = { die: { n, s: S.persp, at: Date.now() } };
@@ -4289,7 +4287,7 @@ function renderGame() {
     const own = G.turn.active === S.persp, on = isPassing(S.persp);
     pb.textContent = own ? (on ? '✓ Beurt gepast' : 'Pas beurt') : on ? '✓ Je reageert niet' : 'Niet reageren';
     pb.classList.toggle('on', on); pb.setAttribute('aria-pressed', String(on));
-    pb.disabled = G.status !== 'play' || S.spect;
+    pb.disabled = $('#extra').disabled = G.status !== 'play' || S.spect;
     pb.title = on ? 'Klik nog een keer om dit uit te zetten (Enter)'
       : own ? 'Pas automatisch tot het einde van deze beurt (stopt wel als er iets op de stack komt). Nog een keer klikken zet het uit. (Enter)'
       : 'Laat de rest van deze beurt van je tegenstander doorlopen: je speelt niets. Je krijgt wel de kans om te blokken, en om te reageren als er iets op de stack komt. Nog een keer klikken zet het uit. (Enter)';

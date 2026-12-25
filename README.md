@@ -148,13 +148,13 @@ Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, e
 - **Een kaart op tafel**: een tik doet wat een klik doet; houd hem ingedrukt voor de grote kaart met knoppen.
 - **Slepen** speelt of verplaatst een kaart.
 - **In Kaarten en Sealed** zet een tik de kaart in je deck. Houd hem ingedrukt om hem groot te zien.
-- **Op een telefoon** zit je deck bij Kaarten en Sealed in een la onderaan: tik erop of veeg hem open.
+- **Op een telefoon** zitten de dobbelsteen en de tokens onder het knopje met de D20 bij je andere knoppen, en zit je deck bij Kaarten en Sealed in een la onderaan: tik erop of veeg hem open.
 
 De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf uit: spells, abilities en triggers. Wat hij niet kan lezen, staat als "doe dit zelf" in het logboek. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
 
 ### Resultaten
 
-Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met Spel beëindigen onder het tandwiel rechtsboven, of met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Een solo-test telt niet mee. Onder Spelen kun je een spel ook beëindigen zonder het te openen; daarna staat het daar bij Gearchiveerd.
+Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Wil je eerder stoppen, kies dan Wedstrijd verlaten onder het tandwiel rechtsboven en daarna Beëindigen bij het spel onder Spelen; het staat dan bij Gearchiveerd. Verlaat je een wedstrijd zonder hem te beëindigen, dan blijft hij staan en ga je later verder met Naar de tafel. Een solo-test telt niet mee.
 
 - **Kaarten** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
 - **Notities** schrijf je tijdens het spelen met de rechtermuisknop op een kaart. Na afloop staan ze bij elkaar.

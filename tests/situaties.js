@@ -525,14 +525,15 @@ module.exports = test => {
     await t.is('uitslag gewist', '!!S.results[resId()]', false);
   });
 
-  test('opgeven: de ander wint; stoppen zonder uitslag wordt niet bewaard', async t => {
-    await t.setup({});
-    await t.f.locator('#cog').click(); await t.button('Spel beëindigen'); await t.button(/^Ik geef op/);
-    await t.is('de tegenstander wint', '[G.status, G.res.w, !!S.results[resId()]]', ['done', t.O, true]);
-    await t.do(() => { resumeGame(); });
-    await t.is('gewist', '!!S.results[resId()]', false);
-    await t.f.locator('#cog').click(); await t.button('Spel beëindigen'); await t.button('Stoppen zonder uitslag');
-    await t.is('gestopt', '[G.status, G.res.w, !!S.results[resId()]]', ['done', '', false]);
+  test('tandwiel: alleen instellingen en de wedstrijd verlaten; het spel blijft staan', async t => {
+    await t.setup({ beer: ['Cabbage Bear', 'F'] });
+    const menu = "[...document.querySelectorAll('#menu button:not(.mx)')].map(b => b.textContent).join()";
+    await t.f.locator('#cog').click(); await t.is('twee keuzes', menu, 'Instellingen,Wedstrijd verlaten', t.f);
+    await t.button('Instellingen'); await t.is('instellingen', "$('#modal h2').textContent", 'Instellingen', t.f); await t.f.evaluate(() => modalClose());
+    await t.f.locator('#cog').click(); await t.button('Wedstrijd verlaten');
+    await t.is('in de lobby', "S.view + ' ' + !!G", 'play false', t.f); await t.is('de ander speelt nog', 'S.view + G.status', 'gameplay', t.o);
+    await t.f.locator('#v-play .gcard', { has: t.f.getByText(t.id, { exact: true }) }).getByRole('button', { name: 'Naar de tafel' }).click();
+    await t.is('en terug aan tafel', "!!G && G.status + ' ' + !!G.cards.beer", 'play true', t.f);
   });
 
   test('notitie bij een kaart staat bij het spel en onder Resultaten', async t => {
@@ -732,7 +733,7 @@ module.exports = test => {
     await t.phone(412, 760, async v => {
       await v.tap('.av.me .life'); await v.tap('.lev button:last-child'); await t.is('leven', t.life('F'), 25); await t.is('op het grote schild', "$('.lsh .v').textContent", '25', t.f); await t.f.evaluate(() => modalClose());
       await v.tap('.tbar .phases'); await t.is('stops', "$('#modal h2').textContent + ' ' + document.querySelectorAll('#modal input[type=checkbox]').length", 'Waar wil je stoppen? 20', t.f); await t.f.evaluate(() => modalClose());
-      await v.tap('#cog'); await t.is('dobbelsteen en tokens in het menu', "[...document.querySelectorAll('#menu button')].filter(b => /Token|D20/.test(b.textContent)).length", 2, t.f);
+      await v.tap('#extra'); await t.is('dobbelsteen en tokens', "[...document.querySelectorAll('#menu button:not(.mx)')].map(b => b.textContent).join()", 'Token pakken…,D20 gooien,D6 gooien,Munt opgooien', t.f);
     });
   });
 
@@ -745,7 +746,7 @@ module.exports = test => {
     }, t.o);
   });
 
-  test('kijken: geen lobbyknop of knoppen die niets doen, de lobby staat onder het tandwiel', async t => {
+  test('kijken: geen lobbyknop of knoppen die niets doen, verlaten staat onder het tandwiel', async t => {
     await t.setup({ beer: ['Cabbage Bear', 'F'] });
     const kijk = aan => t.f.evaluate(aan => { S.spect = aan; renderGame(); }, aan);
     const knoppen = "[...document.querySelectorAll('#v-game .tbtns button, #v-game .sidebtns button, #tbox, #chat')].filter(x => x.offsetWidth).length";
@@ -753,7 +754,7 @@ module.exports = test => {
     await kijk(true);
     try {
       await t.is('alleen wie aan zet is', knoppen, 1, t.f); await t.f.locator('#cog').click();
-      await t.is('lobby in het menu', "[...document.querySelectorAll('#menu button')].some(b => b.textContent === 'Lobby')", true, t.f); await t.f.evaluate(() => hideMenu());
+      await t.is('verlaten in het menu', "[...document.querySelectorAll('#menu button')].map(b => b.textContent).join()", 'Wedstrijd verlaten', t.f); await t.f.evaluate(() => hideMenu());
     } finally { await kijk(false); }
     await t.is('en weer terug', knoppen, 5, t.f);
   });
