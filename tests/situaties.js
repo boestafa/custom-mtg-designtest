@@ -606,6 +606,13 @@ module.exports = test => {
     await t.is('zonder counters geen doelwit, wel een kaart', `zoneOf('${t.F}', 'hand').length`, 2);
   });
 
+  test('meer schade als er een bepaald type geofferd is; elke kaart met die naam doet mee', async t => {
+    await t.setup({ ...t.lands(2), een: ['Testritueel', 'F'], twee: ['Testritueel', 'F'], gob: ['Testkanon', 'F'], beer: ['Cabbage Bear', 'F'], doel2: ['Cabbage Bear', 'O'] });
+    const go = async (offer, doel) => { await t.do(() => { activate('een', abilitiesOf(G.cards.een)[0]); }); await t.is('wat offeren', '!!S.pick && S.pick.ids.has("een")', false, t.f); await t.click(offer); await t.is('doelwit', `!!S.pick && S.pick.ids.has('${doel}')`, true, t.f); await t.click(doel); await t.resolve(); };
+    await go('beer', 'doel2'); await t.is('twee keer 1', 'G.cards.doel2.dmg', 2);
+    await go('gob', 'doel2'); await t.is('met een Goblin genoeg', t.zone('doel2'), 'gy');
+  });
+
   test('enters-effect: schade verdelen over een, twee of drie doelwitten', async t => {
     await t.setup({ een: ['Cabbage Bear', 'O'], twee: ['Cabbage Bear', 'O'], v: ['Testverdeler', 'F', { z: 'hand' }] });
     await t.do(() => moveCard('v', 'bf', { ok: true })); await t.click('een'); await t.click('twee'); await t.button('Klaar');

@@ -43,3 +43,4 @@ nr;naam;kost;type;pt;r;tekst;maakt
 942;Testboom;{2}{G};Creature — Elf;1/1;C;"When this creature enters, put three +1/+1 counters on up to one target Forest you control. It becomes a 0/0 Treefolk creature with haste. It's still a land.";
 943;Testgat;{3}{W};Enchantment;;C;"When this enchantment enters, exile two target creatures an opponent controls and one other target creature you control. If none of them are tokens, draw a card.";
 944;Testgloed;{3}{R};Creature — Goblin;2/2;C;"When this creature enters, it deals 1 damage to each creature your opponents control. If a creature dealt damage this way would die this turn, exile it instead.";
+945;Testritueel;{R};Enchantment;;C;"{1}, Sacrifice a creature you control: Each permanent you control named Testritueel deals 1 damage to target creature. If a Goblin was sacrificed this way, each Testritueel you control deals 2 damage instead.";
