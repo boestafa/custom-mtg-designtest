@@ -15,6 +15,7 @@ In die map staan dan set/, data/, archief/ en build/.
 Alleen Python 3.9 of nieuwer is nodig. Met Pillow (pip install pillow) worden afbeeldingen ook verkleind.
 """
 import argparse
+import base64
 import datetime
 import json
 import os
@@ -176,6 +177,43 @@ def images(cards):
     return out
 
 
+def extra_images(folder, prefix, names, size):
+    """Afbeeldingen naast de kaarten, zoals set/ruggen/. De bestandsnaam zonder extensie is het id. Geeft [{id, n, img}]."""
+    out = []
+    for p in sorted((SET / folder).glob("*")) if (SET / folder).is_dir() else []:
+        if p.suffix.lower() not in (".webp", ".png", ".jpg", ".jpeg"):
+            continue
+        dst = prefix + kl.slug(p.stem) + (".webp" if p.suffix.lower() != ".webp" else p.suffix.lower())
+        try:
+            from PIL import Image
+            with Image.open(p) as im:
+                im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+                im.thumbnail(size, Image.LANCZOS)
+                im.save(BUILD / "_img" / dst, "WEBP", quality=88)
+        except ImportError:
+            dst = prefix + kl.slug(p.stem) + p.suffix.lower()
+            shutil.copy2(p, BUILD / "_img" / dst)
+        key = "" if p.stem.lower() == "standaard" else p.stem
+        out.append({"id": key, "n": names.get(key, p.stem if key else "Van de set"), "img": "img/" + dst})
+    return sorted(out, key=lambda q: q["id"])
+
+
+def style_css(folder):
+    """Alle lettertypes (<naam>-<dikte>.woff2) en beelden van een map in één stylesheet: hout.jpg wordt var(--hout)."""
+    kind = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2"}
+    out, pics = [], []
+    for p in sorted(folder.iterdir()):
+        if p.suffix not in kind:
+            continue
+        url = f"url(data:{kind[p.suffix]};base64,{base64.b64encode(p.read_bytes()).decode()})"
+        if p.suffix == ".woff2":
+            name, weight = p.stem.rsplit("-", 1)
+            out.append(f"@font-face{{font-family:'{name.replace('-', ' ').title()}';font-weight:{weight};font-display:swap;src:{url} format('woff2')}}")
+        else:
+            pics.append(f"--{p.stem}:{url}")
+    return "\n".join([*out, ":root{" + ";\n".join(pics) + "}"]) + "\n"
+
+
 def page(app, files, img):
     d = BUILD / app
     keep = {k: (d / k).read_bytes() for k in ("drafts.json", "stats.json") if app == "draftsim" and k not in files and (d / k).exists()}
@@ -183,6 +221,8 @@ def page(app, files, img):
         shutil.rmtree(d)
     (d / "img").mkdir(parents=True)
     shutil.copy2(ROOT / "paginas" / app / "index.html", d / "index.html")
+    if (ROOT / "paginas" / app / "stijl").is_dir():
+        (d / "stijl.css").write_text(style_css(ROOT / "paginas" / app / "stijl"), encoding="utf-8")
     for k, v in files.items():
         dump(d / k, v)
     for k, v in keep.items():
@@ -200,7 +240,7 @@ def cmd_bouw(a):
     t0 = time.time()
     cfg, cards, basics, tokens, syn = load_all()
     img = images(cards + basics + tokens)
-    settings = {k: cfg.get(k) for k in ("naam", "booster", "mythic_kans", "elke_kleur_minstens_een", "sealed_boosters", "mechanieken", "toestanden") if cfg.get(k) is not None}
+    settings = {k: cfg.get(k) for k in ("naam", "booster", "mythic_kans", "elke_kleur_minstens_een", "sealed_boosters", "mechanieken", "toestanden", "uitleg") if cfg.get(k) is not None}
     # Powerlevels
     pub = ["nr", "naam", "kost", "type", "pt", "r", "tekst", "flavor", "g", "cols", "score", "archetype", "score_arch", "sideboard",
            "build_around", "oordeel", "creature", "mv", "on_curve", "bomb", "removal", "fixing", "archetypes", "kleurtype", "mono_als", "fix_kleuren"]
@@ -234,7 +274,15 @@ def cmd_bouw(a):
         for b_ in d.get("n", {}):
             if a_ < b_:
                 psyn.append([a_, b_, -4])
-    page("playtest", {"cards.json": pt, "set.json": settings, "synergie.json": psyn}, img.values())
+    backs = extra_images("ruggen", "rug-", {c["nr"]: c["naam"] for c in cards}, (400, 560))
+    if backs:
+        settings = {**settings, "ruggen": backs}
+    # portretten met een dieptekaart: <nr> en <nr>-diepte. Ze gaan samen in één bestand, want een artifact mag maar 512 bestanden hebben
+    heads = {q["id"]: q for q in extra_images("avatars", "kop-", {c["nr"]: c["naam"] for c in cards + tokens}, (400, 400))}
+    inline = lambda q: "data:image/webp;base64," + base64.b64encode((BUILD / "_img" / q["img"][4:]).read_bytes()).decode()
+    avatars = [{**q, "img": inline(q), "d": inline(heads[i + "-diepte"])} for i, q in heads.items() if i + "-diepte" in heads]
+    page("playtest", {"cards.json": pt, "set.json": settings, "synergie.json": psyn, "avatars.json": avatars},
+         [*img.values(), *(q["img"][4:] for q in backs)])
     # Draftsim
     if a.zonder_sim:
         page("draftsim", {}, [img[c["nr"]] for c in cards + tokens if c["nr"] in img])

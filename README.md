@@ -89,8 +89,9 @@ Tokens en basic lands zet je in dezelfde lijst, met `Token Creature — Goblin` 
 - `elke_kleur_minstens_een`: elke booster heeft elke kleur bij de commons en uncommons.
 - `sealed_boosters`: aantal boosters in een sealed pool.
 - `tafel`: de acht spelers aan de gesimuleerde tafel. Kies uit `signaallezer`, `forcer`, `rare-drafter`, `synergiebouwer` en `beginner`.
-- `mechanieken`: keywords van je eigen set met een manakost, zoals `Season {2}{W}`. De playtest maakt er een knop van. Betaal je de kost pas bij het resolven of binnenkomen ("je mag een land exilen; doe je dat, dan gebeurt dit"), geef dan in plaats van een vaste kost `bij_resolven` op, bijvoorbeeld `{"naam": "Oogst", "bij_resolven": "exile a land you control"}`. Een regel `Oogst — Scry 2.` vraagt dan bij het resolven of je betaalt.
+- `mechanieken`: keywords van je eigen set met een manakost, zoals `Season {2}{W}`. De playtest maakt er een knop van. Betaal je de kost pas bij het resolven of binnenkomen ("je mag een land exilen; doe je dat, dan gebeurt dit"), geef dan in plaats van een vaste kost `bij_resolven` op, bijvoorbeeld `{"naam": "Oogst", "bij_resolven": "exile a land you control"}`. Een regel `Oogst — Scry 2.` vraagt dan bij het resolven altijd of je betaalt, ook als de app het effect erachter niet kent.
 - `toestanden`: woorden waarmee kaarten naar de toestand van een speler vragen, zoals `["haunted"]` bij "as long as an opponent is haunted". Een speler heeft die toestand zolang hij een permanent controleert dat van een ander is; via het kaartmenu zet je hem blijvend aan.
+- `uitleg`: uitleg bij de eigen keywords van je set, zoals `{"Season|seasoned": "Krijgt een +1/+1 counter."}`. Wie in de playtest even op een kaart blijft staan, ziet die uitleg ernaast; het deel voor de eerste `|` is de titel, de rest zijn vormen van hetzelfde woord. De gewone keywords van Magic zitten er al in.
 
 Een mechaniek ziet er zo uit:
 
@@ -98,7 +99,16 @@ Een mechaniek ziet er zo uit:
 {"naam": "Season", "effect": "Put a +1/+1 counter on this creature.", "vanuit": "battlefield", "sorcery": true}
 ```
 
-Optioneel zijn ook `"vanuit": "hand"` of `"graveyard"`, `"cast": true` (je cast de kaart voor deze kost), `"extra_kost": "Sacrifice a creature"`, `"eens_per_beurt": true` en `"offer_eindstap": true` (heb je de ability deze beurt niet geactiveerd, dan offer je de permanent aan het begin van je end step; de app waarschuwt eerst). Met `"koppel": {"min_toughness": 3, "toestand": "ridden"}` kies je bij het activeren een ander creature van jezelf: de kaart gaat in exile en geeft dat creature zijn power, toughness, types, abilities en counters. Verlaat dat creature het battlefield, dan komt de kaart terug. De toestand is het woord dat andere kaarten ervoor gebruiken, zoals in "as long as it's ridden". Equip en cycling kent de playtest al.
+Optioneel zijn ook `"vanuit": "hand"` of `"graveyard"`, `"cast": true` (je cast de kaart voor deze kost), `"bij_binnenkomst": "create a token that's a copy of ~"` (wat er extra gebeurt als de kaart voor die kost gecast is en binnenkomt; bij deze zin pakt de app de token uit `maakt` met dezelfde naam, of die in de regel van het keyword genoemd wordt), `"extra_kost": "Sacrifice a creature"`, `"eens_per_beurt": true` en `"offer_eindstap": true` (heb je de ability deze beurt niet geactiveerd, dan offer je de permanent aan het begin van je end step; de app waarschuwt eerst). Met `"koppel": {"min_toughness": 3, "toestand": "ridden"}` kies je bij het activeren een ander creature van jezelf: de kaart gaat in exile en geeft dat creature zijn power, toughness, types, abilities en counters. Verlaat dat creature het battlefield, dan komt de kaart terug. De toestand is het woord dat andere kaarten ervoor gebruiken, zoals in "as long as it's ridden". Equip en cycling kent de playtest al.
+
+### Kaartachterkanten en avatars
+
+Beide zijn optioneel. In de lobby van de playtest kiest elke speler via "Jouw speler" een avatar, een eigen schild en een kaartachterkant.
+
+- `set/ruggen/`: afbeeldingen voor de achterkant, staand in de verhouding 5:7. `standaard.png` is de achterkant van je set. De andere bestanden heten naar een kaartnummer (`104.png`) en krijgen de naam van die kaart. Zonder deze map tekent de playtest zelf een achterkant.
+- `set/avatars/`: portretten die een beetje in 3D bewegen, in een ring. Per portret zijn dat `<kaartnummer>.webp` (vierkant, tot 400×400) en `<kaartnummer>-diepte.webp` (200×200, grijs: hoe lichter, hoe dichterbij, met zwart als achtergrond). In het portret vult de art een cirkel met het midden op 50% van de breedte en 54,5% van de hoogte en een straal van 45%. De rest is doorzichtig, behalve wat boven de ring mag uitsteken, zoals een kruin of oren. Kies karakters die in de camera kijken. Zonder deze map kiezen spelers uit de planeswalkers, legendary creatures en andere creatures van je set, met de gewone kaartafbeelding.
+
+De wapentekens griffioen, adelaar, wyvern, eenhoorn, hert, lelie, zon, blad en schedel komen van [game-icons.net](https://game-icons.net) (Lorc, Delapouite en anderen, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), verkleind naar 24 × 24.
 
 ### Synergie
 
@@ -130,11 +140,13 @@ Heb je alleen een kaarttekst veranderd, dan is `python kit.py bouw --zonder-sim`
 - **Op afstand**: laat Claude de playtest als artifact publiceren en deel die met je medespeler. Hoe dat werkt, staat in `CLAUDE.md`.
 - **Alleen**: kies "Solo-test" en speel beide kanten.
 
+Het speelveld past zich aan het venster aan: kaarten worden kleiner als het vol raakt en zoeken zelf hun plek (creatures vooraan, landen linksachter, de rest rechtsachter). Onder het logboek kun je chatten. Animaties zet je uit onder Instellingen.
+
 De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf uit: spells, abilities en triggers. Wat hij niet kan lezen, staat als "doe dit zelf" in het logboek. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
 
 ### Resultaten
 
-Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop Opgeven, of met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Een solo-test telt niet mee. Onder Spelen kun je een spel ook beëindigen zonder het te openen; daarna staat het daar bij Gearchiveerd.
+Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met Spel beëindigen onder het tandwiel rechtsboven, of met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Een solo-test telt niet mee. Onder Spelen kun je een spel ook beëindigen zonder het te openen; daarna staat het daar bij Gearchiveerd.
 
 - **Kaarten** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
 - **Notities** schrijf je tijdens het spelen met de rechtermuisknop op een kaart. Na afloop staan ze bij elkaar.
@@ -146,7 +158,7 @@ Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de deck
 | `kit.py` | Alle opdrachten; `python kit.py --help` geeft een overzicht |
 | `set/` | Jouw set: hier werk je (of in een eigen map, zie hierboven) |
 | `motor/` | De draftsimulatie, synergie, kaartlijst en lokale server |
-| `paginas/` | De drie pagina's |
+| `paginas/` | De drie pagina's; `paginas/playtest/stijl/` bevat de lettertypes en beelden van de speeltafel |
 | `tests/` | Situaties die in Playtest worden nagespeeld bij elke wijziging aan de kit |
 | `build/` | Het resultaat van `bouw` |
 | `data/` | Decks, spellen, stemmen, feedback en rangschikkingen |
@@ -162,6 +174,6 @@ Maak af en toe een kopie van `set/`, `data/` en `archief/`. De rest kun je altij
 
 ## Licentie
 
-De code en de voorbeeldset vallen onder de [MIT-licentie](LICENSE): je mag alles gebruiken, aanpassen en verspreiden, zolang de licentietekst erbij blijft. Je eigen kaarten blijven van jou.
+De code en de voorbeeldset vallen onder de [MIT-licentie](LICENSE): je mag alles gebruiken, aanpassen en verspreiden, zolang de licentietekst erbij blijft. De lettertypes Alegreya Sans en Grenze Gotisch vallen onder de SIL Open Font License; zie `paginas/playtest/stijl/LETTERTYPES.txt`. Je eigen kaarten blijven van jou.
 
 Dit is een onofficieel fanproject. Magic: The Gathering is een merk van Wizards of the Coast, dat hier niets mee te maken heeft.

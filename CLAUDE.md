@@ -48,7 +48,7 @@ De pagina's werken ook als Claude-artifact. Ze gebruiken dan de opslag van het a
 | `build/powerlevels/` | `{"db": {}}` |
 | `build/playtest/` | `{"db": {"rules": [{"path": "cards", "read": "view", "write": "owner"}, {"path": "uit", "read": "view", "write": "owner"}]}, "assets": {}, "room": {"topics": {"sync": "interact"}}, "user": {}}` |
 
-- Behoud de paden (`index.html`, de json-bestanden en `img/…`). Zijn er te veel bestanden voor één keer publiceren, stuur de rest dan in volgende versies van hetzelfde artifact.
+- Behoud de paden (`index.html`, `stijl.css`, de json-bestanden en `img/…`). Zijn er te veel bestanden voor één keer publiceren, stuur de rest dan in volgende versies van hetzelfde artifact.
 - Werk een bestaand artifact bij op zijn eigen adres; een nieuw artifact begint met een lege database.
 - Een medespeler moet in de database kunnen schrijven: binnen een Team- of Enterprise-organisatie als Contributor, iemand van buiten (en op een persoonlijk abonnement iedereen) als Editor, via een uitnodiging per e-mail. Met alleen een openbare link kan iemand kijken maar niet spelen. Kaarten toevoegen (tabblad Admin) en kaarten tijdelijk uitzetten (collectie `uit`) kan alleen de eigenaar; de regels op `cards` en `uit` dwingen dat af. De gebruiker deelt het artifact zelf.
 - De playtest bewaart uitslagen in de collectie `uitslagen` en opmerkingen over kaarten in `notities`. Lees die als de gebruiker vraagt wat de potjes over zijn set zeggen. Reken met kleine aantallen: vijf potjes met een kaart zeggen nog weinig.
@@ -57,12 +57,16 @@ De pagina's werken ook als Claude-artifact. Ze gebruiken dan de opslag van het a
   - `python kit.py naspelen --bestand feedback.json`;
   - zet rangschikkingen in `set/rankings.json`; `bouw` leest ze vanzelf.
 
+## De vormgeving van Playtest
+
+De speeltafel is een herberg: hout, een groen kleed, messing en leer. De lobby en de andere tabbladen gebruiken dezelfde kleuren en letters, maar zonder versiering. De regels staan onderaan het stijlblok in `paginas/playtest/index.html`. De lettertypes en beelden staan in `paginas/playtest/stijl/`; `bouw` maakt daar één `stijl.css` van, waarin `hout.jpg` de variabele `--hout` is. Zo blijft het aantal bestanden laag, want een artifact mag er maar 512 hebben. Publiceer `stijl.css` mee.
+
 ## Werken aan de kit zelf
 
 Deze repository is openbaar. Verbeteringen gaan zo:
 
 1. Maak een branch en houd elke wijziging algemeen: wat alleen voor één set geldt, hoort in die set (`set.json`, `mechanieken`, kaarttekst), niet in de code.
 2. Test met de voorbeeldset: `python kit.py check` en `python kit.py bouw --versie proef --drafts 2 --statistiek 20`. Test de pagina's in een browser als je ze verandert (`python kit.py start`).
-   Verander je Playtest, draai dan ook `node tests/playtest.js` (zie boven in dat bestand wat je nodig hebt). Dat speelt vaste situaties na met twee spelers. Zet voor nieuw spelgedrag een situatie bij in `tests/situaties.js`; kaarten die daarvoor nodig zijn en niet in de voorbeeldset zitten, komen in `tests/kaarten.csv`. Nieuwe soorten triggers horen in `EVS` (de gebeurtenis) en `TRIG` (het effect) in `paginas/playtest/index.html`.
+   Verander je Playtest, draai dan ook `node tests/playtest.js` (zie boven in dat bestand wat je nodig hebt). Dat speelt vaste situaties na met twee spelers. Zet voor nieuw spelgedrag een situatie bij in `tests/situaties.js`; kaarten die daarvoor nodig zijn en niet in de voorbeeldset zitten, komen in `tests/kaarten.csv`. De tests draaien zonder animaties; met `ANIMATIES=1` staan ze aan. `TAFELS` is het aantal tafels tegelijk en `POORT` de poort. Nieuwe soorten triggers horen in `EVS` (de gebeurtenis) en `TRIG` (het effect) in `paginas/playtest/index.html`.
 3. Open een pull request en beschrijf wat er verandert. De eigenaar merget zelf. Op GitHub draaien bij elke pull request dezelfde controle en de situaties (`.github/workflows/controle.yml`).
 4. Pas `README.md` en dit bestand aan als een opdracht, kolom of instelling verandert.

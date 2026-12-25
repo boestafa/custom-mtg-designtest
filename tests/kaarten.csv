@@ -28,3 +28,6 @@ nr;naam;kost;type;pt;r;tekst;maakt
 927;Testhoeder;{2}{G};Creature — Human;2/4;C;"As long as you've activated a plicht ability this turn, plicht abilities can't cause you to sacrifice permanents."
 928;Testkapel;{1}{G};Creature — Human;1/1;C;"When this creature enters, the plicht cost of up to one target permanent you control is {0} until end of turn."
 929;Testvoorraad;{1}{G};Enchantment;;C;"Whenever a creature you control enters, you may activate plicht abilities without paying their costs this turn."
+930;Testtweeling;{1}{G};Creature — Human;2/2;C;"Spiegel {3}{G} (The spiegel is Testnicht, the Other.)\nThis creature has reach.";931
+931;Testnicht, the Other;;Token Creature — Human;1/1;;;
+932;Testlijst;{G};Enchantment;;C;"Spiegel costs you pay cost {1} less.";
