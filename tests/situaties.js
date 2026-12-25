@@ -771,6 +771,36 @@ module.exports = test => {
     await t.is('en weer terug', knoppen, 5, t.f);
   });
 
+  test('sealed: het deck sorteren, en blijven waar je was', async t => {
+    await t.setup({});
+    const kop = "[...document.querySelectorAll('.sl-deck .ch, .sl-deck h3')].map(e => e.textContent.trim().replace(/ \\(\\d+\\)$/, '')).join()", kies = name => t.f.getByRole('button', { name, exact: true }).click(), tel = "[...document.querySelectorAll('.sl-deck .dcols .ch')].reduce((a, e) => a + +/\\((\\d+)\\)/.exec(e.textContent)[1], 0)";
+    try {
+      await t.f.evaluate(() => { go('sealed'); S.deck = { id: null, name: 'Sealed 7', cards: {}, ...makeSealed(7) }; renderSealed(); applyBest(bestDecks()[0]); });
+      const n = await t.f.evaluate(() => deckSize(S.deck.cards)); await t.is('eerst op mana value', kop, '0–1,2,3,4,5,6+,Lands', t.f);
+      for (const [name, by] of [['Kleur', 'kleur'], ['Type', 'type'], ['Rarity', 'rarity']]) {
+        await kies(name); await t.is(name + ': alle kaarten staan erin', tel, n, t.f);
+        await t.is(name + ': elke kaart in zijn kolom', `[...document.querySelectorAll('.sl-deck .dcols>div')].every(d => { const l = [...d.querySelectorAll('.sc')].map(e => card(e.dataset.peek)); return new Set(l.map(c => isLand(c) ? 'L' : DSORT.${by}[1](c))).size === 1; })`, true, t.f);
+      }
+      await kies('Creatures apart'); await t.is('creatures eerst', "[...document.querySelectorAll('.sl-deck .dcols')].map(d => [...d.querySelectorAll('.sc')].every(e => isCreature(card(e.dataset.peek)))).join()", 'true,false', t.f); await t.is('nog steeds alles', tel, n, t.f);
+      await t.f.evaluate(() => { $('.sl-pool').scrollTop = 90; addToDeck($('.sl-pool .sc').dataset.peek, 1); }); await t.is('de pool springt niet terug', "$('.sl-pool').scrollTop", 90, t.f);
+      await t.is('bewaard', "JSON.parse(store.get('mtgkit.prefs')).dsort", 'rarity', t.f);
+    } finally { await t.f.evaluate(id => { delete S.prefs.dsort; delete S.prefs.dsplit; S.deckDirty = false; openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); }
+  });
+
+  test('uitgezette kaarten: alleen de eigenaar ziet ze nog', async t => {
+    await t.setup({});
+    const k = await t.f.evaluate(() => [...LIB.values()].filter(c => c.cols === 'G' && isCreature(c) && !/Token/.test(c.t)).sort((a, b) => b.mv - a.mv)[0].k), eigenaar = aan => t.f.evaluate(aan => { S.owner = aan; renderView(); }, aan), was = await t.f.evaluate(() => S.owner);
+    const inKaarten = `!!$('#pool [data-peek="${k}"]')`, inSealed = `!!$('.sl-pool [data-peek="${k}"]')`;
+    try {
+      await t.f.evaluate(() => { go('decks'); }); await eigenaar(false); await t.is('eerst gewoon te zien', inKaarten, true, t.f);
+      await t.f.evaluate(k => S.db.doc('uit/' + k).set({ n: 'x', at: 1 }), k); await t.is('weg uit Kaarten', inKaarten, false, t.f);
+      await t.is('niet in een snel deck', `[...Array(20)].some(() => { quickDeck(['G', 'R']); return S.deck.cards['${k}']; })`, false, t.f);
+      await t.f.evaluate(k => { go('sealed'); S.deck = { id: null, name: 'P', cards: {}, pool: { [k]: 2, basic_G: 1 }, packs: [[k, k, 'basic_G']], seed: 1 }; renderSealed(); }, k); await t.is('weg uit een oude pool', inSealed, false, t.f);
+      await t.f.evaluate(() => { showPacks(S.deck); }); await t.is('weg uit de boosters', `document.querySelectorAll('#modal [data-peek="${k}"]').length + ' ' + document.querySelectorAll('#modal [data-peek]').length`, '0 1', t.f); await t.f.evaluate(() => modalClose());
+      await eigenaar(true); await t.is('de eigenaar ziet hem in de pool', inSealed, true, t.f); await t.f.evaluate(() => { S.deck = null; go('decks'); }); await t.is('en in Kaarten, als uit', `$('#pool [data-peek="${k}"]').classList.contains('off')`, true, t.f);
+    } finally { await t.f.evaluate(([k, id, was]) => { S.db.doc('uit/' + k).delete(); S.owner = was; S.bufs = {}; S.deck = null; S.deckDirty = false; openGame(id); }, [k, t.id, was]); await t.is('weer aan', `S.off.has('${k}')`, false, t.f); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); }
+  });
+
   test('telefoon: kaarten, sealed, boosters, resultaten en je naam', async t => {
     const breed = 'document.documentElement.scrollWidth <= innerWidth', maat = 'deckSize(S.deck.cards)';
     await t.phone(412, 760, async v => {

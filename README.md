@@ -150,6 +150,8 @@ Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, e
 - **In Kaarten en Sealed** zet een tik de kaart in je deck. Houd hem ingedrukt om hem groot te zien.
 - **Op een telefoon** zitten de dobbelsteen en de tokens onder het knopje met de D20 bij je andere knoppen, en zit je deck bij Kaarten en Sealed in een la onderaan: tik erop of veeg hem open.
 
+In Sealed sorteer je je deck op mana value, kleur, type of rarity, en kun je de creatures op een eigen rij zetten. De playtest onthoudt je keuze.
+
 De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf uit: spells, abilities en triggers. Wat hij niet kan lezen, staat als "doe dit zelf" in het logboek. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
 
 ### Resultaten
