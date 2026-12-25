@@ -698,6 +698,7 @@ module.exports = test => {
     const size = t.f.viewportSize(); await t.f.setViewportSize({ width: 844, height: 390 });
     await t.is('telefoon: ingeklapt', open, false, t.f); await t.f.locator('#fold').click(); await t.is('telefoon: open, over de tafel', `${open} + ' ' + (${breed} === innerWidth - 44)`, 'true true', t.f);
     await t.f.mouse.click(200, 200); await t.is('ernaast tikken klapt in', open, false, t.f);
+    await t.do(() => { stopsDialog(); }); await t.is('een venster ligt over de strook', "!!document.elementFromPoint(innerWidth - 20, 200).closest('#modal')", true, t.f); await t.do(() => { modalClose(); });
     await t.f.setViewportSize(size); await t.is('computer: nog open', open, true, t.f);
   });
 
