@@ -838,6 +838,13 @@ module.exports = test => {
     });
   });
 
+  test('aan tafel komt er nooit een scrollbalk, ook niet door de gloed achter een avatar', async t => {
+    await t.setup({});
+    const m = "(m => { m.scrollTop = 50; const r = [getComputedStyle(m).overflowY, m.scrollTop, m.offsetWidth - m.clientWidth].join(); m.scrollTop = 0; return r; })($('main'))";
+    await t.f.evaluate(() => { const e = h('div', { id: 'proefuit', style: 'position:absolute;left:0;top:0;width:10px;height:calc(100% + 40px)' }); $('#v-game').append(e); });   // sticks out, as the glow does while it turns
+    try { await t.is('niets te scrollen', m, 'clip,0,0', t.f); } finally { await t.f.evaluate(() => $('#proefuit').remove()); }
+  });
+
   test('vanaf zes landjes: dezelfde op een stapel, met het aantal erop', async t => {
     const piles = "[...document.querySelectorAll('.lpile')].map(e => e.querySelector('.lcnt').textContent + ' ' + G.cards[e.querySelector('.gc').dataset.cid].k + (e.classList.contains('turned') ? ' getapt' : '')).join()";
     await t.setup({ ...t.lands(5) }); await t.is('vijf landjes: geen stapel', piles, '');
