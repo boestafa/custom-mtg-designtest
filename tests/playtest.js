@@ -25,6 +25,7 @@ function makeSet() {
   set.mechanieken = [...(set.mechanieken || []), { naam: 'Oogst', bij_resolven: 'exile a land you control' },
     { naam: 'Plicht', vanuit: 'battlefield', sorcery: true, eens_per_beurt: true, offer_eindstap: true },
     { naam: 'Spiegel', vanuit: 'hand', cast: true, bij_binnenkomst: "create a token that's a copy of ~" },
+    { naam: 'Sluip', vanuit: 'hand', cast: true, onder_tegenstander: true },
     { naam: 'Draagtocht', effect: 'Ride target creature you control.', sorcery: true, koppel: { min_toughness: 1, toestand: 'gedragen' } }];
   fs.writeFileSync(sj, JSON.stringify(set));
   const r = spawnSync(PY, [path.join(KIT, 'kit.py'), '--map', dir, 'bouw', '--zonder-sim'], { encoding: 'utf8' });

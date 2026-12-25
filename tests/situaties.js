@@ -571,6 +571,70 @@ module.exports = test => {
     await t.is('terug: het koppelen is er weer', '[G.cards.r2.z, abilitiesOf(G.cards.r2).some(a => a.link)]', ['bf', true]);
   });
 
+  test('casten voor een keyword onder controle van de tegenstander: de eigenaar blijft de eigenaar', async t => {
+    await t.setup({ ...t.lands(1, 'Forest'), sluip: ['Testinsluiper', 'F', { z: 'hand' }] });
+    await t.do(() => { playCard('sluip'); });
+    await t.is('keuze', "[...document.querySelectorAll('#modal .ynt')].map(e => e.textContent.trim()).join()", 'Gewoon casten 3,Sluip', t.f);
+    await t.f.locator('#modal .yn').nth(1).click();
+    await t.is('ligt bij de tegenstander', 'G.cards.sluip.z + G.cards.sluip.c + G.cards.sluip.o', 'bf' + t.O + t.F);
+    await t.is('de eigenaar trekt', `zoneOf('${t.F}', 'hand').length`, 2);
+  });
+
+  test('sacrifice via het kaartmenu: alleen wat je zelf beheerst, naar de graveyard van de eigenaar', async t => {
+    await t.setup({ mijn: ['Cabbage Bear', 'F'], leen: ['Cabbage Bear', 'O', { c: t.F }], zijn: ['Cabbage Bear', 'O'] });
+    const item = /^Sacrifice/;
+    await t.f.locator('#v-game .gc[data-cid="zijn"]').first().click({ button: 'right', force: true });
+    await t.is('niet bij de ander', "/Sacrifice/.test($('#menu').textContent)", false, t.f);
+    for (const id of ['mijn', 'leen']) {
+      await t.f.evaluate(() => hideMenu()); await t.f.locator(`#v-game .gc[data-cid="${id}"]`).first().click({ button: 'right', force: true });
+      await t.button(item); await t.is(id, t.zone(id), 'gy');
+    }
+    await t.is('eigenaar', 'G.cards.leen.o', t.O);
+  });
+
+  test('offeren als kost: eerst wat je offert, dan pas het doelwit; de counters gaan mee', async t => {
+    await t.setup({ ...t.lands(2, 'Swamp'), slager: ['Testslager', 'F'], kaal: ['Cabbage Bear', 'F'], vol: ['Cabbage Bear', 'F', { cnt: { '+1/+1': 2, trample: 1 } }], zijn: ['Cabbage Bear', 'O'] });
+    const ids = "S.pick ? [...S.pick.ids].sort().join() : ''";
+    await t.do(() => { activate('slager', abilitiesOf(G.cards.slager)[0]); });
+    await t.is('wat offeren', ids, 'kaal,vol', t.f); await t.click('vol');
+    await t.is('doelwit', ids, 'kaal,slager,zijn', t.f); await t.click('kaal');
+    await t.resolve();
+    await t.is('counters', 'JSON.stringify(G.cards.kaal.cnt)', '{"+1/+1":2,"trample":1}');
+    await t.is('kaart', `zoneOf('${t.F}', 'hand').length`, 1);
+    await t.do(() => { upd({ cards: { slager: { t: false }, kaal: { cnt: { '+1/+1': 0, trample: 0 } } } }); activate('slager', abilitiesOf(G.cards.slager)[0]); });
+    await t.is('wat offeren', ids, 'kaal', t.f); await t.click('kaal'); await t.resolve();
+    await t.is('zonder counters geen doelwit, wel een kaart', `zoneOf('${t.F}', 'hand').length`, 2);
+  });
+
+  test('enters-effect: schade verdelen over een, twee of drie doelwitten', async t => {
+    await t.setup({ een: ['Cabbage Bear', 'O'], twee: ['Cabbage Bear', 'O'], v: ['Testverdeler', 'F', { z: 'hand' }] });
+    await t.do(() => moveCard('v', 'bf', { ok: true })); await t.click('een'); await t.click('twee'); await t.button('Klaar');
+    await t.f.locator('#modal button.pri').first().click();
+    await t.is('samen drie', '(G.cards.een.dmg || 0) + (G.cards.twee.dmg || 0)', 3);
+  });
+
+  test('enters-effect: een land wordt een creature en blijft een land', async t => {
+    await t.setup({ bos: ['Forest', 'F', { z: 'land' }], boom: ['Testboom', 'F', { z: 'hand' }] });
+    await t.do(() => moveCard('boom', 'bf', { ok: true })); await t.click('bos');
+    await t.is('een 3/3 met haste', "[gIsCreature(G.cards.bos), typeHas(G.cards.bos, 'Land'), ptOf(G.cards.bos).p, ptOf(G.cards.bos).t, hasKw(G.cards.bos, 'haste')].join()", 'true,true,3,3,true');
+  });
+
+  test('enters-effect: twee groepen doelwitten in één zin', async t => {
+    await t.setup({ een: ['Cabbage Bear', 'O'], twee: ['Cabbage Bear', 'O'], mijn: ['Cabbage Bear', 'F'], gat: ['Testgat', 'F', { z: 'hand' }] });
+    const ids = "S.pick ? [...S.pick.ids].sort().join() : ''";
+    await t.do(() => moveCard('gat', 'bf', { ok: true })); await t.is('eerst van de ander', ids, 'een,twee', t.f); await t.click('een'); await t.click('twee');
+    await t.is('dan van jezelf', ids, 'mijn', t.f); await t.click('mijn');
+    await t.is('alle drie', '[G.cards.een, G.cards.twee, G.cards.mijn].map(c => c.z).join()', 'ex,ex,ex');
+    await t.is('geen tokens, dus een kaart', `zoneOf('${t.F}', 'hand').length`, 1);
+  });
+
+  test('exile in plaats van doodgaan door deze schade', async t => {
+    await t.setup({ zwak: ['Cabbage Bear', 'O', { dmg: 2 }], sterk: ['Cabbage Bear', 'O'], gloed: ['Testgloed', 'F', { z: 'hand' }] });
+    await t.do(() => moveCard('gloed', 'bf', { ok: true }));
+    await t.is('naar exile', t.zone('zwak'), 'ex'); await t.is('blijft liggen', t.zone('sterk'), 'bf');
+    await t.is('niets over om zelf te doen', "Object.values(G.log).filter(e => e && /doe dit zelf/.test(e.m)).length", 0);
+  });
+
   test('kaartmenu: counters uit de kaarttekst staan erbij', async t => {
     await t.setup({ klok: ['Testklok', 'F'], beer: ['Cabbage Bear', 'F'] });
     const menu = async id => { await t.f.locator(`#v-game .gc[data-cid="${id}"]`).click({ button: 'right', force: true }); return t.f.evaluate(() => { const x = [...document.querySelectorAll('#menu button')].map(b => b.textContent).filter(q => /counter/.test(q)); hideMenu(); return x; }); };

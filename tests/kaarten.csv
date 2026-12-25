@@ -37,3 +37,9 @@ nr;naam;kost;type;pt;r;tekst;maakt
 936;Testrek;{4};Artifact;;C;"This artifact enters with four +1/+1 counters on it.\n{T}: Move a +1/+1 counter from this artifact onto target creature. Activate only as a sorcery.\n{2}, {T}, Sacrifice this artifact: It deals damage equal to the number of counters on this artifact to target creature or planeswalker.";
 937;Testkanon;{R};Creature — Goblin;3/3;C;"{1}: This creature deals damage equal to its power to target creature.";
 938;Testoogst met doelwit;{1}{B};Instant;;C;"Destroy target non-Human creature.\n\nOogst — Put three study counters on target permanent you control.";
+939;Testinsluiper;{3}{G};Creature — Goblin;2/2;C;"Sluip {G}\nWhen this creature enters, its owner draws two cards.";
+940;Testslager;{2}{B};Creature — Human;2/3;C;"{1}, {T}, Sacrifice another creature you control: Draw a card. If that creature had counters on it, put those counters on up to one target creature.";
+941;Testverdeler;{2}{R};Creature — Goblin;3/3;C;"When this creature enters, it deals 3 damage divided as you choose among one, two, or three targets.";
+942;Testboom;{2}{G};Creature — Elf;1/1;C;"When this creature enters, put three +1/+1 counters on up to one target Forest you control. It becomes a 0/0 Treefolk creature with haste. It's still a land.";
+943;Testgat;{3}{W};Enchantment;;C;"When this enchantment enters, exile two target creatures an opponent controls and one other target creature you control. If none of them are tokens, draw a card.";
+944;Testgloed;{3}{R};Creature — Goblin;2/2;C;"When this creature enters, it deals 1 damage to each creature your opponents control. If a creature dealt damage this way would die this turn, exile it instead.";
