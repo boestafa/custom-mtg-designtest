@@ -532,6 +532,19 @@ module.exports = test => {
     await t.is('waarschuwing', '!!modalClose', true, t.f);
   });
 
+  test('gekoppelde kaart: het creature krijgt zijn abilities, maar niet het koppelen zelf', async t => {
+    await t.setup({ r: ['Testruiter', 'F'], r2: ['Testruiter', 'F'], beer: ['Cabbage Bear', 'F'] });
+    const names = id => `abilitiesOf(G.cards.${id}).map(a => a.name || a.cost).join()`;
+    await t.is('de ruiter zelf kan koppelen', names('r') + ".includes('Draagtocht')", true);
+    await t.do(F => { const p = {}; linkPatch(p, 'r', 'beer', F); upd(p); }, t.F);
+    await t.is('op de beer', '[G.cards.r.z, G.cards.r.rd, G.cards.beer.rh]', ['ex', 'beer', 'r']);
+    await t.is('first strike komt mee', "hasKw(G.cards.beer, 'first strike')", true);
+    await t.is('de gewone ability ook, het koppelen niet', '[abilitiesOf(G.cards.beer).length, abilitiesOf(G.cards.beer).some(a => a.link)]', [1, false]);
+    await t.do(F => { const p = {}; linkPatch(p, 'r2', 'beer', F); upd(p); }, t.F);
+    await t.do(() => moveCard('beer', 'gy', { ok: true }));
+    await t.is('terug: het koppelen is er weer', '[G.cards.r2.z, abilitiesOf(G.cards.r2).some(a => a.link)]', ['bf', true]);
+  });
+
   test('kaartmenu: counters uit de kaarttekst staan erbij', async t => {
     await t.setup({ klok: ['Testklok', 'F'], beer: ['Cabbage Bear', 'F'] });
     const menu = async id => { await t.f.locator(`#v-game .gc[data-cid="${id}"]`).click({ button: 'right', force: true }); return t.f.evaluate(() => { const x = [...document.querySelectorAll('#menu button')].map(b => b.textContent).filter(q => /counter/.test(q)); hideMenu(); return x; }); };

@@ -33,3 +33,4 @@ nr;naam;kost;type;pt;r;tekst;maakt
 932;Testlijst;{G};Enchantment;;C;"Spiegel costs you pay cost {1} less.";
 933;Testmengsel;{X}{G};Sorcery;;C;"Put X counters on target creature. For each of those counters, choose +1/+1, trample, vigilance, or reach.\n\nIf X is 2 or less, draw a card.\n\nIf X is 3 or greater, that creature fights up to one target creature you don't control.";
 934;Testsage;{1}{W};Enchantment — Saga;;C;"Goblins you control have menace.\nI — Exile up to one target nontoken creature until this enchantment leaves the battlefield.\nII — You gain 2 life.\nIII — Whenever a creature blocks this turn, destroy it at end of combat. You may play an additional land this turn.";
+935;Testruiter;{W};Creature — Human Knight;1/1;C;"First strike\nDraagtocht {1}\n{2}: You gain 1 life.";

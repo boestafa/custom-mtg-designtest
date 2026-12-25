@@ -2788,7 +2788,8 @@ const ownTextOf = c => isTokObj(c) ? (c.tok.x || '') : (card(c.k).x || '');
 const ownTypeOf = c => isTokObj(c) ? (c.tok.t || 'Token Creature') : (card(c.k).t || '');
 // a linked card ("koppel" in set.json, such as a rider): it is in exile, and this permanent has its P/T, types and abilities too
 const riderOf = c => { const x = c.rh && G && G.cards && onBf(c) ? G.cards[c.rh] : null; return x && x.z === 'ex' && x.rd && G.cards[x.rd] === c ? x : null; };
-const cardText = c => { const x = riderOf(c); return ownTextOf(c) + (x ? '\n' + ownTextOf(x) : ''); };
+const passedOn = x => ownTextOf(x).split('\n').filter(l => !MECHS.some(q => q.koppel && q.regel.test(l.trim()))).join('\n');   // all but the linking ability itself: a ridden creature doesn't get rider
+const cardText = c => { const x = riderOf(c); return ownTextOf(c) + (x ? '\n' + passedOn(x) : ''); };
 const cardType = c => { const x = riderOf(c); return ownTypeOf(c) + (x ? ' ' + ownTypeOf(x).replace(/\b(Token|Legendary|Basic|Snow)\b/g, '') : ''); };
 const gIsCreature = c => /Creature/.test(cardType(c));
 function kwOfText(x) {   // keyword lines such as "Flying, vigilance" or "Ward 2"
