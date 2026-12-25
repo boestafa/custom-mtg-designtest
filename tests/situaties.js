@@ -525,6 +525,18 @@ module.exports = test => {
     await t.is('uitslag gewist', '!!S.results[resId()]', false);
   });
 
+  test('achterkant met een wapenteken: zelf gekozen, en te zien bij de tegenstander', async t => {
+    await t.setup({ stok: ['Cabbage Bear', 'F', { z: 'hand' }] });
+    const rug = "$('.pbar.opp .ohand .back').style.backgroundImage", eerst = await t.o.evaluate(rug), kies = async (...l) => { for (const name of l) await t.f.getByRole('button', { name, exact: true }).click(); };
+    await t.f.evaluate(() => { lookDialog(S.persp); }); await kies('Achterkant', 'Met wapenteken', 'Wapenteken: slang', 'Kleur kaart: groen', 'Bewaren');
+    await t.is('bewaard', `(q => [q.rug, q.rk.e, q.rk.c1].join())(lookOf('${t.F}'))`, 'wapen,slang,groen', t.o);
+    await t.is('achter op de hand', `${rug}.startsWith('url("data:image/svg+xml')`, true, t.o); const slang = await t.o.evaluate(rug);
+    await t.f.evaluate(() => { lookDialog(S.persp); }); await kies('Achterkant', 'Wapenteken: draak', 'Bewaren');
+    await t.is('een ander teken geeft een ander plaatje', `${rug} !== ${JSON.stringify(slang)}`, true, t.o);
+    await t.f.evaluate(() => { lookDialog(S.persp); }); await t.f.getByRole('button', { name: 'Achterkant' }).click(); await t.f.locator('.rugs button').first().click(); await t.f.getByRole('button', { name: 'Bewaren' }).click();
+    await t.is('en weer de gewone', `${rug} === ${JSON.stringify(eerst)}`, true, t.o);
+  });
+
   test('tandwiel: alleen instellingen en de wedstrijd verlaten; het spel blijft staan', async t => {
     await t.setup({ beer: ['Cabbage Bear', 'F'] });
     const menu = "[...document.querySelectorAll('#menu button:not(.mx)')].map(b => b.textContent).join()";
