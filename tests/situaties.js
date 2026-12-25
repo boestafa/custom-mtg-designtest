@@ -654,6 +654,31 @@ module.exports = test => {
     await t.is('en weer de gewone', `${rug} === ${JSON.stringify(eerst)}`, true, t.o);
   });
 
+  test('lobby: de ander ziet meteen dat je klaar bent en komt mee naar de tafel, ook bij een revanche', async t => {
+    await t.setup({}); const id = t.id + 'lob', opp = `[...document.querySelectorAll('#v-play .gcard')].filter(e => e.textContent.includes('${id}')).map(e => /klaar · D/.test(e.textContent)).join()`;
+    const tab = await t.o.evaluate(() => S.tab);
+    for (const p of [t.f, t.o]) await p.evaluate(() => { go('play'); });
+    await t.o.evaluate(() => { window.oudeLobbies = takeLobbies; takeLobbies = () => {}; });   // the subscription of the other player hangs
+    try {
+      const seat = `{ deck: 'd${t.id}', deckName: 'D', ready: false }`;
+      await t.f.evaluate(async ([id, tab, seat]) => { const s = (0, eval)('(' + seat + ')'); await S.db.doc('lobby/' + id).set({ title: id, created: 2, status: 'lobby', host: S.tab, seats: { a: { tab: S.tab, name: 'A', ...s }, b: { tab, name: 'B', ...s } } }); tellLobby(id); }, [id, tab, seat]);
+      await t.is('nog niet klaar', opp, 'false'); await t.is('de maker heeft hem ook', `!!S.lobbies['${id}']`, true, t.f);
+      await t.f.evaluate(id => setLobby(id, { seats: { a: { ready: true }, b: { ready: true } } }), id);
+      await t.is('klaar', `S.lobbies['${id}'].seats.a.ready`, true);
+      await t.do(() => { go('decks'); }, null, t.o);
+      await t.do(id => startGame(id), id); await t.is('mee naar de tafel, ook uit een ander tabblad', '[S.view, S.gid, !!G]', ['game', id, true]);
+      for (const p of [t.f, t.o]) await p.evaluate(() => { go('play'); });
+      await t.is('weggaan mag: niet meteen weer terug', 'S.view', 'play');
+      await t.f.evaluate(async id => { await rematch(id); await setLobby(id, { seats: { a: { ready: true }, b: { ready: true } } }); }, id);
+      await t.is('opnieuw', `S.lobbies['${id}'].status`, 'lobby');
+      await t.do(id => startGame(id), id); await t.is('weer mee', '[S.view, S.gid, !!G]', ['game', id, true]);
+    } finally {
+      await t.o.evaluate(() => { takeLobbies = window.oudeLobbies; });
+      for (const p of [t.f, t.o]) { await p.evaluate(id => { if (S.gid !== id) openGame(id); }, t.id); await p.waitForFunction(() => S.view === 'game' && G && !S.spect); }
+      await t.f.evaluate(async id => { await S.db.doc('lobby/' + id).delete(); await S.db.doc('games/' + id).delete(); }, id);
+    }
+  });
+
   test('tandwiel: alleen instellingen en de wedstrijd verlaten; het spel blijft staan', async t => {
     await t.setup({ beer: ['Cabbage Bear', 'F'] });
     const menu = "[...document.querySelectorAll('#menu button:not(.mx)')].map(b => b.textContent).join()";

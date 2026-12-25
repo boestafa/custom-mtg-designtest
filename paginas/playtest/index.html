@@ -775,7 +775,7 @@ const S = {
   tab: (() => { const q = new URLSearchParams(location.search).get('tab'); if (q) return q; let t = store.get('mtgkit.tab', true); if (!t) { t = rid(); store.set('mtgkit.tab', t, true); } return t; })(),
   gid: null, unsubGame: null, persp: 'a', peers: [],
   prefs: Object.assign({ autoOwn: true }, JSON.parse(store.get('mtgkit.prefs') || '{}')),
-  entered: new Set(), deck: null, filt: { q: '', cols: new Set(), type: '', r: '', inDeck: false }, pfilt: { q: '', cols: new Set(), type: '', r: '' },
+  entered: new Set(), wait: new Set(), deck: null, filt: { q: '', cols: new Set(), type: '', r: '', inDeck: false }, pfilt: { q: '', cols: new Set(), type: '', r: '' },
 };
 const PHONE = matchMedia('(max-width:760px),(max-height:500px)'), UPRIGHT = matchMedia('(max-width:760px) and (min-height:501px),(max-width:559px)');   // the same as the media queries for small screens in the style block
 let G = null;              // current game state (local view)
@@ -1018,12 +1018,9 @@ document.addEventListener('mousedown', e => {
   const onErr = e => { clearTimeout(slow); setStatus('Databasefout: ' + (e && e.code || e)); };
   db.collection('lobby').orderBy('created', 'desc').limit(60).onSnapshot(snap => {
     if (!snap.metadata.fromCache) { clearTimeout(slow); setStatus('verbonden'); }
-    S.lobbies = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
-    if (S.view === 'play') renderPlay();
-    if (S.view === 'game') renderGame();
-    // follow the host to the table when the game starts
-    for (const [id, l] of Object.entries(S.lobbies)) if (l && l.status === 'play' && mySeatsIn(l).length && S.view === 'play' && !S.entered.has(id)) { S.entered.add(id); openGame(id); break; }
+    takeLobbies(snap.docs.map(d => [d.id, d.data()]));
   }, onErr);
+  setInterval(() => { if (S.view !== 'game' && !document.hidden) for (const id of S.wait) pullLobby(id); }, 3000);   // in case a message got lost
   db.collection('decks').onSnapshot(snap => {
     S.decks = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
     if (S.view === 'decks') renderDeckSide(); if (S.view === 'play') renderPlay();
@@ -1051,7 +1048,7 @@ document.addEventListener('mousedown', e => {
   });
   window.claude.use('room').then(r => {
     if (!r) return; S.room = r;
-    r.on('sync', m => { const d = m && m.data; if (d && d.g === S.gid && !(m.isMe && m.sameTab)) pull(); });
+    r.on('sync', m => { const d = m && m.data; if (d && d.l && !(m.isMe && m.sameTab)) pullLobby(d.l); if (d && d.g === S.gid && !(m.isMe && m.sameTab)) pull(); });
     r.onPeers(ch => { S.peers = (ch && ch.peers) || []; if (S.view === 'game') renderPresence(); });
     if (S.gid) r.presence({ g: S.gid, tab: S.tab, name: S.name }).catch(() => {});
   }).catch(() => {});
@@ -1060,15 +1057,41 @@ document.addEventListener('mousedown', e => {
 })();
 
 /* ================= LOBBY ================= */
+// The subscription can be slow to bring a change of the other player. That is why every change of a lobby goes through setLobby: it also
+// sends a message, and the other tabs then read that lobby at once. rev counts the changes, so that an older copy that comes in later is ignored.
+const fresh = (id, l) => { const have = S.lobbies[id]; return have && l && (have.rev || 0) > (l.rev || 0) ? have : l; };
+function takeLobbies(list) { showLobbies(Object.fromEntries(list.map(([id, l]) => [id, fresh(id, l)]))); }
+function showLobbies(all) {
+  const same = JSON.stringify(all) === JSON.stringify(S.lobbies); S.lobbies = all;
+  if (!same || !S.lobbySeen) { S.lobbySeen = true; if (S.view === 'play') renderPlay(); if (S.view === 'game') renderGame(); }
+  // follow the host to the table when the game starts: from the lobby, and from another tab too if you were waiting for it (also for a rematch)
+  let to = null;
+  for (const [id, l] of Object.entries(all)) {
+    const mine = l && mySeatsIn(l).length;
+    if (mine && l.status === 'play' && S.view !== 'game' && (S.wait.has(id) || (S.view === 'play' && !S.entered.has(id)))) to = to || id;
+    if (mine && l.status === 'lobby') S.wait.add(id); else S.wait.delete(id);
+  }
+  for (const id of S.wait) if (!all[id]) S.wait.delete(id);
+  if (to) { if (S.view !== 'play') go('play'); openGame(to); }
+}
+const tellLobby = id => { if (S.room) S.room.emit('sync', { l: id }).catch(() => {}); };
+async function setLobby(id, patch) {
+  await S.db.doc('lobby/' + id).update({ ...patch, rev: ((S.lobbies[id] || {}).rev || 0) + 1 }); tellLobby(id);
+}
+async function pullLobby(id) {
+  let s; try { s = await S.db.doc('lobby/' + id).get(); } catch { return; }   // the subscription follows
+  const all = { ...S.lobbies }; if (s.exists) all[id] = fresh(id, s.data()); else delete all[id];
+  showLobbies(all);
+}
 const seatName = (l, s) => (l.seats && l.seats[s] && l.seats[s].name) || '—';
 function mySeatsIn(l) { return ['a', 'b'].filter(s => l && l.seats && l.seats[s] && l.seats[s].tab === S.tab); }
 // How a player looks at the table. The choice is kept in this browser and goes along to every game, where the opponent sees it as well.
 function myLook() { return S.prefs.look || {}; }
 function saveLook(look, seat) {
   if (seat !== 'b' || G && !G.solo) { S.prefs.look = look; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); }
-  if (seat === 'b' && S.view !== 'game') { for (const [id, l] of Object.entries(S.lobbies)) if (l && l.solo && l.status === 'lobby' && mySeatsIn(l).includes('b')) S.db.doc('lobby/' + id).update({ seats: { b: { look } } }).catch(() => {}); return; }
-  if (G && S.gid && S.view === 'game' && seat) { AUTO++; try { upd({ seats: { [seat]: { look } } }); } finally { AUTO--; } S.db.doc('lobby/' + S.gid).update({ seats: { [seat]: { look } } }).catch(() => {}); return; }
-  for (const [id, l] of Object.entries(S.lobbies)) if (l && l.status !== 'done') for (const s of mySeatsIn(l)) if (!(l.solo && s === 'b')) S.db.doc('lobby/' + id).update({ seats: { [s]: { look } } }).catch(() => {});
+  if (seat === 'b' && S.view !== 'game') { for (const [id, l] of Object.entries(S.lobbies)) if (l && l.solo && l.status === 'lobby' && mySeatsIn(l).includes('b')) setLobby(id, { seats: { b: { look } } }).catch(() => {}); return; }
+  if (G && S.gid && S.view === 'game' && seat) { AUTO++; try { upd({ seats: { [seat]: { look } } }); } finally { AUTO--; } setLobby(S.gid, { seats: { [seat]: { look } } }).catch(() => {}); return; }
+  for (const [id, l] of Object.entries(S.lobbies)) if (l && l.status !== 'done') for (const s of mySeatsIn(l)) if (!(l.solo && s === 'b')) setLobby(id, { seats: { [s]: { look } } }).catch(() => {});
 }
 function lookDialog(seat, tab = 'av') {   // resolves with true when the player kept their choice
   return new Promise(res => {
@@ -1108,7 +1131,7 @@ async function newLobby(solo) {
   const ref = S.db.collection('lobby').doc();
   const seat = (n) => ({ tab: S.tab, name: n, deck: '', deckName: '', ready: false, look: myLook() });
   await ref.set({ title: (solo ? 'Solo-test van ' : 'Spel van ') + S.name, created: Date.now(), status: 'lobby', solo: !!solo, host: S.tab,
-    seats: { a: seat(S.name), b: solo ? seat(S.name + ' (B)') : { tab: '', name: '', deck: '', deckName: '', ready: false } } }).catch(e => toast('Kon spel niet maken: ' + e.message));
+    seats: { a: seat(S.name), b: solo ? seat(S.name + ' (B)') : { tab: '', name: '', deck: '', deckName: '', ready: false } } }).then(() => tellLobby(ref.id)).catch(e => toast('Kon spel niet maken: ' + e.message));
 }
 function renderPlay() {
   const v = $('#v-play');
@@ -1134,7 +1157,6 @@ async function endFromList(id) {
   catch (e) { toast('Beëindigen mislukt: ' + (e.message || e.code)); }
 }
 function lobbyCard(id, l, deckOpts) {
-  const ref = S.db.doc('lobby/' + id);
   const mine = mySeatsIn(l);
   const isHost = l.host === S.tab;
   const st = l.status === 'play' ? h('span', { class: 'badge play', text: 'bezig' }) : l.status === 'done' ? h('span', { class: 'badge', text: l.w ? `${seatName(l, l.w)} won` : l.tie ? 'gelijkspel' : 'afgelopen' }) : h('span', { class: 'badge', text: 'wacht op spelers' });
@@ -1144,11 +1166,11 @@ function lobbyCard(id, l, deckOpts) {
     const kids = [se.tab ? avThumb(se.look, s) : h('span', { class: 'badge', text: s === 'a' ? 'Speler 1' : 'Speler 2' }), h('span', { class: 'nm', text: se.name || 'vrij' })];
     if (l.status === 'lobby') {
       if (isMine) {
-        const sel = h('select', { onchange: () => ref.update({ seats: { [s]: { deck: sel.value, deckName: (S.decks[sel.value] || {}).name || '', ready: false } } }) },
+        const sel = h('select', { onchange: () => setLobby(id, { seats: { [s]: { deck: sel.value, deckName: (S.decks[sel.value] || {}).name || '', ready: false } } }) },
           h('option', { value: '', text: '— kies deck —' }), deckOpts.map(([did, d]) => { const o = h('option', { value: did, text: `${d.name} (${deckSize(d.cards)})${d.pool ? ' · sealed' : ''}` }); if (did === se.deck) o.selected = true; return o; }));
-        kids.push(h('span', { class: 'pick' }, sel, h('button', { class: 'sm' + (se.ready ? ' pri' : ''), disabled: !se.deck, onclick: async () => { if (!se.ready && !(se.look || {}).av && !(await lookDialog(l.solo && s === 'b' ? 'b' : null))) return; ref.update({ seats: { [s]: { ready: !se.ready } } }); } }, se.ready ? 'Klaar ✓' : 'Klaar?')));
+        kids.push(h('span', { class: 'pick' }, sel, h('button', { class: 'sm' + (se.ready ? ' pri' : ''), disabled: !se.deck, onclick: async () => { if (!se.ready && !(se.look || {}).av && !(await lookDialog(l.solo && s === 'b' ? 'b' : null))) return; setLobby(id, { seats: { [s]: { ready: !se.ready } } }); } }, se.ready ? 'Klaar ✓' : 'Klaar?')));
       } else if (!se.tab) {
-        kids.push(h('button', { class: 'sm pri', onclick: () => { if (!needName()) ref.update({ seats: { [s]: { tab: S.tab, name: S.name, look: myLook() } } }); } }, 'Meedoen'));
+        kids.push(h('button', { class: 'sm pri', onclick: () => { if (!needName()) setLobby(id, { seats: { [s]: { tab: S.tab, name: S.name, look: myLook() } } }); } }, 'Meedoen'));
       } else kids.push(h('span', { class: 'badge' + (se.ready ? ' ok' : ''), title: se.ready ? se.deckName || '' : '', text: se.ready ? 'klaar · ' + (se.deckName || '') : 'kiest deck' }));
     } else if (l.status === 'play' && !isMine && !l.solo) {
       kids.push(h('button', { class: 'sm', onclick: async () => { if (await confirmBox('Plaats overnemen', `Verder spelen als ${se.name}? Gebruik dit als je de pagina opnieuw hebt geopend.`)) takeSeat(id, s); } }, 'Speel verder als deze speler'));
@@ -1162,20 +1184,20 @@ function lobbyCard(id, l, deckOpts) {
   if (l.status !== 'lobby') btns.push(h('button', { class: mine.length ? 'pri' : '', onclick: () => openGame(id) }, mine.length ? 'Naar de tafel' : 'Kijken'));
   if (l.status === 'done' && isHost) btns.push(h('button', { onclick: () => rematch(id) }, 'Opnieuw (zelfde spelers)'));
   if (l.status === 'play') btns.push(h('button', { onclick: () => endFromList(id) }, 'Beëindigen'));
-  if (l.status !== 'play') btns.push(h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Spel verwijderen', l.status === 'done' ? 'Dit spel uit het archief verwijderen? Een bewaarde uitslag blijft onder Resultaten staan.' : `Dit spel verwijderen? Het is nog niet begonnen.${isHost ? '' : ' Iemand anders heeft het gemaakt.'}`)) { await S.db.doc('games/' + id).delete().catch(() => {}); await ref.delete(); } } }, 'Verwijderen'));
-  if (l.status === 'lobby' && mine.length && !isHost && !l.solo) btns.push(h('button', { class: 'ghost', onclick: () => ref.update({ seats: { [mine[0]]: { tab: '', name: '', deck: '', deckName: '', ready: false } } }) }, 'Verlaten'));
+  if (l.status !== 'play') btns.push(h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Spel verwijderen', l.status === 'done' ? 'Dit spel uit het archief verwijderen? Een bewaarde uitslag blijft onder Resultaten staan.' : `Dit spel verwijderen? Het is nog niet begonnen.${isHost ? '' : ' Iemand anders heeft het gemaakt.'}`)) { await S.db.doc('games/' + id).delete().catch(() => {}); await S.db.doc('lobby/' + id).delete(); tellLobby(id); } } }, 'Verwijderen'));
+  if (l.status === 'lobby' && mine.length && !isHost && !l.solo) btns.push(h('button', { class: 'ghost', onclick: () => setLobby(id, { seats: { [mine[0]]: { tab: '', name: '', deck: '', deckName: '', ready: false } } }) }, 'Verlaten'));
   return h('div', { class: 'gcard' },
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'title', text: l.title || 'Spel' }), st),
     h('div', { class: 'small mut', text: new Date(l.created || 0).toLocaleString('nl-NL') + (l.status === 'done' && l.ended ? ` · beëindigd ${new Date(l.ended).toLocaleString('nl-NL')}` : '') }),
     seatRow('a'), seatRow('b'), h('div', { class: 'row', style: 'margin-top:8px' }, btns));
 }
 async function takeSeat(id, s) {
-  await S.db.doc('lobby/' + id).update({ seats: { [s]: { tab: S.tab } } });
+  await setLobby(id, { seats: { [s]: { tab: S.tab } } });
   await S.db.doc('games/' + id).update({ seats: { [s]: { tab: S.tab } } }).catch(() => {});
   openGame(id);
 }
 async function rematch(id) {
-  await S.db.doc('lobby/' + id).update({ status: 'lobby', w: null, tie: null, ended: null, seats: { a: { ready: false }, b: { ready: false } } });
+  await setLobby(id, { status: 'lobby', w: null, tie: null, ended: null, seats: { a: { ready: false }, b: { ready: false } } });
   await S.db.doc('games/' + id).delete().catch(() => {});
 }
 
@@ -1315,7 +1337,7 @@ async function startGame(id) {
     pass: { a: 0, b: 0 }, mull: { a: 0, b: 0 }, cards,
     log: { [Date.now().toString(36) + 'x']: { ts: Date.now(), p: '', m: `Spel begint. ${l.seats[first].name} begint (en trekt in de eerste beurt niet). Iedereen heeft 7 kaarten; mulligan kan via het menu van je library.` } }
   };
-  try { await S.db.doc('games/' + id).set(g); await S.db.doc('lobby/' + id).update({ status: 'play' }); openGame(id); }
+  try { await S.db.doc('games/' + id).set(g); await setLobby(id, { status: 'play' }); openGame(id); }
   catch (e) { toast('Starten mislukt: ' + (e.message || e.code)); }
 }
 
@@ -1331,11 +1353,20 @@ function openGame(id) {
   const slow = setTimeout(() => { if (S.gid === id && !G) toast('Het spel laadt nog niet: misschien is de verbinding traag.'); }, 10000);   // the game can be opened twice in a row; then the first timer is still running
   S.unsubGame = S.db.doc('games/' + id).onSnapshot(snap => {
     clearTimeout(slow);
+    if (!snap.exists && !G && (S.lobbies[id] || {}).status === 'play') { if (!snap.metadata.fromCache) awaitGame(id); return; }
     if (!snap.exists) { if (!snap.metadata.fromCache) { store.set('mtgkit.gid', '', true); if (S.view === 'game') { go('play'); } } return; }
     if (!snap.metadata.fromCache && !snap.metadata.hasPendingWrites) HEARD++;
     onGameData(snap.data());
   }, e => { clearTimeout(slow); toast('Verbinding met spel verbroken (' + e.code + ').'); });
   if (S.room) S.room.presence({ g: id, tab: S.tab, name: S.name }).catch(() => {});
+}
+async function awaitGame(id) {   // the game has just started: it can take a moment before everyone can read it
+  for (let i = 0; i < 6; i++) {
+    await new Promise(r => setTimeout(r, 600)); if (S.gid !== id || G) return;
+    const s = await S.db.doc('games/' + id).get().catch(() => null); if (S.gid !== id || G) return;
+    if (s && s.exists) return onGameData(s.data());
+  }
+  toast('Dit spel is niet gevonden.'); if (S.view === 'game') go('play');
 }
 function leaveGame() {
   if (S.unsubGame) S.unsubGame(); S.unsubGame = null; S.gid = null; G = null; store.set('mtgkit.gid', '', true);
@@ -2722,13 +2753,13 @@ async function storeEnd(id, g, w, why, keep, open) {   // g: the game's data; op
   if (g && g.status === 'play') {
     if (!open) { await S.db.doc('games/' + id).update(endPatch(g, w, why, keep)); if (S.room) S.room.emit('sync', { g: id }).catch(() => {}); }
   }
-  await S.db.doc('lobby/' + id).update({ status: 'done', w: w || null, tie: keep && !w ? true : null, ended: Date.now() });
+  await setLobby(id, { status: 'done', w: w || null, tie: keep && !w ? true : null, ended: Date.now() });
   if (g && g.status === 'play' && keep && !g.solo) await S.db.doc('uitslagen/' + resId(id, g)).set(resultDoc(w, why, g));
 }
 async function resumeGame() {   // finished by mistake
   if (!G || G.status !== 'done' || S.spect) return; const id = resId();
   upd(logp({ status: 'play', res: null, over: null }, S.persp, 'zet het spel weer aan; de uitslag vervalt'));
-  S.db.doc('lobby/' + S.gid).update({ status: 'play', w: null, tie: null, ended: null }).catch(() => {}); S.db.doc('uitslagen/' + id).delete().catch(() => {});
+  setLobby(S.gid, { status: 'play', w: null, tie: null, ended: null }).catch(() => {}); S.db.doc('uitslagen/' + id).delete().catch(() => {});
 }
 async function noteDialog(k) {
   if (!S.db || !k) return; const n = card(k).n || k, x = await ask(`Notitie over ${n}`, 'Wat valt je op?'); if (!x || !x.trim()) return;
