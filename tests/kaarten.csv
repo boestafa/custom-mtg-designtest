@@ -31,3 +31,4 @@ nr;naam;kost;type;pt;r;tekst;maakt
 930;Testtweeling;{1}{G};Creature — Human;2/2;C;"Spiegel {3}{G} (The spiegel is Testnicht, the Other.)\nThis creature has reach.";931
 931;Testnicht, the Other;;Token Creature — Human;1/1;;;
 932;Testlijst;{G};Enchantment;;C;"Spiegel costs you pay cost {1} less.";
+933;Testmengsel;{X}{G};Sorcery;;C;"Put X counters on target creature. For each of those counters, choose +1/+1, trample, vigilance, or reach.\n\nIf X is 2 or less, draw a card.\n\nIf X is 3 or greater, that creature fights up to one target creature you don't control.";

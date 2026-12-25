@@ -46,7 +46,7 @@ class Table {
       p.on('pageerror', e => this.errors.push(e.message));
       await p.goto(`http://localhost:${PORT}/playtest/`);
       await p.waitForFunction(() => typeof S !== 'undefined' && S.db && LIB.size > 5);
-      await p.evaluate(n => { S.name = n; }, name);
+      await p.evaluate(n => { S.name = n; S.idleWait = 1e9; }, name);
       return p;
     };
     const [p, q] = await Promise.all([one('A'), one('B')]);

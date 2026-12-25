@@ -267,7 +267,7 @@ table.rev img{height:70px;border-radius:4px}
 .tbanner{position:absolute;left:calc((100% - var(--zij)) / 2);top:45%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;opacity:0;transition:opacity .25s;background:rgba(10,14,17,.93);border:1px solid var(--line);border-radius:12px;padding:12px 26px;text-align:center;display:flex;flex-direction:column;gap:2px}
 .tbanner b{font-size:24px}.tbanner span{font-size:13px;color:var(--mut)}.tbanner.own{border-color:var(--acc)}.tbanner.own b{color:var(--acc)}.tbanner.show{opacity:1}
 .tbar .passing{font-size:12px;color:var(--acc2)}
-#okbtn.want{animation:pulse 1.6s infinite}
+#okbtn.want{animation:pulse 1.6s infinite}#okbtn.aftel{position:relative;overflow:hidden}#okbtn.aftel::after{content:"";position:absolute;inset:auto 0 0;height:4px;background:#1b0f07;transform-origin:0 0;animation:aftel 3s linear forwards}@keyframes aftel{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(224,168,74,.6)}50%{box-shadow:0 0 0 6px rgba(224,168,74,0)}}
 /* the hand is a fan: fitHand sets the overlap (--ov) and per card the angle (--fr) and height (--fy); the card under the pointer (.up) stands upright in front */
 .hand{display:flex;align-items:flex-end;justify-content:center;flex:1;min-width:0;padding:4px 6px 0;min-height:calc(var(--ch) * 1.18 + 6px)}
@@ -835,17 +835,18 @@ let modalClose = null, modalMust = false;   // modalMust: this question has to b
 function openModal(title, body, opt = {}) {
   const box = $('#modal .box'); modalMust = !!opt.must; $('#modal').classList.toggle('see', !!opt.see);
   box.className = 'box' + (opt.wide ? ' wide' : opt.mid ? ' mid' : '');
-  box.put(h('div', { class: 'row bh', style: 'justify-content:space-between;margin-bottom:8px' }, h('h2', { style: 'margin:0', text: title }), opt.must ? null : h('button', { class: 'ghost', onclick: () => close() }, '✕')), body);
+  box.put(h('div', { class: 'row bh', style: 'justify-content:space-between;flex-wrap:nowrap;margin-bottom:8px' }, h('h2', { style: 'margin:0;margin-right:auto', text: title }),
+    S.view === 'game' && S.trigBusy && HIST.length ? h('button', { class: 'ghost', style: 'white-space:nowrap;flex:none', title: 'Ongedaan maken: terug naar vóór deze keuze', onclick: undo }, '↶', h('span', { class: 'ol', text: ' Ongedaan' })) : null, opt.must ? null : h('button', { class: 'ghost', onclick: () => close() }, '✕')), body);
   $('#modal').style.display = 'flex';
   let done = false;
   const close = () => { if (done) return; done = true; $('#modal').style.display = 'none'; modalClose = null; opt.onclose && opt.onclose(); };
-  modalClose = close;
+  modalClose = close; ASKED++;
   return close;
 }
 $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal' && modalClose && !modalMust) modalClose(); });
 addEventListener('keydown', e => {
   if (e.key === 'Escape') { hideMenu(); if (modalClose) { if (!modalMust) modalClose(); } else if (S.pick) endPick('stop'); else if (S.bsel) { S.bsel = null; renderGame(); } }
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && S.view === 'game' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); undo(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && S.view === 'game' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && (!modalClose || S.trigBusy)) { e.preventDefault(); undo(); }
   if (e.key === ' ' && S.view === 'game' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); okClick(); }
   if (e.key === 'Enter' && S.view === 'game' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); passTurn(); }
 });
@@ -1366,11 +1367,13 @@ async function pull(again = false) {   // read the game now, without waiting for
 function mySeats() { if (!G || !G.seats) return []; return ['a', 'b'].filter(s => G.seats[s] && G.seats[s].tab === S.tab); }
 const canAct = () => !S.spect;
 const HIST = [];   // this tab's own actions: the state just before each one (in memory, up to 40)
+let ASKED = 0;     // how many times this tab asked the player to choose something
 let AUTO = 0;      // >0 while automation writes (auto-pass, advancing, resolving): those are not separate undo steps
 function upd(patch) {
   if (!G || !S.db || !Object.keys(patch).length) return;
   if (!AUTO && G.status === 'play') {
     const last = HIST[HIST.length - 1];
+    S.idle = null;   // the player did something: start counting again
     if (!last || Date.now() - last.ts > 250) { HIST.push({ ts: Date.now(), state: clone(G), gid: S.gid }); if (HIST.length > 40) HIST.shift(); }
   }
   addEvents(patch); markSeen(patch);
@@ -1392,10 +1395,13 @@ function markSeen(p) {
 async function undo() {
   if (G && G.status === 'done') return resumeGame();
   while (HIST.length && HIST[HIST.length - 1].gid !== S.gid) HIST.pop();
+  const same = g => { const { log, _, turn, ...rest } = g; return JSON.stringify([rest, { ...turn, step: 0 }]); }, cur = G && same(G);
+  while (HIST.length && same(HIST[HIST.length - 1].state) === cur) HIST.pop();   // nothing would change
   const h0 = HIST[HIST.length - 1];
+  const choosing = S.trigBusy && !!h0 && !S.spect; if (choosing) { S.undone = (S.undone || 0) + 1; if (modalClose) modalClose(); else endPick('stop'); }   // in the middle of a choice: that question goes away
   if (!h0 || !G || S.spect) { toast('Niets meer om ongedaan te maken (alleen je eigen stappen in deze tab).'); return; }
   const later = Object.values(G.log || {}).filter(e => e && e.ts > h0.ts && e.p && !e.chat && !mySeatsOrSolo().includes(e.p));
-  if (later.length && !(await confirmBox('Ongedaan maken', `Dit zet het spel terug naar vóór je laatste stap. Wat ${nm(later[0].p)} daarna deed, wordt ook teruggedraaid.`, 'Toch terugzetten'))) return;
+  if (later.length && !(await confirmBox('Ongedaan maken', `Dit zet het spel terug naar vóór je laatste stap. Wat ${nm(later[0].p)} daarna deed, wordt ook teruggedraaid.`, 'Toch terugzetten'))) { if (choosing) { S.trigDone.clear(); automation(); } return; }
   HIST.pop();
   WQ = null;
   for (let i = 0; WBUSY && i < 50; i++) await new Promise(r => setTimeout(r, 100));   // first, so that the step below is higher than any that came in
@@ -1404,7 +1410,7 @@ async function undo() {
   st.turn.step = (G.turn.step || 0) + 1;   // a fresh step, so the game does not skip ahead again
   if (st.turn.ack && st.turn.ack.a && st.turn.ack.b) st.turn.ack[st.turn.active] = false;
   const ts = Date.now(); st.log = { ...(st.log || {}), ...Object.fromEntries(Object.entries(G.log || {}).filter(([, e]) => e && e.chat)) }; st.log[ts.toString(36) + rid(3)] = { ts, p: S.persp, m: 'maakt een stap ongedaan', k: '' };
-  G = st; S.lastStep = -1; CE.clear(); FX.snap = null; WBUSY = true; SENT++; renderGame();
+  G = st; S.undone = (S.undone || 0) + 1; S.lastStep = -1; CE.clear(); FX.snap = null; WBUSY = true; SENT++; endPick('stop'); renderGame();
   try { await S.db.doc('games/' + S.gid).set(st); if (S.room) S.room.emit('sync', { g: S.gid }).catch(() => {}); }
   catch (e) { toast('Ongedaan maken mislukt: ' + (e.message || e.code)); }
   saved();
@@ -1630,7 +1636,7 @@ function wantsStop(seat, t, id, cards) {
   if (mine && (id === 'main1' || (id === 'main2' && t.n === G.turn.n && unpaidOf(seat).length))) return true;
   if (mine && id === 'end' && Object.values(cards || G.cards).filter(c => c && c.z === 'hand' && c.o === seat).length > 7) return true;
   const hasAtk = Object.values(cards || G.cards).some(c => c && c.atk);
-  if (mine && id === 'attack' && !hasAtk && !Object.values(cards || G.cards).some(c => c && onBf(c) && c.c === seat && !c.t && gIsCreature(c))) return false;   // nothing to attack with
+  if (mine && id === 'attack' && !hasAtk && !Object.values(cards || G.cards).some(c => c && onBf(c) && c.c === seat && !c.t && gIsCreature(c) && (asksAlways(seat) || mayAttack(c)))) return false;   // nothing to attack with
   if ((id === 'block' || id === 'damage' || (id === 'attack' && !mine)) && !hasAtk) return false;
   if (!stopsOf(seat, mine ? 'mine' : 'opp').includes(id)) return false;
   if (mine || asksAlways(seat) || !DEFSTOPS.opp.includes(id)) return true;   // a stop the player added always counts
@@ -1648,26 +1654,60 @@ function skipsTop(seat, t) {
   const key = [S.gid, id, t.step].join(); if (S.topKey !== key) { S.topKey = key; S.topAt = Date.now(); setTimeout(automation, topWait(c) + 30); }
   return Date.now() - S.topAt >= topWait(c);
 }
-function canRespond(seat, turnNo) {   // could this seat cast or activate something at instant speed? In doubt: yes
+const mayAttack = c => onBf(c) && !c.t && gIsCreature(c) && !isSick(c) && !hasKw(c, 'defender') && !cantDo(c, 'attack');
+// In your own turn: when there is nothing left to do, the turn (or the step after blocks) passes by itself, after a moment in which
+// you can still stop it. Not in the first turn of each player, when you may want a mulligan.
+const idleKey = (seat, t) => [S.gid, t.step, seat].join();
+function idles(seat, t) {
+  const id = PH[t.ph].id, key = idleKey(seat, t), no = () => { if (S.idle) { S.idle = null; renderGame(); } return false; };
+  if (t.active !== seat || t.n <= 2 || !/^(main1|block|main2)$/.test(id) || asksAlways(seat) || !rulesOn() || S.idleNo === key) return no();
+  if (id !== 'block' && (unpaidOf(seat).length || canRespond(seat, t.n, true)) || id === 'block' && canRespond(seat, t.n) || id === 'main1' && liveCards().some(([, c]) => c.c === seat && mayAttack(c))) return no();
+  const wait = S.idleWait || (id === 'block' ? 1500 : 3000), busy = S.pick || modalClose || S.dragging || S.pileModal || MENU.style.display === 'block';
+  if (!S.idle || S.idle.key !== key) { S.idle = { key, at: Date.now(), show: id !== 'block' }; if (S.idle.show) renderGame(); }
+  if (busy) S.idle.at = Date.now();   // still looking at something
+  const left = S.idle.at + wait - Date.now(); if (left <= 0) return true;
+  clearTimeout(S.idleT); S.idleT = setTimeout(automation, busy ? 500 : left + 20); return false;
+}
+function idlePatch(seat) {   // the rest of the turn at once; with too many cards in hand it still stops in the end step
+  const p = passPatch(seat); if (PH[G.turn.ph].id === 'block') return p;
+  if (zoneOf(seat, 'hand').length <= 7) p.pass = { [seat]: G.turn.n };
+  return logp(p, seat, 'kan niets meer doen en past de beurt');
+}
+function canRespond(seat, turnNo, own) {   // could this seat cast or activate something at instant speed, or (own) in its own main phase? In doubt: yes
   const has = liveCards().filter(([, c]) => c.z === 'bf' || c.z === 'land' ? c.c === seat : (c.o === seat && (c.z === 'hand' || c.z === 'gy')) || mayPlay(c, seat));
   const perms = has.filter(([, c]) => onBf(c)), hand = has.filter(([, c]) => c.z === 'hand');
-  const pool = poolOf(seat), anyMana = MANA.some(q => pool[q] > 0) || manaSources(seat).length > 0;
-  const cheaper = perms.some(([, c]) => /\bless to (cast|activate)\b|without paying|rather than pay/i.test(cardText(c)));
+  const pool = poolOf(seat), anyMana = MANA.some(q => pool[q] > 0) || manaSources(seat).length > 0 || perms.some(([, c]) => !c.t && manaAbilities(c).length > 0);
+  const now = own ? liveCards().filter(([, c]) => c.o === seat && c.pn === turnNo && !onBf(c)) : [];   // played this turn: what it says about this turn may still count
+  const cheaper = [...perms, ...now].some(([, c]) => /\bless to (cast|activate)\b|without paying|rather than pay/i.test(cardText(c)));
+  if (own) {
+    const lands = has.filter(([, c]) => !onBf(c) && c.z !== 'gy' && isLand(card(c.k))), text = [...perms, ...now, ...has.filter(([, c]) => c.z === 'gy')].map(([, c]) => cardText(c)).join('\n');
+    if (lands.length && (!((G.lp || {})[seat] > 0) || /\badditional land|\bplay (?:up to )?\w+ additional/i.test(text))) return true;
+    if (perms.some(([, c]) => c.f || /\b(?:play|cast) [^.\n]*\bfrom (?:the top of )?your (?:graveyard|library)\b/i.test(cardText(c)))) return true;
+  }
   if (hand.length && perms.some(([, c]) => /\b(had|have|has|gains?) flash\b/i.test(cardText(c)))) return true;
-  const pays = (cost, skip) => findPayment(seat, cost, 0, skip).ok || (cheaper && anyMana);
+  const more = perms.filter(([id, c]) => !c.t && !isSick(c) && manaAbilities(c).length).map(([id]) => ({ cid: id, cols: MANA }));   // a Treasure, for example
+  const pays = (cost, skip) => { const { reqs, generic } = parseCost(cost, 0); return solvePayment(payables(seat, skip).concat(more.filter(q => q.cid !== skip)), reqs, generic).ok || (cheaper && anyMana); };
   const aims = (cid, c) => { const x = spellText(c); return /^choose /im.test(x) || !targetGroups(x).some(g => g.min && !targetIds(g, { ...c, c: seat }, cid).length); };   // without a legal target it can't be cast
   for (const [cid, c] of has) {
     if (onBf(c)) continue;
     const k = card(c.k), text = String(k.x || '');
-    const instant = (/\bInstant\b/.test(k.t || '') || kwOfText(text).has('flash')) && (!isInstSorc(k) || aims(cid, c));
+    if (own && isLand(k) && c.z !== 'gy') continue;   // see above
+    const instant = (own || /\bInstant\b/.test(k.t || '') || kwOfText(text).has('flash')) && (!isInstSorc(k) || aims(cid, c)) && !(own && isAura(c) && !/\benchant (?:player|opponent)/i.test(text) && !enchantable(c, seat).length);
     if (c.z === 'gy') { if (instant && /flashback|cast (this card|~) from your graveyard/i.test(text) && anyMana) return true; continue; }
     if (instant && pays(k.c || '')) return true;
+    if (own && [...text.matchAll(/^\s*[A-Z][\w’' ]*?\s*(?:—|-)?\s*((?:\{[^}]+\})+)/gm)].some(m => pays(m[1]))) return true;   // a keyword with a cost of its own
     if (/without paying|rather than pay/i.test(text) && (instant || /\bflash\b/i.test(text))) return true;
     if (anyMana && (instant ? /\bless to cast\b/i : /\bflash\b/i).test(text)) return true;   // cheaper or flash under a condition
   }
   return has.some(([cid, c]) => abilitiesOf(c).some(ab => {
-    if (ab.sorcery || (onBf(c) ? ab.zone !== 'bf' : ab.zone !== c.z)) return false;
-    if (ab.cast && !/\bInstant\b/.test(cardType(c)) && !hasKw(c, 'flash')) return false;
+    if ((ab.sorcery && !own) || (onBf(c) ? ab.zone !== 'bf' : ab.zone !== c.z)) return false;
+    if (own) {
+      if (ab.loy != null && (((c.au || {}).loy === turnNo) || ((c.cnt || {}).loyalty || 0) + ab.loy < 0)) return false;
+      if (ab.name === 'Equip' && !perms.some(([id, x]) => id !== cid && id !== c.att && gIsCreature(x))) return false;
+      if (ab.link && !linkable(cid, c, ab.link).length) return false;
+      if (targetGroups(ab.eff).some(g => g.min && !targetIds(g, { ...c, c: seat }, cid).length)) return false;
+    }
+    if (ab.cast && !own && !/\bInstant\b/.test(cardType(c)) && !hasKw(c, 'flash')) return false;
     if (ab.once && c.au && c.au[ab.i] === turnNo) return false;
     const cp = parseAbCost(ab.cost, c);
     return !(cp.tap && (c.t || isSick(c))) && pays(cp.mana, cp.tap ? cid : null);
@@ -2428,7 +2468,7 @@ async function runTrig(q, t0, again) {
   const key = [S.gid, q, G.turn.step].join(); S.trigDone = S.trigDone || new Set();
   if (S.trigBusy || modalClose || S.pick || (!again && S.trigDone.has(key))) return;
   S.trigBusy = true; S.trigDone.add(key);
-  const it = { ...t0 }, gid = S.gid, alive = () => G && S.gid === gid && G.etb && G.etb[q], rest = []; let ahead = '';
+  const it = { ...t0 }, gid = S.gid, undone = S.undone, alive = () => G && S.gid === gid && S.undone === undone && G.etb && G.etb[q], rest = []; let ahead = '', asked = ASKED;
   const x = {
     it, left: '', get src() { const c = it.s && G.cards[it.s]; return c && onBf(c) ? c : it.lk ? { ...it.lk, c: it.by } : { k: it.k, c: it.by, o: (c && c.o) || it.by, tok: c && c.tok }; },
     names: l => [...new Set(l)].map(targetName).join(' en '),
@@ -2505,7 +2545,9 @@ async function runTrig(q, t0, again) {
     p.etb = { ...(p.etb || {}), [q]: left ? { x: left, ref: it.ref || null, refc: it.refc || null, who: it.who || null, did: it.did ?? null, sk: it.sk || null, tg: it.tg || null, pl: it.pl || null, oc: it.oc ?? null, kd: it.kd || null, exl: it.exl || null, cd: null, und: it.und ?? null } : null };
     if (!left && it.sp) leaveStack(p, it.sp);
     if (!left && rest.length) p.rx = { step: G.turn.step, seat: null };   // something is left to do by hand
-    hint(p, 'by'); p._.by = it.by; it.x = left; upd(p);
+    hint(p, 'by'); p._.by = it.by; it.x = left;
+    const auto = ASKED === asked; asked = ASKED;   // only a step of its own for undo when the player chose something: otherwise undo would land halfway, and the rest would happen again
+    if (auto) AUTO++; try { upd(p); } finally { if (auto) AUTO--; }
   };
   try {
     for (let guard = 0; guard < 40 && alive() && it.x; guard++) {
@@ -2522,6 +2564,13 @@ async function runTrig(q, t0, again) {
         if (!act) { x.log(p, can === false ? `kan ${rs.naam} niet betalen` : `betaalt ${rs.naam} niet`); x.drop(body); save(p, left); } else { act(p); save(p, body + (left ? '\n' + left : '')); } continue;
       }
       if ((m = INSTEAD.exec(it.x))) { const v = await x.cond(m[4]); if (!alive()) return; it.x = it.x.replace(m[0], m[1] + (v ? m[5] : m[2]) + m[3]); }
+      if ((m = /^put (\w+) counters? on ([^.\n]+)\.\s+for each of those counters, choose ([^.\n]+?)(?:\.\s*|\n|$)/i.exec(it.x)) && numWord(m[1].toLowerCase()) >= 0) {   // the player chooses every counter
+        const left = it.x.slice(m[0].length).trim(), n = numWord(m[1].toLowerCase()), kinds = m[3].split(/,\s*(?:or\s+)?|\s+or\s+/).filter(Boolean); x.now = m[0].trim(); x.left = left;
+        const ids = n ? await x.what(m[2]) : []; if (!alive()) return; const got = {};
+        for (let i = 0; ids.length && i < n; i++) { const v = await optionDialog(`${x.title}: ${n > 1 ? `counter ${i + 1} van ${n}` : 'welke counter?'}`, kinds, `Komt op ${x.names(ids)}.`); if (!alive()) return; if (v < 0) { i--; continue; } got[kinds[v]] = (got[kinds[v]] || 0) + 1; }
+        for (const id of ids) { for (const [k, q] of Object.entries(got)) x.count(p, id, k.toLowerCase(), q); }
+        if (Object.keys(got).length) x.log(p, `${Object.entries(got).map(([k, q]) => `${q > 1 ? q + '× ' : ''}${k}`).join(', ')} counter${n > 1 ? 's' : ''} op ${x.names(ids)}`); save(p, left); continue;
+      }
       let [head, left] = trigHead(it.x); head = headNorm(head); x.now = head.replace(/~/g, x.title); x.left = left; ahead = '';
       if (/^choose (?:one|two|three|up to|any)\b[^\n]*\n/i.test(head)) {
         const r = await chooseModes(head, x.title, { ...x.src, c: it.by }, it.s); if (!alive()) return;
@@ -2570,11 +2619,12 @@ function autoRun() {
   }
   for (let i = 0; i < 3; i++) {   // auto-pass for my seats that hold priority where they don't stop
     const t = G.turn, pr = prioOf(t);
-    if (!pr || !mine.includes(pr) || (stackCards().length ? !skipsTop(pr, t) : wantsStop(pr, t, PH[t.ph].id)) || effWindow() || cdPending()) break;
+    if (!pr || !mine.includes(pr) || (stackCards().length ? !skipsTop(pr, t) : wantsStop(pr, t, PH[t.ph].id) && (effWindow() || cdPending() || !idles(pr, t))) || effWindow() || cdPending()) break;
     const key = [S.gid, t.step, pr].join();   // once per step: an older snapshot can still show my pass as missing, and passing again would land on the next step
     if (S.autoPassed === key) break;
     S.autoPassed = key;
-    upd(passPatch(pr));
+    const done = S.idle && S.idle.key === idleKey(pr, t) && !stackCards().length; S.idle = null;
+    upd(done ? idlePatch(pr) : passPatch(pr));
   }
   // authority: the active player's tab moves the game forward
   if (mine.includes(G.turn.active) && G.turn.ack.a && G.turn.ack.b && S.lastStep !== G.turn.step) {
@@ -2605,6 +2655,7 @@ async function okClick() {
   upd(passPatch(pr));
   automation();
 }
+function stayHere() { S.idleNo = S.idle.key; S.idle = null; clearTimeout(S.idleT); renderGame(); }
 const isPassing = seat => !!(G && G.pass && G.pass[seat] === G.turn.n);
 async function passTurn() {
   if (!G || S.spect) return;
@@ -3106,7 +3157,7 @@ const hostOf = c => (c.att && G.cards[c.att] && onBf(c) && onBf(G.cards[c.att]) 
 function pickCard(label, ids, skip) {
   endPick(null);
   if (!ids.length) return Promise.resolve(null);
-  return new Promise(res => { S.pick = { label, ids: new Set(ids), skip, res }; renderGame(); });
+  ASKED++; return new Promise(res => { S.pick = { label, ids: new Set(ids), skip, res }; renderGame(); });
 }
 function endPick(v) { const q = S.pick; if (!q) return; S.pick = null; renderGame(); q.res(v); }
 function enchantable(c, seat) {   // what the "Enchant …" line allows; null when it does not enchant a permanent
@@ -3662,7 +3713,7 @@ function buildGameSkeleton() {
   const half = side => { const l = [zone(side, 'bf', 'bf', 'creatures'), h('div', { class: 'rear' }, zone(side, 'land', 'lands', 'lands'), zone(side, 'perm', 'perms', 'overige'))]; return h('div', { class: 'half ' + side, 'data-drop': side + ':bf', 'data-half': side }, side === 'me' ? l : l.reverse()); };
   // one bar at the bottom, with the steps of the turn of whoever is active; how the opponent is doing stands beside their name
   const tbar = side => h('div', { class: 'tbar ' + side, 'data-tbar': side }, h('div', { class: 'tin' }, h('div', { class: 'phases', 'data-phases': side, onclick: () => { if (PHONE.matches && !S.spect && G && G.status === 'play') stopsDialog(true); } }),
-    side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: passTurn }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶', h('span', { class: 'ol', text: ' Ongedaan' })),
+    side === 'me' ? h('div', { class: 'tbtns' }, h('button', { id: 'okbtn', class: 'pri', onclick: okClick, title: 'Spatiebalk' }, 'OK'), h('button', { id: 'passbtn', onclick: () => (S.idle && S.idle.show ? stayHere() : passTurn()) }, 'Pas beurt'), h('button', { onclick: undo, title: 'Ongedaan maken (Ctrl+Z): zet het spel terug naar vóór je laatste stap' }, '↶', h('span', { class: 'ol', text: ' Ongedaan' })),
       h('button', { id: 'extra', title: 'Dobbelsteen en tokens', 'aria-label': 'Dobbelsteen en tokens', onclick: extraMenu }, svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svgEl('path', { d: 'M12 2l8.700 5v10L12 22l-8.700-5V7zM12 7l5 8.500H7zM12 2v5M3.300 7L12 7l8.700 0M3.300 7L7 15.500 3.300 17M20.700 7L17 15.500l3.700 1.500M7 15.500L12 22l5-6.500' })))) : null));
   v.put(
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
@@ -4351,20 +4402,21 @@ function renderGame() {
     if (cur) strip.scrollLeft = Math.max(0, cur.offsetLeft - strip.offsetLeft - strip.clientWidth / 2 + cur.offsetWidth / 2);
   }
   const pb = $('#passbtn');
+  const idle = !!(S.idle && S.idle.show && S.idle.key === idleKey(G.turn.active, G.turn) && !G.pass?.[G.turn.active]);   // about to pass by itself
   if (pb) {
     const own = G.turn.active === S.persp, on = isPassing(S.persp);
-    pb.textContent = own ? (on ? '✓ Beurt gepast' : 'Pas beurt') : on ? '✓ Je reageert niet' : 'Niet reageren';
+    pb.textContent = idle ? 'Wacht even' : own ? (on ? '✓ Beurt gepast' : 'Pas beurt') : on ? '✓ Je reageert niet' : 'Niet reageren';
     pb.classList.toggle('on', on); pb.setAttribute('aria-pressed', String(on));
     pb.disabled = $('#extra').disabled = G.status !== 'play' || S.spect;
-    pb.title = on ? 'Klik nog een keer om dit uit te zetten (Enter)'
+    pb.title = idle ? 'Je kunt niets meer doen, dus je beurt past zo vanzelf. Klik om in deze stap te blijven.' : on ? 'Klik nog een keer om dit uit te zetten (Enter)'
       : own ? 'Pas automatisch tot het einde van deze beurt (stopt wel als er iets op de stack komt). Nog een keer klikken zet het uit. (Enter)'
       : 'Laat de rest van deze beurt van je tegenstander doorlopen: je speelt niets. Je krijgt wel de kans om te blokken, en om te reageren als er iets op de stack komt. Nog een keer klikken zet het uit. (Enter)';
   }
   const ok = $('#okbtn');
   ok.disabled = G.status !== 'play' || !myPrio;
-  ok.classList.toggle('want', !ok.disabled);
+  ok.classList.toggle('want', !ok.disabled && !idle); ok.classList.toggle('aftel', idle);
   const who = G.solo && pr ? ` (${nm(pr)})` : '';
-  ok.textContent = finding().length ? (finding().some(x => G.solo || mySeats().includes(x)) ? 'Zoek een kaart…' : `${nm(finding()[0])} zoekt…`) : trigs().length ? (trigs().some(([, x]) => G.solo || mySeats().includes(x.by)) ? 'Trigger afhandelen…' : `Trigger van ${nm(trigs()[0][1].by)}…`) : !pr ? 'Even wachten…' : !myPrio ? 'Wacht op ' + nm(pr) : cdp && (G.solo || mySeats().includes(cdWho())) ? 'Gevechtsschade…' : okLabel(pr) + who;
+  ok.textContent = finding().length ? (finding().some(x => G.solo || mySeats().includes(x)) ? 'Zoek een kaart…' : `${nm(finding()[0])} zoekt…`) : trigs().length ? (trigs().some(([, x]) => G.solo || mySeats().includes(x.by)) ? 'Trigger afhandelen…' : `Trigger van ${nm(trigs()[0][1].by)}…`) : !pr ? 'Even wachten…' : !myPrio ? 'Wacht op ' + nm(pr) : cdp && (G.solo || mySeats().includes(cdWho())) ? 'Gevechtsschade…' : idle ? 'Beurt eindigt…' : okLabel(pr) + who;
   ok.title = (stk.length ? `${cardLabel(stk[0][1])} resolvet als je tegenstander ook past` : t.active === pr ? 'Klaar met deze stap' : 'Je doet nu niets') + ' (spatiebalk)';
   priorityGlow(G.status === 'play' && !S.spect && pr === me && (G.solo || mySeats().includes(me)));
   renderSba();
@@ -4880,8 +4932,8 @@ function stopsDialog(only) {   // only: just the steps to stop at, for a tap on 
     h('table', { class: 'stopgrid' }, h('tr', {}, h('th', { text: 'Fase' }), h('th', { text: 'Mijn beurt' }), h('th', { text: 'Beurt tegenstander' })),
       STOPPABLE.map(id => h('tr', {}, h('td', { text: PH[PHIDX[id]].n }), h('td', {}, cb('mine', id)), h('td', {}, cb('opp', id))))),
     only ? null : [h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, autoOwn, 'Na het casten van mijn eigen spell automatisch passen'),
-    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0 0;color:var(--fg)' }, skipI, 'In de beurt van je tegenstander overslaan als je niets kunt spelen'),
-    h('p', { class: 'small mut', text: 'Je tegenstander kan daaraan merken dat je niets hebt. Zet dit uit als je wilt bluffen. Je krijgt nog wel de beurt om te blokkeren, bij een spell op de stack en op stappen die je zelf hebt aangevinkt. Zonder regelcontrole wordt er niets overgeslagen.' }),
+    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0 0;color:var(--fg)' }, skipI, 'Vanzelf passen als je niets meer kunt doen'),
+    h('p', { class: 'small mut', text: 'In je eigen beurt gebeurt dat na drie tellen; met \'Wacht even\' houd je het tegen. In de beurt van je tegenstander gaat het meteen, maar blokken kan altijd nog. Op extra stappen die je zelf hebt aangevinkt, stop je altijd. Je tegenstander kan eraan merken dat je niets hebt: zet dit uit als je wilt bluffen. Zonder regelcontrole wordt er niets overgeslagen.' }),
     h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, animI, 'Korte animaties bij schade, spells en kaarten die van plek veranderen')],
     h('div', { class: 'row voet' }, h('button', { class: 'pri', onclick: () => { S.prefs.anim = animI.checked; S.prefs.autoOwn = autoOwn.checked; S.prefs.rules = rulesI.checked; S.prefs.soloSwap = swapI.checked; S.prefs.skipIdle = skipI.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); CE.clear(); const seats = G.solo ? ['a', 'b'] : [seat]; const p = { stops: {} }; seats.forEach(s => p.stops[s] = { mine: [...cur.mine], opp: [...cur.opp], ask: wantsAsk() }); upd(p); close(); automation(); } }, 'Opslaan'))));
 }

@@ -149,6 +149,53 @@ module.exports = test => {
     await t.is('terug', t.zone('beer'), 'bf');
   });
 
+  test('counters naar keuze, en ongedaan maken tot vóór de cast', async t => {
+    await t.setup({ ...t.lands(4, 'Forest'), beer: ['Cabbage Bear', 'F'], mix: ['Testmengsel', 'F', { z: 'hand' }], doel: ['Prize Pumpkin', 'O'] });
+    const klik = n => t.f.locator('#modal button', { hasText: n }).first().click();
+    await t.do(() => { HIST.length = 0; playCard('mix'); });
+    await t.f.locator('#modal input').fill('2'); await klik('OK');
+    await t.is('kiest een doelwit', "!!S.pick", true, t.f); await t.click('beer');
+    await t.is('mag nog een doelwit om mee te vechten', "!!S.pick && S.pick.skip", 'Geen doelwit', t.f); await t.button('Geen doelwit');
+    await t.is('eerste counter', "$('#modal h2').textContent", 'Testmengsel: counter 1 van 2', t.f); await klik('trample');
+    await t.is('tweede counter', "$('#modal h2').textContent", 'Testmengsel: counter 2 van 2', t.f); await klik('+1/+1');
+    await t.is('gekozen counters', "[G.cards.beer.cnt.trample, G.cards.beer.cnt['+1/+1'], G.cards.mix.z]", [1, 1, 'gy']);
+    await t.is('kaart getrokken', `zoneOf('${t.F}', 'hand').length`, 1);
+    await t.do(() => { undo(); });
+    await t.is('terug bij de keuze', "modalClose && $('#modal h2').textContent", 'Testmengsel: counter 1 van 2', t.f);
+    await t.is('nog geen counter', "!!(G.cards.beer.cnt || {}).trample", false);
+    await klik('Ongedaan');
+    await t.is('terug in de hand, landen ongetapt', `[G.cards.mix.z, zoneOf('${t.F}', 'land').filter(([, c]) => c.t).length]`, ['hand', 0]);
+    await t.is('geen vraag meer open', '!!modalClose', false, t.f);
+  });
+
+  test('ongedaan maken blijft niet hangen op wat vanzelf gaat', async t => {
+    await t.setup({ ...t.lands(3, 'Plains'), cook: ['Crumb Recruit', 'F', { z: 'hand' }] });
+    await t.do(() => { HIST.length = 0; playCard('cook'); });
+    await t.is('2 leven erbij', t.life('F'), 22);
+    await t.do(() => { undo(); });
+    await t.is('één keer is genoeg', `[G.cards.cook.z, ${t.life('F')}]`, ['hand', 20]);
+  });
+
+  test('niets meer te doen: je beurt past vanzelf, en dat kun je tegenhouden', async t => {
+    const knop = "[$('#okbtn').textContent, $('#passbtn').textContent]";
+    await t.setup({ land: ['Forest', 'F', { z: 'hand' }], beer: ['Cabbage Bear', 'F', { z: 'hand' }], muur: ['Prize Pumpkin', 'F', { t: true }] }, { turn: { n: 5, active: t.F, ph: 3, ack: { a: false, b: false }, pr: t.F, step: 500 }, lp: { a: 0, b: 0 } });
+    await t.do(() => { S.idleWait = 900; automation(); });
+    await new Promise(r => setTimeout(r, 1300)); await t.is('een land in de hand: wachten', '[G.turn.n, G.turn.ph]', [5, 3]);
+    await t.do(() => { playCard('land'); });
+    await t.is('aankondiging', knop, ['Beurt eindigt…', 'Wacht even'], t.f);
+    await t.button('Wacht even'); await new Promise(r => setTimeout(r, 1300));
+    await t.is('tegengehouden', `[G.turn.n, ${knop}].flat()`, [5, 'Naar main 2', 'Pas beurt'], t.f);
+    await t.do(() => { S.idleNo = null; automation(); });
+    await t.is('vanzelf naar de volgende beurt', '[G.turn.n, PH[G.turn.ph].id]', [6, 'main1']);
+    await t.do(() => { S.idleWait = 1e9; });
+    await t.setup({}); await t.is('kan niets', `canRespond('${t.F}', G.turn.n, true)`, false, t.f);
+    for (const [wat, kaarten, kan] of [['sorcery met mana', { ...t.lands(3, 'Plains'), x: ['Bread Basket', 'F', { z: 'hand' }] }, true], ['te weinig mana', { ...t.lands(1, 'Plains'), x: ['Bread Basket', 'F', { z: 'hand' }] }, false],
+      ['met een Treasure erbij', { ...t.lands(2, 'Plains'), m: ['Treasure', 'F', { tok: true }], x: ['Bread Basket', 'F', { z: 'hand' }] }, true], ['ability', { ...t.lands(2), chef: ['Testkok', 'F'] }, true],
+      ['equip zonder creature', { ...t.lands(2), x: ['Golden Whisk', 'F'] }, false], ['equip met creature', { ...t.lands(2), x: ['Golden Whisk', 'F'], b: ['Cabbage Bear', 'F', { t: true }] }, true], ['cycling', { ...t.lands(2), x: ['Testkringloop', 'F', { z: 'hand' }] }, true]]) {
+      await t.setup(kaarten); await t.is(wat, `canRespond('${t.F}', G.turn.n, true)`, kan, t.f);
+    }
+  });
+
   test('een token die doodgaat, verdwijnt en komt niet in de graveyard', async t => {
     await t.setup({ blok: ['Prize Pumpkin', 'O'] });
     await t.do(F => makeTokens([...LIB.values()].find(c => c.n === 'Goblin').k, 4, F), t.F);
