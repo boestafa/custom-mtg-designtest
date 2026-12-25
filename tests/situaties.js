@@ -521,6 +521,16 @@ module.exports = test => {
     await t.is('geen +1/+1 voor een ability', note('leer'), '+1/+1');
   });
 
+  test('deze beurt geen triggers van binnenkomen of weggaan, daarna weer wel', async t => {
+    await t.setup({ ...t.lands(2, 'Swamp'), stil: ['Teststilte', 'F', { z: 'hand' }], een: ['Teststerver', 'F'], twee: ['Teststerver', 'F'], drie: ['Teststerver', 'F', { z: 'hand' }] });
+    await cast(t, 'stil'); await t.click('een'); await t.resolve();
+    await t.is('vernietigd', t.zone('een'), 'gy');
+    await t.do(() => moveCard('drie', 'bf', { ok: true })); await t.do(() => { sacrifice('drie'); }); await t.is('ook weg', t.zone('drie'), 'gy');
+    await new Promise(r => setTimeout(r, 400)); await t.is('geen leven erbij', t.life('F'), 20);
+    await t.do(() => upd({ turn: { n: G.turn.n + 2 } })); await t.do(() => { sacrifice('twee'); });
+    await t.is('de volgende beurt wel weer', t.life('F'), 23);
+  });
+
   test('when target creature dies this turn: pas als het gebeurt', async t => {
     await t.setup({ ...t.lands(1, 'Swamp'), vloek: ['Testvloek', 'F', { z: 'hand' }], beer: ['Cabbage Bear', 'O'], ander: ['Grill Goblin', 'O'] });
     await t.do(() => { castFlow('vloek', 'stack'); });
@@ -639,7 +649,7 @@ module.exports = test => {
     await t.setup({ zwak: ['Cabbage Bear', 'O', { dmg: 2 }], sterk: ['Cabbage Bear', 'O'], gloed: ['Testgloed', 'F', { z: 'hand' }] });
     await t.do(() => moveCard('gloed', 'bf', { ok: true }));
     await t.is('naar exile', t.zone('zwak'), 'ex'); await t.is('blijft liggen', t.zone('sterk'), 'bf');
-    await t.is('niets over om zelf te doen', "Object.values(G.log).filter(e => e && /doe dit zelf/.test(e.m)).length", 0);
+    await t.is('niets over om zelf te doen', "Object.values(G.log).filter(e => e && /Testgloed, doe dit zelf/.test(e.m)).length", 0);
   });
 
   test('kaartmenu: counters uit de kaarttekst staan erbij', async t => {

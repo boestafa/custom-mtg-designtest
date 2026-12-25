@@ -2041,8 +2041,11 @@ function trigPatch(p, sid, src, x, ent, line, more) {
 }
 const trigLines = src => { const out = []; for (const q of String(ownTextOf(src)).split('\n')) if (/^\s*[*•]/.test(q) && out.length) out[out.length - 1] += '\n' + q.trim(); else if (q.trim()) out.push(q.trim()); return out; };
 const trigsOf = c => trigLines(c).map(line => rsvOf(line) ? [etbNorm(line, cardLabel(c)), line] : [(/^when(?:ever)? ~ (?:enters|or [^,]+? enters)\b[^,]*,\s*([^]+)$/i.exec(etbNorm(line, cardLabel(c))) || [])[1], line]).filter(([x]) => x);   // its own "When this enters, …"
+// "Until end of turn, permanents entering or leaving the battlefield don't cause abilities to trigger."
+const stilled = p => (((p && p.tc) || {}).stil || (G.tc || {}).stil || [])[0] === G.turn.n;
 function etbPatch(p, id, c) {   // c has just come onto the battlefield as id
-  for (const [x, line] of trigsOf(c)) trigPatch(p, id, c, x, id, line);
+  const stil = stilled(p); for (const [x, line] of trigsOf(c)) if (!stil || rsvOf(line)) trigPatch(p, id, c, x, id, line);   // a cost at resolution isn't a trigger
+  if (stil) return;
   for (const [sid, src] of [[id, c], ...liveCards().filter(([q]) => q !== id)]) {   // "whenever a … enters", also when this is one itself
     if (!onBf(src) || src.f || (p.cards && p.cards[sid] === null)) continue;
     for (const line of trigLines(src)) {
@@ -2135,24 +2138,24 @@ function evFire(p, sid, src, own, L, r) {   // the trigger goes on the list, unl
 }
 function addEvents(p) {
   const h0 = p._ || {}; delete p._; if (h0.nt || !G || G.status !== 'play' || !G.turn) return;
-  const ev = [], act = G.turn.active, tn = G.turn.n, tc = p.tc = p.tc || {}, by = h0.by, cs = p.cards || {}, look = {};
+  const ev = [], act = G.turn.active, tn = G.turn.n, stil = stilled(p), tc = p.tc = p.tc || {}, by = h0.by, cs = p.cards || {}, look = {};
   const nth = key => { const v = tc[key] || (G.tc || {})[key], n = v && v[0] === tn ? v[1] + 1 : 1; tc[key] = [tn, n]; return n; };
   const add = (e, o) => ev.push({ e, ...o }), per = {}, bump = (e, who, n = 1) => { const q = per[e + who] = per[e + who] || { e, who, n: 0, ids: [] }; q.n += n; return q; };
   for (const [id, np] of Object.entries(cs)) {
     const c = G.cards[id] || null; if (!c && !np) continue; const a = np === null ? null : dmerge(clone(c || {}), np), was = !!c && onBf(c), is = !!a && onBf(a), z = a ? a.z : (h0.z || {})[id] || null, who = (h0.who || {})[id]; look[id] = a;
     if (was && !is && !(a && a.rd) && z) {
-      add('leave', { id, c }); if (z === 'gy' && gIsCreature(c)) add('die', { id, c });
+      if (!stil) { add('leave', { id, c }); if (z === 'gy' && gIsCreature(c)) add('die', { id, c }); }
       if ((h0.sac || {})[id]) { add('sac', { id, c, by: h0.sac[id] }); }
     }
-    if (c && c.z !== 'gy' && z === 'gy' && !c.ab) { add('togy', { id, c }); if (!c.tok) bump('gycards', c.o); if (c.z === 'lib' && !(h0.surveil || {})[c.o]) bump('mill', c.o); }
-    if (c && c.z !== 'ex' && z === 'ex' && !c.ab && !(a && a.rd)) add('exiled', { id, c, by: who || c.o });
+    if (c && c.z !== 'gy' && z === 'gy' && !c.ab && !(stil && was)) { add('togy', { id, c }); if (!c.tok) bump('gycards', c.o); if (c.z === 'lib' && !(h0.surveil || {})[c.o]) bump('mill', c.o); }
+    if (c && c.z !== 'ex' && z === 'ex' && !c.ab && !(a && a.rd) && !(stil && was)) add('exiled', { id, c, by: who || c.o });
     if (is) {
       const b0 = was ? c.cnt || {} : {}, a0 = a.cnt || {}, up = Object.keys(a0).filter(k => (a0[k] || 0) > (b0[k] || 0)), dn = Object.keys(b0).filter(k => (b0[k] || 0) > (a0[k] || 0));
       if (up.length) add('cput', { id, c: a, by: was ? by || a.c : a.c, kinds: up, n: up.reduce((q, k) => q + a0[k] - (b0[k] || 0), 0) });
       if (up.includes('lore')) for (const q of chaptersOf(a)) if (q.n > (b0.lore || 0) && q.n <= a0.lore) trigPatch(p, id, a, q.x, null, q.line, { lk: lastKnown(a) });
       if (dn.length) for (const k of dn) add('crem', { id, c: a, kinds: [k], n: b0[k] - (a0[k] || 0) });
-      if (!was && c && a.c !== a.o) add('infil', { id, c: a });
-      if (!c && a.tok) bump('tokens', a.c).ids.push(id);
+      if (!was && c && a.c !== a.o && !stil) add('infil', { id, c: a });
+      if (!c && a.tok && !stil) bump('tokens', a.c).ids.push(id);
     }
     if (a && a.z === 'stack' && (!c || c.z !== 'stack')) {
       const seat = a.by || a.c;
@@ -2392,6 +2395,7 @@ const TRIG = [
     if (!n) { x.log(p, `${cardLabel(A)} doet 0 schade`); return false; }
     for (const id of ids) x.deal(p, id, n, A); x.log(p, `${cardLabel(A)} doet ${n} schade aan ${x.names(ids)}`);
   }],
+  [/^(?:until end of turn, )?permanents entering or leaving the battlefield don't cause abilities to trigger(?: until end of turn| this turn)?$/i, async (m, x, p) => { (p.tc = p.tc || {}).stil = [G.turn.n, 1]; x.log(p, 'deze beurt gaan er geen triggers af als permanents binnenkomen of het battlefield verlaten'); }],
   [new RegExp(`^put those (\\d+ .+?) counters on ${TGT}$`, 'i'), async (m, x, p) => {   // from goneCounters
     const [id] = await x.pick(m[2]); if (!id || !G.cards[id]) return false; const l = m[1].split(' & ').map(q => /^(\d+) (.+)$/.exec(q)); for (const q of l) x.count(p, id, q[2], +q[1]);
     x.log(p, `${l.map(q => `${+q[1] > 1 ? q[1] + '× ' : ''}${q[2]} counter`).join(' en ')} op ${x.names([id])}`);
