@@ -104,6 +104,11 @@ class Table {
     }
     throw Error('de stack loopt niet leeg');
   }
+  // what both players see when a test fails: helps with failures that only happen on a slow machine
+  async state() {
+    const one = p => p.evaluate(() => [PH[G.turn.ph].id, 'kaarten ' + Object.entries(G.cards).filter(([, c]) => c && c.z !== 'lib').map(([i, c]) => i + ':' + c.z).join(' '), WQ || WBUSY ? 'nog aan het opslaan' : '', S.pick ? 'kiest ' + [...S.pick.ids].join() : '', modalClose ? 'venster ' + $('#modal').textContent.slice(0, 90) : ''].filter(Boolean).join(' | ')).catch(e => e.message.split('\n')[0]);
+    return `\n      actief: ${await one(this.f)}\n      ander:  ${await one(this.o)}`;
+  }
   async phase(id, page = this.o) { await this.is('fase', 'PH[G.turn.ph].id', id, page); }
 }
 
@@ -122,7 +127,7 @@ require('./situaties.js')(test);
       let t = new Table(browser, 'T' + w); await t.open();
       for (let x; (x = todo.shift());) {
         let err = null; t.errors.length = 0;
-        try { await x[1](t); } catch (e) { err = e.message.split('\n')[0]; }
+        try { await x[1](t); } catch (e) { err = e.message.split('\n')[0] + await t.state(); }
         if (!err && t.errors.length) err = 'fout in de pagina: ' + t.errors[0];
         n++; if (err) bad++;
         console.log((err ? 'FOUT  ' : 'goed  ') + x[0] + (err ? '\n      ' + err : ''));
