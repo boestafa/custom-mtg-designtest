@@ -196,6 +196,21 @@ module.exports = test => {
     }
   });
 
+  test('Saga: hoofdstuk voor hoofdstuk, en daarna geofferd', async t => {
+    await t.setup({ ...t.lands(2, 'Plains'), sage: ['Testsage', 'F', { z: 'hand' }], doel: ['Cabbage Bear', 'O'] });
+    await t.do(() => { playCard('sage'); });
+    await t.is('eerste hoofdstuk vraagt een doelwit', '!!S.pick && G.cards.sage.cnt.lore', 1, t.f); await t.click('doel');
+    await t.is('in exile', '[G.cards.doel.z, G.cards.sage.z]', ['ex', 'bf']);
+    const beurt = () => t.do(F => { upd({ turn: { active: F, ph: PHIDX.upkeep, step: G.turn.step + 1, ack: { a: true, b: true } } }); automation(); }, t.F);
+    await beurt();
+    await t.is('tweede hoofdstuk', `[G.cards.sage.cnt.lore, G.cards.sage.z, ${t.life('F')}, G.cards.doel.z]`, [2, 'bf', 22, 'ex']);
+    await beurt();
+    await t.is('derde hoofdstuk, daarna weg', `[G.cards.sage.z, (G.lp || {}).${t.F}]`, ['gy', -1]);
+    await t.is('en het creature is terug', t.zone('doel'), 'bf');
+    await t.setup({ s2: ['Testsage', 'F'] }); await t.do(() => { counter('s2', 'lore', 1); });
+    await t.is('zelf een lore counter erop: ook het hoofdstuk', "[G.cards.s2.cnt.lore, Object.values(G.log).some(e => e && /trigger van Testsage: I —/.test(e.m))]", [1, true]);
+  });
+
   test('een token die doodgaat, verdwijnt en komt niet in de graveyard', async t => {
     await t.setup({ blok: ['Prize Pumpkin', 'O'] });
     await t.do(F => makeTokens([...LIB.values()].find(c => c.n === 'Goblin').k, 4, F), t.F);
@@ -500,6 +515,9 @@ module.exports = test => {
     await t.is('naast de hand, helemaal rechts', "[...document.querySelectorAll('[data-hand] .gc')].map(e => e.dataset.cid + (e.classList.contains('fromex') ? '*' : '')).join()", 'h,beer*', t.f);
     await t.is('telt niet als kaart in de hand', hand(t.F), 1);
     await t.is('niet in de hand van de tegenstander', "document.querySelectorAll('[data-hand] .fromex').length", 0);
+    await t.is('de tegenstander ziet hem open naast de dichte kaarten', "[...document.querySelectorAll('[data-ohand] .gc')].map(e => (e.classList.contains('fromex') ? e.dataset.cid : 'dicht') + (/Cabbage Bear/.test(e.innerHTML) ? ' open' : '')).join() + ' ' + document.querySelector('[data-ohand]').dataset.n", 'beer open,dicht 1', t.o);
+    await t.o.locator('[data-ohand] .fromex').dblclick({ force: true });
+    await t.is('maar kan hem niet spelen', t.zone('beer'), 'ex');
     await t.f.locator('[data-hand] .gc[data-cid="beer"]').dblclick({ force: true });
     await t.is('gecast', t.zone('beer'), 'bf');
     await t.is('niet meer naast de hand', "document.querySelectorAll('[data-hand] .fromex').length", 0, t.f);

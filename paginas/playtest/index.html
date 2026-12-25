@@ -220,7 +220,7 @@ table.rev img{height:70px;border-radius:4px}
 .pile .empty{width:100%;height:100%;border-radius:5px;background:rgba(255,255,255,.04)}
 .ohand{display:flex;justify-content:center;align-items:flex-start;flex:1;min-width:0;padding:0 10px}
 .ohand .gc{--ch:calc(var(--chr) * .6);--cw:calc(var(--ch) / 1.4);transform-origin:50% 0;transform:translateY(var(--fy, 0)) rotate(var(--fr, 0deg))}
-.ohand .gc+.gc{margin-left:calc(var(--cw) * -1 * var(--ov, .2))}.ohand .back{box-shadow:-2px 0 5px rgba(0,0,0,.5)}
+.ohand .gc+.gc{margin-left:calc(var(--cw) * -1 * var(--ov, .2))}.ohand .gc.fromex{margin:23px 5px 0 0;transform:none;--chr:calc(var(--av) * .86)}.ohand .fromex.fromex::after{bottom:auto;top:-9px}.ohand .fromex+.gc:not(.fromex){margin-left:24px}.ohand .back{box-shadow:-2px 0 5px rgba(0,0,0,.5)}
 /* each player's half of the table: creatures in front, behind them lands on the left and everything else on the right. fitBoard picks the
    largest card height (--fit) at which the whole half fits, so nothing here ever needs to scroll */
 .half{--ch:var(--fit, 120px);--cw:calc(var(--ch) / 1.4);display:flex;flex-direction:column;min-width:0;min-height:0;position:relative}
@@ -280,8 +280,8 @@ table.rev img{height:70px;border-radius:4px}
 .hand .gc.fromex{margin:0 4px calc(var(--ch) * .19 + 13px) 0}.hand .gc.fromex:hover{transform:translateY(-8px) scale(1.12);z-index:5}.hand .gc:not(.fromex)+.fromex{margin-left:26px}
 .gc.drag,.stk.drag{opacity:.35}
 @media (prefers-reduced-motion:reduce){.hand .gc{transition:none}}
-.hand .fromex>.cf{outline:2px solid #b48cf2;outline-offset:1px;border-radius:5%/3.6%}
-.hand .fromex::after{content:attr(data-ex);position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:#b48cf2;color:#160f24;font-size:10px;font-weight:700;line-height:1.3;padding:1px 7px;border-radius:8px;white-space:nowrap}
+:is(.hand,.ohand) .fromex>.cf{outline:2px solid #b48cf2;outline-offset:1px;border-radius:5%/3.6%}
+:is(.hand,.ohand) .fromex::after{content:attr(data-ex);position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:#b48cf2;color:#160f24;font-size:10px;font-weight:700;line-height:1.3;padding:1px 7px;border-radius:8px;white-space:nowrap}
 .gc{width:var(--cw);height:var(--ch);position:relative;flex:none;border-radius:5%/3.6%;transition:transform .15s;user-select:none}
 .gc.tapped{transform:rotate(90deg);margin:0 calc((var(--ch) - var(--cw)) / 2)}
 .gc.atk{box-shadow:0 0 0 3px var(--red),0 0 12px var(--red)}
@@ -607,7 +607,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
 @media (max-width:760px) and (min-height:501px),(max-width:559px){
   .pbar.opp{height:64px;grid-template-columns:56px minmax(0,1fr) clamp(70px,22vw,92px);padding:3px 84px 3px 8px}
   .pbar.opp>.av{grid-area:1/1;margin:0;align-self:center}.pbar.opp>.pl{grid-area:1/2;padding:23px 0 0 20px;gap:8px}.pbar.opp .nmb{padding:0}
-  .pbar.opp .ohand{grid-area:1/3;margin:0;padding:0;--chr:88px}
+  .pbar.opp .ohand{grid-area:1/3;margin:0;padding:0;--chr:88px}.ohand:has(.fromex){justify-content:flex-end}.ohand .gc.fromex{margin:15px 3px 0 0;--chr:62px}.ohand .fromex+.gc:not(.fromex){margin-left:6px}
   .pbar.me{grid-template-columns:56px minmax(0,1fr);grid-template-rows:58px auto;padding:3px 8px 0}
   .pbar.me>.av{grid-area:1/1;margin:0;align-self:center}.pbar.me>.pl{grid-area:1/2;flex-direction:row;align-self:start;padding:21px 0 0 20px;gap:8px}.nmb{margin-left:auto;justify-content:flex-end}.nmb .tinfo{justify-content:flex-end}
   .pbar.me>.hand{grid-area:2/1/3/3;margin:-6px 0 calc(var(--ch) * -.2);padding:0;--ch:clamp(96px,16.5vh,124px);--cw:calc(var(--ch) / 1.4)}
@@ -623,7 +623,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
   .pbar.opp>.av{order:-1;margin:0;align-self:flex-start}.pbar.me>.av{grid-area:2/1/4/2;align-self:end;margin:0 0 22px 8px}
   .av>.nm{left:2px;top:103%;max-width:100px}.pbar.opp>.pl{margin-top:19px;gap:3px}.pbar.me>.pl{grid-area:2/1/4/2;align-self:end;margin:0 0 calc(var(--av) + 30px) 8px;gap:3px}.nmb{display:contents}.tinfo>:not(.alert){display:none}.pbar.me .manapool{max-width:94px}.pbar.opp [data-pool]{left:118px;top:3px}
   .piles{--ch:44px;--cw:31px;gap:5px}.pile .num{font-size:10px;padding:0 3px}
-  .pbar.opp .ohand{position:absolute;left:calc(var(--av) * 1.26 + 10px);top:8px;margin:0;padding:0;width:19px;--chr:44px;flex:none}.ohand .gc:not(:last-child){display:none}.ohand .gc{transform:none}
+  .pbar.opp .ohand{position:absolute;left:calc(var(--av) * 1.26 + 10px);top:8px;margin:0;padding:0;width:19px;--chr:44px;flex:none}.ohand .gc:not(:last-child):not(.fromex){display:none}.ohand .fromex+.gc:not(.fromex){margin-left:0}.ohand .gc.fromex{position:absolute;left:calc(var(--av) * -1.26 - 1px);top:calc(var(--av) + 82px);margin:0;--chr:78px}.ohand .fromex~.fromex{margin-left:30px}.ohand .fromex~.fromex~.fromex{margin-left:60px}.ohand .gc{transform:none}
   .pbar.me>.hand{grid-area:3/2;margin:8px 0 0;padding:0;min-height:0;align-items:flex-start;--ch:clamp(84px,27vh,112px);--cw:calc(var(--ch) / 1.4);z-index:23}
   .tbar.me{grid-area:1/3/4/4;container-type:normal;display:flex;min-width:0;padding:46px 6px 6px;border:0;border-left:2px solid var(--brass)}
   .tbar .tin{flex:1;min-width:0;flex-flow:column;align-items:stretch;gap:4px}.tbar .phases{flex:1 1 0;flex-direction:column;flex-wrap:nowrap;justify-content:center;overflow:visible;min-height:0}
@@ -1472,7 +1472,13 @@ function cardLabel(c) { if (c.ab) return 'ability'; if (c.tok && !c.k) return (c
 const NUMW = Object.fromEntries('a one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' ').map((w, i) => [w, Math.max(1, i)]));
 NUMW.an = 1; ['twenty', 'thirty', 'forty', 'fifty'].forEach((w, i) => NUMW[w] = 20 + i * 10);
 const numWord = w => /^\d+$/.test(w) ? +w : w.split('-').reduce((a, x) => a + (NUMW[x] || NaN), 0);
+// A Saga (714): "I — …", "II, III — …". It enters with a lore counter and gets one more at the start of each of its controller's first
+// main phases. Every lore counter sets off the chapter with that number; after the last one the Saga is sacrificed.
+const ROMAN = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7 }, CHAPRE = /^\s*((?:I{1,3}|IV|VI{0,2})(?:, ?(?:I{1,3}|IV|VI{0,2}))*)\s*[—–-]\s*(?=\S)/;
+const isSaga = c => /\bSaga\b/.test(ownTypeOf(c)) && !c.f;
+const chaptersOf = c => isSaga(c) ? trigLines(c).flatMap(line => { const m = CHAPRE.exec(line); return m ? m[1].split(/, ?/).map(q => ({ n: ROMAN[q], line, x: etbNorm(line, cardLabel(c)).replace(CHAPRE, '') })) : []; }).sort((a, b) => a.n - b.n) : [];
 function enterCounters(c, ctrl) {   // "enters with twenty-two -1/-1 counters on it" → { '-1/-1': 22 }; null when there are none
+  if (isSaga(c)) return { lore: 1 };
   const pw = /Planeswalker/.test(ownTypeOf(c)) && /^\d+$/.test(card(c.k).pt || '') ? { loyalty: +card(c.k).pt } : null;
   const m = /(?:^|\n)[^.\n]*? enters (?:the battlefield )?(?:tapped )?with ([^.\n]*?\bcounters?\b[^.\n]*)/i.exec(String(ownTextOf(c)).replace(/["“][^"”]*["”]/g, '').replace(/−/g, '-').replace(/\bX\b/g, c.X ?? 'X')); if (!m) return pw;
   const un = / unless it(?:['’]s| is) (\w+)/i.exec(m[1]);
@@ -1742,6 +1748,7 @@ function advancePatch() {
       logp(p, t.active, `— Beurt ${t.n}: ${nm(t.active)} — untap`);
     } else t.ph = idx;
     const id = PH[t.ph].id, had = Object.keys(p.etb || {}).length;
+    if (id === 'main1') for (const [cid, c] of Object.entries(wc)) if (c && onBf(c) && c.c === t.active && chaptersOf(c).length) { const n = ((c.cnt || {}).lore || 0) + 1; p.cards[cid] = dmerge(p.cards[cid] || {}, { cnt: { lore: n } }); logp(p, t.active, `${cardLabel(c)} krijgt een lore counter (nu ${n})`, c.k); }   // 714.3b
     stepTriggers(p, t, id, wc); if (turned && id === 'upkeep') for (const [q, d] of Object.entries(G.dl || {})) if (d && d.u && d.u < t.n) (p.dl = p.dl || {})[q] = null;
     if (id === 'draw' && !(t.n === 1 && t.active === G.turn.first)) drawPatch(p, t.active, 1, wc);
     if (id === 'main2') for (const [cid, c] of Object.entries(wc)) if (c && (c.atk || c.blk)) { p.cards[cid] = dmerge(p.cards[cid] || {}, { atk: false, blk: false }); c.atk = c.blk = false; }
@@ -1961,7 +1968,7 @@ function etbNorm(line, name) {   // reminder text and quoted abilities out, the 
   const full = String(name).replace(/ \(token\)$/, '').replace(/’/g, "'"), short = full.split(/,| of | the /)[0];
   let x = String(line).replace(/\([^)]*\)/g, '').replace(/["“]([^"”]*)["”]/g, (_, q) => (/\.$/.test(q) ? '.' : '')).replace(/[’]/g, "'").replace(/[−–](?=\d)/g, '-');
   for (const n of [full, short]) if (n.length > 2) x = x.replace(new RegExp('\\b' + escSrc(n) + "(?![\\w'])", 'g'), '~');
-  return x.replace(/\bthis (creature|equipment|enchantment|artifact|aura|land|permanent|token|card|spell|vehicle|planeswalker)\b/gi, '~').trim();
+  return x.replace(/\bthis (creature|equipment|enchantment|artifact|aura|land|permanent|token|card|spell|vehicle|planeswalker|saga)\b/gi, '~').trim();
 }
 const afterComma = x => x.replace(/^[^,]*,\s*/, '');
 function trigPatch(p, sid, src, x, ent, line, more) {
@@ -2003,7 +2010,7 @@ const EVS = [
   [/^~ is put into a graveyard from anywhere$/i, 'togy', (m, e, s, sid) => e.id === sid && {}],
   [/^~ leaves the battlefield$/i, 'leave', (m, e, s, sid) => e.id === sid && {}],
   [new RegExp(`^${EVA} attacks?( or blocks?)?$`, 'i'), 'attack block', (m, e, s, sid) => (e.e === 'attack' || !!m[2]) && evIs(m[1], e.id, e.c, s, sid) && { ...self(m[1], e), pl: e.pl, ...many1(m[1]) }],
-  [new RegExp(`^${EVA} blocks?( a creature)?( or becomes blocked by a creature)?$`, 'i'), 'block blocked', (m, e, s, sid) => (e.e === 'block' ? evIs(m[1], e.id, e.c, s, sid) && (!m[2] && !m[3] || !!e.at) && { ref: e.at || null } : !!m[3] && evIs(m[1], e.at, G.cards[e.at], s, sid) && { ref: e.id })],
+  [new RegExp(`^${EVA} blocks?( a creature)?( or becomes blocked by a creature)?$`, 'i'), 'block blocked', (m, e, s, sid) => (e.e === 'block' ? evIs(m[1], e.id, e.c, s, sid) && (!m[2] && !m[3] || !!e.at) && { ref: (m[2] || m[3] || m[1] === '~' ? e.at : e.id) || null } : !!m[3] && evIs(m[1], e.at, G.cards[e.at], s, sid) && { ref: e.id })],
   [new RegExp(`^${EVA} becomes? blocked$`, 'i'), 'blocked', (m, e, s, sid) => evIs(m[1], e.at, G.cards[e.at], s, sid) && { ref: e.at, b: 1 }],
   [/^you attack$/i, 'attack', (m, e, s) => e.c.c === s.c && { pl: e.pl, b: 1 }],
   [/^(an opponent|a player) attacks you with (\w+) or more creatures$/i, 'attack', (m, e, s) => e.c.c !== s.c && e.all >= numWord(m[2].toLowerCase()) && { b: 1 }],
@@ -2045,7 +2052,8 @@ const EVS = [
 const EVL = new Map();
 function evLines(c) {   // [{ ph: the event, x: what happens, line, once }] of a card's own text
   const text = ownTextOf(c), name = cardLabel(c), key = name + '\n' + text; if (EVL.has(key)) return EVL.get(key);
-  const out = []; for (const line of trigLines(c)) {
+  const out = [], saga = isSaga(c); for (const line of trigLines(c)) {
+    if (saga && CHAPRE.test(line)) continue;   // a chapter happens once, it doesn't keep watching
     const m = /^(?:[A-Z][\w' ]{0,30} [—-] )?when(?:ever)? ([^,]+), ([^]+)$/i.exec(etbNorm(line, name)); if (!m) continue;
     const ph = m[1].trim().replace(/^~ enters or (?=(?:an?|another|one|you) )/i, '').replace(/^~ enters or (?!.*\benters\b)/i, '~ '); if (/\benters?\b(?! under your control$)/i.test(ph) && !/^one or more tokens /i.test(ph)) continue;
     const once = /\s*This ability triggers only once each turn\.?/i, hits = EVS.map((q, i) => [q[0].exec(ph), i]).filter(([y]) => y); if (hits.length) out.push({ ph, x: m[2].replace(once, '').trim(), line, once: once.test(m[2]), hits });
@@ -2078,6 +2086,7 @@ function addEvents(p) {
     if (is) {
       const b0 = was ? c.cnt || {} : {}, a0 = a.cnt || {}, up = Object.keys(a0).filter(k => (a0[k] || 0) > (b0[k] || 0)), dn = Object.keys(b0).filter(k => (b0[k] || 0) > (a0[k] || 0));
       if (up.length) add('cput', { id, c: a, by: was ? by || a.c : a.c, kinds: up, n: up.reduce((q, k) => q + a0[k] - (b0[k] || 0), 0) });
+      if (up.includes('lore')) for (const q of chaptersOf(a)) if (q.n > (b0.lore || 0) && q.n <= a0.lore) trigPatch(p, id, a, q.x, null, q.line, { lk: lastKnown(a) });
       if (dn.length) for (const k of dn) add('crem', { id, c: a, kinds: [k], n: b0[k] - (a0[k] || 0) });
       if (!was && c && a.c !== a.o) add('infil', { id, c: a });
       if (!c && a.tok) bump('tokens', a.c).ids.push(id);
@@ -2134,6 +2143,7 @@ function stepTriggers(p, t, id, cards) {
     evFire(p, sid, src, own, { x: m[6], line, once: false }, { pl: t.active });
   };
   for (const [sid, src, own] of evSources(cards)) for (const line of trigLines(own)) {
+    if (isSaga(own) && CHAPRE.test(line)) continue;
     const q = /^as long as ([^,]+), .*?\bhas ["“](at the beginning of [^"”]+)["”]/i.exec(line);
     if (q ? condNow(etbNorm(q[1], cardLabel(own)).replace(/~/g, 'this creature'), src, src) !== false : /^(?:[A-Z][\w' ]{0,30} [—-] )?at the beginning of/i.test(line)) fire(sid, src, own, q ? q[2] : line);
   }
@@ -2153,8 +2163,8 @@ function trigFits(desc, c, src) {   // false only when it is certainly not a leg
     if ((m = / (?:with|and) (base )?(power|toughness|mana value) (\d+|x)(?: or (less|greater))?$/i.exec(d))) {
       const v = /mana/i.test(m[2]) ? (isTokObj(c) ? 0 : card(c.k).mv || 0) : ((m[1] ? basePT(c) : pt || basePT(c)) || y0)[/power/i.test(m[2]) ? 'p' : 't'];
       if (/\d/.test(m[3]) && (v == null || (!m[4] ? v !== +m[3] : /less/i.test(m[4]) ? v > +m[3] : v < +m[3]))) return false;
-    } else if ((m = / (you control|you own and control|(?:an opponent|your opponents|that player|target opponent) controls?|you don't control|you own)$/i.exec(d))) {
-      if (/^you control|and control$/i.test(m[1]) ? c.c !== src.c || (/own and/i.test(m[1]) && c.o !== src.c) : /^you own/i.test(m[1]) ? c.o !== src.c : c.c === src.c) return false;
+    } else if ((m = / (you control|you own and control|(?:an opponent|your opponents|that player|target opponent) controls?|you don't control|you own|(?:an opponent|your opponents) owns?)$/i.exec(d))) {
+      if (/^you control|and control$/i.test(m[1]) ? c.c !== src.c || (/own and/i.test(m[1]) && c.o !== src.c) : /^you own/i.test(m[1]) ? c.o !== src.c : / owns?$/i.test(m[1]) ? c.o === src.c : c.c === src.c) return false;
     } else break;
     d = d.slice(0, m.index);
   }
@@ -2176,6 +2186,7 @@ const DLRE = '(?:the next (end step|combat|upkeep)|your next (upkeep|end step)|t
 const TRIG = [
   // for later: "sacrifice it at the beginning of the next end step", "when that creature dies this turn, …" (G.dl)
   [new RegExp(`^(?:(.+?),? at (?:the beginning of )?${DLRE}|at (?:the beginning of )?${DLRE}, ([^]+))$`, 'i'), async (m, x, p) => {
+    if (/^when(?:ever)? [^,]* this turn, /i.test(m[0])) return null;   // that waits for something to happen first
     const w = m.slice(2, 6).concat(m.slice(6, 10)).find(Boolean).toLowerCase(), mine = /\byour next\b/i.test(m[0]), id = 'd' + rid(6);
     (p.dl = p.dl || {})[id] = { at: STEPN[w], who: mine ? x.it.by : null, s: x.it.s || null, k: x.it.k, by: x.it.by, x: m[1] || m[10], ref: x.it.ref || (/\b(?:it|~)\b/i.test(m[1] || m[10]) ? x.it.s : null) || null, pl: x.it.pl || null, exl: x.it.exl || null };
     x.log(p, `later, aan het begin van de ${w === 'end of combat' ? 'end of combat-stap' : w}: ${shortTxt((m[1] || m[10]).replace(/~/g, x.title), 90)}`);
@@ -2349,7 +2360,7 @@ const TRIG = [
   [/^return (?:that card|it) to (?:its owner's|your) hand$/i, async (m, x, p) => { const id = x.it.ref || x.it.s, c = G.cards[id]; if (!c || c.z === 'hand' || c.z === 'lib') return false; x.log(p, `${cardLabel(c)} gaat naar de hand van ${nm(c.o)}`, c.k); movePatch(p, id, 'hand', { quiet: true, actor: x.it.by }); }],
   [/^choose (an? (?:creature|permanent|artifact|enchantment|land|planeswalker|token)[^.]*)$/i, async (m, x, p) => { const ids = await x.pick(m[1]); if (!ids.length) return false; x.log(p, `kiest ${x.names(ids)}`); }],
   [new RegExp(`^(?:(${WHO}) )?mills? cards equal to (?:its|~'s|[\\w' ]+?'s) (power|toughness)$`, 'i'), async (m, x, p) => { const pt = ptOf(x.src.z ? x.src : { ...x.src, z: 'bf' }) || { p: 0, t: 0 }, n = Math.max(0, pt[/^p/i.test(m[2]) ? 'p' : 't']); if (!n) return false; x.todo2(`${m[1] || 'you'} mills ${n} cards`); return 'again'; }],
-  [new RegExp(`^(that player|each (\\w+) opponent|each opponent|target opponent|target player|its controller|its owner) creates? ${NUMRE} (tapped )?(?:.*\\btokens?\\b.*)$`, 'i'), async (m, x, p) => { const k = x.token(m[0]); if (!k) return null; const l = m[2] ? [x.opp(m[2])].filter(Boolean) : await x.whos(m[1]); if (!l.length) return false; for (const s of l) x.make(p, k, num0(m[3]), !!m[4], null, s); }],
+  [new RegExp(`^(that player|each player|each (?!player)(\\w+) opponent|each opponent|target opponent|target player|its controller|its owner) creates? ${NUMRE} (tapped )?(?:.*\\btokens?\\b.*)$`, 'i'), async (m, x, p) => { const k = x.token(m[0]); if (!k) return null; const l = m[2] ? [x.opp(m[2])].filter(Boolean) : await x.whos(m[1]); if (!l.length) return false; for (const s of l) x.make(p, k, num0(m[3]), !!m[4], null, s); }],
   [/^exile (up to one |up to two )?(?:target |an? )(.*?)cards? from (that player's|an opponent's|target player's|target opponent's|a|your) graveyard$/i, async (m, x, p) => {
     const who = /^that/i.test(m[3]) ? x.it.pl : /opponent's$/i.test(m[3]) ? other(x.it.by) : /^your/i.test(m[3]) ? x.it.by : null, st = x.stored(m[0].slice(6)), l0 = who ? zoneOf(who, 'gy') : ['a', 'b'].flatMap(s => zoneOf(s, 'gy'));
     const l = st || await x.cards(l0, { t: `Kies ${m[1] ? m[1].replace(/up to one /i, 'tot één kaart').replace(/up to two /i, 'tot twee kaarten') : 'een kaart'} uit ${who ? 'de graveyard van ' + nm(who) : 'een graveyard'}`, d: m[2].trim() ? m[2] + 'card' : null, max: /two/i.test(m[1] || '') ? 2 : 1, min: m[1] ? 0 : 1, done: m[1] ? 'Niets kiezen' : null }); if (!l.length) return false;
@@ -2418,6 +2429,17 @@ const TRIG = [
     const ex = /exile/i.test(m[4]); for (const id of l) movePatch(p, id, ex ? 'ex' : 'hand', { quiet: true, actor: x.it.by }); x.log(p, l.length ? `neemt ${x.names(l)} (naar ${ex ? 'exile' : 'de hand'}); de rest gaat onderop` : `neemt niets; ${lib.length} kaarten gaan onderop`);
     if (m[5]) x.todo(p, m[5].trim());
   }],
+  [/^look at the top (\w+) cards of (target opponent|target player|that player)'s library\. put one of them into their graveyard$/i, async (m, x, p) => {
+    const who = await x.who(m[2]); if (!who) return false; const l = zoneOf(who, 'lib').slice(0, numWord(m[1].toLowerCase())); if (!l.length) return false;
+    const r = await x.cards(l, { t: `kies wat naar de graveyard van ${nm(who)} gaat`, d: '', min: 1, max: 1 }); if (!r || !r.length) return false;
+    x.log(p, `bekijkt de bovenste ${l.length} kaarten van de library van ${nm(who)} en legt ${cardLabel(G.cards[r[0]])} in de graveyard`, G.cards[r[0]].k); movePatch(p, r[0], 'gy', { quiet: true, actor: x.it.by });
+  }],
+  [/^shuffle(?: your library)?$/i, async (m, x, p) => { shufflePatch(p, x.it.by, true); x.log(p, 'schudt de library'); }],
+  [/^you may play an additional land this turn$/i, async (m, x, p) => { p.lp = { [x.it.by]: ((G.lp || {})[x.it.by] || 0) - 1 }; x.log(p, 'mag deze beurt een extra land spelen'); }],
+  [/^return target exiled (?:(.+?) )?card you own to your hand$/i, async (m, x, p) => {
+    const l = liveCards().filter(([, c]) => c.z === 'ex' && c.o === x.it.by && !c.rd && (!m[1] || gyFits(m[1], c, { ...x.src, c: x.it.by }))); if (!l.length) { x.log(p, 'geen geldige kaart in exile'); return false; }
+    const r = await x.cards(l, { t: 'kies een kaart uit exile', d: '', min: 1, max: 1 }); if (!r || !r.length) return false; for (const id of r) { x.log(p, `neemt ${cardLabel(G.cards[id])} uit exile in de hand`, G.cards[id].k); movePatch(p, id, 'hand', { quiet: true, actor: x.it.by }); }
+  }],
   [/^look at the top (\w+) cards of your library\. put (\w+) of (?:them|those cards) into your hand and the (?:rest|other) (into your graveyard|on the bottom of your library(?: in (?:a random|any) order)?)$/i, async (m, x, p) => {
     const lib = zoneOf(x.it.by, 'lib').slice(0, numWord(m[1].toLowerCase())), n = Math.min(lib.length, numWord(m[2].toLowerCase())), l = await x.cards(lib, { t: `Kies ${n} van de bovenste ${lib.length} kaarten voor je hand`, sub: `De rest gaat ${/graveyard/i.test(m[3]) ? 'naar je graveyard' : 'onderop je library'}.`, min: n, max: n }); if (!l.length) return false;
     const s = Math.max(...zoneOf(x.it.by, 'lib').map(([, c]) => c.s)), rest = lib.map(([id]) => id).filter(id => !l.includes(id)); for (const id of l) movePatch(p, id, 'hand', { quiet: true, actor: x.it.by });
@@ -2431,6 +2453,7 @@ function trigHead(x) {   // the first instruction, and what is left after it
   x = x.trim(); let m;
   if ((m = /^(look at the top card of your library\. if it's an? [^.,]+? card, you may reveal it and put it into your hand)\.?\s*([^]*)$/i.exec(x))) return [m[1], m[2]];
   if ((m = /^(reveal the top \w+ cards of your library\. you may put [^.]+ into your hand\. put the rest on the bottom of your library in (?:a random|any) order)\.?\s*([^]*)$/i.exec(x))) return [m[1], m[2]];
+  if ((m = /^(look at the top \w+ cards of (?:target opponent|target player|that player)'s library\. put one of them into their graveyard)\.?\s*([^]*)$/i.exec(x))) return [m[1], m[2]];
   if (/^(you may |if [^,.]+, )?look at the (?:top|bottom) /i.test(x) && ((m = /^([^\n]+? on the bottom of your library in (?:a random|any) order)\.?\s*([^]*)$/i.exec(x)) || (m = /^(look at the top \w+ cards of your library\. put [^.\n]+)\.?\s*([^]*)$/i.exec(x)))) return [m[1], m[2]];
   m = /^([^]*?)(?:\.(?=\s|$)|\n)\s*([^]*)$/.exec(x); const c1 = /^choose (?:one|two|three|up to|any)\b[^\n]*\n\s*[*•]/i.test(x); let head = m && !c1 ? m[1] : x, rest = m && !c1 ? m[2] : '';
   if (!c1 && /^(?:if [^,]+, |that player )[^]*\bchooses? one\s*[—-]\s*$/i.test(head) && /^[*•]/.test(rest)) return [head + '\n' + rest, ''];
@@ -2498,7 +2521,7 @@ async function runTrig(q, t0, again) {
     },
     what: async txt => {
       let m; if (txt === '~') return x.src.z ? [it.s] : []; if (/^(it|that creature|that permanent|that token)$/i.test(txt)) return [it.ref || it.s].filter(id => G.cards[id] && onBf(G.cards[id])); if (/^(enchanted|equipped)/i.test(txt)) return [x.src.att].filter(id => id && G.cards[id]);
-      if ((m = /^up to (\w+) (?!target)(.+)$/i.exec(txt))) { const n = numWord(m[1].toLowerCase()), pool = x.all(m[2]), got = []; while (got.length < n) { const v = await pickCard(`${x.title}: ${x.now} (${got.length} van ${n})`, pool.filter(id => !got.includes(id)), 'Klaar'); if (!v || v === 'stop') break; got.push(v); } return got; }
+      if ((m = /^up to (\w+) (?!(?:other |another )?target)(.+)$/i.exec(txt))) { const n = numWord(m[1].toLowerCase()), pool = x.all(m[2]), got = []; while (got.length < n) { const v = await pickCard(`${x.title}: ${x.now} (${got.length} van ${n})`, pool.filter(id => !got.includes(id)), 'Klaar'); if (!v || v === 'stop') break; got.push(v); } return got; }
       if (/^creatures$/i.test(txt)) return x.all('creature'); if (/^(each (?!of )|all )/i.test(txt) || /s you control$/i.test(txt) && !/^(an?|another|target|up to|one|two|three|any)\b/i.test(txt)) return x.all(txt); return x.pick(txt);
     },
     counterOf: async (txt, other1, kind) => {
@@ -3238,6 +3261,7 @@ function sbaOf(cid, c) {   // state-based actions that would put this permanent 
   const ty = cardType(c);
   if (c.att === 'weg' && isAura(c)) return { why: `${cardLabel(c)} zit nergens meer aan vast (704.5m)` };
   if (/Planeswalker/.test(ty) && c.cnt && c.cnt.loyalty === 0) return { why: `${cardLabel(c)} heeft 0 loyalty (704.5i)`, loy: true };
+  const ch = chaptersOf(c); if (ch.length && ((c.cnt || {}).lore || 0) >= ch[ch.length - 1].n && !trigs().some(([, x]) => x.s === cid) && !stackCards().some(([, x]) => x.src === cid)) return { why: `${cardLabel(c)} heeft alle hoofdstukken gehad en wordt geofferd (714.4)`, sac: true };
   if (!gIsCreature(c)) return null;
   const pt = ptOf(c); if (!pt) return null;
   if (pt.t <= 0) return { why: `${cardLabel(c)} heeft toughness ${pt.t} (704.5f)`, zero: true };
@@ -3502,10 +3526,10 @@ function runSba() {
   const p = {}, out = [];
   for (const seat of mySeatsOrSolo()) for (const [cid, c] of ownPerms(seat)) {
     const sb = sbaOf(cid, c), key = sb && sbaKey(cid, c), once = [S.gid, key, c.s, G.turn.step].join(); if (!sb || !sbaAuto(c, sb) || S.sbaIgn.has(key) || S.sbaDone.has(once)) continue;   // once: an older snapshot must not do it twice
-    S.sbaDone.add(once); out.push({ id: cid, c: seat, key, why: sb.why, tok: !!c.tok, pre: clone(c) });
+    S.sbaDone.add(once); out.push({ id: cid, c: seat, key, why: sb.why, sac: !!sb.sac, tok: !!c.tok, pre: clone(c) });
   }
   if (!out.length) return false;
-  for (const q of out) { movePatch(p, q.id, 'gy', { quiet: true, actor: q.c }); logp(p, q.c, `${q.why}: ${q.tok ? 'de token verdwijnt' : 'naar de graveyard'}`, q.pre.k); }
+  for (const q of out) { movePatch(p, q.id, 'gy', { quiet: true, actor: q.c }); if (q.sac) hint(p, 'sac')[q.id] = q.c; logp(p, q.c, `${q.why}: ${q.tok ? 'de token verdwijnt' : 'naar de graveyard'}`, q.pre.k); }
   p.sbl = JSON.stringify([...sbaLast(), ...out].slice(-6)); p.sbn = G.turn.n; upd(p); return true;
 }
 const sbaLast = () => { try { return G.sbn === G.turn.n && G.sbl ? JSON.parse(G.sbl) : []; } catch (e) { return []; } };
@@ -3785,7 +3809,7 @@ function gameCardEl(cid, c, small) {
   e.classList.toggle('atk', !!c.atk); e.classList.toggle('blk', !!c.blk);
   e.classList.toggle('sel', S.bsel === cid);
   e.classList.toggle('cand', S.pick ? S.pick.ids.has(cid) : !!S.bsel && !!c.atk && !!G.cards[S.bsel] && c.c !== G.cards[S.bsel].c);
-  const ex = c.z === 'ex' && !c.rd && mayPlay(c); e.classList.toggle('fromex', ex); if (ex) { e.dataset.ex = c.pl === G.turn.n ? 'laatste beurt' : 'exile'; e.title = `Ligt in exile en telt niet als kaart in je hand. Je mag hem spelen${c.pl < 9999 ? ` tot en met beurt ${c.pl}` : ' zolang hij in exile ligt'}.`; } else if (e.dataset.ex) { delete e.dataset.ex; e.title = ''; }
+  const ex = c.z === 'ex' && !c.rd && mayPlay(c); e.classList.toggle('fromex', ex); if (ex) { e.dataset.ex = c.pl === G.turn.n ? 'laatste beurt' : 'exile'; e.title = `Ligt in exile en telt niet als handkaart. ${(c.plb || c.o) === S.persp ? 'Je' : nm(c.plb || c.o)} mag hem spelen${c.pl < 9999 ? ` tot en met beurt ${c.pl}` : ' zolang hij in exile ligt'}.`; } else if (e.dataset.ex) { delete e.dataset.ex; e.title = ''; }
   const due = !hidden && !small && onBf(c) && G.status === 'play' && c.c === G.turn.active && G.turn.ph <= PHIDX.main2 && rulesOn() ? unpaid(c) : null; e.classList.toggle('due', !!due); if (due) e.dataset.due = due.name + '?'; else if (e.dataset.due) delete e.dataset.due;
   const fly = kws.includes('flying') || ex;
   if (fly !== e.classList.contains('fly')) { e.classList.toggle('fly', fly); e.style.animationDelay = fly ? -(parseInt(cid.slice(-3), 36) % 36) / 10 + 's' : ''; }   // out of step with each other
@@ -4377,8 +4401,9 @@ function renderGame() {
     fillRows(side, seat);
     renderPiles(side, seat);
   }
-  fillZone($('[data-hand]'), [...zoneOf(me, 'hand'), ...liveCards().filter(([, c]) => mayPlay(c, me)).sort((x, y) => x[1].s - y[1].s)]);   // cards in exile that may be played float beside the hand
-  fillZone($('[data-ohand]'), zoneOf(op, 'hand'), true); $('[data-ohand]').dataset.n = zoneOf(op, 'hand').length;
+  const exiled = seat => liveCards().filter(([, c]) => mayPlay(c, seat) && !c.rd).sort((x, y) => x[1].s - y[1].s);   // cards in exile that may be played float beside the hand, face up for both players
+  fillZone($('[data-hand]'), [...zoneOf(me, 'hand'), ...exiled(me)]);
+  fillZone($('[data-ohand]'), [...exiled(op).reverse(), ...zoneOf(op, 'hand')], true); $('[data-ohand]').dataset.n = zoneOf(op, 'hand').length;
   fitBoard(); fitHand(); renderHint(); renderCombatResult(); linesLater();
   renderPresence();
   const t = G.turn;
@@ -4564,7 +4589,7 @@ GV.addEventListener('click', e => {
   const pile = e.target.closest('[data-pile]');
   if (pile) { const [seat, z] = pile.dataset.pile.split(':'); return pileClick(seat, z, e); }
   const pl = S.pick && e.target.closest('.who.cand'); if (pl) return endPick(pl.dataset.pl);
-  if (touch && !S.pick && canAct() && G && e.target.closest('[data-ohand]')) return oppHandMenu(other(S.persp), e);
+  if (touch && !S.pick && canAct() && G && e.target.closest('[data-ohand]') && !e.target.closest('.fromex')) return oppHandMenu(other(S.persp), e);
   const el = e.target.closest('[data-cid]'); if (el && G) cardClick(el.dataset.cid, e, el);
 });
 function cardClick(cid, e, el) {
@@ -4588,7 +4613,7 @@ GV.addEventListener('contextmenu', e => {
   const pile = e.target.closest('[data-pile]');
   if (pile) { e.preventDefault(); const [seat, z] = pile.dataset.pile.split(':'); return z === 'lib' ? libMenu(seat, e) : pileClick(seat, z, e); }
   const oh = e.target.closest('[data-ohand]');
-  if (oh && canAct()) { e.preventDefault(); return oppHandMenu(other(S.persp), e); }
+  if (oh && canAct() && !e.target.closest('.fromex')) { e.preventDefault(); return oppHandMenu(other(S.persp), e); }
   const el = e.target.closest('[data-cid]'); if (!el || !G) return;
   e.preventDefault(); cardMenu(el.dataset.cid, e);
 });
@@ -4635,7 +4660,7 @@ document.addEventListener('touchstart', e => {
   const p = e.touches[0], game = S.view === 'game' && !!G && !modalClose, hand = game && e.target.closest('[data-hand]'), at = e.target.closest('[data-cid],[data-peek]'); let cid = game && at ? at.dataset.cid : null;
   if (hand && !(at && at.classList.contains('fromex'))) { const i = fanAt(p.clientX, true); cid = i < 0 ? null : fanOf(hand)[i].dataset.cid; handUp(cid); } else if (game) handUp(null);
   if (!at && !cid || e.target.closest('button')) return;
-  TP = { x: p.clientX, y: p.clientY, cid, hand, k: at ? at.dataset.peek : '', opp: game && !!e.target.closest('[data-ohand]'), stack: game && !!e.target.closest('.sitem'), game };
+  TP = { x: p.clientX, y: p.clientY, cid, hand, k: at ? at.dataset.peek : '', opp: game && !!e.target.closest('[data-ohand]') && !e.target.closest('.fromex'), stack: game && !!e.target.closest('.sitem'), game };
   TP.t = setTimeout(() => { if (!TP || TP.moved) return; TP.held = true; const ev = { clientX: TP.x, clientY: TP.y }; if (TP.opp) { if (canAct() && !S.pick) oppHandMenu(other(S.persp), ev); } else if (TP.cid && !S.pick) cardMenu(TP.cid, ev); else if (TP.cid && !isHiddenToMe(G.cards[TP.cid])) bigCard(G.cards[TP.cid].art || G.cards[TP.cid].k); else if (!TP.cid) { if (at.matches('.tile, .sc, .dl-row')) poolCard(TP.k); else bigCard(TP.k); } }, 380);
 }, { passive: true, capture: true });
 document.addEventListener('touchmove', e => {
@@ -4731,7 +4756,7 @@ async function toggleBlock(cid, e, target) {   // first the blocker, then the at
   upd(logp({ cards: { [cid]: { blk: target || true } } }, c.c, a ? `blokkeert ${cardLabel(a)} met ${cardLabel(c)}` : `blokkeert met ${cardLabel(c)}`, c.k));
 }
 function counterKinds(c) {   // the counters this permanent can get according to its own text: "put a study counter on this", "enters with two leaf counters on it"
-  const up = riderOf(c), out = new Set(/Planeswalker/.test(cardType(c)) ? ['loyalty'] : []), no = /^(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|x|\d+|or|and|more|all|any|no|each|every|another|other|that|those|these|the|of|with|had|has|have|kind|number|additional|remove|put|counters?)$/i;
+  const up = riderOf(c), out = new Set(/Planeswalker/.test(cardType(c)) ? ['loyalty'] : isSaga(c) ? ['lore'] : []), no = /^(?:an?|one|two|three|four|five|six|seven|eight|nine|ten|x|\d+|or|and|more|all|any|no|each|every|another|other|that|those|these|the|of|with|had|has|have|kind|number|additional|remove|put|counters?)$/i;
   for (const q of [c, ...(up ? [up] : [])]) for (const line of etbNorm(ownTextOf(q), cardLabel(q)).replace(/["“”]/g, '').split(/\n|\.\s/)) {
     for (const m of line.matchAll(/((?:[^\s,:;]+,? ){1,7}?)counters?\b(?= (?:on|from) (~|it\b|this\b|enchanted|equipped)|)/gi)) {
       const self = /^(?:~|it|this)$/i.test(m[2] || '') && (m[2] === '~' || !/\b(?:target|another|each|that|enchanted|equipped|cards?|an? (?:land|creature|permanent|artifact)|(?:creature|permanent|land)s? you control)\b/i.test(line.slice(0, m.index + m[1].length))) || /^~ enters\b.*\bwith\b/i.test(line.trim()); if (!self) continue;
@@ -4745,7 +4770,7 @@ function counterKinds(c) {   // the counters this permanent can get according to
 function counter(cid, name, d) {
   const pt = /^([+-]\d+)\s*\/?\s*([+-]\d+)$/.exec(name.trim().replace(/[−–]/g, '-')); name = pt ? pt[1] + '/' + pt[2] : name.trim().toLowerCase();   // "-1-1" and "−1/−1" are the same counter
   const c = G.cards[cid]; const cur = (c.cnt && c.cnt[name]) || 0; const v = Math.max(0, cur + d);
-  const cnt = { [name]: v }, p = { _: { nt: true } };
+  const cnt = { [name]: v }, p = name === 'lore' && d > 0 ? {} : { _: { nt: true } };   // a lore counter always tells the next chapter
   logp(p, S.persp, `${cardLabel(c)}: ${name}-counter ${d > 0 ? '+' : ''}${d} (nu ${v})`, c.k);
   const o = name === '+1/+1' ? '-1/-1' : name === '-1/-1' ? '+1/+1' : null, ov = o ? (c.cnt && c.cnt[o]) || 0 : 0;
   if (rulesOn() && o && v && ov) { const m = Math.min(v, ov); cnt[name] = v - m; cnt[o] = ov - m; logp(p, S.persp, `${m}× +1/+1 en −1/−1 heffen elkaar op (704.5q)`, c.k); }
