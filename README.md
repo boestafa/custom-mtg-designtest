@@ -157,6 +157,17 @@ Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, e
 
 In Sealed sorteer je je pool en je deck elk op mana value, kleur, type of rarity, en kun je de creatures op een eigen rij zetten. De playtest onthoudt je keuze. De pool filter je op naam, kleur, type en rarity.
 
+Een sealed pool begint met het openen van de boosters: je draait de kaarten zelf om, de rare als laatste (overslaan kan). Je pool en je deck bewaren zichzelf bij elke wijziging. Je bekijkt de pool op vier manieren:
+
+- **Rows**: rijen per kleur, met een kolom per mana value. Het deel met je deck klap je in als je meer ruimte wilt.
+- **Columns**: de hele pool in kolommen op één scherm; kaarten in je deck blijven staan, met een vinkje. Alleen op een computer.
+- **Colors**: hoeveel kaarten, creatures en removal elke kleur en elk kleurenpaar je geeft. Removal komt uit de kolom `removal`; zonder die kolom telt hij die niet.
+- **One by one**: kaart voor kaart, op drie stapels (No, Maybe, Sure), met de pijltjes of door te vegen. Op die stapels kun je daarna filteren.
+
+Van één pool kun je meerdere versies van een deck bewaren en naast elkaar leggen. **Help me build** staat uit tot een speler het aanvinkt; dan zie je tips over je deck, passende kaarten (op basis van `score` en `score_arch`) en een proefhand.
+
+Een potje is best of one, of best of three als de maker dat in de lobby kiest. Dan wisselen de spelers tussen de potjes kaarten met hun pool, kiest de verliezer wie begint, en is de wedstrijd klaar als iemand er twee gewonnen heeft. Het bewaarde deck verandert niet.
+
 De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf uit: spells, abilities en triggers. Triggers gaan net als spells en abilities over de stack, zodat de ander kan reageren; je kiest de volgorde van je eigen triggers en hun targets als ze op de stack komen. Wat hij niet kan lezen, staat als "doe dit zelf" in het logboek. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
 
 ### Resultaten

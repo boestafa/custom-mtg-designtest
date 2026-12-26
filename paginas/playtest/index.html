@@ -98,6 +98,10 @@ header [hidden]{display:none!important}header .nme{display:none}#who.on{border-c
 .badge.play{background:#3d2f12;border-color:#7a5a1e}
 .intro{max-width:780px;color:var(--mut);line-height:1.5}
 
+.mtch{display:flex;flex-direction:column;gap:12px}.mscore{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}.mwho{display:flex;align-items:center;gap:12px;min-width:0}.mwho .avt{--at:58px}.mwho>div{display:flex;flex-direction:column;min-width:0}.mwho>div b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mwho i{font:700 34px/1 var(--kop);color:#e3c27a;margin-left:auto}.mwho.r{flex-direction:row-reverse;text-align:right}.mwho.r i{margin:0 auto 0 0}.mmid{text-align:center;display:flex;flex-direction:column}.mmid b{font:600 24px/1.1 var(--kop);color:#e3c27a}
+.mgr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 230px;gap:16px;height:min(58vh,560px)}.mgr.los{grid-template-columns:minmax(0,1fr) 230px}.mgr>div{display:flex;flex-direction:column;gap:8px;min-height:0}.mgr .rijen{flex:1}.mgr h4{margin:8px 0 2px;font:600 17px var(--kop);color:#e3c27a}.mswap{overflow:auto}.mswap>*{flex:none}.mswap p{margin:0;line-height:1.4}.mtch .let{color:#ffb39a}.bo{color:var(--acc)}
+.bor{gap:6px;margin:6px 0}.bor button.on{border-color:var(--acc);color:var(--acc);background:var(--panel2)}.seat b.bo{font:700 20px/1 var(--kop)}
+
 /* --- decks --- */
 #v-decks.on{display:grid;grid-template-columns:1fr 330px;gap:14px;height:100%;padding:12px}
 #v-sealed.on{display:flex;flex-direction:column;gap:8px;height:100%;padding:12px}
@@ -115,13 +119,41 @@ header [hidden]{display:none!important}header .nme{display:none}#who.on{border-c
 .sealdlg .go label{grid-column:1}
 .sealdlg .go .small{grid-column:1}
 .sealdlg .go .pri{grid-column:2;grid-row:1 / span 2;align-self:center}
-.sl-start{max-width:620px;margin:30px auto;display:flex;flex-direction:column;gap:14px}
-.sl-top{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
-.sl-pool,.sl-deck{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:auto;min-height:0;padding:8px 10px}
-.sl-pool{flex:1 1 52%}
-.sl-deck{flex:1 1 48%;display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px}
-.sl-pool.over,.sl-deck.over{outline:2px dashed var(--acc);outline-offset:-4px}
-.sl-head{display:flex;gap:10px;align-items:center;margin-bottom:6px;font-size:13px}
+.sl-start{max-width:760px;margin:30px auto;display:flex;flex-direction:column;gap:14px}.pool1 .vrs{gap:6px}
+.sl-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sl-top h2{margin:0}.sp{flex:1}.sl-top label{flex-direction:row;align-items:center;gap:6px}.slname{font-weight:600}
+.kept{font-size:13px;color:#9fcf8f;min-width:64px}.kept.bad{color:#ffb39a}
+.vrs{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.ver{display:inline-flex;align-items:center;gap:6px;max-width:220px}.ver.on{border-color:var(--acc);color:var(--acc);background:var(--panel2)}.ver .vn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ver .mut{font-size:12px}
+.sl-pool,.sl-deck{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.sl-pool{flex:1 1 54%}.sl-deck{flex:1 1 46%}
+.sl-side{box-sizing:border-box;width:186px;overflow:auto;padding:10px 12px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:10px;scrollbar-width:thin}.sl-side>*{flex:none}.sl-deck .sl-side{width:252px}.sl-body{overflow:auto;padding:8px 12px;min-width:0}
+.sl-pool.over,.sl-deck.over,.sl-right.over,.sl-fold.over{outline:2px dashed var(--acc);outline-offset:-4px}
+.sl-head{display:flex;gap:10px;align-items:baseline;font-size:13px}.sl-head b{font-size:16px}
+.vsw,.sl-side .dsort{display:grid;grid-template-columns:1fr 1fr;gap:5px}.vsw button.on{border-color:var(--acc);color:var(--acc);background:var(--panel2)}.sl-side .dsort span,.sl-side .dsort button:last-child:nth-child(6){grid-column:1/-1}.sl-side .dsort button{padding-inline:4px}.sl-deck .sl-side .dsort{grid-template-columns:repeat(4,auto)}.vsw{padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sl-side .filters{flex-direction:column;align-items:stretch;gap:6px;margin:0}.sl-side .filters :is(input,select){width:100%;box-sizing:border-box;padding:4px 8px;font-size:14px}.sl-side .cfil{flex-wrap:wrap}.sl-side .cfil button{font-size:13px;min-height:27px}.fchip{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-color:var(--acc)}
+.sl-fold{flex:none;display:flex;align-items:center;gap:12px;text-align:left;padding:5px 12px}.sl-fold b{font-size:15px}.sl-fold .ft{margin-left:auto;color:var(--acc)}.sl-fold .ft::after{content:"";display:inline-block;width:7px;height:7px;margin:0 2px 3px 8px;border:solid;border-width:0 2px 2px 0;rotate:45deg}.sl-fold[aria-expanded=false] .ft::after{rotate:225deg;margin-bottom:-1px}
+.sl-wide{flex:1;min-height:0;display:flex;gap:8px}.sl-wide .sl-pool{flex:1;min-width:0}.sl-wide .sl-body{display:flex;flex-direction:column;overflow:hidden}.sl-wide .sl-cards{flex:1;min-height:0}
+.sl-right{flex:0 0 330px;min-height:0;display:flex;flex-direction:column;gap:8px}.sl-right.shut{flex-basis:46px}.shut .sl-fold{flex:1;writing-mode:vertical-rl;padding:12px 5px;justify-content:flex-start}.shut .sl-fold .ft{margin:auto 0 0}.sl-list,.sl-pairs{flex:1;min-height:0;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.sl-list>*,.sl-pairs>*{flex:none}.sl-list>.rijen{flex:1 1 120px}.hulp>.rijen{flex:none;overflow:visible}
+.kols{height:100%;overflow:auto;display:grid;grid-template-columns:repeat(var(--n),minmax(74px,calc(var(--sw,110px)*1.7)));gap:0 9px;padding-left:5px}.kol{display:flex;flex-direction:column;min-height:0}.kh{flex:none;display:flex;align-items:center;gap:6px;height:24px;font-size:13px}.kh b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kh>span:last-child{margin-left:auto;color:var(--mut)}
+.ks{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:4px}.ks>div{flex:0 1 auto;min-height:22px}.ks>div:last-child{flex-shrink:0}.ks .sc:hover{transform:none;z-index:auto;box-shadow:0 0 0 2px var(--acc)}.ks .sc{box-shadow:0 -1px 3px #0008}
+.sc .cf{transition:filter .15s}.sc.gek .cf{filter:brightness(.42)}.sc.uit .cf{filter:brightness(.34) saturate(.5)}.sc .ind{position:absolute;right:5px;top:4px;background:#e6c67d;color:#241508;font:700 10.5px/15px 'Alegreya Sans',sans-serif;border-radius:8px;padding:0 7px}.sc .mrk{position:absolute;left:-4px;top:-4px;width:15px;height:15px;border-radius:50%;font:700 10px/15px system-ui,sans-serif;text-align:center;color:#1a1205;background:var(--pc)}
+.p-n{--pc:#d9796a}.p-m{--pc:#e2b45a}.p-y{--pc:#93c47c}
+.tg{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px}.ktl{display:flex;flex-direction:column;align-items:stretch;gap:1px;text-align:left;padding:7px 10px;font-size:13px;line-height:1.35;white-space:normal}.ktl b{display:flex;gap:7px;align-items:center;font-size:16px}.ktl em{margin-left:auto;font-style:normal;color:var(--acc)}.ktl span:not(.pip){color:var(--mut)}.ktl.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--panel2)}
+.dh{display:flex;align-items:center;gap:8px}.dh b{font:600 22px/1.1 var(--kop);color:#e3c27a}.dh i{font-style:normal;margin-left:auto;font-size:20px;font-weight:700}.sl-pairs p{margin:0;line-height:1.45}:is(.sl-pairs,.help) h4{margin:6px 0 0;font:600 18px var(--kop);color:#e3c27a}
+.cbar{display:flex;gap:5px;height:70px;flex:none}.cbar div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:11px;color:var(--mut)}.cbar u{flex:0 1 auto;min-height:1px;background:linear-gradient(#e6c67d,#b58b40);border-radius:3px 3px 0 0}.cbar em{font-style:normal;color:var(--fg)}
+.pr{display:grid;grid-template-columns:34px 1fr 30px;gap:10px;align-items:center;text-align:left;padding:6px 8px;background:none;border-color:transparent}.pr .pm{display:flex;flex-direction:column;gap:3px}.pr .bal{height:8px;border-radius:4px;background:#1b0f08;overflow:hidden}.pr .bal i{display:block;height:100%;background:linear-gradient(90deg,#b58b40,#e6c67d)}.pr small{color:var(--mut)}.pr>b{text-align:right}.pr.on{border-color:var(--acc);background:var(--panel2)}
+.rijen{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0}.rij{position:relative;flex:none;display:flex;align-items:center;gap:8px;height:25px;padding:0 8px;border-radius:4px;background:#1b0f08;border:1px solid #4b3520;font-size:14px;line-height:1;text-align:left;overflow:hidden;width:100%;box-sizing:border-box}.rij .ar{position:absolute;right:0;top:0;bottom:0;width:58%;background-size:175%;background-position:50% 27%;-webkit-mask:linear-gradient(90deg,transparent,#000 60%);mask:linear-gradient(90deg,transparent,#000 60%);opacity:.75}.rij>:not(.ar){position:relative}.rij .q{color:var(--acc);font-weight:700;min-width:9px}.rij .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;text-shadow:0 1px 3px #000}.rij .pips{flex:none;background:#120a05cc;border-radius:9px;padding:1px 4px}.rij.plus{border-color:#7fae6a;box-shadow:inset 3px 0 #7fae6a}.rij.min{border-color:#b3594a;box-shadow:inset 3px 0 #b3594a}button.rij:hover{border-color:var(--acc)}
+.lnd{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}.lnd>span{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:3px 5px;padding:4px 2px;border:1px solid var(--line);border-radius:7px}.lnd button:first-child{order:3}.lnd button:last-child{order:4}.lnd button{padding:0 6px}
+.help{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px}.hck{flex-direction:row;align-items:center;gap:7px;font-size:14px;color:var(--fg);cursor:pointer}.tips{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.35}.tips li{display:flex;gap:8px}.tips i{flex:none;width:17px;height:17px;border-radius:50%;font:700 11px/17px system-ui,sans-serif;text-align:center;color:#1a1205;background:#8fbf7a}.tips .let i{background:#e2a13c}
+.phand{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.phand>div{aspect-ratio:5/7}.phand .nw{box-shadow:0 0 0 2px var(--acc);border-radius:5%/3.6%}
+.cmps{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cmp{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:0}.cmp p{margin:0}.cmp .rijen{flex:1}
+.walk{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;--wh:min(52vh,460px)}.wmid{display:flex;justify-content:center;align-items:center;gap:26px;height:var(--wh);flex:none}.wbig{position:relative;height:100%;aspect-ratio:5/7;filter:drop-shadow(0 12px 26px #000c);touch-action:none}.wbig .xn{position:absolute;right:8px;top:8px;background:var(--acc);color:#1a1205;font-weight:700;border-radius:10px;padding:1px 9px}.wside{height:76%;aspect-ratio:5/7;opacity:.3}.wend{height:100%;display:grid;place-content:center;text-align:center;max-width:400px}.wend b{font:600 26px var(--kop);color:#e3c27a}
+.wknop{display:flex;justify-content:center;gap:12px;min-height:44px}.wknop button{min-width:170px;padding:9px 12px;border:2px solid var(--pc);color:var(--pc);font-weight:700;font-size:16px}.wknop button.on{background:var(--pc);color:#1a1205}.wknop kbd{margin-left:9px;padding:0 6px;border:1px solid;border-radius:4px;font:600 12px system-ui,sans-serif;opacity:.7}
+.wpiles{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.wpile{border:1px solid var(--pc);border-radius:10px;background:var(--panel);padding:8px 12px;display:flex;flex-direction:column;gap:6px;min-height:0;overflow:hidden}.wpile .dh b{color:var(--pc)}.wst{flex:1;min-height:0;display:flex;container-type:size}.wst button{flex:0 1 auto;min-width:0;height:100%;max-height:170px;padding:0;border:0;background:none;overflow:visible}.wst button:last-child{flex-shrink:0}.wst .cf{height:min(100cqh,170px);width:auto;aspect-ratio:5/7;box-shadow:-2px 0 4px #0009}
+#v-sealed .cloth2{flex:1;min-height:0;overflow:auto;border:8px solid #3a2412;border-radius:12px;background:#24443a var(--vilt) 50%/cover;box-shadow:inset 0 0 60px #000a;padding:16px;display:flex;flex-direction:column;align-items:center;gap:20px;--pw:min(160px,calc((100vw - 150px)/8),calc((100vh - 390px)/2.8))}
+.bsts{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;flex:none}.bst{position:relative;width:84px;height:122px;padding:0;border:0;border-radius:6px 6px 4px 4px;background:linear-gradient(100deg,#5a1f1a,#8e3428 35%,#6b241c 60%,#451410);box-shadow:0 6px 14px #000a,inset 0 0 0 2px #d9b45a88;color:#f0d9a2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:normal;transition:translate .15s}.bst b{font:600 18px/1.05 var(--kop)}.bst::before,.bst::after{content:"";position:absolute;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,#d9b45a 0 4px,#8a6a35 4px 8px);opacity:.85}.bst::before{top:0}.bst::after{bottom:0}.bst:nth-child(odd){rotate:-1.5deg}.bst:nth-child(even){rotate:1.2deg}.bst:hover:not(:disabled){translate:0 -5px;background:linear-gradient(100deg,#6b2620,#a33d2f 35%,#7b2b21 60%,#541a14)}.bst.op{opacity:.35;filter:grayscale(.7)}.bst.nxt{box-shadow:0 6px 14px #000a,inset 0 0 0 2px #ecd08a,0 0 16px #e6c67d99}
+.bkrt{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:calc((var(--pw) + 12px)*8);perspective:1400px}.bk{width:var(--pw);aspect-ratio:5/7;padding:0;border:0;background:none;border-radius:5%/3.6%}.bk:hover{background:none}.bv{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;rotate:y 0deg}.bk.om .bv{rotate:y 180deg}.bv>span{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:5%/3.6%;box-shadow:0 4px 10px #0009}.bv1{rotate:y 180deg}.bk:not(.om):hover .bv0{box-shadow:0 0 0 2px #e6c67d,0 4px 12px #000}.goud :is(.bv0,.bv1){box-shadow:0 0 0 2px #e9c25d,0 0 22px 5px #f0c24f99!important}.vuur :is(.bv0,.bv1){box-shadow:0 0 0 2px #ff8a3c,0 0 28px 8px #ff6a1fb0!important}
+@media (prefers-reduced-motion:no-preference){.bv{transition:rotate .42s cubic-bezier(.4,.1,.3,1)}.bk:not(.om){animation:bdeel .3s calc(var(--i)*28ms) backwards ease-out}@keyframes bdeel{from{translate:0 -120px;opacity:0;scale:.7}}.wbig[class*=in-]{animation:winn .2s ease-out}.wbig.in-n{--vx:60px}.wbig.in-y{--vx:-60px}.wbig.in-m{--vx:0px}.wbig.in-b{--vx:-30px}@keyframes winn{from{translate:var(--vx) 0;opacity:.2}}}
+@media (max-width:1250px){.sl-right{flex-basis:270px}.sl-side{width:164px}.sl-deck .sl-side{width:228px}}
 .mx{display:grid;grid-template-columns:96px repeat(8,var(--sw,110px));gap:6px 10px;align-items:start}
 .mx .ch{font-size:11px;color:var(--mut);text-align:center;position:sticky;top:-8px;background:var(--panel);z-index:3;padding:2px 0}
 .mx .rh{font-size:12px;display:flex;flex-direction:column;gap:2px;padding-top:4px}
@@ -133,8 +165,7 @@ header [hidden]{display:none!important}header .nme{display:none}#who.on{border-c
 .sc .xn{position:absolute;top:3px;right:3px;background:var(--acc);color:#1a1205;font-weight:700;font-size:11px;border-radius:9px;padding:0 6px;box-shadow:0 1px 3px #000}
 .dcols{display:grid;grid-template-columns:repeat(var(--kol),var(--sw,110px));gap:8px 10px;align-items:start}
 .dcols .ch{display:flex;justify-content:center;align-items:center;gap:4px;font-size:11px;color:var(--mut);margin-bottom:4px}:is(.sl-deck,.sl-pool) h3{margin:0 0 4px}:is(.dcols,.mx)+h3{margin-top:14px}
-.dsort{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.dsort button.on{border-color:var(--acc);color:var(--acc);background:var(--panel2)}.dsort button:last-child:nth-child(6){margin-left:8px}
-.sl-pool .filters{align-items:center}.sl-pool .filters>label{flex-direction:row;align-items:center;gap:6px}.sl-pool .filters :is(input,select){padding:4px 8px;font-size:14px}.sl-pool .cfil button{font-size:14px;min-height:28px}
+.dsort{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.dsort button.on{border-color:var(--acc);color:var(--acc);background:var(--panel2)}
 .dstat{display:flex;flex-direction:column;gap:8px;font-size:13px}
 .dstat .big{font-size:22px;font-weight:700}
 .dstat .warn{color:#ff8a80}
@@ -606,7 +637,14 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
   @media (prefers-reduced-motion:no-preference){.deckpane{transition:translate .22s ease-out}}
   .lade{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;width:calc(100% + 28px);height:56px;margin:0 -14px;padding:6px 16px 0;border:0;border-radius:12px 12px 0 0;background:linear-gradient(#3b2415,#26160c);text-align:left;touch-action:none}.lade:hover{background:linear-gradient(#3b2415,#26160c)}.lade::before{content:"";position:absolute;left:50%;top:6px;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:#c9a257}
   .lade b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--kop);font-size-adjust:none;font-size:22px;font-weight:600;color:#e3c27a}.lade span{flex:none;font-size:15px}.lade .weinig{color:var(--mut)}.lade::after{content:"";width:10px;height:10px;margin:4px 4px 0;border:solid #c9a257;border-width:3px 0 0 3px;rotate:45deg}.open>.lade::after{rotate:225deg;margin-top:-6px}
-  .deckpane :is(select,input){min-height:42px;max-width:100%}.deckpane button.sm:not(.lade){min-width:42px;min-height:42px;font-size:16px}.deckpane .row>.pri,.deckpane .row>button{min-height:42px}.dl-row{font-size:16px;gap:10px}.deckpane label{width:100%}.deckpane .sl-top{align-items:center}.deckpane .sl-top button.sm{font-size:15px}.deckpane .sl-top :is(label:last-child,.np){display:none}.deckpane .dstat{font-size:15px}
+  .deckpane :is(select,input){min-height:42px;max-width:100%}.deckpane button.sm:not(.lade){min-width:42px;min-height:42px;font-size:16px}.deckpane .row>.pri,.deckpane .row>button{min-height:42px}.dl-row{font-size:16px;gap:10px}.deckpane label{width:100%}.deckpane .sl-top{align-items:center}.deckpane .sl-top button.sm{font-size:15px}.deckpane .sl-top :is(label,.np){display:none}.deckpane .dstat{font-size:15px}
+  /* sealed */
+  .vsw{display:flex;border:0;padding:0;margin-bottom:8px}.vsw button{flex:1;min-height:42px;font-size:15px}.fchip{min-height:42px;margin-bottom:8px;width:100%}.pool .tg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ktl{font-size:14px}.sl-pairs{overflow:visible;margin-bottom:10px}.pr{min-height:46px}.mdk.pool1 .row{flex-wrap:wrap}.ver{min-height:42px}.deckpane .slname{width:100%}.deckpane .sp{display:none}.deckpane .help .sm{align-self:flex-start}.hck{min-height:44px;font-size:16px}.hck input{width:22px;height:22px}.tips{font-size:15px}.rij{height:40px;font-size:16px}
+  #v-sealed:is(.z-walk,.z-open,.z-cmp).on{display:flex;flex-direction:column;padding:8px 10px;gap:8px}#v-sealed .sl-start{margin:0;padding:14px 12px;height:100%;overflow:auto;box-sizing:border-box}
+  .walk{gap:8px;--wh:min(calc(100dvh - var(--balk) - 330px),470px)}.whead{gap:6px}.whead b{flex:1;text-align:center;font-size:15px}.whead .sp{display:none}.whead button{min-height:42px;flex:1 1 auto}.wside{display:none}.wknop{gap:8px}.wknop button{flex:1;min-width:0;min-height:52px}.wknop kbd{display:none}.wpiles{gap:6px}.wpile{padding:6px 8px}.wpile .dh b{font-size:19px}
+  .z-open .sl-top button{min-height:44px;flex:1}.z-open .sl-top .sp{display:none}.z-open .sl-top h2,.z-open .sl-top .mut{flex:1 1 100%}#v-sealed .cloth2{padding:10px 6px;border-width:5px;gap:12px;--pw:min(calc((100vw - 74px)/4),calc((100dvh - var(--balk) - 270px)/5.9))}.bsts{gap:7px;flex-wrap:nowrap}.bst{width:min(52px,14vw);height:64px}.bst b{font-size:11px}.bst::before,.bst::after{height:5px}.bkrt{gap:8px;max-width:calc((var(--pw) + 8px)*4)}
+  .cmps{gap:6px}.cmp{padding:8px 6px}.cmp .rij{height:34px;font-size:13px;padding:0 5px;gap:5px}.cmp .rij .pips{display:none}.cmp .dh b{font-size:18px}.z-cmp .sl-top .mut{flex:1 1 100%;font-size:14px}.phand{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .mgr,.mgr.los{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;gap:8px}.mgr .rijen{height:38vh;flex:none}.mgr .rij{height:36px;font-size:14px;padding:0 6px;gap:5px}.mgr .mdeck .pips,.mgr .mpool .pips{display:none}.mgr .lnd{grid-template-columns:repeat(3,1fr)}#modal .mgr .lnd button{min-height:34px;padding:0 9px}.mswap{grid-column:1/-1}.mscore{gap:6px}.mwho{gap:7px;flex-wrap:wrap}.mwho .avt{--at:40px}.mwho i{font-size:28px}.mmid b{font-size:20px}.mmid{max-width:110px}
   /* windows */
   #modal{align-items:flex-end}#modal .box,#modal .box.wide,#modal .box.mid{width:100%;max-width:640px;min-width:0;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);padding:0 14px calc(14px + env(safe-area-inset-bottom));border-bottom:0;border-radius:14px 14px 0 0;overscroll-behavior:contain}
   #modal .box.open{width:100%;max-width:none;max-height:100dvh}.ohb{gap:10px}.ohb .yn{flex:1;min-width:0;padding:8px 8px}.ohb .yns{font-size:13px}.ohi{margin-bottom:8px;gap:5px}.ohi span{font-size:13px;padding:2px 9px}
@@ -815,6 +853,7 @@ document.querySelectorAll('header nav button').forEach(b => b.onclick = () => go
 $('#who').onclick = () => go('me');
 function go(v) {
   if (S.view === 'game' && v !== 'game') leaveGame();
+  if (S.view === 'sealed' && S.deck && S.deck.wait) flushSealed(S.deck);
   if (S.view === 'decks' || S.view === 'sealed') { S.bufs = S.bufs || {}; S.bufs[S.view] = { deck: S.deck, dirty: S.deckDirty }; }
   if ((v === 'decks' || v === 'sealed') && v !== S.view) { const b = (S.bufs || {})[v]; S.deck = b ? b.deck : (v === 'decks' ? newDeckBuf() : null); S.deckDirty = b ? b.dirty : false; }
   S.view = v;
@@ -1065,7 +1104,7 @@ document.addEventListener('mousedown', e => {
   }, onErr);
   setInterval(() => { if (S.view !== 'game' && !document.hidden) for (const id of S.wait) pullLobby(id); }, 3000);   // in case a message got lost
   db.collection('decks').onSnapshot(snap => {
-    S.loose = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); takeDecks();
+    S.loose = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); if (!S.uid && S.uid !== undefined) S.decksIn = true; takeDecks();
   }, onErr);
   db.collection('uitslagen').onSnapshot(snap => { S.results = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); if (S.view === 'res') renderRes(); if (S.view === 'me') renderMe(); }, onErr);
   db.collection('notities').onSnapshot(snap => { S.notes = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); if (S.view === 'res') renderRes(); if (S.view === 'game' && G && G.status === 'done') renderSba(); }, onErr);
@@ -1110,7 +1149,10 @@ const nameKey = n => String(n || '').normalize('NFKC').trim().toLowerCase().repl
 const refreshIf = (...l) => { if (l.includes(S.view)) refreshView(); };
 function takeDecks() {
   S.decks = S.uid ? S.mine : S.uid === null ? S.loose : {};
-  if (S.view === 'decks') renderDeckSide(); refreshIf('play', 'me'); if (S.view === 'sealed' && !(S.deck && S.deck.pool)) renderSealedView();
+  if (S.view === 'decks') renderDeckSide(); refreshIf('play', 'me'); if (S.view !== 'sealed') return;
+  const D = S.deck, d = D && D.pool && D.id && S.decks[D.id]; if (!(D && D.pool)) return renderSealedView();
+  if (d && !D.wait && !S.deckDirty && (d.updated || 0) > (D.updated || 0)) { S.deck = deckFromDoc(D.id, d); renderSealed(); }   // changed on another device
+  else if ($('#slvers')) { $('#slvers').replaceWith(versionBar(D)); showKept(); }
 }
 function signIn(id) {
   if (S.uid === id) return; S.uid = id; takeDecks(); showWho();
@@ -1122,7 +1164,7 @@ function signIn(id) {
     showWho(); refreshIf('play', 'me', 'res');
     if (S.accReady && !S.acc && !S.asked && S.view !== 'game' && !modalClose) { S.asked = true; accountDialog(); }
   }, err);
-  S.db.collection(`accounts/${id}/decks`).onSnapshot(snap => { S.mine = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); takeDecks(); }, err);
+  S.db.collection(`accounts/${id}/decks`).onSnapshot(snap => { S.mine = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); S.decksIn = true; takeDecks(); }, err);
 }
 function showWho() {
   $('#mynamebox').hidden = S.uid !== null; const w = $('#who'); w.hidden = !S.uid;
@@ -1171,7 +1213,8 @@ async function openDeck(id) {   // from the account page into the deck builder
   if (b && b.dirty && b.deck && b.deck.id !== id && !(await confirmBox('Not saved', `Changes to “${b.deck.name}” will be lost. Continue?`))) return;
   S.bufs = { ...(S.bufs || {}), [v]: { deck: deckFromDoc(id, d), dirty: false } }; go(v);
 }
-const deckColors = d => { const n = {}; for (const [k, q] of Object.entries(d.cards || {})) { const c = card(k); if (c.basic || isLand(c)) continue; for (const t of new Set(costSyms(c.c).join('').match(/[WUBRG]/g) || [])) n[t] = (n[t] || 0) + (+q || 0); } return [...'WUBRG'].filter(c => (n[c] || 0) > 1); };
+const deckColors = d => { const n = {}, hyb = []; for (const [k, q] of Object.entries(d.cards || {})) { const c = card(k); if (c.basic || isLand(c)) continue; const y = [...new Set(costSyms(c.c))].map(t => t.match(/[WUBRG]/g) || []); for (const t of y) { if (t.length === 1) n[t[0]] = (n[t[0]] || 0) + (+q || 0); else if (t.length) hyb.push([t, +q || 0]); } }
+  const has = c => (n[c] || 0) > 1, main = [...'WUBRG'].filter(has); for (const [t, q] of hyb) if (!t.some(c => main.includes(c))) for (const c of t) n[c] = (n[c] || 0) + q; return [...'WUBRG'].filter(has); };   // a hybrid symbol only counts when the deck has neither of its colors yet
 function renderMe() {
   const v = $('#v-me');
   if (!S.uid) { v.put(h('h2', { text: 'Account' }), h('p', { class: 'intro', text: S.uid === undefined ? 'Signing you in…' : 'Claude doesn’t tell this page who you are, so you have no account here. You can play with just a name; your decks are in the shared list.' }), S.uid === null ? h('label', { style: 'max-width:260px' }, 'Your name', h('input', { value: S.name, maxlength: 24, onchange: e => setName(e.target.value) })) : null); return; }
@@ -1210,8 +1253,10 @@ function showLobbies(all) {
     const mine = l && mySeatsIn(l).length;
     if (mine && l.status === 'play' && S.view !== 'game' && (S.wait.has(id) || (S.view === 'play' && !S.entered.has(id)))) to = to || id;
     if (mine && l.status === 'lobby') S.wait.add(id); else S.wait.delete(id);
+    if (mine && between(l)) autoStart(id, l);
   }
   for (const id of S.wait) if (!all[id]) S.wait.delete(id);
+  if (to && MATCHW) MATCHW.close(); drawMatch();
   if (to) { if (S.view !== 'play') go('play'); openGame(to); }
 }
 const tellLobby = id => { if (S.room) S.room.emit('sync', { l: id }).catch(() => {}); };
@@ -1272,7 +1317,7 @@ async function newLobby(solo) {
   if (needName() || !S.db) return;
   const ref = S.db.collection('lobby').doc();
   const seat = (n) => ({ tab: S.tab, uid: S.uid || '', name: n, deck: '', deckName: '', ready: false, look: myLook() });
-  await ref.set({ title: (solo ? 'Solo test by ' : 'Game by ') + S.name, created: Date.now(), status: 'lobby', solo: !!solo, host: S.tab, hostUid: S.uid || '',
+  await ref.set({ title: (solo ? 'Solo test by ' : 'Game by ') + S.name, created: Date.now(), status: 'lobby', bo: 1, solo: !!solo, host: S.tab, hostUid: S.uid || '',
     seats: { a: seat(S.name), b: solo ? seat(S.name + ' (B)') : { tab: '', uid: '', name: '', deck: '', deckName: '', ready: false } } }).then(() => tellLobby(ref.id)).catch(e => toast('Couldn’t create the game: ' + e.message));
 }
 function renderPlay() {
@@ -1302,12 +1347,15 @@ async function endFromList(id) {
 function lobbyCard(id, l, deckOpts) {
   const mine = mySeatsIn(l);
   const isHost = myHost(l);
-  const st = l.status === 'play' ? h('span', { class: 'badge play', text: 'in progress' }) : l.status === 'done' ? h('span', { class: 'badge', text: l.w ? `${seatName(l, l.w)} won` : l.tie ? 'draw' : 'finished' }) : h('span', { class: 'badge', text: 'waiting for players' });
+  const st = l.status === 'play' ? h('span', { class: 'badge play', text: 'in progress' }) : l.status === 'done' ? h('span', { class: 'badge', text: l.w ? `${seatName(l, l.w)} won` : l.tie ? 'draw' : 'finished' }) : h('span', { class: 'badge', text: between(l) ? `game ${pastOf(l).length + 1} is next` : 'waiting for players' });
   const seatRow = s => {
     const se = (l.seats && l.seats[s]) || {};
     const isMine = se.tab && se.tab === S.tab;
     const kids = [se.tab ? avThumb(se.look, s) : h('span', { class: 'badge', text: s === 'a' ? 'Player 1' : 'Player 2' }), h('span', { class: 'nm', text: se.name || 'free' })], own = !!(se.tab && se.uid && se.uid === S.uid);
-    if (l.status === 'lobby') {
+    if (pastOf(l).length) kids.push(h('b', { class: 'bo', title: 'Games won', text: winsIn(l, s) }));
+    if (between(l) && (isMine || se.tab && !own)) {   // the deck is fixed for the match, apart from swaps
+      kids.push(isMine ? h('button', { class: 'sm' + (se.ready ? '' : ' pri'), onclick: () => matchDialog(id, s) }, se.ready ? 'Ready ✓' : 'Swap cards…') : h('span', { class: 'badge' + (se.ready ? ' ok' : ''), text: se.ready ? 'ready' : 'swapping cards' }));
+    } else if (l.status === 'lobby') {
       if (isMine) {
         const sel = h('select', { onchange: () => setLobby(id, { seats: { [s]: { deck: sel.value, deckName: (S.decks[sel.value] || {}).name || '', ready: false, uid: S.uid || '' } } }) },
           h('option', { value: '', text: '— choose a deck —' }), deckOpts.map(([did, d]) => { const o = h('option', { value: did, text: `${d.name} (${deckSize(d.cards)})${d.pool ? ' · sealed' : ''}` }); if (did === se.deck) o.selected = true; return o; }));
@@ -1325,15 +1373,17 @@ function lobbyCard(id, l, deckOpts) {
   const bothReady = !!(l.seats?.a?.ready && l.seats?.b?.ready && l.seats?.a?.deck && l.seats?.b?.deck);
   const btns = [];
   if (l.status === 'lobby' && isHost) btns.push(h('button', { class: 'pri', disabled: !bothReady, onclick: () => startGame(id) }, 'Start game'));
-  if (l.status === 'lobby' && !isHost && mine.length) btns.push(h('span', { class: 'small mut', text: 'The creator starts the game.' }));
+  if (between(l)) btns.push(h('button', { onclick: () => openGame(id) }, 'Look at the last game'), mine.length ? h('button', { onclick: () => endMatch(id) }, 'End match') : null);
+  if (l.status === 'lobby' && !isHost && mine.length && !between(l)) btns.push(h('span', { class: 'small mut', text: 'The creator starts the game.' }));
   if (l.status !== 'lobby') btns.push(h('button', { class: mine.length ? 'pri' : '', onclick: () => openGame(id) }, mine.length ? 'To the table' : 'Watch'));
   if (l.status === 'done' && isHost) btns.push(h('button', { onclick: () => rematch(id) }, 'Again (same players)'));
   if (l.status === 'play') btns.push(h('button', { onclick: () => endFromList(id) }, 'End game'));
   if (l.status !== 'play') btns.push(h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete game', l.status === 'done' ? 'Delete this game from the archive? A saved result stays under Results.' : `Delete this game? It hasn’t started yet.${isHost ? '' : ' Someone else created it.'}`)) { await S.db.doc('games/' + id).delete().catch(() => {}); await S.db.doc('lobby/' + id).delete(); tellLobby(id); } } }, 'Delete'));
-  if (l.status === 'lobby' && mine.length && !isHost && !l.solo) btns.push(h('button', { class: 'ghost', onclick: () => setLobby(id, { seats: { [mine[0]]: { tab: '', uid: '', name: '', deck: '', deckName: '', ready: false } } }) }, 'Leave'));
+  if (l.status === 'lobby' && mine.length && !isHost && !l.solo && !between(l)) btns.push(h('button', { class: 'ghost', onclick: () => setLobby(id, { seats: { [mine[0]]: { tab: '', uid: '', name: '', deck: '', deckName: '', ready: false } } }) }, 'Leave'));
   return h('div', { class: 'gcard' },
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'title', text: l.title || 'Game' }), st),
     h('div', { class: 'small mut', text: new Date(l.created || 0).toLocaleString('en-GB') + (l.status === 'done' && l.ended ? ` · ended ${new Date(l.ended).toLocaleString('en-GB')}` : '') }),
+    l.status === 'lobby' && !pastOf(l).length && (isHost || isMatch(l)) ? h('div', { class: 'row bor' }, isHost ? [['1', 'Best of one'], ['3', 'Best of three']].map(([n, t]) => h('button', { class: 'sm' + ((isMatch(l) ? '3' : '1') === n ? ' on' : ''), 'aria-pressed': String((isMatch(l) ? '3' : '1') === n), onclick: () => setLobby(id, { bo: +n }) }, t)) : h('span', { class: 'small', text: 'Best of three' })) : isMatch(l) ? h('div', { class: 'small bo', text: `Best of three · ${scoreOf(l)}` }) : null,
     seatRow('a'), seatRow('b'), h('div', { class: 'row', style: 'margin-top:8px' }, btns));
 }
 async function takeSeat(id, s) {
@@ -1343,8 +1393,47 @@ async function takeSeat(id, s) {
   openGame(id);
 }
 async function rematch(id) {
-  await setLobby(id, { status: 'lobby', w: null, tie: null, ended: null, seats: { a: { ready: false }, b: { ready: false } } });
+  const no = { ready: false, side: '', main: '', go: '' };
+  await setLobby(id, { status: 'lobby', w: null, tie: null, ended: null, past: [], seats: { a: no, b: no } });
   await S.db.doc('games/' + id).delete().catch(() => {});
+}
+
+// ================= best of three: the games so far are in past = [{ g, w, n, why }] of the lobby; between two games its status is "lobby" again =================
+// From the first game on a seat keeps main = its deck and pool as they were then, and side = the swaps, both as text so that an update replaces them whole.
+const isMatch = l => !!l && +l.bo === 3, pastOf = l => (isMatch(l) && l.past) || [], winsIn = (l, s) => pastOf(l).filter(q => q.w === s).length, matchOver = l => ['a', 'b'].some(s => winsIn(l, s) >= 2);
+const between = l => isMatch(l) && l.status === 'lobby' && pastOf(l).length > 0, scoreOf = l => `${winsIn(l, 'a')}–${winsIn(l, 'b')}`, parsed = x => { try { return JSON.parse(x || 'null') || {}; } catch { return {}; } };
+function matchDeck(se) { const m = parsed(se.main), cards = { ...(m.cards || {}) }; for (const [k, d] of Object.entries(parsed(se.side))) { const n = (cards[k] || 0) + d; if (n > 0) cards[k] = n; else delete cards[k]; } return { cards, pool: m.pool || null, main: m.cards || {} }; }
+const lastLoser = l => { const q = [...pastOf(l)].reverse().find(q => q.w); return q ? (q.w === 'a' ? 'b' : 'a') : ''; };
+function autoStart(id, l) {   // both ready for the next game: the page of the host starts it
+  const key = id + pastOf(l).length + (l.created || 0); if (!between(l) || l.host !== S.tab || !l.seats.a.ready || !l.seats.b.ready || (S.begun = S.begun || new Set()).has(key)) return;
+  S.begun.add(key); startGame(id);
+}
+async function endMatch(id) {
+  const l = S.lobbies[id], a = winsIn(l, 'a'), b = winsIn(l, 'b'); if (!(await confirmBox('End match', `Stop this match at ${scoreOf(l)}? The results of the games stay.`))) return;
+  setLobby(id, { status: 'done', w: a > b ? 'a' : b > a ? 'b' : null, tie: a === b ? true : null, ended: Date.now() });
+}
+let MATCHW = null;   // the open window between two games: { id, seat, box, close }
+function matchDialog(id, seat) {
+  const l = S.lobbies[id], mine = mySeatsIn(l); if (!between(l) || !mine.length) return; const box = h('div', { class: 'mtch' });
+  const close = openModal('Best of three', box, { wide: true, onclose: () => { MATCHW = null; } }); MATCHW = { id, seat: mine.includes(seat) ? seat : mine[0], box, close, drawn: '' }; drawMatch();
+}
+function drawMatch() {
+  const w = MATCHW; if (!w) return; const l = S.lobbies[w.id]; if (!between(l) || !mySeatsIn(l).includes(w.seat)) return w.close();
+  const now = JSON.stringify([l.seats, l.past, w.seat]); if (now === w.drawn) return; w.drawn = now;
+  const s = w.seat, o = other(s), me = l.seats[s], op = l.seats[o], D = matchDeck(me), side = parsed(me.side), n = pastOf(l).length + 1, set = patch => setLobby(w.id, { seats: { [s]: patch } }).catch(e => toast('Saving failed: ' + (e.message || e.code)));
+  const move = (k, d) => { const x = { ...side, [k]: (side[k] || 0) + d }; if (!x[k]) delete x[k]; if (!me.ready) set({ side: JSON.stringify(x) }); };
+  const have = Object.entries(D.cards).map(([k, q]) => [card(k), q]).filter(([c]) => !c.basic).sort((a, b) => byCost(a[0], b[0])), P = deckColors(D).join(''), rest = D.pool ? Object.keys(D.pool).filter(k => D.pool[k] > (D.cards[k] || 0) && !veiled(k) && !isOff(k)).map(card).sort((a, b) => castableIn(b, P) - castableIn(a, P) || byCost(a, b)) : [];
+  const near = rest.filter(c => castableIn(c, P)), far = rest.filter(c => !castableIn(c, P)), line = (c, q, d, cls) => artRow(c, q, { fn: me.ready ? null : () => move(c.k, d), cls, title: me.ready ? '' : d < 0 ? 'Click to take it out' : 'Click to put it in your deck' }), left = c => line(c, D.pool[c.k] - (D.cards[c.k] || 0), 1, side[c.k] < 0 ? 'min' : '');
+  const who = (x, se, r) => h('div', { class: 'mwho' + (r ? ' r' : '') }, avThumb(se.look, x), h('div', {}, h('b', { text: se.name }), h('span', { class: 'small mut', text: se.ready ? 'ready' : 'swapping cards' })), h('i', { text: winsIn(l, x) })), swaps = Object.entries(side).map(([k, d]) => [card(k), d]).sort((a, b) => a[1] - b[1]), size = deckSize(D.cards), pick = lastLoser(l) === s;
+  const spots = ['.mdeck .rijen', '.mpool .rijen'].map(q => (w.box.querySelector(q) || {}).scrollTop || 0);
+  w.box.put(h('div', { class: 'mscore' }, who(s, me), h('div', { class: 'mmid' }, h('b', { text: `Game ${n}` }), h('span', { class: 'small mut', text: 'starts when you’re both ready' })), who(o, op, true)), l.solo ? h('div', { class: 'row' }, ['a', 'b'].map(x => h('button', { class: 'sm' + (x === s ? ' pri' : ''), onclick: () => { w.seat = x; drawMatch(); } }, l.seats[x].name))) : null,
+    h('div', { class: 'mgr' + (D.pool ? '' : ' los') }, h('div', { class: 'mdeck' }, h('div', { class: 'dh' }, h('b', { text: 'Your deck' }), h('i', { class: size < 40 ? 'let' : '', text: size })), h('div', { class: 'rijen' }, have.map(([c, q]) => line(c, q, -1, side[c.k] > 0 ? 'plus' : ''))), D.pool && !me.ready ? basicsRow(D.cards, (k, d) => { if (d > 0 || D.cards[k]) move(k, d); }) : null),
+      D.pool ? h('div', { class: 'mpool' }, h('div', { class: 'dh' }, h('b', { text: 'Rest of your pool' })), h('div', { class: 'rijen' }, near.map(left), far.length ? h('h4', { text: 'Other colors' }) : null, far.map(left))) : null,
+      h('div', { class: 'mswap' }, D.pool ? [h('div', { class: 'dh' }, h('b', { text: 'Swaps' })), swaps.length ? swaps.map(([c, d]) => artRow(c, (d > 0 ? '+' : '−') + Math.abs(d), { cls: d > 0 ? 'plus' : 'min' })) : h('p', { class: 'small mut', text: `${PHONE.matches ? 'Tap' : 'Click'} a card in your deck to take it out, or one from your pool to put it in. The deck you saved doesn’t change.` })] : h('p', { class: 'small mut', text: 'This deck has no sealed pool, so you play on with the same cards.' }),
+        size < 40 ? h('p', { class: 'small let', text: `Your deck has ${size} cards; it needs at least 40.` }) : null, pick ? h('label', {}, 'You lost, so you choose', (e => { e.append(...[['first', 'I go first'], ['second', 'I go second']].map(([v, t]) => { const q = h('option', { value: v, text: t }); if (v === (me.go || 'first')) q.selected = true; return q; })); e.disabled = !!me.ready; return e; })(h('select', { onchange: e => set({ go: e.target.value }) }))) : null,
+        h('button', { class: me.ready ? '' : 'pri', onclick: () => set({ ready: !me.ready }) }, me.ready ? 'Not ready after all' : `Ready for game ${n}`), swaps.length && !me.ready ? h('button', { onclick: () => set({ side: '' }) }, 'Undo swaps') : null,
+        h('h4', { text: 'So far' }), pastOf(l).map((q, i) => h('p', { class: 'small', text: `Game ${i + 1}: ${q.w ? (q.w === s ? 'won' : 'lost') : 'draw'} on turn ${q.n || '?'}` })))));
+  ['.mdeck .rijen', '.mpool .rijen'].forEach((q, i) => { const e = w.box.querySelector(q); if (e) e.scrollTop = spots[i]; });
 }
 
 // ================= how a player looks: a head, a shield and the back of their cards =================
@@ -1462,12 +1551,12 @@ const other = s => s === 'a' ? 'b' : 'a';
 const deckSize = cards => Object.values(cards || {}).reduce((a, b) => a + (+b || 0), 0);
 
 async function startGame(id) {
-  const l = S.lobbies[id]; if (!l) return; const dk = {}; for (const s of ['a', 'b']) dk[s] = await seatDeck(l.seats[s]);
+  const l = S.lobbies[id]; if (!l) return; const dk = {}; const later = pastOf(l).length > 0; for (const s of ['a', 'b']) dk[s] = later ? { name: l.seats[s].deckName, cards: matchDeck(l.seats[s]).cards } : await seatDeck(l.seats[s]);
   if (rulesOn()) {
     const small = ['a', 'b'].map(s => [s, dk[s]]).filter(([, d]) => d && deckSize(d.cards || {}) < 40);
     if (small.length && !(await confirmBox('Deck too small', small.map(([s, d]) => `${seatName(l, s)}: "${d.name}" has ${deckSize(d.cards || {})} cards.`).join(' ') + ' In limited (sealed, draft) a deck must have at least 40 cards (100.2a). Start anyway?', 'Start anyway'))) return;
   }
-  const cards = {}; let n = 0;
+  const cards = {}; const now = Date.now(); let n = 0;
   for (const s of ['a', 'b']) {
     const d = dk[s];
     if (!d) { toast('Deck of ' + seatName(l, s) + ' not found.'); return; }
@@ -1477,17 +1566,17 @@ async function startGame(id) {
     for (const cid of ids) { const v = (LIB.get(cards[cid].k) || {}).variants; if (v && v.length) { const o = vi[cards[cid].k] = (vi[cards[cid].k] ?? Math.floor(Math.random() * v.length)) + 1; cards[cid].art = v[o % v.length]; } }
     shuffle(ids).forEach((cid, i) => { cards[cid].s = i; if (i < 7) { cards[cid].z = 'hand'; cards[cid].hd = 1; } });
   }
-  const first = Math.random() < .5 ? 'a' : 'b';
+  const lost = lastLoser(l), first = lost ? (l.seats[lost].go === 'second' ? other(lost) : lost) : Math.random() < .5 ? 'a' : 'b';   // the loser of the last game chooses; without a choice they go first
   const seat = s => ({ tab: l.seats[s].tab, uid: l.seats[s].uid || '', name: l.seats[s].name, deck: l.seats[s].deck, deckName: l.seats[s].deckName || '', look: l.seats[s].look || {} });
   const g = {
-    title: l.title, solo: !!l.solo, status: 'play', created: Date.now(),
+    title: l.title, solo: !!l.solo, status: 'play', created: now, ...(isMatch(l) ? { bo: 3, no: pastOf(l).length + 1, match: id + '-' + (later ? pastOf(l)[0].t || 0 : now).toString(36) } : {}),
     seats: { a: seat('a'), b: seat('b') }, life: { a: 20, b: 20 },
     turn: { n: 1, active: first, first, ph: PHIDX.upkeep, step: 1, ack: { a: false, b: false } },
     stops: { a: { mine: DEFSTOPS.mine, opp: DEFSTOPS.opp }, b: { mine: DEFSTOPS.mine, opp: DEFSTOPS.opp } },
     pass: { a: 0, b: 0 }, mull: { a: 0, b: 0 }, mg: { a: 'ask', b: 'ask' }, cards,
-    log: { [Date.now().toString(36) + 'x']: { ts: Date.now(), p: '', m: `The game begins. ${l.seats[first].name} goes first (and doesn’t draw on the first turn). Both players choose their opening hand.` } }
+    log: { [Date.now().toString(36) + 'x']: { ts: Date.now(), p: '', m: `${isMatch(l) ? `Best of three, game ${pastOf(l).length + 1}${later ? ` (${scoreOf(l)})` : ''}. ` : 'The game begins. '}${l.seats[first].name} goes first (and doesn’t draw on the first turn). Both players choose their opening hand.` } }
   };
-  try { await S.db.doc('games/' + id).set(g); await setLobby(id, { status: 'play' }); openGame(id); }
+  try { await S.db.doc('games/' + id).set(g); await setLobby(id, { status: 'play', ...(isMatch(l) ? { seats: Object.fromEntries(['a', 'b'].map(s => [s, { ready: false, go: '', ...(later ? {} : { side: '', main: JSON.stringify({ cards: dk[s].cards || {}, pool: dk[s].pool || null }) }) }])) } : {}) }); openGame(id); }
   catch (e) { toast('Starting failed: ' + (e.message || e.code)); }
 }
 
@@ -3156,7 +3245,7 @@ function resultDoc(w, why, g = G) {
     if (c.hd) q.h = Math.min(q.h || c.hd, c.hd); if (c.pn) q.p = Math.min(q.p || c.pn, c.pn);
   }
   const seat = x => ({ name: who(x), uid: ((g.seats || {})[x] || {}).uid || '', deck: ((g.seats || {})[x] || {}).deck || '', deckName: ((g.seats || {})[x] || {}).deckName || '', life: (g.life || {})[x] ?? 20, cards: cs[x] });
-  return { ts: Date.now(), n: g.turn.n, first: g.turn.first, w: w || '', why, seats: { a: seat('a'), b: seat('b') } };
+  return { ts: Date.now(), n: g.turn.n, first: g.turn.first, w: w || '', why, ...(g.bo ? { bo: g.bo, no: g.no, match: g.match } : {}), seats: { a: seat('a'), b: seat('b') } };
 }
 async function finishGame(w, why) {   // from the table; w: the winning seat, '' for a draw. Ending a game in any other way happens in the lobby (endFromList)
   if (!G || G.status !== 'play' || S.spect) return;
@@ -3171,13 +3260,14 @@ async function storeEnd(id, g, w, why, keep, open) {   // g: the game's data; op
   if (g && g.status === 'play') {
     if (!open) { await S.db.doc('games/' + id).update(endPatch(g, w, why, keep)); if (S.room) S.room.emit('sync', { g: id }).catch(() => {}); }
   }
-  await setLobby(id, { status: 'done', w: w || null, tie: keep && !w ? true : null, ended: Date.now() });
+  const l = S.lobbies[id] || {}, key = g ? resId(id, g) : '', past = isMatch(l) && keep ? [...pastOf(l).filter(q => q.g !== key), { g: key, t: g ? g.created : 0, w: w || '', n: g ? g.turn.n : 0, why: why || '' }] : null, m = past && { ...l, past }, on = m && !matchOver(m), champ = m && !on ? w : '';
+  await setLobby(id, on ? { status: 'lobby', past } : { status: 'done', w: champ || w || null, tie: keep && !w ? true : null, ended: Date.now(), ...(past ? { past } : {}) });
   if (g && g.status === 'play' && keep && !g.solo) await S.db.doc('uitslagen/' + resId(id, g)).set(resultDoc(w, why, g));
 }
 async function resumeGame() {   // finished by mistake
   if (!G || G.status !== 'done' || S.spect) return; const id = resId();
   upd(logp({ status: 'play', res: null, over: null }, S.persp, 'resumes the game; the result is discarded'));
-  setLobby(S.gid, { status: 'play', w: null, tie: null, ended: null }).catch(() => {}); S.db.doc('uitslagen/' + id).delete().catch(() => {});
+  const l = S.lobbies[S.gid]; setLobby(S.gid, { status: 'play', w: null, tie: null, ended: null, ...(isMatch(l) ? { past: pastOf(l).filter(q => q.g !== id) } : {}) }).catch(() => {}); S.db.doc('uitslagen/' + id).delete().catch(() => {});
 }
 async function noteDialog(k) {
   if (!S.db || !k) return; const n = card(k).n || k, x = await ask(`Note about ${n}`, 'What did you notice?'); if (!x || !x.trim()) return;
@@ -3185,10 +3275,10 @@ async function noteDialog(k) {
 }
 const notesOf = f => Object.entries(S.notes || {}).filter(([, y]) => y && y.x && f(y)).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
 function doneBox() {
-  const q = G.res || {}, l = notesOf(y => y.g === resId()), host = myHost((S.lobbies || {})[S.gid] || {});
-  return [h('div', { class: 'it' }, h('span', { class: 'fw', text: q.w ? `${nm(q.w)} wins` : q.keep === false || !G.res ? 'Game stopped' : 'Draw' }), q.why ? h('span', { class: 'mut', text: `${q.why}, turn ${q.n}` }) : null),
+  const q = G.res || {}, l = notesOf(y => y.g === resId()), L = (S.lobbies || {})[S.gid] || {}, host = myHost(L), next = between(L), score = ['a', 'b'].map(s => `${nm(s)} ${winsIn(L, s)}`).join(', ');
+  return [h('div', { class: 'it' }, h('span', { class: 'fw', text: q.w ? `${nm(q.w)} wins` : q.keep === false || !G.res ? 'Game stopped' : 'Draw' }), q.why ? h('span', { class: 'mut', text: `${q.why}, turn ${q.n}` }) : null, pastOf(L).length ? h('span', { class: 'bo', text: matchOver(L) ? `${nm(L.w)} wins the match (${score})` : `Best of three: ${score}` }) : null),
     h('div', { class: 'it' }, h('span', { text: l.length ? 'Notes from this game:' : (touch ? 'Hold a card' : 'Right-click a card') + ' to write a note about it.' }), l.map(([, y]) => h('span', { 'data-peek': y.k }, h('b', { text: y.n + ': ' }), y.x))),
-    h('div', { class: 'row' }, h('button', { class: 'sm pri', onclick: () => go('res') }, 'Results'), host ? h('button', { class: 'sm', onclick: async () => { const id = S.gid; await rematch(id); go('play'); } }, 'Again') : null, S.spect ? null : h('button', { class: 'sm', title: 'The result is deleted', onclick: resumeGame }, 'Keep playing anyway'))];
+    h('div', { class: 'row' }, next && !S.spect ? h('button', { class: 'pri', onclick: () => { const id = S.gid, s = S.persp; go('play'); matchDialog(id, s); } }, `Game ${pastOf(L).length + 1}: swap cards`) : null, h('button', { class: 'sm' + (next ? '' : ' pri'), onclick: () => go('res') }, 'Results'), host && !next ? h('button', { class: 'sm', onclick: async () => { const id = S.gid; await rematch(id); go('play'); } }, 'Again') : null, S.spect ? null : h('button', { class: 'sm', title: 'The result is deleted', onclick: resumeGame }, 'Keep playing anyway'))];
 }
 function cardStats(results) {   // per card: g decks it was in, h games in which it was drawn (hw won), p games in which it was played (pw won), pt average turn
   const out = {};
@@ -3212,7 +3302,7 @@ function gameTable(res) {
   return h('div', { class: 'wide' }, h('table', {}, h('tr', {}, ['When', 'Winner', 'Against', 'Turns', 'How', ''].map(t => h('th', { text: t }))), res.map(([id, x]) => {
     const w = x.w || 'a', l = w === 'a' ? 'b' : 'a', who = (...q) => h('td', {}, q.map(s => [h('div', { text: playerName(x.seats[s]) }), h('div', { class: 'small mut', text: x.seats[s].deckName })]));
     const mayDel = S.owner === true || !S.uid || ['a', 'b'].some(s => !x.seats[s].uid || x.seats[s].uid === S.uid);
-    return h('tr', {}, h('td', { text: day(x.ts) }), x.w ? [who(w), who(l)] : [h('td', { class: 'mut', text: 'draw' }), who('a', 'b')], h('td', { text: x.n }), h('td', { text: x.why }), h('td', {}, mayDel ? h('button', { class: 'sm ghost', title: 'Delete result', onclick: delDoc('uitslagen/' + id, 'this result') }, '✕') : null));
+    return h('tr', {}, h('td', { text: day(x.ts) }), x.w ? [who(w), who(l)] : [h('td', { class: 'mut', text: 'draw' }), who('a', 'b')], h('td', { text: x.n }), h('td', {}, x.why, x.bo ? h('div', { class: 'small mut', text: `best of three, game ${x.no}` }) : null), h('td', {}, mayDel ? h('button', { class: 'sm ghost', title: 'Delete result', onclick: delDoc('uitslagen/' + id, 'this result') }, '✕') : null));
   })));
 }
 // On a phone every row of a table is a block, with the names of the columns in it.
@@ -5538,7 +5628,7 @@ function filterBar(f, redraw, tokens) {
   const ra = h('select', { onchange: () => { f.r = ra.value; redraw(); } }, [['', 'all rarities'], ['C', 'common'], ['U', 'uncommon'], ['R', 'rare'], ['M', 'mythic']].map(([v2, t]) => { const o = h('option', { value: v2, text: t }); if (v2 === f.r) o.selected = true; return o; }));
   return [h('label', {}, 'Search', q), h('div', { class: 'cfil' }, ['W', 'U', 'B', 'R', 'G', 'M', 'C', 'L'].map(cbtn)), ty, ra];
 }
-const filtered = f => !!(f.q.trim() || f.cols.size || f.type || f.r);
+const filtered = f => !!(f.q.trim() || f.cols.size || f.type || f.r || f.pile);
 function renderDecks() {
   if (!S.deck || S.deck.pool) S.deck = newDeckBuf();
   const v = $('#v-decks');
@@ -5797,8 +5887,8 @@ function applyBest(r) {
   const nb = Math.max(0, 40 - r.deck.length - r.lands.length), tot = pips[r.P[0]] + pips[r.P[1]] || 1;
   const a = Math.max(Math.min(nb, 5), Math.min(nb - 5, Math.round(nb * pips[r.P[0]] / tot)));
   if (a) cards['basic_' + r.P[0]] = a; if (nb - a) cards['basic_' + r.P[1]] = nb - a;
-  D.cards = cards; S.deckDirty = true;
-  if (!D.id && /^Sealed|^Pool|^Snel/.test(D.name || '')) D.name = (D.name || 'Sealed').replace(/ \(.*\)$/, '') + ' (' + r.P.split('').map(c => COLNAME[c]).join('-') + ')';
+  if (spellsIn(D)) return newVersion(cards, `${poolBase(D)} (${r.P.split('').map(c => COLNAME[c]).join('-')})`);   // what you built stays
+  D.cards = cards; S.deckDirty = true; if (/^Sealed \d+$/.test(D.name || '')) D.name += ' (' + r.P.split('').map(c => COLNAME[c]).join('-') + ')';
   renderSealed();
 }
 function bestDeckDialog() {
@@ -5811,16 +5901,17 @@ function bestDeckDialog() {
     h('b', { class: 'bd-tot', title: 'Score from 0 to 10, based on power + synergy + curve', text: r.score.toFixed(1) }),
     h('button', { class: i === 0 ? 'pri sm' : 'sm', onclick: () => { close(); applyBest(r); } }, 'Build'));
   const close = openModal('Quick deck from your pool', h('div', {},
-    h('p', { class: 'small mut', text: 'For each color pair I pick the 23 spells that are strongest together: the power of every card (higher if it fits the archetype of that pair), a healthy curve with enough creatures and two-drops, and cards that strengthen each other. The score adds up power, synergy and curve and turns that into 0–10: 10 is exceptionally strong, 1 is nearly unplayable. Then basic lands are added up to 40 cards. The current deck is replaced.' }),
+    h('p', { class: 'small mut', text: 'For each color pair I pick the 23 spells that are strongest together: the power of every card (higher if it fits the archetype of that pair), a healthy curve with enough creatures and two-drops, and cards that strengthen each other. The score adds up power, synergy and curve and turns that into 0–10: 10 is exceptionally strong, 1 is nearly unplayable. Then basic lands are added up to 40 cards.' + (spellsIn(S.deck) ? ' It becomes a new version; the deck you have now stays.' : '') }),
     h('div', { class: 'bd-list' }, all.slice(0, 5).map(row)),
     h('details', { class: 'small' }, h('summary', { text: 'Other color pairs' }), h('div', { class: 'bd-list' }, all.slice(5).map((r, i) => row(r, i + 5))))));
 }
 const SL_ROWS = [['W', 'White'], ['U', 'Blue'], ['B', 'Black'], ['R', 'Red'], ['G', 'Green'], ['M', 'Multicolor'], ['C', 'Colorless'], ['L', 'Lands']];
 const colorGroup = c => isLand(c) ? 'L' : (c.cols || '').length > 1 ? 'M' : (c.cols || '') || 'C';
-function slCard(k, n, where) {
-  const e = h('div', { class: 'sc', 'data-peek': k, draggable: 'true', style: isOff(k) ? 'filter:grayscale(1);opacity:.4' : '', title: where === 'pool' ? 'Click or drag to your deck' : 'Click or drag back to your pool' }, faceEl(k), n > 1 ? h('span', { class: 'xn', text: '×' + n }) : null);
-  e.onclick = () => addToDeck(k, where === 'pool' ? 1 : -1);
-  e.ondragstart = ev => { ev.dataTransfer.setData('text/plain', where + ':' + k); ev.dataTransfer.effectAllowed = 'move'; };
+function slCard(k, n, where) {   // where: pool (what is left), deck, or all (the whole pool, with what is in your deck marked)
+  const D = S.deck, all = where === 'all', used = all ? D.cards[k] || 0 : 0, m = where !== 'deck' && (D.marks || {})[k], full = all && used >= n;
+  const e = h('div', { class: 'sc' + (full ? ' gek' : '') + (where !== 'deck' && outOfFocus(card(k)) ? ' uit' : ''), 'data-peek': k, draggable: 'true', style: isOff(k) ? 'filter:grayscale(1);opacity:.4' : '', title: where === 'deck' || full ? 'Click or drag back to your pool' : 'Click or drag to your deck' }, faceEl(k), full ? h('span', { class: 'ind', text: '✓ in your deck' }) : used ? h('span', { class: 'xn', text: `${used} of ${n}` }) : n > 1 ? h('span', { class: 'xn', text: '×' + n }) : null, m ? h('span', { class: 'mrk p-' + m, title: PILES[m][0], text: PILES[m][2] }) : null);
+  e.onclick = () => (full ? addToDeck(k, -n) : addToDeck(k, where === 'deck' ? -1 : 1));
+  e.ondragstart = ev => { ev.dataTransfer.setData('text/plain', (full || where === 'deck' ? 'deck:' : 'pool:') + k); ev.dataTransfer.effectAllowed = 'move'; };
   return e;
 }
 function dropZone(el, accept, fn) {
@@ -5857,7 +5948,7 @@ function sealedStats(D) {
   for (const [c, q] of spells) (isCreature(c) ? cr : ot)[Math.min(7, c.mv || 0)] += q;
   const mx2 = Math.max(1, ...cr.map((x, i) => x + ot[i]));
   const avg = nS ? (spells.reduce((a, [c, q]) => a + (c.mv || 0) * q, 0) / nS).toFixed(2) : '–';
-  const colsUsed = 'WUBRG'.split('').filter(x => spells.some(([c]) => (c.cols || '').includes(x)));
+  const colsUsed = deckColors(D);
   const stat = h('div', { class: 'dstat' },
     h('div', {}, h('span', { class: 'big' + (total < 40 ? ' warn' : ''), text: total }), h('span', { class: 'mut', text: ' / at least 40 cards' })),
     h('div', { text: `${nS} spells (${nCr} creatures) · ${nL} lands · avg. MV ${avg}` }),
@@ -5903,72 +5994,247 @@ function poolMatrix(l) {
   return [['Creatures', l.filter(cre)], ['Other spells and lands', l.filter(q => !cre(q))]].filter(q => q[1].length).map(([t, c]) => [h('h3', { text: `${t} (${amount(c)})` }), table(deckGroups(c, by))]);
 }
 // What is left in the pool, sorted and filtered. A filter redraws only the cards, so you can keep typing.
-function poolPart(D, left) {
-  const f = S.pfilt, all = Object.keys(D.pool).filter(k => left(k) > 0).map(k => [card(k), left(k), k]), count = h('span', { class: 'mut' }), body = h('div', { class: 'sl-cards' });
-  const wipe = h('button', { class: 'sm', onclick: () => { Object.assign(f, { q: '', type: '', r: '' }); f.cols.clear(); renderSealed(); } }, 'Clear filters');
+function poolPart(D, left, whole) {
+  const f = S.pfilt, M = D.marks || {}, all = Object.keys(D.pool).filter(k => left(k) > 0).map(k => [card(k), left(k), k]), count = h('span', { class: 'mut' }), body = h('div', { class: 'sl-cards' }); if (!Object.keys(M).length) f.pile = '';
+  const wipe = h('button', { class: 'sm', onclick: () => { Object.assign(f, { q: '', type: '', r: '', pile: '' }); f.cols.clear(); renderSealed(); } }, 'Clear filters');
+  const pile = Object.keys(M).length ? h('select', { 'aria-label': 'Pile', onchange: () => { f.pile = pile.value; draw(); } }, [['', 'all piles'], ...Object.entries(PILES).reverse().map(([v, q]) => [v, 'pile: ' + q[0]]), ['-', 'not in a pile']].map(([v, t]) => { const o = h('option', { value: v, text: t }); if (v === (f.pile || '')) o.selected = true; return o; })) : null;
   const draw = () => {
-    const l = all.filter(([c]) => cardMatches(c, f)), on = filtered(f);
-    wipe.style.display = on ? '' : 'none'; count.textContent = on ? `${amount(l)} of ${amount(all)} cards` : `${amount(all)} cards left`;
-    body.put(l.length ? (PHONE.matches ? cardRows(deckGroups(l, poolSort()), poolSort(), 'pool') : poolMatrix(l)) : h('p', { class: 'mut', text: all.length ? 'No cards in your pool with these filters.' : 'All cards from your pool are in your deck.' }));
+    const l = all.filter(([c, , k]) => cardMatches(c, f) && (!f.pile || (f.pile === '-' ? !M[k] : M[k] === f.pile))), on = filtered(f);
+    wipe.style.display = on ? '' : 'none'; count.textContent = on ? `${amount(l)} of ${amount(all)} cards` : `${amount(all)} cards${whole ? '' : ' left'}`;
+    body.put(l.length ? (PHONE.matches ? cardRows(deckGroups(l, poolSort()), poolSort(), 'pool') : whole ? poolColumns(l) : poolMatrix(l)) : h('p', { class: 'mut', text: all.length ? 'No cards in your pool with these filters.' : 'All cards from your pool are in your deck.' }));
   };
-  draw(); return { count, body, tools: h('div', { class: 'filters' }, filterBar(f, draw), wipe) };
+  draw(); return { count, body, tools: h('div', { class: 'filters' }, filterBar(f, draw), pile, wipe) };
 }
-// The builder on a phone: the pool in rows of three, and the deck in the drawer.
-function sealedPhone(v, top, left) {
-  const D = S.deck, { ent, stat, total } = sealedStats(D), was = v.querySelector('.pool'), at = was ? was.scrollTop : 0, inn = v.querySelector('.deckpane'), at2 = inn ? inn.scrollTop : 0;
-  const { count, body, tools } = poolPart(D, left), fold = h('button', { 'aria-expanded': String(!!S.pfopen), class: filtered(S.pfilt) ? 'on' : '', onclick: () => { S.pfopen = !S.pfopen; renderSealed(); } }, S.pfopen ? 'Close sorting and filters' : filtered(S.pfilt) ? 'Sort and filter (filter on)' : 'Sort and filter');
-  const pool = h('div', { class: 'pool' }, h('div', { class: 'row pt' }, h('button', { onclick: () => showPacks(D) }, 'View boosters'), h('button', { onclick: bestDeckDialog }, 'Quick deck…')), h('div', { class: 'row pt' }, fold), S.pfopen ? [deckSorter(true), tools] : null,
-    h('div', { class: 'small mut' }, count, ' · tap = to your deck · hold = large'), body);
-  const parts = deckGroups(ent.filter(([c]) => !c.basic)).filter(q => q[2].length);
-  const deck = h('div', { class: 'deckpane' });
-  deck.append(drawerBar(D.name, total, deck), top, stat, parts.length ? deckSorter() : '', ...cardRows(parts, deckSort(), 'deck').flat());
-  v.put(pool, deck); pool.scrollTop = at; deck.scrollTop = at2;
+// ---- a sealed pool keeps itself: every change is put in this browser at once and saved with the player's decks a moment later
+let KEEPT = 0, KEEPQ = Promise.resolve();
+const canKeep = () => !!S.db && (S.uid ? true : S.uid === null && !!S.name);
+function keepSealed(D = S.deck) {
+  if (!D || !D.pool) return; D.wait = true; store.set('mtgkit.sealed', JSON.stringify({ D, at: Date.now() }));
+  clearTimeout(KEEPT); KEEPT = setTimeout(() => flushSealed(D), 900); showKept();
 }
+const flushSealed = D => (KEEPQ = KEEPQ.then(() => writeSealed(D)));
+async function writeSealed(D) {
+  if (!D || !D.pool || !D.wait) return; if (!canKeep()) return showKept();
+  if (notMine(D)) D.id = null;   // a deck of someone else in the shared list: your changes become a deck of your own
+  D.id = D.id || S.db.collection('decks').doc().id; D.wait = D.bad = false; D.updated = Date.now(); D.made = D.made || D.updated;
+  const data = { name: (D.name || 'Sealed').trim().slice(0, 60), by: S.name || '', cards: { ...D.cards }, updated: D.updated, made: D.made, pool: D.pool, packs: D.packs || [], seed: D.seed || 0, marks: { ...(D.marks || {}) }, focus: D.focus || '' };
+  try { await deckRef(D.id).set(data); } catch (e) { D.wait = D.bad = true; showKept(); return; }
+  if (!D.wait) { if (S.deck === D) S.deckDirty = false; for (const b of Object.values(S.bufs || {})) if (b.deck === D) b.dirty = false; if (!(S.deck && S.deck.wait)) store.set('mtgkit.sealed', ''); }
+  showKept();
+}
+function showKept() {
+  const e = $('#slkept'), D = S.deck; if (!e || !D || !D.pool) return;
+  const name = !canKeep() && S.db && S.uid === null && !S.name;
+  e.className = 'kept' + (D.wait && (D.bad || name) ? ' bad' : ''); e.put(name ? h('button', { class: 'sm', onclick: () => needName() }, 'Enter your name to save') : D.bad ? h('button', { class: 'sm', onclick: () => flushSealed(D) }, 'Not saved. Try again') : D.wait || S.deckDirty ? 'Saving…' : D.id ? '✓ Saved' : '');
+}
+addEventListener('pagehide', () => { if (S.deck && S.deck.wait) flushSealed(S.deck); });
+function restoreSealed() {   // the page was closed before the last change was saved
+  if (S.restored || !S.decksIn) return; S.restored = true;
+  try { const q = JSON.parse(store.get('mtgkit.sealed') || 'null'); if (!q || !q.D || !q.D.pool || q.D.id && ((S.decks[q.D.id] || {}).updated || 0) > q.at) return; S.deck = q.D; S.deckDirty = true; } catch {}
+}
+// ---- versions: decks built from the same pool
+const poolKey = d => (d.seed || 0) + '|' + Object.keys(d.pool || {}).sort().map(k => k + d.pool[k]).join();
+const poolBase = d => (d.seed ? 'Sealed ' + d.seed : 'Sealed');
+function versionsOf(D) {   // [id, deck], the open one with its changes; the oldest first
+  const key = poolKey(D), l = Object.entries(S.decks).filter(([id, d]) => d.pool && id !== D.id && !notMine({ id }) && poolKey(d) === key);
+  return [...l, [D.id || '', D]].sort((a, b) => (a[1].made || a[1].updated || 9e15) - (b[1].made || b[1].updated || 9e15));
+}
+const verLabel = (d, i) => { const n = String(d.name || ''), b = poolBase(d), r = (n.startsWith(b) ? n.slice(b.length) : n).replace(/^[\s·(]+|[)\s]+$/g, ''); return r ? r[0].toUpperCase() + r.slice(1) : 'Version ' + (i + 1); };
+const spellsIn = D => Object.keys(D.cards).some(k => !card(k).basic);
+function openVersion(id) { const D = S.deck; if (id === (D.id || '')) return; const d = S.decks[id]; if (!d) return; if (D.wait) flushSealed(D); const n = deckFromDoc(id, d); if ((D.markT || 0) >= (n.markT || 0)) n.marks = { ...D.marks }; S.deck = n; S.deckDirty = false; renderSealed(); }
+function newVersion(cards, name) {
+  const D = S.deck; if (!canKeep()) { if (!needName()) toast('A second version is possible once the database is connected.'); return; } if (D.wait) flushSealed(D);
+  S.deck = { ...clone(D), id: null, cards, name: name || `${poolBase(D)} · version ${versionsOf(D).length + 1}`, wait: false, updated: 0, made: Date.now() }; S.deckDirty = true; renderSealed();
+}
+async function dropVersion() {
+  const D = S.deck, l = versionsOf(D).filter(q => q[1] !== D); if (!(await confirmBox('Delete version', `Delete “${D.name}”?${l.length ? '' : ' This is the only version, so the pool goes with it.'}`))) return;
+  clearTimeout(KEEPT); D.wait = false; await KEEPQ; if (D.id) await deckRef(D.id).delete().catch(e => toast('Deleting failed: ' + (e.message || e.code))); store.set('mtgkit.sealed', '');
+  S.deck = l.length ? deckFromDoc(...l[l.length - 1]) : null; S.deckDirty = false; S.cmp = null; renderSealedView();
+}
+const verNew = e => { const D = S.deck, r = e.currentTarget.getBoundingClientRect(); showMenu(r.left, r.bottom + 4, 'New version', [['Copy of this deck', () => newVersion({ ...D.cards }, '')], ['Start empty', () => newVersion({}, '')]]); };
+function versionBar(D) {
+  const l = versionsOf(D);
+  return h('div', { class: 'vrs', id: 'slvers' }, l.map(([id, d], i) => h('button', { class: 'ver' + (d === D ? ' on' : ''), 'aria-pressed': String(d === D), title: d.name, onclick: () => openVersion(id) }, h('span', { class: 'pips' }, deckColors(d).map(pip)), h('span', { class: 'vn', text: verLabel(d, i) }), h('span', { class: 'mut', text: deckSize(d.cards) }))),
+    h('button', { class: 'sm', title: 'Build a second deck from the same pool', onclick: verNew }, '+ Version'), l.length > 1 ? h('button', { class: 'sm', onclick: () => { S.cmp = [D.id || '', (l.filter(q => q[1] !== D).pop())[0]]; renderSealed(); } }, 'Compare') : null);
+}
+// ---- pieces shared by the views
+const nice = P => { const t = [...P].map(c => COLNAME[c]).join('-'); return t ? t[0].toUpperCase() + t.slice(1) : ''; };
+const isRemoval = c => !!(c.rm && c.rm !== 'geen'), knowsRemoval = () => [...LIB.values()].some(isRemoval), many = (n, one, more = one + 's') => `${n} ${n === 1 ? one : more}`;
+const sumUp = l => [many(l.filter(isCreature).length, 'creature'), knowsRemoval() ? `${l.filter(isRemoval).length} removal` : ''].filter(Boolean).join(' · ');
+const copies = (o, f) => Object.entries(o).filter(([k]) => !veiled(k)).flatMap(([k, q]) => (f(card(k)) ? Array(+q || 0).fill(card(k)) : []));
+function curveBars(l) { const n = Array(7).fill(0); for (const c of l) if (!isLand(c)) n[Math.max(1, Math.min(7, c.mv || 1)) - 1]++; const m = Math.max(1, ...n); return h('div', { class: 'cbar' }, n.map((x, i) => h('div', {}, h('em', { text: x || '' }), h('u', { style: `height:${x / m * 100}%` }), h('span', { text: i === 6 ? '7+' : i + 1 })))); }
+const byCost = (a, b) => isLand(a) - isLand(b) || (a.mv || 0) - (b.mv || 0) || a.n.localeCompare(b.n);
+function artRow(c, q, o = {}) {   // a card as a strip with its art
+  const img = safeUrl(c.img); return h(o.fn ? 'button' : 'div', { class: 'rij ' + (o.cls || ''), 'data-peek': c.k, title: o.title, onclick: o.fn, draggable: o.drag ? 'true' : null, ondragstart: o.drag ? ev => { ev.dataTransfer.setData('text/plain', 'deck:' + c.k); } : null }, img ? h('span', { class: 'ar', style: `background-image:url("${img}")` }) : null, h('span', { class: 'q', text: q }), h('span', { class: 'n', text: c.n }), pips(c.c));
+}
+const basicsRow = (cards, fn) => h('div', { class: 'lnd' }, BASICS.map(([c]) => { const k = 'basic_' + c; return h('span', { 'data-peek': k }, h('button', { class: 'sm', 'aria-label': `One ${COLNAME[c]} land less`, onclick: () => fn(k, -1) }, '−'), pip(c), h('b', { text: cards[k] || 0 }), h('button', { class: 'sm', 'aria-label': `One ${COLNAME[c]} land more`, onclick: () => fn(k, 1) }, '+')); }));
+// ---- which view of the pool: rows and columns are kept as a choice, colors and card by card are visits
+const slView = () => { const v = S.slv || S.prefs.slview; return v === 'cols' && PHONE.matches || !['cols', 'colors', 'walk'].includes(v) ? 'rows' : v; };
+function setView(v) { if (v === 'rows' || v === 'cols') { S.prefs.slview = v; S.slv = null; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); } else S.slv = v; S.walk = null; renderSealed(); }
+const viewSwitch = () => h('div', { class: 'vsw', role: 'group', 'aria-label': 'View' }, [['rows', 'Rows', 'Rows by color, with a column per mana value'], PHONE.matches ? null : ['cols', 'Columns', 'The whole pool in columns; cards in your deck stay in place'], ['colors', 'Colors', 'What does each color pair give you?'], ['walk', 'One by one', 'Go through your pool card by card and make three piles']].filter(Boolean).map(([id, t, tip]) => h('button', { class: 'sm' + (slView() === id ? ' on' : ''), 'aria-pressed': String(slView() === id), title: tip, onclick: () => setView(id) }, t)));
+function setFocus(P) { S.deck.focus = [...'WUBRG'].filter(c => P.includes(c)).join(''); S.deckDirty = true; renderSealed(); }
+const focusChip = D => (D.focus ? h('button', { class: 'sm fchip', title: 'Show every color again', onclick: () => setFocus('') }, h('span', { class: 'pips' }, [...D.focus].map(pip)), 'only these colors ✕') : null);
+const outOfFocus = c => { const P = S.deck.focus; return !!P && (isLand(c) ? [...(c.cols || '')].some(x => !P.includes(x)) : !castableIn(c, P)); };
+const playable = (D, P) => copies(D.pool, c => !isLand(c) && castableIn(c, P));
+// ---- colors: how many cards each color and each pair gives; only counts, no judgement
+function colorTiles(D) {
+  return h('div', { class: 'tg' }, SL_ROWS.slice(0, 5).map(([g, t]) => { const l = copies(D.pool, c => colorGroup(c) === g), rm = l.filter(c => 'RM'.includes(c.r)).length, on = (D.focus || '').includes(g);
+    return h('button', { class: 'ktl' + (on ? ' on' : ''), 'aria-pressed': String(on), onclick: () => { const f = [...(D.focus || '')]; setFocus((on ? f.filter(x => x !== g) : [...f.slice(-2), g]).join('')); } }, h('b', {}, pip(g), t, h('em', { text: l.length })), h('span', { text: sumUp(l) }), h('span', { text: rm ? many(rm, 'rare or mythic', 'rares or mythics') : 'no rares' })); }));
+}
+function colorPanel(D) {
+  const P = D.focus || '', l = P ? playable(D, P) : [], pairs = PAIRS2.map(p => [p, playable(D, p)]).sort((a, b) => b[1].length - a[1].length), max = pairs[0][1].length || 1, back = S.prefs.slview === 'cols' ? 'cols' : 'rows';
+  return h('div', { class: 'sl-pairs' }, P ? [h('div', { class: 'dh' }, h('b', { text: nice(P) }), h('i', { text: l.length })), h('p', { text: `${many(l.length, 'card')} you can play; you need about 23. ${sumUp(l)} · ${many(l.filter(c => 'RM'.includes(c.r)).length, 'rare or mythic', 'rares or mythics')}.` }), curveBars(l)] : h('p', { text: (PHONE.matches ? 'Tap' : 'Click') + ' a color, or a pair below. Cards you can’t play with it turn dark.' }),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => setView(back) }, P ? `Build ${nice(P).toLowerCase()}` : 'To your deck'), P ? h('button', { onclick: () => setFocus('') }, 'All colors') : null),
+    h('h4', { text: 'Color pairs by number of cards' }), pairs.map(([p, q]) => h('button', { class: 'pr' + (canonPair(P) === p && P.length === 2 ? ' on' : ''), title: nice(p), onclick: () => setFocus(p) }, h('span', { class: 'pips' }, [...p].map(pip)), h('span', { class: 'pm' }, h('span', { class: 'bal' }, h('i', { style: `width:${q.length / max * 100}%` })), h('small', { text: sumUp(q) })), h('b', { text: q.length }))));
+}
+// ---- the whole pool in columns: a card that goes to your deck stays where it is
+function poolColumns(l) {
+  const by = poolSort(), gs = deckGroups(l, by).filter(q => q[2].length); if (S.prefs.psplit && by !== 'type') for (const q of gs) q[2].sort((a, b) => isCreature(b[0]) - isCreature(a[0]));
+  return h('div', { class: 'kols', style: `--n:${gs.length}` }, gs.map(([g, label, c]) => h('div', { class: 'kol' }, h('div', { class: 'kh' }, groupPip(g, by), h('b', { text: label }), h('span', { text: amount(c) })), h('div', { class: 'ks' }, c.map(([, n, k]) => h('div', {}, slCard(k, n, 'all')))))));
+}
+// ---- card by card: three piles, kept with the pool
+const PILES = { n: ['No', '←', '✕'], m: ['Maybe', '↑', '?'], y: ['Sure', '→', '✓'] };
+const walkList = D => Object.keys(D.pool).filter(k => !veiled(k)).sort((a, b) => SL_ROWS.findIndex(q => q[0] === colorGroup(card(a))) - SL_ROWS.findIndex(q => q[0] === colorGroup(card(b))) || byCost(card(a), card(b)));
+function mark(v) {
+  const D = S.deck, l = walkList(D), i = S.walk == null ? 0 : S.walk; if (!l[i]) return; D.marks = { ...(D.marks || {}), [l[i]]: v }; D.markT = Date.now(); S.walkDir = v; S.deckDirty = true;
+  S.walk = i + 1; renderSealed();
+}
+const walkBack = () => { S.walkDir = 'b'; S.walk = Math.max(0, (S.walk || 0) - 1); renderSealed(); };
+function pileToDeck() {
+  const D = S.deck; let n = 0; for (const [k, v] of Object.entries(D.marks || {})) if (v === 'y' && D.pool[k] && !isOff(k)) { n += D.pool[k] - (D.cards[k] || 0); D.cards[k] = D.pool[k]; }
+  S.deckDirty = true; toast(`${many(n, 'card')} added to your deck.`); setView(S.prefs.slview === 'cols' ? 'cols' : 'rows');
+}
+function walkView(D) {
+  const l = walkList(D), M = D.marks || {}; if (S.walk == null) { const i = l.findIndex(k => !M[k]); S.walk = i < 0 ? l.length : i; } const i = Math.min(S.walk, l.length), k = l[i];
+  const big = k ? h('div', { class: 'wbig' + (S.walkDir ? ' in-' + S.walkDir : ''), 'data-peek': k }, faceEl(k), D.pool[k] > 1 ? h('span', { class: 'xn', text: '×' + D.pool[k] }) : null) : h('div', { class: 'wend' }, h('b', { text: 'That was your whole pool' }), h('p', { text: 'The piles stay with this pool. You can filter on them while you build.' }));
+  if (k) { let at = null; big.addEventListener('touchstart', e => { at = [e.touches[0].clientX, e.touches[0].clientY]; }); big.addEventListener('touchmove', e => { if (!at) return; if (e.cancelable) e.preventDefault(); const x = e.touches[0].clientX - at[0], y = e.touches[0].clientY - at[1]; big.style.translate = `${x}px ${Math.min(20, y)}px`; big.style.rotate = x / 22 + 'deg'; }, { passive: false });
+    big.addEventListener('touchend', e => { if (!at) return; const x = e.changedTouches[0].clientX - at[0], y = e.changedTouches[0].clientY - at[1]; at = null; big.style.translate = big.style.rotate = ''; if (Math.abs(x) > 70 || y < -70) { e.preventDefault(); hidePeek(); mark(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'y' : 'n') : 'm'); } }); }
+  const side = j => h('div', { class: 'wside' }, l[j] ? faceEl(l[j]) : null), pile = v => { const c = l.filter(q => M[q] === v); return h('div', { class: 'wpile p-' + v }, h('div', { class: 'dh' }, h('b', { text: PILES[v][0] }), h('i', { text: c.length })), h('div', { class: 'wst' }, c.map(q => h('button', { 'data-peek': q, title: card(q).n + ': look again', onclick: () => { S.walkDir = 'b'; S.walk = l.indexOf(q); renderSealed(); } }, faceEl(q))))); };
+  const sure = l.filter(q => M[q] === 'y').length;
+  return h('div', { class: 'walk' }, h('div', { class: 'row whead' }, h('button', { disabled: !i, onclick: walkBack }, '‹ Previous'), h('b', { text: k ? `Card ${i + 1} of ${l.length}` : `${l.length} cards` }), h('span', { class: 'sp' }), Object.keys(M).length ? h('button', { onclick: async () => { if (await confirmBox('Start over', 'Empty the three piles and start with the first card?')) { D.marks = {}; D.markT = Date.now(); S.deckDirty = true; S.walk = 0; renderSealed(); } } }, 'Start over') : null, sure ? h('button', { onclick: pileToDeck }, `Put “Sure” (${sure}) in your deck`) : null, h('button', { class: 'pri', onclick: () => setView(S.prefs.slview === 'cols' ? 'cols' : 'rows') }, 'Back to building')),
+    h('div', { class: 'wmid' }, side(i - 1), big, side(i + 1)), k ? h('div', { class: 'wknop' }, Object.entries(PILES).map(([v, [t, key]]) => h('button', { class: 'p-' + v + (M[k] === v ? ' on' : ''), onclick: () => mark(v) }, t, h('kbd', { text: key })))) : h('div', { class: 'wknop' }, sure ? h('button', { class: 'p-y', onclick: pileToDeck }, `Put “Sure” (${sure}) in your deck`) : null),
+    h('div', { class: 'wpiles' }, ['n', 'm', 'y'].map(pile)));
+}
+addEventListener('keydown', e => {
+  if (S.view !== 'sealed' || modalClose || !S.deck || !S.deck.pool || S.open || S.cmp || slView() !== 'walk' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const v = { ArrowLeft: 'n', ArrowUp: 'm', ArrowRight: 'y' }[e.key]; if (v) { e.preventDefault(); mark(v); } else if (e.key === 'ArrowDown' || e.key === 'Backspace') { e.preventDefault(); walkBack(); }
+});
+// ---- help: off until the player ticks it, because not everyone wants advice
+const helpOn = () => S.prefs.slhelp === true;
+const chance = (n, hit, draws) => { let p = 1; for (let i = 0; i < draws; i++) p *= Math.max(0, n - hit - i) / (n - i); return 1 - p; };   // at least one of hit cards among the first draws
+function deckTips(D) {
+  const l = copies(D.cards, () => true), sp = l.filter(c => !isLand(c)), lands = l.length - sp.length, cre = sp.filter(isCreature).length, two = sp.filter(c => c.mv === 2).length, out = [], N = Math.max(40, l.length), t = (ok, ...x) => out.push([ok, x]);
+  t(sp.length >= 22 && sp.length <= 24, sp.length < 22 ? `${sp.length} spells. Around 23 is usual, so room for ${23 - sp.length} more.` : sp.length > 24 ? `${sp.length} spells. Around 23 is usual, so ${sp.length - 23} could go.` : `${sp.length} spells, a usual number.`);
+  if (sp.length < 8) return out;
+  t(cre >= 14 && cre <= 18, `${cre} creatures. ${cre < 14 ? 'Most decks have 14 to 17.' : cre > 18 ? 'That leaves little room for other spells.' : 'That’s a good number.'}`);
+  t(two >= 4, `${many(two, 'card')} with mana value 2. ${two < 4 ? 'With fewer than 4 you often start late.' : 'Enough for an early start.'}`);
+  if (lands) { t(lands >= 16 && lands <= 18, `${many(lands, 'land')}. ${lands < 16 ? 'With 40 cards, 17 is usual.' : lands > 18 ? 'That’s a lot; 17 is usual.' : 'A usual number.'}`);
+    for (const c of deckColors(D)) { const src = l.filter(q => isLand(q) && (q.basic === c || (q.cols || '').includes(c))).length, p = chance(N, src, 8); t(p >= .8, pip(c), ` ${src} of your lands: ${Math.round(p * 100)}% chance of at least one in your first 8 cards.`); } }
+  return out;
+}
+function suggestions(D) {   // cards from the pool that add the most, by the card scores of this set
+  const P = (D.focus || deckColors(D).join('')) || '', two = P.length === 1 ? P + P : P; if (!P) return [];
+  const have = copies(D.cards, c => !isLand(c)), need = [0, 1, 7, 6, 5, 3, 2], cnt = {}; for (const c of have) cnt[curveBucket(c)] = (cnt[curveBucket(c)] || 0) + 1;
+  return Object.keys(D.pool).filter(k => D.pool[k] > (D.cards[k] || 0) && !veiled(k) && !isOff(k)).map(card).filter(c => !isLand(c) && castableIn(c, P)).map(c => [c, cardValue(c, two) - .4 * Math.max(0, (cnt[curveBucket(c)] || 0) + 1 - need[curveBucket(c)])]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(q => q[0]);
+}
+function helpBox(D) {
+  const box = h('input', { type: 'checkbox', checked: helpOn(), onchange: () => { S.prefs.slhelp = box.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); renderSealed(); } }), l = helpOn() ? suggestions(D) : [];
+  return h('div', { class: 'help' }, h('label', { class: 'hck', title: 'Advice about your deck, cards that fit and a sample hand' }, box, 'Help me build'),
+    helpOn() ? [h('ul', { class: 'tips' }, deckTips(D).map(([ok, x]) => h('li', { class: ok ? 'ok' : 'let' }, h('i', { 'aria-hidden': 'true', text: ok ? '✓' : '!' }), h('span', {}, x)))), l.length ? [h('h4', { text: 'Could fit well' }), l.map(c => artRow(c, '+', { fn: () => addToDeck(c.k, 1), title: 'Add to your deck' }))] : null, h('button', { class: 'sm', onclick: () => handDialog(D) }, 'Sample hand…')] : null);
+}
+function handDialog(D) {
+  if (deckSize(D.cards) < 7) { toast('Put at least 7 cards in your deck first.'); return; }
+  let lib = [], n = 7; const row = h('div', { class: 'phand' }), line = h('p', { class: 'small mut' }), more = h('button', { onclick: () => { n++; draw(); } }, 'Draw a card');
+  const deal = () => { lib = shuffle(copies(D.cards, () => true).map(c => c.k)); n = 7; draw(); }, draw = () => { const l = lib.slice(0, n), lands = l.filter(k => isLand(card(k))).length; row.put(l.map((k, i) => h('div', { 'data-peek': k, class: i >= 7 ? 'nw' : '' }, faceEl(k)))); line.textContent = `${many(lands, 'land')} and ${many(l.length - lands, 'spell')}${n > 7 ? ` after ${many(n - 7, 'draw')}` : ''}.`; more.disabled = n >= lib.length; };
+  deal(); openModal('Sample hand', h('div', {}, row, line, h('div', { class: 'row voet' }, h('button', { class: 'pri', onclick: deal }, 'New hand'), more)), { wide: true });
+}
+// ---- two versions next to each other
+function compareView(v, D) {
+  const l = versionsOf(D), get = id => l.find(q => q[0] === id) || l.find(q => q[1] === D), A = get(S.cmp[0]), B = l.find(q => q[0] === S.cmp[1] && q !== A) || l.find(q => q !== A); if (!B) { S.cmp = null; return renderSealed(); }
+  const open = id => { S.cmp = null; if (id === (D.id || '')) renderSealed(); else openVersion(id); }, side = (me, o, n) => { const [id, d] = me, c = copies(d.cards, () => true), sp = c.filter(x => !isLand(x)), pick = h('select', { 'aria-label': 'Version', onchange: () => { S.cmp[n] = pick.value; renderSealed(); } }, l.filter(q => q !== o).map(q => { const e = h('option', { value: q[0], text: verLabel(q[1], l.indexOf(q)) }); if (q === me) e.selected = true; return e; }));
+    return h('div', { class: 'cmp' }, h('div', { class: 'dh' }, l.length > 2 ? pick : h('b', { text: verLabel(d, l.indexOf(me)) }), h('span', { class: 'pips' }, deckColors(d).map(pip)), h('i', { text: c.length })), h('p', { class: 'small mut', text: `${sumUp(sp)} · average mana value ${sp.length ? (sp.reduce((a, x) => a + (x.mv || 0), 0) / sp.length).toFixed(1) : '–'}` }), curveBars(sp),
+      h('button', { class: d === D ? 'pri' : '', onclick: () => open(id) }, 'Continue with this one'), h('div', { class: 'rijen' }, Object.entries(d.cards).filter(([k]) => !veiled(k)).map(([k, q]) => [card(k), q]).sort((a, b) => byCost(a[0], b[0])).map(([x, q]) => artRow(x, q, { cls: (o[1].cards[x.k] || 0) < q ? 'plus' : '' })))); };
+  const both = Object.entries(A[1].cards).reduce((a, [k, q]) => a + Math.min(q, B[1].cards[k] || 0), 0);
+  v.put(h('div', { class: 'sl-top' }, h('h2', { text: 'Compare versions' }), h('span', { class: 'mut', text: `${many(both, 'card')} in both. A green edge means: more of this card here than in the other one.` }), h('span', { class: 'sp' }), h('button', { onclick: () => { S.cmp = null; renderSealed(); } }, 'Back')), h('div', { class: 'cmps' }, side(A, B, 0), side(B, A, 1)));
+}
+// ---- the start of the tab: your pools
 function renderSealedView() {
-  const v = $('#v-sealed');
+  const v = $('#v-sealed'); if (!(S.deck && S.deck.pool)) restoreSealed();
   if (S.deck && S.deck.pool) return renderSealed();
-  const mine = Object.entries(S.decks).filter(([, d]) => d.pool).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
+  S.open = S.cmp = null; const by = new Map(); for (const [id, d] of Object.entries(S.decks)) if (d.pool && (S.uid || !d.by || !S.name || normName(d.by) === normName(S.name) || S.owner === true)) { const k = poolKey(d) + (S.uid ? '' : '|' + normName(d.by)); if (!by.has(k)) by.set(k, []); by.get(k).push([id, d]); }
+  const last = l => Math.max(...l.map(q => q[1].updated || 0)), mine = [...by.values()].sort((a, b) => last(b) - last(a)), open = ([id, d]) => { S.deck = deckFromDoc(id, d); S.deckDirty = false; S.slv = null; renderSealed(); };
   v.put(h('div', { class: 'sl-start' },
     h('h2', { text: 'Sealed' }),
     h('p', { class: 'mut', text: `Open ${SEALED_PACKS} boosters and build a deck of at least 40 cards from that pool. With the same pool code, someone else gets exactly the same boosters.` }),
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: sealedDialog }, 'Open new pool…')),
-    mine.length ? h('div', {}, h('b', { text: 'Saved sealed decks' }), h('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin-top:6px' },
-      mine.map(([id, d]) => h('button', { onclick: () => { S.deck = deckFromDoc(id, d); S.deckDirty = false; renderSealed(); } }, `${d.name} · ${deckSize(d.cards)} cards${S.uid ? '' : ' · ' + (d.by || '')}`)))) : null));
+    mine.length ? h('div', { class: 'mdks' }, h('h3', { text: 'Your pools' }), mine.map(l => { l.sort((a, b) => (a[1].made || a[1].updated || 0) - (b[1].made || b[1].updated || 0)); const d = l[0][1], t = last(l);
+      return h('div', { class: 'mdk pool1' }, h('div', { class: 'mdn' }, h('b', { text: l.length > 1 ? poolBase(d) : d.name || poolBase(d) }), h('div', { class: 'small mut', text: [many(copies(d.pool, () => true).length, 'card'), l.length > 1 ? many(l.length, 'version') : '', S.uid ? '' : d.by || '', t ? 'saved ' + day(t) : ''].filter(Boolean).join(' · ') })),
+        h('div', { class: 'row vrs' }, l.map((q, i) => h('button', { class: 'ver', title: q[1].name, onclick: () => open(q) }, h('span', { class: 'pips' }, deckColors(q[1]).map(pip)), h('span', { class: 'vn', text: l.length > 1 ? verLabel(q[1], i) : 'Continue' }), h('span', { class: 'mut', text: deckSize(q[1].cards) }))),
+          h('button', { class: 'sm ghost', onclick: async () => { if (await confirmBox('Delete pool', `Delete ${poolBase(d)}${l.length > 1 ? ` with all ${l.length} versions` : ''}?`)) for (const [id] of l) await deckRef(id).delete().catch(e => toast('Deleting failed: ' + (e.message || e.code))); } }, 'Delete'))); })) : null));
+}
+async function sealedHome() { const D = S.deck; if (D && D.wait) { if (canKeep()) flushSealed(D); else if (!(await confirmBox('Not saved', 'This pool isn’t saved with your decks yet. Continue?'))) return; } S.deck = null; S.deckDirty = false; S.slv = null; renderSealedView(); }
+function sealedMore(e) {
+  const D = S.deck, r = e.currentTarget.getBoundingClientRect();
+  showMenu(r.left, r.bottom + 4, null, [['Empty deck', () => { D.cards = {}; S.deckDirty = true; renderSealed(); }], !D.id || !notMine(D) || S.owner === true ? ['Delete this version', dropVersion] : null, null, ['Open new pool…', sealedDialog], ['All your pools', sealedHome]].filter((q, i, l) => q || i && l[i - 1]));
 }
 function renderSealed() {
-  const v = $('#v-sealed'), D = S.deck, sp = D.pool;
-  v.style.setProperty('--sw', (S.prefs.sw || 110) + 'px');
-  const size = h('input', { type: 'range', min: 70, max: 180, step: 5, value: S.prefs.sw || 110, style: 'width:110px' });
+  const v = $('#v-sealed'), D = S.deck, sp = D.pool; if (S.deckDirty) keepSealed(D);
+  if (S.open) { if (S.open.D === D) { if (!v.querySelector('.cloth2')) drawPacks(); return; } S.open = null; }
+  v.className = v.className.replace(/ ?\bz-\w+/g, ''); v.style.setProperty('--sw', (S.prefs.sw || 110) + 'px');
+  if (S.cmp) { v.classList.add('z-cmp'); compareView(v, D); return; }
+  const view = slView(), left = k => (veiled(k) ? 0 : (sp[k] || 0) - (D.cards[k] || 0)); v.classList.add('z-' + view);
+  if (view === 'walk') { v.put(walkView(D)); return; }
+  const size = h('input', { type: 'range', min: 70, max: 180, step: 5, value: S.prefs.sw || 110, style: 'width:100px' });
   size.oninput = () => { S.prefs.sw = +size.value; v.style.setProperty('--sw', size.value + 'px'); };
   size.onchange = () => store.set('mtgkit.prefs', JSON.stringify(S.prefs));
-  const left = k => (veiled(k) ? 0 : (sp[k] || 0) - (D.cards[k] || 0));
-  // ---- top bar
-  const sel = h('select', { onchange: async () => { if (S.deckDirty && !(await confirmBox('Not saved', 'Changes to this deck will be lost. Continue?'))) { sel.value = D.id || ''; return; } const id = sel.value; S.deck = id && S.decks[id] ? deckFromDoc(id, S.decks[id]) : null; S.deckDirty = false; renderSealedView(); } },
-    h('option', { value: '', text: D.id ? '— overview —' : D.name + ' (not saved)' }), Object.entries(S.decks).filter(([, d]) => d.pool).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => { const o = h('option', { value: id, text: deckLabel(d) }); if (id === D.id) o.selected = true; return o; }));
-  const name = h('input', { value: D.name, size: 22, oninput: () => { D.name = name.value; S.deckDirty = true; } });
-  const top = h('div', { class: 'sl-top' }, h('label', {}, 'Deck', sel), h('label', {}, 'Name', name),
-    h('button', { class: 'pri', onclick: saveDeck }, 'Save'),
-    h('button', { class: 'np', onclick: () => showPacks(D) }, 'View boosters'),
-    h('button', { class: 'np', onclick: bestDeckDialog, title: 'Builds the strongest two-color deck from your pool: by power, curve and synergy' }, 'Quick deck…'),
-    h('button', { onclick: () => { if (Object.keys(D.cards).length) { D.cards = {}; S.deckDirty = true; renderSealed(); } } }, 'Empty deck'),
-    h('button', { class: 'sm pri', onclick: sealedDialog }, 'New pool…'),
-    D.id && (!notMine(D) || S.owner === true) ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete deck', `Delete "${D.name}"?`)) { await deckRef(D.id).delete(); S.deck = null; S.deckDirty = false; renderSealedView(); } } }, 'Delete') : null,
-    h('span', { class: 'small mut', text: `Pool ${D.seed} · ${Object.keys(sp).reduce((a, k) => a + (veiled(k) ? 0 : +sp[k] || 0), 0)} cards` }),
-    h('label', { class: 'small', style: 'margin-left:auto' }, 'Card size', size));
-  if (PHONE.matches) return sealedPhone(v, top, left);
-  const { count, body, tools } = poolPart(D, left);
-  const pool = h('div', { class: 'sl-pool' }, h('div', { class: 'sl-head' }, h('b', { text: 'Pool' }), deckSorter(true), count, h('span', { class: 'mut', text: '×2 = you have two of that card left · click or drag to your deck' })), tools, body);
-  dropZone(pool, 'deck', k => addToDeck(k, -1));
-  // ---- deck: stats, curve, basics, columns by mana value
-  const { ent, stat } = sealedStats(D);
-  const cols = (l, only) => { const gs = deckGroups(l).filter(q => !only || q[2].length); return h('div', { class: 'dcols', style: `--kol:${gs.length}` }, gs.map(([g, label, items]) =>
-    h('div', {}, h('div', { class: 'ch' }, groupPip(g), ` ${label} (${amount(items)})`), h('div', { class: 'stk' }, items.map(([, q, k]) => slCard(k, q, 'deck')))))); };
-  const split = S.prefs.dsplit && deckSort() !== 'type' && ent.length, cre = q => isCreature(q[0]) && !isLand(q[0]);
-  const rows = split ? [['Creatures', ent.filter(cre)], ['Other spells and lands', ent.filter(q => !cre(q))]].filter(q => q[1].length).map(([t, l]) => [h('h3', { text: `${t} (${amount(l)})` }), cols(l, true)]) : cols(ent);
-  const deck = h('div', { class: 'sl-deck' }, stat, h('div', {}, h('div', { class: 'sl-head' }, h('b', { text: 'Deck' }), deckSorter(), h('span', { class: 'mut', text: 'Click a card to put it back.' })), rows));
-  dropZone(deck, 'pool', k => addToDeck(k, 1));
-  const at = ['.sl-pool', '.sl-deck'].map(q => { const e = v.querySelector(q); return e ? [e.scrollTop, e.scrollLeft] : [0, 0]; });   // stay where you were after every card
-  v.put(top, pool, deck); [pool, deck].forEach((e, i) => { [e.scrollTop, e.scrollLeft] = at[i]; });
+  const name = h('input', { value: D.name, size: 22, maxlength: 60, 'aria-label': 'Name of this version', class: 'slname', oninput: () => { D.name = name.value; S.deckDirty = true; keepSealed(D); }, onchange: () => { const e = $('#slvers'); if (e) e.replaceWith(versionBar(D)); } }), kept = h('span', { id: 'slkept', class: 'kept', role: 'status' });
+  const top = h('div', { class: 'sl-top' }, name, kept, versionBar(D), h('span', { class: 'sp' }), h('button', { class: 'np', onclick: () => showPacks(D) }, 'View boosters'), h('button', { class: 'np', onclick: bestDeckDialog, title: 'Builds the strongest two-color deck from your pool: by power, curve and synergy' }, 'Quick deck…'), h('button', { class: 'np', onclick: sealedHome }, 'All pools'), h('button', { onclick: sealedMore }, 'More…'), h('label', { class: 'small' }, 'Card size', size));
+  if (PHONE.matches) { sealedPhone(v, top, left, view); return showKept(); }
+  const all = view !== 'rows', { count, body, tools } = poolPart(D, all ? k => (veiled(k) ? 0 : sp[k] || 0) : left, all);
+  const side = h('div', { class: 'sl-side' }, h('div', { class: 'sl-head' }, h('b', { text: 'Pool' }), count), viewSwitch(), deckSorter(true), tools, focusChip(D));
+  const pool = h('div', { class: 'sl-pool' }, side, h('div', { class: 'sl-body' }, view === 'colors' ? colorTiles(D) : null, body)); dropZone(pool, 'deck', k => addToDeck(k, -1));
+  const { ent, stat, total } = sealedStats(D), shut = !!S.prefs.slfold, sum = h('span', { class: 'mut', text: view === 'cols' ? `${total} / 40` : `${total} of 40 · ${many(copies(D.cards, c => !isLand(c) && isCreature(c)).length, 'creature')}` });
+  const bar = h('button', { class: 'sl-fold', 'aria-expanded': String(!shut), title: shut ? 'Show your deck' : 'Hide your deck, for more room for the pool', onclick: () => { S.prefs.slfold = !shut; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); renderSealed(); } }, h('b', { text: 'Your deck' }), sum, h('span', { class: 'pips' }, deckColors(D).map(pip)), h('span', { class: 'ft', text: shut ? 'Show' : 'Hide' }));
+  let deck;
+  if (view === 'colors') deck = h('div', { class: 'sl-right' }, colorPanel(D));
+  else if (view === 'cols') deck = h('div', { class: 'sl-right' + (shut ? ' shut' : '') }, bar, shut ? null : h('div', { class: 'sl-list' + (helpOn() ? ' hulp' : '') }, curveBars(copies(D.cards, () => true)), h('div', { class: 'rijen' }, ent.filter(([c]) => !c.basic).sort((a, b) => byCost(a[0], b[0])).map(([c, q, k]) => artRow(c, q, { fn: () => addToDeck(k, -1), title: 'Click to put it back', drag: true })), ent.length ? null : h('p', { class: 'mut', text: 'Click cards to put them in your deck.' })), basicsRow(D.cards, addToDeck), h('button', { class: 'sm', onclick: suggestLands, title: 'Fills up to 40 cards (at least 17 lands), divided by the colored mana symbols in your deck' }, 'Add basic lands'), helpBox(D)));
+  else {
+    const cols = (l, only) => { const gs = deckGroups(l).filter(q => !only || q[2].length); return h('div', { class: 'dcols', style: `--kol:${gs.length}` }, gs.map(([g, label, items]) =>
+      h('div', {}, h('div', { class: 'ch' }, groupPip(g), ` ${label} (${amount(items)})`), h('div', { class: 'stk' }, items.map(([, q, k]) => slCard(k, q, 'deck')))))); };
+    const split = S.prefs.dsplit && deckSort() !== 'type' && ent.length, cre = q => isCreature(q[0]) && !isLand(q[0]);
+    const rows = split ? [['Creatures', ent.filter(cre)], ['Other spells and lands', ent.filter(q => !cre(q))]].filter(q => q[1].length).map(([t, l]) => [h('h3', { text: `${t} (${amount(l)})` }), cols(l, true)]) : cols(ent);
+    deck = shut ? null : h('div', { class: 'sl-deck' }, h('div', { class: 'sl-side' }, stat, deckSorter(), helpBox(D)), h('div', { class: 'sl-body' }, rows));
+  }
+  if (deck) dropZone(deck, 'pool', k => addToDeck(k, 1)); if (shut || !deck) dropZone(bar, 'pool', k => addToDeck(k, 1));
+  const spots = ['.sl-pool .sl-body', '.sl-pool .sl-side', '.sl-deck .sl-body', '.sl-deck .sl-side', '.sl-right .rijen', '.sl-list', '.sl-pairs'], at = spots.map(q => { const e = v.querySelector(q); return e ? [e.scrollTop, e.scrollLeft] : [0, 0]; });   // stay where you were after every card
+  if (view === 'rows') v.put(top, pool, bar, deck); else v.put(top, h('div', { class: 'sl-wide' }, pool, deck));
+  spots.forEach((q, i) => { const e = v.querySelector(q); if (e) [e.scrollTop, e.scrollLeft] = at[i]; }); showKept();
+}
+// The builder on a phone: the pool in rows of three, and the deck in the drawer.
+function sealedPhone(v, top, left, view) {
+  const D = S.deck, { ent, stat, total } = sealedStats(D), was = v.querySelector('.pool'), at = was ? was.scrollTop : 0, inn = v.querySelector('.deckpane'), at2 = inn ? inn.scrollTop : 0;
+  const { count, body, tools } = poolPart(D, left), fold = h('button', { 'aria-expanded': String(!!S.pfopen), class: filtered(S.pfilt) ? 'on' : '', onclick: () => { S.pfopen = !S.pfopen; renderSealed(); } }, S.pfopen ? 'Close sorting and filters' : filtered(S.pfilt) ? 'Sort and filter (filter on)' : 'Sort and filter');
+  const pool = h('div', { class: 'pool' }, h('div', { class: 'row pt' }, h('button', { onclick: () => showPacks(D) }, 'View boosters'), h('button', { onclick: bestDeckDialog }, 'Quick deck…')), viewSwitch(), view === 'colors' ? [colorTiles(D), colorPanel(D)] : [h('div', { class: 'row pt' }, fold), S.pfopen ? [deckSorter(true), tools] : null], focusChip(D),
+    h('div', { class: 'small mut' }, count, ' · tap = to your deck · hold = large'), body);
+  const parts = deckGroups(ent.filter(([c]) => !c.basic)).filter(q => q[2].length);
+  const deck = h('div', { class: 'deckpane' });
+  deck.append(drawerBar(D.name, total, deck), top, stat, helpBox(D), parts.length ? deckSorter() : '', ...cardRows(parts, deckSort(), 'deck').flat());
+  v.put(pool, deck); pool.scrollTop = at; deck.scrollTop = at2;
+}
+// ---- opening the boosters: one by one, the rare last
+function openPacks(D) { S.open = { D, i: -1 }; drawPacks(); }
+function donePacks() { S.open = null; S.slv = 'colors'; renderSealed(); }
+function drawPacks() {
+  const o = S.open, v = $('#v-sealed'), ps = o.D.packs || [], last = o.i >= ps.length - 1, back = rugOf(myLook()), rare = { R: 'goud', M: 'vuur' };
+  v.className = v.className.replace(/ ?\bz-\w+/g, '') + ' z-open';
+  const row = h('div', { class: 'bsts' }, ps.map((b, i) => h('button', { class: 'bst' + (i <= o.i ? ' op' : i === o.i + 1 ? ' nxt' : ''), disabled: i <= o.i, 'aria-label': `Booster ${i + 1}`, onclick: () => open(i) }, h('b', { text: SET.naam || 'Booster' }), h('span', { text: i <= o.i ? 'open' : i + 1 }))));
+  const grid = h('div', { class: 'bkrt' }), flipAll = h('button', { onclick: () => { const l = [...grid.querySelectorAll('.bk:not(.om)')]; l.forEach((e, i) => setTimeout(() => flip(e), fxOn() ? i * 70 + (e.dataset.r ? 260 : 0) : 0)); } }, 'Flip all'), next = h('button', { class: 'pri' }), line = h('span', { class: 'mut' });
+  const state = () => { const n = grid.querySelectorAll('.bk:not(.om)').length, on = o.i >= 0; flipAll.disabled = !n; next.textContent = !on ? 'Open the first booster' : last ? 'See your pool' : 'Next booster'; next.onclick = () => (last && on ? donePacks() : open(o.i + 1)); next.classList.toggle('pri', !n); line.textContent = !on ? `${touch ? 'Tap' : 'Click'} a booster to open it.` : n ? `${touch ? 'Tap' : 'Click'} a card to turn it over.` : last ? 'That was the last one.' : ''; };
+  const flip = e => { if (e.classList.contains('om')) return; e.classList.add('om'); e.dataset.peek = e.k; e.setAttribute('aria-label', card(e.k).n); if (o.up) o.up.add(+e.dataset.i); state(); };
+  const open = i => { o.i = i; o.up = new Set(); if (PHONE.matches || i === ps.length - 1) hidePeek(); drawPacks(); };
+  if (o.i >= 0) grid.append(...packSort(ps[o.i]).reverse().map((k, i) => { const r = rare[card(k).r] && !isBasicCard(card(k)) ? rare[card(k).r] : '', e = h('button', { class: 'bk' + (r ? ' ' + r : '') + (o.up.has(i) ? ' om' : ''), style: `--i:${i}`, 'data-i': i, 'data-r': r || null, 'data-peek': o.up.has(i) ? k : null, 'aria-label': 'Card, face down', onclick: () => (e.classList.contains('om') && touch ? bigCard(k) : flip(e)) }, h('span', { class: 'bv' }, h('span', { class: 'bv0' }, rugEl(back)), h('span', { class: 'bv1' }, faceEl(k)))); e.k = k; return e; }));
+  state();
+  v.put(h('div', { class: 'sl-top' }, h('h2', { text: `Your ${ps.length} boosters` }), line, h('span', { class: 'sp' }), flipAll, next, last && o.i >= 0 ? null : h('button', { class: 'ghost', onclick: donePacks }, 'Skip')), h('div', { class: 'cloth2' }, row, grid));
 }
 
 /* ================= SEALED ================= */
@@ -6021,7 +6287,7 @@ function makeSealed(seed) {
 }
 function deckFromDoc(id, d) {
   const D = { id, name: d.name, cards: { ...(d.cards || {}) } };
-  if (d.pool) Object.assign(D, { pool: { ...d.pool }, packs: clone(d.packs || []), seed: d.seed || 0 });
+  if (d.pool) Object.assign(D, { pool: { ...d.pool }, packs: clone(d.packs || []), seed: d.seed || 0, marks: { ...(d.marks || {}) }, focus: d.focus || '', updated: d.updated || 0, made: d.made || 0 });
   return D;
 }
 // a slot in words instead of percentages: "meestal common, soms uncommon of rare"
@@ -6030,7 +6296,7 @@ function slotWords(from) {
   const ORD = ['C', 'U', 'RM', 'landCU', 'landAll', 'basic'];
   if (from.length === 1) return from[0][0] === 'RM' ? `1 in ${Math.round(1 / MYTHIC_RATE)} is a mythic` : (NM[from[0][0]] || from[0][0]);
   const l = from.slice().sort((a, b) => (b[1] - a[1]) || (ORD.indexOf(a[0]) - ORD.indexOf(b[0]))).map(([f, q]) => [NM[f] || f, q]).filter(([n], i, arr) => arr.findIndex(x => x[0] === n) === i);
-  const rest = l.slice(1).map(x => x[0]), tail = rest.length > 1 ? rest.slice(0, -1).join(', ') + ' of ' + rest[rest.length - 1] : rest[0];
+  const rest = l.slice(1).map(x => x[0]), tail = rest.length > 1 ? rest.slice(0, -1).join(', ') + ' or ' + rest[rest.length - 1] : rest[0];
   return `${l[0][1] >= 0.45 ? 'usually' : 'often'} ${l[0][0]}, sometimes ${tail}`;
 }
 function sealedDialog() {
@@ -6051,12 +6317,12 @@ function sealedDialog() {
     h('ul', { class: 'rules' }, h('li', { text: 'No duplicate cards within a booster' }), every ? h('li', { text: 'Every color at least once among the commons and uncommons' }) : null, h('li', { text: 'You can add any number of basic lands' })),
     h('div', { class: 'go' }, h('label', {}, 'Pool code', seedI), h('span', { class: 'small mut', text: 'The same code gives exactly the same boosters.' }),
       h('button', { class: 'pri', onclick: async () => {
-        if (S.deckDirty && !(await confirmBox('Not saved', 'Changes to the current deck will be lost. Continue?'))) return;
+        if (S.deck && S.deck.pool && S.deck.wait) { if (canKeep()) flushSealed(S.deck); else if (!(await confirmBox('Not saved', 'This pool isn’t saved with your decks yet. Continue?'))) return; }
         const seed = seedI.value ? (parseInt(seedI.value, 10) >>> 0) : (crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000);
         const r = makeSealed(seed);
         if (!r) { toast('Couldn’t make legal boosters.'); return; }
-        S.deck = { id: null, name: 'Sealed ' + seed, cards: {}, ...r }; S.deckDirty = true;
-        close(); renderSealed(); showPacks(S.deck);
+        S.deck = { id: null, name: 'Sealed ' + seed, cards: {}, ...r }; S.deckDirty = true; S.slv = S.cmp = null;
+        close(); keepSealed(S.deck); openPacks(S.deck);
       } }, 'Open the boosters'))));
 }
 // booster order: rarity (mythic → common), within it by colour (W U B R G, multicolour, colourless), then the lands, basic land last
@@ -6075,7 +6341,7 @@ function showPacks(D) {
     (D.packs || []).map((b, i) => h('div', { style: 'margin-bottom:14px' },
       h('div', { class: 'small mut', style: 'margin-bottom:4px', text: `Booster ${i + 1}` + (() => { const rm = b.map(card).filter(c => 'RM'.includes(c.r)); return rm.length ? ' · ' + rm.map(c => `${c.n} (${c.r === 'M' ? 'mythic' : 'rare'})`).join(', ') : ''; })() }),
       h('div', { style: `display:grid;grid-template-columns:repeat(${b.length},minmax(0,1fr));gap:4px` }, packSort(b).map(k => h('div', { 'data-peek': k, style: `aspect-ratio:5/7;border-radius:5px;box-shadow:0 0 0 3px ${rc[card(k).r] || '#111'}, 0 0 0 4px rgba(255,255,255,.28)` }, faceEl(k)))))),
-    h('p', { class: 'small mut', text: 'The border has the color of the set symbol: black common, silver uncommon, gold rare, orange-red mythic. Close this window to build your deck; the deck builder now only shows your pool.' })), { wide: true });
+    h('p', { class: 'small mut', text: 'The border has the color of the set symbol: black common, silver uncommon, gold rare, orange-red mythic.' })), { wide: true });
 }
 
 /* ================= CARDS / IMPORT ================= */

@@ -1076,6 +1076,131 @@ module.exports = test => {
     await t.is('en weer terug', knoppen, 5, t.f);
   });
 
+  // A pool saves itself, so every situation with one cleans up after itself.
+  const poolWeg = async t => { await t.f.evaluate(async id => { const D = S.deck; clearTimeout(KEEPT); if (D) D.wait = false; await KEEPQ; for (const k of ['dsort', 'dsplit', 'psort', 'psplit', 'slview', 'slfold', 'slhelp']) delete S.prefs[k]; store.set('mtgkit.sealed', ''); if (modalClose) modalClose();
+    S.pfilt = { q: '', cols: new Set(), type: '', r: '' }; S.slv = S.cmp = S.open = S.walk = null; S.pfopen = S.lade = false; S.deck = null; S.bufs = {}; S.deckDirty = false; for (const [d, x] of Object.entries(S.decks)) if (x.pool) await deckRef(d).delete(); openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); };
+  const poolOpen = (t, seed = 7) => t.f.evaluate(seed => { go('sealed'); S.deck = { id: null, name: 'Sealed ' + seed, cards: {}, ...makeSealed(seed) }; S.deckDirty = true; renderSealed(); }, seed);
+
+  test('sealed: je pool en deck bewaren zichzelf', async t => {
+    await t.setup({});
+    try {
+      await poolOpen(t); const k = await t.f.evaluate(() => { const k = Object.keys(S.deck.pool)[0]; addToDeck(k, 1); return k; }), saved = `Object.values(S.decks).filter(d => d.pool).map(d => (d.cards['${k}'] || 0) + ' ' + d.seed).join()`;
+      await t.is('vanzelf bewaard', saved, '1 7', t.f); await t.is('en dat staat er', "$('#slkept').textContent", '✓ Saved', t.f);
+      await t.f.evaluate(() => { S.deck.name = 'Mijn deck'; addToDeck(Object.keys(S.deck.pool)[1], 1); go('play'); }); await t.is('ook als je meteen weggaat', "Object.values(S.decks).filter(d => d.pool).map(d => d.name + ' ' + deckSize(d.cards)).join()", 'Mijn deck 2', t.f);
+      await t.f.evaluate(() => { S.deck = null; S.bufs = {}; go('sealed'); }); await t.f.locator('.pool1 .ver').first().click(); await t.is('later weer open', "deckSize(S.deck.cards) + ' ' + S.deck.packs.length", '2 ' + await t.f.evaluate(() => SEALED_PACKS), t.f);
+      await t.f.evaluate(k => { addToDeck(k, -1); clearTimeout(KEEPT); S.deck = null; S.bufs = {}; S.deckDirty = false; S.restored = false; renderSealedView(); }, k); await t.is('de pagina ging dicht voor het bewaren: niets kwijt', "deckSize(S.deck.cards) + ' ' + S.deck.name", '1 Mijn deck', t.f); await t.is('en alsnog bewaard', "Object.values(S.decks).filter(d => d.pool).map(d => deckSize(d.cards)).join()", '1', t.f);
+    } finally { await poolWeg(t); }
+  });
+
+  test('sealed: het deckdeel inklappen, knoppen links, en de hele pool in kolommen', async t => {
+    await t.setup({}); const hoog = "Math.round($('.sl-pool').getBoundingClientRect().height)";
+    try {
+      await poolOpen(t); await t.is('sorteren en filteren links van de kaarten', "[...document.querySelectorAll('.sl-pool :is(.dsort,.filters,.vsw) button')].every(b => b.getBoundingClientRect().right <= $('.sl-pool .sl-body').getBoundingClientRect().left)", true, t.f);
+      const eerst = await t.f.evaluate(hoog); await t.f.locator('.sl-fold').click(); await t.is('meer ruimte voor de pool', `${hoog} > ${eerst} * 1.5 && !$('.sl-deck')`, true, t.f); await t.f.locator('.sl-pool .sc').first().click(); await t.is('kaarten gaan nog naar je deck', "$('.sl-fold .mut').textContent.startsWith('1 of 40')", true, t.f); await t.f.locator('.sl-fold').click(); await t.is('en weer terug', "!!$('.sl-deck')", true, t.f);
+      await t.f.evaluate(() => { S.deck.cards = {}; }); await t.f.getByRole('button', { name: 'Columns', exact: true }).click(); const n = await t.f.evaluate(() => Object.keys(S.deck.pool).length), tel = "document.querySelectorAll('.kols .sc').length";
+      await t.is('alles in beeld', tel, n, t.f); await t.is('zonder te schuiven', "(e => e.scrollHeight <= e.clientHeight + 1 && e.scrollWidth <= e.clientWidth + 1)($('.kols'))", true, t.f);
+      const k = await t.f.evaluate(() => { const k = Object.keys(S.deck.pool).find(k => S.deck.pool[k] === 1); addToDeck(k, 1); return k; }); await t.is('een gekozen kaart blijft staan', `${tel} + ' ' + $('.kols [data-peek="${k}"]').classList.contains('gek') + ' ' + document.querySelectorAll('.sl-list .rij').length`, `${n} true 1`, t.f);
+      await t.f.evaluate(k => $(`.kols [data-peek="${k}"]`).click(), k); await t.is('nog een keer = eruit', 'deckSize(S.deck.cards)', 0, t.f);
+      await t.f.getByRole('button', { name: 'Rows', exact: true }).click(); await t.is('de gewone weergave is er nog', "!!$('.sl-pool .mx') && !!$('.sl-deck')", true, t.f);
+    } finally { await poolWeg(t); }
+  });
+
+  test('sealed: beginnen met je kleuren', async t => {
+    await t.setup({});
+    try {
+      await poolOpen(t); await t.f.getByRole('button', { name: 'Colors', exact: true }).click(); await t.is('tien paren, vijf kleuren', "document.querySelectorAll('.pr').length + ' ' + document.querySelectorAll('.ktl').length", '10 5', t.f);
+      await t.f.locator('.pr[title="Red-green"], .pr[title="Green-red"]').click(); await t.is('de keuze', 'S.deck.focus', 'RG', t.f);
+      await t.is('donker is wat je niet kunt spelen', "[...document.querySelectorAll('.kols .sc')].every(e => { const c = card(e.dataset.peek); return isLand(c) || e.classList.contains('uit') === !castableIn(c, 'RG'); })", true, t.f);
+      await t.is('het aantal klopt', "$('.pr.on > b').textContent === String(Object.entries(S.deck.pool).filter(([k]) => !isLand(card(k)) && castableIn(card(k), 'RG')).reduce((a, q) => a + q[1], 0))", true, t.f);
+      await t.f.locator('.ktl', { hasText: 'Green' }).click(); await t.is('een kleur eraf', 'S.deck.focus', 'R', t.f); await t.f.locator('.sl-pairs .pri').click(); await t.is('door naar het bouwen, met die kleur', "slView() + ' ' + !!$('.fchip') + ' ' + !!$('.sl-pool .sc.uit')", 'rows true true', t.f); await t.f.locator('.fchip').click(); await t.is('en weer alles', "S.deck.focus + document.querySelectorAll('.sl-pool .sc.uit').length", '0', t.f);
+    } finally { await poolWeg(t); }
+  });
+
+  test('sealed: kaart voor kaart, drie stapels', async t => {
+    await t.setup({});
+    try {
+      await poolOpen(t); await t.f.getByRole('button', { name: 'One by one', exact: true }).click(); const l = await t.f.evaluate(() => walkList(S.deck)), groot = "$('.wbig').dataset.peek"; await t.is('de eerste', groot, l[0], t.f);
+      for (const k of ['ArrowRight', 'ArrowLeft', 'ArrowUp']) await t.f.keyboard.press(k); await t.is('drie keuzes', "Object.entries(S.deck.marks).map(q => q.join()).join(' ')", `${l[0]},y ${l[1]},n ${l[2]},m`, t.f); await t.is('de vierde', groot, l[3], t.f);
+      await t.f.getByRole('button', { name: '‹ Previous' }).click(); await t.f.locator('.wknop').getByRole('button', { name: 'Sure' }).click(); await t.is('toch anders', `S.deck.marks['${l[2]}'] + document.querySelectorAll('.wpile.p-y .wst button').length`, 'y2', t.f);
+      await t.is('bewaard bij de pool', "Object.values(S.decks).filter(d => d.pool).map(d => Object.keys(d.marks).length).join()", '3', t.f);
+      await t.f.getByRole('button', { name: 'Back to building' }).click(); await t.f.locator('.sl-pool select[aria-label="Pile"]').selectOption('n'); await t.is('filteren op een stapel', "[...document.querySelectorAll('.sl-pool .sc')].map(e => e.dataset.peek).join()", l[1], t.f);
+      await t.f.evaluate(() => setView('walk')); await t.f.locator('.whead').getByRole('button', { name: /in your deck/ }).click(); await t.is('zeker gaat naar je deck', "Object.keys(S.deck.cards).sort().join()", [l[0], l[2]].sort().join(), t.f);
+    } finally { await poolWeg(t); }
+  });
+
+  test('sealed: versies naast elkaar', async t => {
+    await t.setup({});
+    try {
+      await poolOpen(t); await t.f.evaluate(() => { const k = Object.keys(S.deck.pool).find(k => !isLand(card(k))); addToDeck(k, 1); applyBest(bestDecks()[0]); });
+      await t.is('een snel deck wordt een nieuwe versie', "document.querySelectorAll('#slvers .ver').length + ' ' + deckSize(S.deck.cards)", '2 40', t.f); await t.is('de eerste blijft', "Object.values(S.decks).filter(d => d.pool).map(d => deckSize(d.cards)).sort((a, b) => a - b).join()", '1,40', t.f);
+      await t.f.getByRole('button', { name: 'Compare' }).click(); await t.is('naast elkaar', "[...document.querySelectorAll('.cmp .dh i')].map(e => +e.textContent).sort((a, b) => a - b).join()", '1,40', t.f);
+      await t.is('groene rand = meer dan in de ander', "[...document.querySelectorAll('.cmp')].every((e, i, l) => { const o = new Set([...l[1 - i].querySelectorAll('.rij')].map(q => q.dataset.peek)); return [...e.querySelectorAll('.rij')].every(q => o.has(q.dataset.peek) || q.classList.contains('plus')); })", true, t.f);
+      await t.f.locator('.cmp', { has: t.f.locator('.dh i', { hasText: /^1$/ }) }).getByRole('button', { name: 'Continue with this one' }).click(); await t.is('verder met de eerste', "deckSize(S.deck.cards) + ' ' + !!$('.cmp')", '1 false', t.f);
+      await t.f.getByRole('button', { name: '+ Version' }).click(); await t.f.getByRole('button', { name: 'Copy of this deck' }).click(); await t.is('een kopie', "document.querySelectorAll('#slvers .ver').length + ' ' + deckSize(S.deck.cards) + ' ' + S.deck.name", '3 1 Sealed 7 · version 3', t.f);
+      await t.f.evaluate(() => { dropVersion(); }); await t.f.locator('#modal .pri').click(); await t.is('weer weg', "document.querySelectorAll('#slvers .ver').length", 2, t.f);
+    } finally { await poolWeg(t); }
+  });
+
+  test('sealed: hulp en een proefhand, alleen als je het aanvinkt', async t => {
+    await t.setup({});
+    try {
+      await poolOpen(t); await t.f.evaluate(() => { applyBest(bestDecks()[0]); }); await t.is('staat uit', "$('.hck input').checked + ' ' + !!$('.tips')", 'false false', t.f);
+      await t.f.locator('.hck input').click(); await t.is('advies en kaarten die passen', "document.querySelectorAll('.tips li').length >= 5 && document.querySelectorAll('.help .rij').length > 0", true, t.f); await t.is('de kans op een kleur', "Math.round(chance(40, 8, 8) * 100)", 86, t.f);
+      await t.is('voorgestelde kaarten zijn te spelen', "[...document.querySelectorAll('.help .rij')].every(e => castableIn(card(e.dataset.peek), deckColors(S.deck).join('')))", true, t.f);
+      await t.f.getByRole('button', { name: 'Sample hand…' }).click(); await t.is('zeven kaarten', "document.querySelectorAll('.phand > div').length", 7, t.f); await t.f.getByRole('button', { name: 'Draw a card' }).click(); await t.is('en een erbij', "document.querySelectorAll('.phand > div').length", 8, t.f);
+      await t.f.evaluate(() => modalClose()); await t.f.locator('.hck input').click(); await t.is('en weer uit', "!!$('.tips')", false, t.f);
+    } finally { await poolWeg(t); }
+  });
+
+  test('sealed: boosters openen, de rare als laatste', async t => {
+    await t.setup({});
+    try {
+      await t.f.evaluate(() => { go('sealed'); S.deck = null; renderSealedView(); sealedDialog(); }); await t.f.locator('#modal input').fill('7'); await t.f.getByRole('button', { name: 'Open the boosters' }).click();
+      await t.is('dichte boosters', "document.querySelectorAll('.bst').length === SEALED_PACKS && !document.querySelectorAll('.bk').length", true, t.f); await t.is('de pool is al bewaard', "Object.values(S.decks).filter(d => d.pool).length", 1, t.f);
+      await t.f.locator('.bst').first().click(); const n = await t.f.evaluate(() => S.deck.packs[0].length); await t.is('alles nog dicht', "document.querySelectorAll('.bk').length + ' ' + document.querySelectorAll('.bk.om, .bk[data-peek]').length", n + ' 0', t.f); await t.is('de rare ligt achteraan', "'RM'.includes(card([...document.querySelectorAll('.bk')].pop().k).r)", true, t.f);
+      await t.f.locator('.bk').first().click(); await t.is('een open', "document.querySelectorAll('.bk.om').length", 1, t.f); await t.f.getByRole('button', { name: 'Flip all' }).click(); await t.is('allemaal open', "document.querySelectorAll('.bk:not(.om)').length", 0, t.f);
+      await t.f.evaluate(() => { go('play'); go('sealed'); }); await t.is('even weg en terug: nog bezig', "document.querySelectorAll('.bk.om').length", n, t.f);
+      for (let i = await t.f.evaluate(() => SEALED_PACKS); i > 1; i--) await t.f.getByRole('button', { name: 'Next booster' }).click(); await t.f.getByRole('button', { name: 'See your pool' }).click(); await t.is('daarna je kleuren', "slView() + ' ' + !!S.open + ' ' + !!$('.tg')", 'colors false true', t.f);
+    } finally { await poolWeg(t); }
+  });
+
+  test('best of three: wisselen tussen de potjes, en klaar bij twee gewonnen', async t => {
+    await t.setup({}); const id = t.id + 'bo3', kaart = p => p.locator('#v-play .gcard', { hasText: id }), st = `(l => [l.status, scoreOf(l), l.w || ''].join())(S.lobbies['${id}'])`, stop = async () => { for (const p of [t.f, t.o]) await p.evaluate(() => { if (modalClose) modalClose(); }); };
+    try {
+      for (const p of [t.f, t.o]) await p.evaluate(async id => { const x = makeSealed(7), cards = { basic_G: 17 }; for (const k of Object.keys(x.pool).filter(k => !isLand(card(k))).slice(0, 23)) cards[k] = 1; await deckRef(id + S.name).set({ name: 'Deck ' + S.name, by: S.name, cards, ...x, updated: 1 }); go('play'); }, id);
+      const tab = await t.o.evaluate(() => [S.tab, S.uid, S.name]);
+      await t.f.evaluate(async ([id, [tab, uid, name]]) => { await S.db.doc('lobby/' + id).set({ title: id, created: 4, status: 'lobby', host: S.tab, hostUid: S.uid, seats: { a: { tab: S.tab, uid: S.uid, name: S.name, deck: id + S.name, deckName: 'D', ready: true }, b: { tab, uid, name, deck: id + name, deckName: 'D', ready: true } } }); tellLobby(id); }, [id, tab]);
+      await t.is('gewoon is best of one', `isMatch(S.lobbies['${id}'])`, false, t.f); await kaart(t.f).getByRole('button', { name: 'Best of three' }).click(); await t.is('de ander ziet het', `isMatch(S.lobbies['${id}'])`, true, t.o);
+      await kaart(t.f).getByRole('button', { name: 'Start game' }).click(); for (const p of [t.f, t.o]) await t.is('potje 1', '[S.gid, G && G.no].join()', id + ',1', p); await stop();
+      await t.f.evaluate(() => finishGame('a', 'test')); await t.is('nog niet voorbij', st, 'lobby,1–0,', t.o);
+      for (const p of [t.f, t.o]) await p.getByRole('button', { name: 'Game 2: swap cards' }).last().click();
+      const uit = await t.f.locator('.mdeck .rij').first().getAttribute('data-peek'); await t.f.locator('.mdeck .rij').first().click(); await t.is('39 is te weinig', "$('.mdeck .dh i').textContent", '39', t.f); const erin = await t.f.locator('.mpool .rij:not(.min)').first().getAttribute('data-peek'); await t.f.locator('.mpool .rij:not(.min)').first().click();
+      await t.is('een eruit, een erin', "document.querySelectorAll('.mswap .rij').length + ' ' + $('.mdeck .dh i').textContent", '2 40', t.f); await t.o.locator('.mswap select').selectOption('second'); await t.is('de verliezer kiest', `S.lobbies['${id}'].seats.b.go`, 'second', t.f);
+      await t.f.getByRole('button', { name: 'Ready for game 2' }).click(); await t.is('de ander ziet dat', "$('.mwho.r .small').textContent", 'ready', t.o); await t.o.getByRole('button', { name: 'Ready for game 2' }).click();
+      for (const p of [t.f, t.o]) await t.is('potje 2 begint vanzelf', '[S.gid, G && G.no, !!MATCHW].join()', id + ',2,false', p); await t.is('met de wissel, en de winnaar begint', `(l => [l.length, l.filter(c => c.k === '${erin}').length > 0, l.filter(c => c.k === '${uit}').length, G.turn.first].join())(Object.values(G.cards).filter(c => c.o === 'a'))`, '40,true,0,a', t.f);
+      await t.is('het bewaarde deck blijft', `S.decks['${id}' + S.name].cards['${uit}']`, 1, t.f); await stop();
+      await t.f.evaluate(() => finishGame('b', 'vergissing')); await t.is('gelijk', st, 'lobby,1–1,', t.f); await t.f.evaluate(() => resumeGame()); await t.is('toch doorspelen: de stand gaat terug', st, 'play,1–0,', t.f);
+      await t.f.evaluate(() => finishGame('a', 'test')); await t.is('twee gewonnen', st, 'done,2–0,a', t.o); await t.is('beide potjes in de uitslagen', `Object.values(S.results).filter(x => x.match && x.match.startsWith('${id}')).map(x => x.no + x.w).sort().join() + ' ' + new Set(Object.values(S.results).filter(x => x.match && x.match.startsWith('${id}')).map(x => x.match)).size`, '1a,2a 1', t.f);
+      await t.f.evaluate(id => rematch(id), id); await t.is('nog een keer: weer vanaf nul', st, 'lobby,0–0,', t.f);
+    } finally {
+      await stop(); await t.f.evaluate(async id => { for (const [r, x] of Object.entries(S.results)) if (r.startsWith(id)) await S.db.doc('uitslagen/' + r).delete(); await S.db.doc('lobby/' + id).delete(); await S.db.doc('games/' + id).delete(); }, id);
+      for (const p of [t.f, t.o]) { await p.evaluate(async ([id, g]) => { await deckRef(id + S.name).delete(); openGame(g); }, [id, t.id]); await p.waitForFunction(() => S.view === 'game' && G && !S.spect); }
+    }
+  });
+
+  test('telefoon: sealed openen, kleuren, kaart voor kaart en versies', async t => {
+    const breed = 'document.documentElement.scrollWidth <= innerWidth';
+    await t.phone(412, 760, async v => {
+      try {
+        await poolOpen(t); await t.f.evaluate(() => openPacks(S.deck)); await v.tap('.bst'); await v.tap('.bk'); await t.is('een kaart om', "document.querySelectorAll('.bk.om').length", 1, t.f); await t.is('past', `${breed} && (e => e.scrollHeight <= e.clientHeight + 1)($('.cloth2'))`, true, t.f);
+        await t.f.evaluate(() => donePacks()); await t.is('kleuren past', `${breed} && document.querySelectorAll('.ktl').length === 5 && !document.querySelector('.kols')`, true, t.f);
+        await t.f.evaluate(() => setView('walk')); await t.is('kaart voor kaart past', `${breed} && (e => e.scrollHeight <= e.clientHeight + 1)($('#v-sealed'))`, true, t.f);
+        const b = await t.f.evaluate(() => { const r = $('.wbig').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await v.move(b, [b[0] + 130, b[1]]); await t.is('naar rechts vegen = zeker', "Object.values(S.deck.marks).join()", 'y', t.f); await v.move(b, [b[0] - 130, b[1]]); await t.is('naar links = niet', "Object.values(S.deck.marks).join()", 'y,n', t.f);
+        await t.f.evaluate(() => { applyBest(bestDecks()[0]); applyBest(bestDecks()[1]); }); await t.is('twee versies', "versionsOf(S.deck).length", 2, t.f); await t.f.evaluate(() => { S.cmp = versionsOf(S.deck).map(q => q[0]).slice(0, 2); renderSealed(); }); await t.is('versies past', `${breed} && document.querySelectorAll('.cmp').length === 2`, true, t.f);
+      } finally { await poolWeg(t); }
+    });
+  });
+
   test('sealed: het deck sorteren, en blijven waar je was', async t => {
     await t.setup({});
     const kop = "[...document.querySelectorAll('.sl-deck .ch, .sl-deck h3')].map(e => e.textContent.trim().replace(/ \\(\\d+\\)$/, '')).join()", kies = name => t.f.locator('.sl-deck').getByRole('button', { name, exact: true }).click(), tel = "[...document.querySelectorAll('.sl-deck .dcols .ch')].reduce((a, e) => a + +/\\((\\d+)\\)/.exec(e.textContent)[1], 0)";
@@ -1087,9 +1212,9 @@ module.exports = test => {
         await t.is(name + ': elke kaart in zijn kolom', `[...document.querySelectorAll('.sl-deck .dcols>div')].every(d => { const l = [...d.querySelectorAll('.sc')].map(e => card(e.dataset.peek)); return new Set(l.map(c => isLand(c) ? 'L' : DSORT.${by}[1](c))).size === 1; })`, true, t.f);
       }
       await kies('Creatures apart'); await t.is('creatures eerst', "[...document.querySelectorAll('.sl-deck .dcols')].map(d => [...d.querySelectorAll('.sc')].every(e => isCreature(card(e.dataset.peek)))).join()", 'true,false', t.f); await t.is('nog steeds alles', tel, n, t.f);
-      await t.f.evaluate(() => { $('.sl-pool').scrollTop = 90; addToDeck($('.sl-pool .sc').dataset.peek, 1); }); await t.is('de pool springt niet terug', "$('.sl-pool').scrollTop", 90, t.f);
+      await t.f.evaluate(() => { $('.sl-pool .sl-body').scrollTop = 90; addToDeck($('.sl-pool .sc').dataset.peek, 1); }); await t.is('de pool springt niet terug', "$('.sl-pool .sl-body').scrollTop", 90, t.f);
       await t.is('bewaard', "JSON.parse(store.get('mtgkit.prefs')).dsort", 'rarity', t.f);
-    } finally { await t.f.evaluate(id => { delete S.prefs.dsort; delete S.prefs.dsplit; S.deckDirty = false; openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); }
+    } finally { await poolWeg(t); }
   });
 
   test('sealed: de pool sorteren en filteren', async t => {
@@ -1109,7 +1234,7 @@ module.exports = test => {
       await t.f.evaluate(() => { const q = $('.sl-pool input[type=search]'); q.setSelectionRange(1, 2); refreshView(); }); await t.is('ook als er iets binnenkomt', "(q => q.value + q.selectionStart + q.selectionEnd)(document.activeElement)", eerste + '12', t.f);
       await bar.locator('input[type=search]').fill('bestaat niet'); await t.is('niets gevonden', "$('.sl-pool .sl-cards').textContent", 'No cards in your pool with these filters.', t.f);
       await kies('Clear filters'); await t.is('alles weer terug', tel, n, t.f);
-    } finally { await t.f.evaluate(id => { for (const k of ['psort', 'psplit']) delete S.prefs[k]; S.pfilt = { q: '', cols: new Set(), type: '', r: '' }; S.deckDirty = false; openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); }
+    } finally { await poolWeg(t); }
   });
 
   test('uitgezette kaarten: alleen de eigenaar ziet ze nog', async t => {
@@ -1140,7 +1265,7 @@ module.exports = test => {
         for (const p of ['play', 'res']) { await t.f.evaluate(p => go(p), p); await t.is(p + ' past', breed, true, t.f); }
         await t.f.evaluate(() => { go('me'); }); await t.is('account past', breed, true, t.f);
         await t.f.evaluate(() => { S.wie = S.uid; S.uid = null; setName(''); needName(); }); await t.f.locator('#modal input').fill('Vera'); await t.f.locator('#modal button.pri').click(); await t.is('je naam', 'S.name', 'Vera', t.f);
-      } finally { await t.f.evaluate(id => { S.deckDirty = false; S.lade = false; if (S.wie) S.uid = S.wie; setName(S.acc.n); openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G && !S.spect", true, t.f); }
+      } finally { await t.f.evaluate(() => { if (S.wie) S.uid = S.wie; setName(S.acc.n); takeDecks(); }); await poolWeg(t); }
     });
   });
 
