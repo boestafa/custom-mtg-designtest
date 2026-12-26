@@ -1116,6 +1116,50 @@ module.exports = test => {
     } finally { await poolWeg(t); }
   });
 
+  test('sealed: eigen kolommen in het deck, met muis en vinger', async t => {
+    await t.setup({});
+    const kol = "[...document.querySelectorAll('.dcols.own>div')].map(d => d.querySelectorAll('.sc').length).join()", eigen = 'JSON.stringify(S.deck.place)', deck = "Object.values(S.decks).find(d => d.pool)";
+    const zet = () => t.f.evaluate(() => { const l = Object.keys(S.deck.pool).filter(k => !isLand(card(k)) && curveBucket(card(k)) === 2).slice(0, 2); S.deck.cards = Object.fromEntries(l.map(k => [k, 1])); S.lade = true; S.deckDirty = true; renderSealed(); return l.sort((a, b) => isCreature(card(b)) - isCreature(card(a)) || (card(a).mv || 0) - (card(b).mv || 0) || card(a).n.localeCompare(card(b).n)); });
+    try {
+      await poolOpen(t); const [k, k2] = await zet(); await t.is('zonder sortering per mana value', kol, '0,2,0,0,0,0,0', t.f);
+      await t.f.locator('.dcols.own>div').nth(1).locator('.sc').first().dragTo(t.f.locator('.dcols.own>div').nth(4), { sourcePosition: { x: 40, y: 8 } }); await t.is('naar kolom 5', kol, '0,1,0,0,1,0,0', t.f); await t.is('onthouden', eigen, `{"${k}":"5"}`, t.f);
+      const uit = await t.f.evaluate(() => $('.sl-pool .sc').dataset.peek); await t.f.locator('.sl-pool .sc').first().dragTo(t.f.locator('.dcols.own>div').nth(5), { sourcePosition: { x: 40, y: 8 } }); await t.is('uit de pool meteen in kolom 6', `S.deck.cards['${uit}'] + colOf('${uit}') + ' ' + deckSize(S.deck.cards)`, '16 3', t.f); await t.f.evaluate(k => addToDeck(k, -1), uit);
+      await t.f.locator('.sl-deck').getByRole('button', { name: 'Color', exact: true }).click(); await t.is('sorteren: geen eigen kolommen', "document.querySelectorAll('.dcols.own').length", 0, t.f); await t.f.locator('.sl-deck').getByRole('button', { name: 'Color', exact: true }).click(); await t.is('sortering uit: je kolommen zijn er nog', kol, '0,1,0,0,1,0,0', t.f);
+      await t.is('bewaard bij het deck', `JSON.stringify(${deck}.place)`, `{"${k}":"5"}`, t.f);
+      await t.f.evaluate(k => { addToDeck(k, -1); addToDeck(k, 1); }, k); await t.is('eruit en er weer in: gewoon op mana value', kol, '0,2,0,0,0,0,0', t.f);
+      await t.phone(412, 760, async v => {
+        await zet(); const punt = (i, q) => t.f.evaluate(([i, q]) => { const r = document.querySelectorAll('.dcols.own>div')[i].querySelector(q).getBoundingClientRect(); return [r.left + r.width / 2, r.top + 10]; }, [i, q]);
+        await t.is('alles past op de telefoon', 'document.documentElement.scrollWidth <= innerWidth && (e => e.scrollWidth <= e.clientWidth)($(".deckpane"))', true, t.f); await v.move(await punt(1, '.sc'), await punt(3, '.ch')); await t.is('met de vinger opzij', kol, '0,1,0,1,0,0', t.f); await t.is('niet uit je deck getikt', 'deckSize(S.deck.cards)', 2, t.f);
+        const a = await punt(3, '.sc'); await v.move(a, [a[0] + 4, a[1] + 90]); await t.is('omlaag vegen verplaatst niets', kol, '0,1,0,1,0,0', t.f); await t.f.getByRole('button', { name: 'Back to mana value' }).click(); await t.is('terug', kol, '0,2,0,0,0,0', t.f);
+      });
+    } finally { await poolWeg(t); }
+  });
+
+  test('boosters: van elke kleur een common van alleen die kleur', async t => {
+    await t.setup({});
+    await t.is('in 200 boosters, met ook een landslot', `(() => { const was = [EVERY_COLOR, BOOSTER]; EVERY_COLOR = 'common'; BOOSTER = [...BOOSTER.slice(0, 3), { n: 1, slot: 'Land', from: [['landC', 1]] }];
+      try { const r = rngFrom(3), P = boosterPools(); return Array.from({ length: 200 }, () => makeBooster(r, P)).every(b => b && [...'WUBRG'].every(q => b.map(card).some(c => c.r === 'C' && !isLand(c) && c.cols === q)) && isLand(card(b[b.length - 1])) && card(b[b.length - 1]).r === 'C'); } finally { [EVERY_COLOR, BOOSTER] = was; } })()`, true, t.f);
+    // three commons that never fill a colour's own place have to weigh more: without that they come up clearly less often
+    await t.is('elke common even vaak', `(() => { const was = EVERY_COLOR; EVERY_COLOR = 'common'; const mk = (k, cols) => ({ k, n: k, t: 'Creature', r: 'C', cols, kost: '' }), extra = ['', 'WU', 'BR'].map((q, i) => mk('zz' + i, q));
+      extra.forEach(c => LIB.set(c.k, c)); try { const r = rngFrom(4), P = boosterPools(), n = {}, N = 6000; for (let i = 0; i < N; i++) for (const k of makeBooster(r, P)) n[k] = (n[k] || 0) + 1; const f = P.C.map(k => n[k] / N), g = f.reduce((a, b) => a + b) / f.length;
+        return f.every(x => Math.abs(x / g - 1) < .15); } finally { EVERY_COLOR = was; extra.forEach(c => LIB.delete(c.k)); } })()`, true, t.f);
+  });
+
+  test('landen met kleuren: filter, focus en Quick deck', async t => {
+    await t.setup({});
+    const sl = n => t.f.evaluate(n => [...LIB.values()].find(c => c.n === n).k, n), vind = k => `[...'WUBRGMCL'].filter(f => cardMatches(card('${k}'), { q: '', type: '', r: '', cols: new Set(f) })).join('')`;
+    const wu = await sl('Pantry by the Sink'), rg = await sl('Oven by the Garden'), los = await sl('Community Kitchen');
+    try {
+      await t.is('een dual telt als zijn kleuren', vind(wu), 'WUML', t.f);
+      await t.is('een land zonder kleur alleen bij land', vind(los), 'L', t.f);
+      await t.f.evaluate(() => { S.filt = { ...S.filt, q: 'pantry by the sink', cols: new Set('W') }; go('decks'); }); await t.is('in Cards', `!!$('#pool [data-peek="${wu}"]')`, true, t.f); await t.f.evaluate(() => { S.filt.q = ''; S.filt.cols.clear(); });
+      await poolOpen(t); await t.f.evaluate(([a, b]) => { S.deck.pool[a] = S.deck.pool[b] = 1; S.pfilt.cols = new Set('U'); setView('rows'); }, [wu, rg]);
+      await t.is('in de pool', `!!$('.sl-pool .sc[data-peek="${wu}"]') + ' ' + !!$('.sl-pool .sc[data-peek="${rg}"]')`, 'true false', t.f);
+      await t.f.evaluate(() => { S.pfilt.cols.clear(); setFocus('WU'); }); await t.is('bij wit-blauw blijft hij helder', `['${wu}', '${rg}'].map(k => $('.sl-pool .sc[data-peek="' + k + '"]').classList.contains('uit')).join()`, 'false,true', t.f);
+      await t.is('Quick deck neemt alleen de dual van zijn kleuren', `bestDecks().filter(r => r.lands.some(c => c.k === '${wu}')).map(r => r.P).join() + ' ' + bestDecks().filter(r => r.lands.some(c => c.k === '${rg}')).map(r => canonPair(r.P)).join()`, await t.f.evaluate(() => canonPair('WU') + ' ' + canonPair('RG')), t.f);
+    } finally { await poolWeg(t); }
+  });
+
   test('sealed: kaart voor kaart, drie stapels', async t => {
     await t.setup({});
     try {
@@ -1226,7 +1270,7 @@ module.exports = test => {
       const n = await t.f.evaluate(() => deckSize(S.deck.pool)); await t.is('eerst per kleur, alles erin', tel, n, t.f); await t.is('kleuren op een rij', rij + ".startsWith('White,Blue,Black,Red,Green')", true, t.f);
       await kies('Rarity'); await t.is('per rarity', rij + ".replace('Mythics,', '')", 'Rares,Uncommons,Commons,Lands', t.f); await t.is('alles', tel, n, t.f);
       await kies('Creatures apart'); await t.is('creatures op een eigen rij', rij + ".split(',').filter(x => /Creat|Other/.test(x)).join()", 'Creatures,Other spells and lands', t.f); await t.is('nog steeds alles', tel, n, t.f);
-      await kies('Mana value'); await t.is('op mana value', rij, 'Creatures,Other spells,Lands', t.f); await t.is('alles', tel, n, t.f); await t.is('het deck houdt zijn eigen keuze', "document.querySelector('.sl-deck .dsort .on').textContent + ' ' + JSON.parse(store.get('mtgkit.prefs')).psort", 'Mana value mv', t.f);
+      await kies('Mana value'); await t.is('op mana value', rij, 'Creatures,Other spells,Lands', t.f); await t.is('alles', tel, n, t.f); await t.is('het deck houdt zijn eigen keuze', "document.querySelectorAll('.sl-deck .dsort .on').length + deckSort()", '0', t.f);
       await kies('Type'); await t.is('per type', rij + ".split(',')[0]", 'Creatures', t.f); await t.is('alles', tel, n, t.f);
       await bar.locator('.cfil button').nth(3).click(); await bar.locator('select').first().selectOption('creature'); await t.is('alleen rode creatures', elke("c.cols.includes('R') && isCreature(c)"), true, t.f); await t.is('met het aantal', `$('.sl-pool .sl-head').textContent.includes(${tel} + ' of ${n} cards')`, true, t.f);
       const eerste = await t.f.evaluate(() => { const k = $('.sl-pool .sc').dataset.peek; addToDeck(k, 1); return card(k).n; }); await t.is('de filters blijven na een kaart', elke("c.cols.includes('R') && isCreature(c)") + ' && !!S.pfilt.type', true, t.f); await t.f.evaluate(() => { S.deck.cards = {}; renderSealed(); });
@@ -1260,6 +1304,7 @@ module.exports = test => {
         await t.f.getByRole('button', { name: 'Out of your deck' }).click(); await t.is('eraf', maat, 0, t.f);
         await v.tap('#v-decks .lade'); await t.is('de la gaat open', "$('#deckpane').getBoundingClientRect().top < 300", true, t.f); const y = await t.f.evaluate(() => $('#v-decks .lade').getBoundingClientRect().top + 30); await v.move([200, y], [200, y + 200]); await t.is('en weer dicht', "$('#deckpane').classList.contains('open')", false, t.f);
         await t.f.evaluate(() => { go('sealed'); S.deck = { id: null, name: 'Sealed 7', cards: {}, ...makeSealed(7) }; renderSealed(); }); await t.is('sealed past', breed, true, t.f); await v.tap('#v-sealed .pool .sc'); await t.is('tik = naar je deck', maat, 1, t.f);
+        await v.tap('#v-sealed .lade'); await t.is('in de la eerst je kaarten, dan de curve', "(p => p.children[1].matches('.dcols') && p.children[1].getBoundingClientRect().bottom <= p.querySelector('.curve2').getBoundingClientRect().top)($('#v-sealed .deckpane'))", true, t.f); await v.tap('#v-sealed .lade');
         await v.tap('#v-sealed .pool [aria-expanded]'); await v.tap('#v-sealed .pool .dsort button:last-child'); await t.is('de pool per rarity', "[...document.querySelectorAll('#v-sealed .pool h3')].map(e => e.textContent.trim().split(' ')[0]).filter(x => /s$/.test(x) && x !== 'Mythics').join() + ' ' + (document.documentElement.scrollWidth <= innerWidth)", 'Rares,Uncommons,Commons,Lands true', t.f); await t.f.evaluate(() => { delete S.prefs.psort; S.pfopen = false; renderSealed(); });
         await t.f.evaluate(() => { showPacks(S.deck); }); await t.is('een booster tegelijk', "$('.pn b').textContent", 'Booster 1 of ' + await t.f.evaluate(() => SEALED_PACKS), t.f); await t.f.getByRole('button', { name: 'Next booster' }).click(); await t.is('de volgende', "$('.pn b').textContent.slice(0, 9)", 'Booster 2', t.f); await t.f.evaluate(() => modalClose());
         for (const p of ['play', 'res']) { await t.f.evaluate(p => go(p), p); await t.is(p + ' past', breed, true, t.f); }

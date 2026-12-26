@@ -164,6 +164,9 @@ header [hidden]{display:none!important}header .nme{display:none}#who.on{border-c
 .sc:hover{transform:translateY(-3px);z-index:2}
 .sc .xn{position:absolute;top:3px;right:3px;background:var(--acc);color:#1a1205;font-weight:700;font-size:11px;border-radius:9px;padding:0 6px;box-shadow:0 1px 3px #000}
 .dcols{display:grid;grid-template-columns:repeat(var(--kol),var(--sw,110px));gap:8px 10px;align-items:start}
+/* no sort on: a column per mana value that you fill as you like */
+.dcols.own{align-items:stretch}.dcols.own>div{min-height:calc(var(--sw,110px)*1.4 + 20px);border-radius:7px}.dcols.own .sc{touch-action:pan-y}.dcols.own .sc.weg{opacity:.35}.dcols.own>.over{outline:2px dashed var(--acc);outline-offset:2px;background:#e3b85a1c}
+.ownh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px;color:var(--mut)}.sleep.los{width:var(--sw,110px)}.sleep.los .sc{cursor:grabbing}
 .dcols .ch{display:flex;justify-content:center;align-items:center;gap:4px;font-size:11px;color:var(--mut);margin-bottom:4px}:is(.sl-deck,.sl-pool) h3{margin:0 0 4px}:is(.dcols,.mx)+h3{margin-top:14px}
 .dsort{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.dsort button.on{border-color:var(--acc);color:var(--acc);background:var(--panel2)}
 .dstat{display:flex;flex-direction:column;gap:8px;font-size:13px}
@@ -633,6 +636,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
   .pip{flex:none}.cfil .pip{width:20px;height:20px;font-size:12px}.tile .offb,.tile:hover .offb,.tile.off .offb{display:none}.tile:hover{transform:none}
   .grid .sc,.grid .sc+.sc{margin:0}.sc:hover{transform:none}.sc .xn{top:-5px;right:-5px;min-width:24px;height:22px;line-height:22px;font-size:13px;padding:0 6px;border-radius:12px;text-align:center}
   /* the drawer */
+  .deckpane .dcols{grid-template-columns:repeat(var(--kol),minmax(0,1fr));gap:4px 5px;margin-top:10px}.deckpane .dcols .sc+.sc{margin-top:-78%}.deckpane .dcols>div{min-height:120px;min-width:0}.deckpane .dcols .ch{font-size:13px}.deckpane .dcols .xn{top:-4px;right:-3px;min-width:20px;height:18px;line-height:18px;font-size:11px;padding:0 4px}.ownh{font-size:14px}
   .deckpane{position:absolute;left:0;right:0;bottom:0;z-index:5;height:min(86%,640px);padding:0 14px 16px;border:2px solid var(--brass);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -6px 20px #000b;translate:0 calc(100% - 58px);overflow:hidden;overscroll-behavior:contain;gap:10px}.deckpane.open{translate:0 0;overflow:auto}
   @media (prefers-reduced-motion:no-preference){.deckpane{transition:translate .22s ease-out}}
   .lade{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:12px;width:calc(100% + 28px);height:56px;margin:0 -14px;padding:6px 16px 0;border:0;border-radius:12px 12px 0 0;background:linear-gradient(#3b2415,#26160c);text-align:left;touch-action:none}.lade:hover{background:linear-gradient(#3b2415,#26160c)}.lade::before{content:"";position:absolute;left:50%;top:6px;width:44px;height:4px;margin-left:-22px;border-radius:2px;background:#c9a257}
@@ -3568,11 +3572,16 @@ function manaColors(c) {   // what a permanent's plain "{T}: Add …" ability ca
   const name = normName(isTokObj(c) ? c.tok.n : k.n);
   if (/Land/.test(cardType(c)) && BN[name]) return [BN[name]];
   if (onBf(c) && keeps(c) != null) return [];
-  const x = cardText(c), out = new Set(), re = /(?:^|\n)\s*\{t\}\s*:\s*add ([^.\n]*)/gi; let m;
+  return addsMana(cardText(c));
+}
+function addsMana(x) {
+  const out = new Set(), re = /(?:^|\n)\s*\{t\}\s*:\s*add ([^.\n]*)/gi; let m;
   while ((m = re.exec(x))) { if (/any colou?r/i.test(m[1])) 'WUBRG'.split('').forEach(q => out.add(q)); for (const y of m[1].matchAll(/\{([wubrgc])\}/gi)) out.add(y[1].toUpperCase()); }
   if (out.size && /add one mana of any colou?r instead/i.test(x)) 'WUBRG'.split('').forEach(q => out.add(q));
   return MANA.filter(q => out.has(q));
 }
+// the colours a non-basic land makes: filters, focus and Quick deck treat it as a card of those colours
+const landCols = c => (isLand(c) && !c.basic && !c.basicOf && !/\bBasic\b/.test(c.t || '') ? addsMana(c.x || '').filter(q => q !== 'C').join('') : '');
 function manaSources(seat) {
   return liveCards().filter(([, c]) => c.c === seat && (c.z === 'bf' || c.z === 'land') && !c.t && !c.f && !isSick(c))
     .map(([id, c]) => ({ cid: id, cols: manaColors(c), name: cardLabel(c) })).filter(r => r.cols.length);
@@ -5303,18 +5312,18 @@ function dropCard(cid, d) {
    one by one, and dragging a card (out of your hand, or from the table) works as with a mouse. A phone sends mouse events after a tap: a tap on the
    table uses those, in all other cases they are held back with preventDefault. */
 let TP = null;
-function fingerOff() { if (!TP) return; clearTimeout(TP.t); if (TP.ghost) TP.ghost.remove(); if (TP.drag) dragEnd(); TP = null; }
+function fingerOff() { if (!TP) return; clearTimeout(TP.t); if (TP.ghost) TP.ghost.remove(); if (TP.col) { TP.col.classList.remove('weg'); if (TP.to) TP.to.classList.remove('over'); } if (TP.drag) dragEnd(); TP = null; }
 document.addEventListener('touchstart', e => {
   fingerOff(); if (e.touches.length > 1 || e.target.closest('#menu')) return;
   const p = e.touches[0], game = S.view === 'game' && !!G && !modalClose, hand = game && e.target.closest('[data-hand]'), at = e.target.closest('[data-cid],[data-peek]'); let cid = game && at ? at.dataset.cid : null;
   if (hand && !(at && at.classList.contains('fromex'))) { const i = fanAt(p.clientX, true); cid = i < 0 ? null : fanOf(hand)[i].dataset.cid; handUp(cid); } else if (game) handUp(null);
   if (!at && !cid || e.target.closest('button')) return;
-  TP = { x: p.clientX, y: p.clientY, cid, hand, k: at ? at.dataset.peek : '', opp: game && !!e.target.closest('[data-ohand]') && !e.target.closest('.fromex'), stack: game && !!e.target.closest('.sitem'), game };
+  TP = { x: p.clientX, y: p.clientY, cid, hand, k: at ? at.dataset.peek : '', col: !game && at && at.closest('.dcols.own') ? at : null, opp: game && !!e.target.closest('[data-ohand]') && !e.target.closest('.fromex'), stack: game && !!e.target.closest('.sitem'), game };
   TP.t = setTimeout(() => { if (!TP || TP.moved) return; TP.held = true; const ev = { clientX: TP.x, clientY: TP.y }; if (TP.opp) return; if (TP.cid && !S.pick) cardMenu(TP.cid, ev); else if (TP.cid && !isHiddenToMe(G.cards[TP.cid])) bigCard(G.cards[TP.cid].art || G.cards[TP.cid].k); else if (!TP.cid) { if (at.matches('.tile, .sc, .dl-row')) poolCard(TP.k); else bigCard(TP.k); } }, 380);
 }, { passive: true, capture: true });
 document.addEventListener('touchmove', e => {
   if (!TP) return; const p = e.touches[0], dx = p.clientX - TP.x, dy = p.clientY - TP.y; if (TP.held) { if (e.cancelable) e.preventDefault(); return; }
-  if (!TP.moved && Math.hypot(dx, dy) < 10) return; TP.moved = true; clearTimeout(TP.t); if (!TP.game || TP.stack || TP.opp) return; if (e.cancelable) e.preventDefault();
+  if (!TP.moved && Math.hypot(dx, dy) < 10) return; if (!TP.moved && TP.col) TP.col = Math.abs(dx) > Math.abs(dy) && colDrag(TP); TP.moved = true; clearTimeout(TP.t); if (TP.col) { if (e.cancelable) e.preventDefault(); return colDrag(TP, p); } if (!TP.game || TP.stack || TP.opp) return; if (e.cancelable) e.preventDefault();
   if (!TP.drag && TP.hand && !(dy < -24 && -dy > Math.abs(dx)) && p.clientY > TP.hand.getBoundingClientRect().top - 8) { const i = fanAt(p.clientX, true); if (i >= 0 && !(G.cards[TP.cid] || {}).pl) { TP.cid = fanOf(TP.hand)[i].dataset.cid; handUp(TP.cid); } return; }
   if (!TP.drag) {
     const c = G.cards[TP.cid]; if (!c || !canAct() || S.pick || G.status !== 'play' || c.z === 'lib' || !mayUse(c) && !mayPlay(c, S.persp)) return;
@@ -5326,7 +5335,7 @@ document.addEventListener('touchmove', e => {
 }, { passive: false });
 document.addEventListener('touchend', e => {
   const q = TP; if (!q) return; clearTimeout(q.t); const stop = () => { if (e.cancelable) e.preventDefault(); };
-  if (q.held) stop(); else if (q.drag) { stop(); if (q.to && G.cards[q.cid]) { q.ghost.remove(); TP = null; return dropCard(q.cid, q.to); } } else if (q.hand) { stop(); if (!q.moved && q.cid && G.cards[q.cid]) cardClick(q.cid, { clientX: q.x, clientY: q.y }); }
+  if (q.held) stop(); else if (q.col && q.moved) { stop(); const g = q.to && q.to.dataset.col; fingerOff(); if (g) placeCard(q.k, g); return; } else if (q.drag) { stop(); if (q.to && G.cards[q.cid]) { q.ghost.remove(); TP = null; return dropCard(q.cid, q.to); } } else if (q.hand) { stop(); if (!q.moved && q.cid && G.cards[q.cid]) cardClick(q.cid, { clientX: q.x, clientY: q.y }); }
   fingerOff();
 }, { passive: false });
 document.addEventListener('touchcancel', fingerOff);
@@ -5646,7 +5655,7 @@ function renderDecks() {
 function cardMatches(c, f = S.filt) {
   if (f.q) { const s = normName(f.q); if (!normName(c.n).includes(s) && !normName(c.t).includes(s)) return false; }
   if (f.cols.size) {
-    const cols = c.cols || '';
+    const cols = [...new Set((c.cols || '') + landCols(c))];
     const ok = [...f.cols].some(x => x === 'M' ? cols.length > 1 : x === 'C' ? (!cols.length && !isLand(c)) : x === 'L' ? isLand(c) : cols.includes(x));
     if (!ok) return false;
   }
@@ -5705,7 +5714,7 @@ function addToDeck(k, d) {
   if (d > 0 && isOff(k)) { toast(`${card(k).n} is turned off for now.`); return; }
   if (sp && d > 0 && !card(k).basic && (S.deck.cards[k] || 0) >= (sp[k] || 0)) { toast(`Your sealed pool has ${sp[k] || 0}× ${card(k).n}.`); return; }
   const n = Math.max(0, (S.deck.cards[k] || 0) + d);
-  if (n) S.deck.cards[k] = n; else delete S.deck.cards[k];
+  if (n) S.deck.cards[k] = n; else { delete S.deck.cards[k]; if (S.deck.place) delete S.deck.place[k]; }
   S.deckDirty = true;
   if (sp && S.view === 'sealed') return renderSealed();
   const t = POOLT.get(k);
@@ -5868,9 +5877,10 @@ function buildBest(P, poolCounts, nSpells = 23) {
     if (!improved) break;
   }
   const res = deckScore(deck, val);
-  // non-basic lands from the pool that fit these colours and are worth a slot (at most two)
-  const lands = Object.entries(poolCounts).map(([k]) => card(k)).filter(c => isLand(c) && !c.basic && !c.basicOf && !isOff(c.k) && ((c.cols || '').split('').every(x => P.includes(x))) && (c.sc ?? 0) >= 2.5)
-    .sort((a, b) => (b.sc || 0) - (a.sc || 0)).slice(0, 2);
+  // non-basic lands from the pool that fit these colours, at most three: first the ones that make both, then others worth a slot
+  const both = c => [...P].every(x => landCols(c).includes(x));
+  const lands = Object.entries(poolCounts).map(([k]) => card(k)).filter(c => isLand(c) && !c.basic && !c.basicOf && !isOff(c.k) && landFits(c, P) && (c.sc ?? (both(c) ? 2 : 0)) >= (both(c) ? 2 : 2.5))
+    .sort((a, b) => both(b) - both(a) || (b.sc || 0) - (a.sc || 0)).slice(0, 3);
   const total = res.total + CURVE_BONUS;   // power + synergy + curve
   return { P, deck, lands, power: res.power, syn: res.syn, curve: CURVE_BONUS - res.pen, total, score: score10(total), cre: res.cre, short: deck.length < nSpells };
 }
@@ -5888,7 +5898,7 @@ function applyBest(r) {
   const a = Math.max(Math.min(nb, 5), Math.min(nb - 5, Math.round(nb * pips[r.P[0]] / tot)));
   if (a) cards['basic_' + r.P[0]] = a; if (nb - a) cards['basic_' + r.P[1]] = nb - a;
   if (spellsIn(D)) return newVersion(cards, `${poolBase(D)} (${r.P.split('').map(c => COLNAME[c]).join('-')})`);   // what you built stays
-  D.cards = cards; S.deckDirty = true; if (/^Sealed \d+$/.test(D.name || '')) D.name += ' (' + r.P.split('').map(c => COLNAME[c]).join('-') + ')';
+  D.cards = cards; D.place = {}; S.deckDirty = true; if (/^Sealed \d+$/.test(D.name || '')) D.name += ' (' + r.P.split('').map(c => COLNAME[c]).join('-') + ')';
   renderSealed();
 }
 function bestDeckDialog() {
@@ -5919,6 +5929,26 @@ function dropZone(el, accept, fn) {
   el.ondragleave = ev => { if (!el.contains(ev.relatedTarget)) el.classList.remove('over'); };
   el.ondrop = ev => { ev.preventDefault(); el.classList.remove('over'); const [w, k] = (ev.dataTransfer.getData('text/plain') || '').split(':'); if (w === accept && k) fn(k); };
 }
+// ---- the deck without a sort: a column per mana value, and you can put a card in another one. D.place keeps only the cards you moved.
+const homeCol = c => String(isLand(c) ? 'L' : curveBucket(c)), colOf = (k, D = S.deck) => (D.place || {})[k] || homeCol(card(k));
+function placeCard(k, g) { const D = S.deck, was = colOf(k); D.place = { ...D.place }; if (g === homeCol(card(k))) delete D.place[k]; else D.place[k] = g; if (g !== was) { S.deckDirty = true; renderSealed(); } }
+function colZone(el, g) {
+  el.dataset.col = g;
+  el.ondragover = ev => { ev.preventDefault(); ev.stopPropagation(); el.classList.add('over'); const o = el.closest('.sl-deck'); if (o) o.classList.remove('over'); };
+  el.ondragleave = ev => { if (!el.contains(ev.relatedTarget)) el.classList.remove('over'); };
+  el.ondrop = ev => {
+    ev.preventDefault(); ev.stopPropagation(); el.classList.remove('over'); const [w, k] = (ev.dataTransfer.getData('text/plain') || '').split(':'), D = S.deck; if (!k) return;
+    if (w === 'pool' && !isOff(k) && (D.cards[k] || 0) < ((D.pool || {})[k] || 0)) { D.cards[k] = (D.cards[k] || 0) + 1; S.deckDirty = true; if (colOf(k) !== g) placeCard(k, g); else renderSealed(); } else if (w === 'pool') addToDeck(k, 1); else if (w === 'deck') placeCard(k, g);
+  };
+  return el;
+}
+function colDrag(q, p) {   // a finger takes a card sideways to another column; without p: take it up
+  if (!p) { q.col.classList.add('weg'); document.body.append(q.ghost = h('div', { class: 'sleep los', style: `--sw:${Math.max(76, q.col.offsetWidth)}px` }, h('div', { class: 'sc' }, faceEl(q.k)))); return q.col; }
+  q.ghost.style.transform = `translate(${p.clientX}px,${p.clientY}px) translate(-50%,-72%)`;
+  const own = q.col.closest('.dcols'), b = own.getBoundingClientRect(), l = p.clientY < b.top - 60 ? [] : [...own.children], off = e => { const r = e.getBoundingClientRect(); return Math.max(r.left - p.clientX, p.clientX - r.right, 0); };
+  const to = l.sort((x, y) => off(x) - off(y))[0] || null; if (q.to && q.to !== to) q.to.classList.remove('over'); if (to) to.classList.add('over'); q.to = to;
+}
+const ownHint = D => (deckSort() ? null : h('div', { class: 'ownh' }, h('span', { text: touch || PHONE.matches ? 'No sort on: slide a card sideways to put it in another column.' : 'No sort on: drag a card to another column.' }), Object.keys(D.place || {}).some(k => D.cards[k]) ? h('button', { class: 'sm', onclick: () => { D.place = {}; S.deckDirty = true; renderSealed(); } }, 'Back to mana value') : null));
 function suggestLands() {
   const D = S.deck, pipsN = { W: 0, U: 0, B: 0, R: 0, G: 0 };
   let spells = 0, nbl = 0;
@@ -5961,15 +5991,16 @@ function sealedStats(D) {
     h('button', { class: 'sm', onclick: suggestLands, title: 'Fills up to 40 cards (at least 17 lands), divided by the colored mana symbols in your deck' }, 'Add basic lands'));
   return { ent, stat, total };
 }
-// ---- how the deck and the pool are sorted, each with its own choice; lands always last
+// ---- how the deck and the pool are sorted, each with its own choice; lands always last. The deck can also go without: '' = your own columns
 const DSORT = {
   mv: ['Mana value', curveBucket, [[1, '0–1'], [2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6+']]],
   kleur: ['Color', colorGroup, SL_ROWS.filter(([g]) => g !== 'L')],
   type: ['Type', c => (/Creature|Planeswalker|Instant|Sorcery|Artifact|Enchantment/.exec((c.t || '').replace(/.*Creature/, 'Creature')) || ['x'])[0], [['Creature', 'Creatures'], ['Planeswalker', 'Planeswalkers'], ['Instant', 'Instants'], ['Sorcery', 'Sorceries'], ['Artifact', 'Artifacts'], ['Enchantment', 'Enchantments']]],
   rarity: ['Rarity', c => c.r, [['M', 'Mythics'], ['R', 'Rares'], ['U', 'Uncommons'], ['C', 'Commons']]] };
-const deckSort = () => (DSORT[S.prefs.dsort] ? S.prefs.dsort : PHONE.matches ? 'type' : 'mv'), poolSort = () => (DSORT[S.prefs.psort] ? S.prefs.psort : 'kleur');
+const deckSort = () => (DSORT[S.prefs.dsort] ? S.prefs.dsort : ''), poolSort = () => (DSORT[S.prefs.psort] ? S.prefs.psort : 'kleur');
 const amount = l => l.reduce((a, x) => a + x[1], 0), groupPip = (g, by = deckSort()) => (g === 'L' || by !== 'kleur' || !'WUBRG'.includes(g) ? null : pip(g));
 function deckGroups(ent, by = deckSort()) {   // ent: [card, how many, key]; gives [group, label, cards] per group
+  if (!by) { const l = [...ent].sort((a, b) => isCreature(b[0]) - isCreature(a[0]) || (a[0].mv || 0) - (b[0].mv || 0) || a[0].n.localeCompare(b[0].n)); return [...DSORT.mv[2], ['L', 'Lands']].map(([g, label]) => [String(g), label, l.filter(q => colOf(q[2]) === String(g))]); }
   const [, of, names] = DSORT[by], first = by === 'mv' ? (a, b) => isCreature(b[0]) - isCreature(a[0]) : (a, b) => (a[0].mv || 0) - (b[0].mv || 0), l = [...ent].sort((a, b) => first(a, b) || a[0].n.localeCompare(b[0].n)), spells = l.filter(([c]) => !isLand(c));
   const out = names.map(([g, label]) => [g, label, spells.filter(([c]) => of(c) === g)]); out.push(['x', 'Other', spells.filter(q => !out.some(o => o[2].includes(q)))]);
   return [...out.filter(q => q[2].length || by === 'mv' && q[0] !== 'x'), ['L', 'Lands', l.filter(([c]) => isLand(c))]];
@@ -5977,7 +6008,7 @@ function deckGroups(ent, by = deckSort()) {   // ent: [card, how many, key]; giv
 function deckSorter(pool) {
   const [sort, apart] = pool ? ['psort', 'psplit'] : ['dsort', 'dsplit'], by = pool ? poolSort() : deckSort();
   const keep = p => { Object.assign(S.prefs, p); store.set('mtgkit.prefs', JSON.stringify(S.prefs)); renderSealed(); }, btn = (on, text, fn, title) => h('button', { class: 'sm' + (on ? ' on' : ''), 'aria-pressed': String(on), title, onclick: fn }, text);
-  return h('div', { class: 'dsort' }, h('span', { class: 'mut', text: 'Sort by' }), Object.entries(DSORT).map(([k, [name]]) => btn(k === by, name, () => keep({ [sort]: k }))),
+  return h('div', { class: 'dsort' }, h('span', { class: 'mut', text: 'Sort by' }), Object.entries(DSORT).map(([k, [name]]) => btn(k === by, name, () => keep({ [sort]: k === by && !pool ? '' : k }), k === by && !pool ? 'Click again to turn sorting off and make your own columns' : null)),
     PHONE.matches || by === 'type' ? null : btn(!!S.prefs[apart], 'Creatures apart', () => keep({ [apart]: !S.prefs[apart] }), 'Creatures on a row of their own, with the other spells below'));
 }
 // Groups as rows of cards, for a phone.
@@ -6017,7 +6048,7 @@ async function writeSealed(D) {
   if (!D || !D.pool || !D.wait) return; if (!canKeep()) return showKept();
   if (notMine(D)) D.id = null;   // a deck of someone else in the shared list: your changes become a deck of your own
   D.id = D.id || S.db.collection('decks').doc().id; D.wait = D.bad = false; D.updated = Date.now(); D.made = D.made || D.updated;
-  const data = { name: (D.name || 'Sealed').trim().slice(0, 60), by: S.name || '', cards: { ...D.cards }, updated: D.updated, made: D.made, pool: D.pool, packs: D.packs || [], seed: D.seed || 0, marks: { ...(D.marks || {}) }, focus: D.focus || '' };
+  const data = { name: (D.name || 'Sealed').trim().slice(0, 60), by: S.name || '', cards: { ...D.cards }, updated: D.updated, made: D.made, pool: D.pool, packs: D.packs || [], seed: D.seed || 0, marks: { ...(D.marks || {}) }, focus: D.focus || '', place: { ...(D.place || {}) } };
   try { await deckRef(D.id).set(data); } catch (e) { D.wait = D.bad = true; showKept(); return; }
   if (!D.wait) { if (S.deck === D) S.deckDirty = false; for (const b of Object.values(S.bufs || {})) if (b.deck === D) b.dirty = false; if (!(S.deck && S.deck.wait)) store.set('mtgkit.sealed', ''); }
   showKept();
@@ -6044,7 +6075,7 @@ const spellsIn = D => Object.keys(D.cards).some(k => !card(k).basic);
 function openVersion(id) { const D = S.deck; if (id === (D.id || '')) return; const d = S.decks[id]; if (!d) return; if (D.wait) flushSealed(D); const n = deckFromDoc(id, d); if ((D.markT || 0) >= (n.markT || 0)) n.marks = { ...D.marks }; S.deck = n; S.deckDirty = false; renderSealed(); }
 function newVersion(cards, name) {
   const D = S.deck; if (!canKeep()) { if (!needName()) toast('A second version is possible once the database is connected.'); return; } if (D.wait) flushSealed(D);
-  S.deck = { ...clone(D), id: null, cards, name: name || `${poolBase(D)} · version ${versionsOf(D).length + 1}`, wait: false, updated: 0, made: Date.now() }; S.deckDirty = true; renderSealed();
+  S.deck = { ...clone(D), id: null, cards, place: name || !Object.keys(cards).length ? {} : { ...D.place }, name: name || `${poolBase(D)} · version ${versionsOf(D).length + 1}`, wait: false, updated: 0, made: Date.now() }; S.deckDirty = true; renderSealed();
 }
 async function dropVersion() {
   const D = S.deck, l = versionsOf(D).filter(q => q[1] !== D); if (!(await confirmBox('Delete version', `Delete “${D.name}”?${l.length ? '' : ' This is the only version, so the pool goes with it.'}`))) return;
@@ -6074,7 +6105,9 @@ function setView(v) { if (v === 'rows' || v === 'cols') { S.prefs.slview = v; S.
 const viewSwitch = () => h('div', { class: 'vsw', role: 'group', 'aria-label': 'View' }, [['rows', 'Rows', 'Rows by color, with a column per mana value'], PHONE.matches ? null : ['cols', 'Columns', 'The whole pool in columns; cards in your deck stay in place'], ['colors', 'Colors', 'What does each color pair give you?'], ['walk', 'One by one', 'Go through your pool card by card and make three piles']].filter(Boolean).map(([id, t, tip]) => h('button', { class: 'sm' + (slView() === id ? ' on' : ''), 'aria-pressed': String(slView() === id), title: tip, onclick: () => setView(id) }, t)));
 function setFocus(P) { S.deck.focus = [...'WUBRG'].filter(c => P.includes(c)).join(''); S.deckDirty = true; renderSealed(); }
 const focusChip = D => (D.focus ? h('button', { class: 'sm fchip', title: 'Show every color again', onclick: () => setFocus('') }, h('span', { class: 'pips' }, [...D.focus].map(pip)), 'only these colors ✕') : null);
-const outOfFocus = c => { const P = S.deck.focus; return !!P && (isLand(c) ? [...(c.cols || '')].some(x => !P.includes(x)) : !castableIn(c, P)); };
+// a land fits when it makes two of these colours, or all it makes if that is only one; a land without colours always fits
+const landFits = (c, P) => { const l = [...landCols(c)]; return [...(c.cols || '')].every(x => P.includes(x)) && l.filter(x => P.includes(x)).length >= Math.min(2, P.length, l.length); };
+const outOfFocus = c => { const P = S.deck.focus; return !!P && (isLand(c) ? !landFits(c, P) : !castableIn(c, P)); };
 const playable = (D, P) => copies(D.pool, c => !isLand(c) && castableIn(c, P));
 // ---- colors: how many cards each color and each pair gives; only counts, no judgement
 function colorTiles(D) {
@@ -6199,26 +6232,27 @@ function renderSealed() {
   if (view === 'colors') deck = h('div', { class: 'sl-right' }, colorPanel(D));
   else if (view === 'cols') deck = h('div', { class: 'sl-right' + (shut ? ' shut' : '') }, bar, shut ? null : h('div', { class: 'sl-list' + (helpOn() ? ' hulp' : '') }, curveBars(copies(D.cards, () => true)), h('div', { class: 'rijen' }, ent.filter(([c]) => !c.basic).sort((a, b) => byCost(a[0], b[0])).map(([c, q, k]) => artRow(c, q, { fn: () => addToDeck(k, -1), title: 'Click to put it back', drag: true })), ent.length ? null : h('p', { class: 'mut', text: 'Click cards to put them in your deck.' })), basicsRow(D.cards, addToDeck), h('button', { class: 'sm', onclick: suggestLands, title: 'Fills up to 40 cards (at least 17 lands), divided by the colored mana symbols in your deck' }, 'Add basic lands'), helpBox(D)));
   else {
-    const cols = (l, only) => { const gs = deckGroups(l).filter(q => !only || q[2].length); return h('div', { class: 'dcols', style: `--kol:${gs.length}` }, gs.map(([g, label, items]) =>
-      h('div', {}, h('div', { class: 'ch' }, groupPip(g), ` ${label} (${amount(items)})`), h('div', { class: 'stk' }, items.map(([, q, k]) => slCard(k, q, 'deck')))))); };
+    const cols = (l, only) => { const own = !deckSort(), gs = deckGroups(l).filter(q => own || !only || q[2].length); return h('div', { class: 'dcols' + (own ? ' own' : ''), style: `--kol:${gs.length}` }, gs.map(([g, label, items]) => { const e =
+      h('div', {}, h('div', { class: 'ch' }, groupPip(g), ` ${label} (${amount(items)})`), h('div', { class: 'stk' }, items.map(([, q, k]) => slCard(k, q, 'deck')))); return own ? colZone(e, g) : e; })); };
     const split = S.prefs.dsplit && deckSort() !== 'type' && ent.length, cre = q => isCreature(q[0]) && !isLand(q[0]);
     const rows = split ? [['Creatures', ent.filter(cre)], ['Other spells and lands', ent.filter(q => !cre(q))]].filter(q => q[1].length).map(([t, l]) => [h('h3', { text: `${t} (${amount(l)})` }), cols(l, true)]) : cols(ent);
-    deck = shut ? null : h('div', { class: 'sl-deck' }, h('div', { class: 'sl-side' }, stat, deckSorter(), helpBox(D)), h('div', { class: 'sl-body' }, rows));
+    deck = shut ? null : h('div', { class: 'sl-deck' }, h('div', { class: 'sl-side' }, stat, deckSorter(), ownHint(D), helpBox(D)), h('div', { class: 'sl-body' }, rows));
   }
   if (deck) dropZone(deck, 'pool', k => addToDeck(k, 1)); if (shut || !deck) dropZone(bar, 'pool', k => addToDeck(k, 1));
   const spots = ['.sl-pool .sl-body', '.sl-pool .sl-side', '.sl-deck .sl-body', '.sl-deck .sl-side', '.sl-right .rijen', '.sl-list', '.sl-pairs'], at = spots.map(q => { const e = v.querySelector(q); return e ? [e.scrollTop, e.scrollLeft] : [0, 0]; });   // stay where you were after every card
   if (view === 'rows') v.put(top, pool, bar, deck); else v.put(top, h('div', { class: 'sl-wide' }, pool, deck));
   spots.forEach((q, i) => { const e = v.querySelector(q); if (e) [e.scrollTop, e.scrollLeft] = at[i]; }); showKept();
 }
-// The builder on a phone: the pool in rows of three, and the deck in the drawer.
+// The builder on a phone: the pool in rows of three, and the deck in the drawer, with its cards on top.
 function sealedPhone(v, top, left, view) {
   const D = S.deck, { ent, stat, total } = sealedStats(D), was = v.querySelector('.pool'), at = was ? was.scrollTop : 0, inn = v.querySelector('.deckpane'), at2 = inn ? inn.scrollTop : 0;
   const { count, body, tools } = poolPart(D, left), fold = h('button', { 'aria-expanded': String(!!S.pfopen), class: filtered(S.pfilt) ? 'on' : '', onclick: () => { S.pfopen = !S.pfopen; renderSealed(); } }, S.pfopen ? 'Close sorting and filters' : filtered(S.pfilt) ? 'Sort and filter (filter on)' : 'Sort and filter');
   const pool = h('div', { class: 'pool' }, h('div', { class: 'row pt' }, h('button', { onclick: () => showPacks(D) }, 'View boosters'), h('button', { onclick: bestDeckDialog }, 'Quick deck…')), viewSwitch(), view === 'colors' ? [colorTiles(D), colorPanel(D)] : [h('div', { class: 'row pt' }, fold), S.pfopen ? [deckSorter(true), tools] : null], focusChip(D),
     h('div', { class: 'small mut' }, count, ' · tap = to your deck · hold = large'), body);
-  const parts = deckGroups(ent.filter(([c]) => !c.basic)).filter(q => q[2].length);
+  const own = !deckSort(), parts = deckGroups(ent.filter(([c]) => !c.basic)).filter(q => q[2].length || own && q[0] !== 'L'), any = parts.some(q => q[2].length);
+  const cards = !own ? cardRows(parts, deckSort(), 'deck').flat() : [h('div', { class: 'dcols own', style: `--kol:${parts.length}` }, parts.map(([g, label, l]) => colZone(h('div', {}, h('div', { class: 'ch', text: g === 'L' ? label : `${label} (${amount(l)})` }), h('div', { class: 'stk' }, l.map(([, n, k]) => slCard(k, n, 'deck')))), g))), ownHint(D)];
   const deck = h('div', { class: 'deckpane' });
-  deck.append(drawerBar(D.name, total, deck), top, stat, helpBox(D), parts.length ? deckSorter() : '', ...cardRows(parts, deckSort(), 'deck').flat());
+  deck.append(drawerBar(D.name, total, deck), ...(any ? [...cards, deckSorter()] : [h('p', { class: 'mut', text: 'Tap cards in your pool to put them in your deck.' })]), stat, top, helpBox(D));   // the cards first, the numbers below
   v.put(pool, deck); pool.scrollTop = at; deck.scrollTop = at2;
 }
 // ---- opening the boosters: one by one, the rare last
@@ -6249,7 +6283,7 @@ function useSet(s) {
   BOOSTER = (SET.booster || []).map(x => { const t = x.van.reduce((a, v) => a + v[1], 0) || 1; return { n: x.n, slot: x.slot, from: x.van.map(([k, v]) => [k, v / t]) }; });
   if (SET.mythic_kans != null) MYTHIC_RATE = +SET.mythic_kans;
   if (SET.sealed_boosters) SEALED_PACKS = +SET.sealed_boosters;
-  EVERY_COLOR = SET.elke_kleur_minstens_een !== false;
+  EVERY_COLOR = SET.elke_kleur_minstens_een === 'common' ? 'common' : SET.elke_kleur_minstens_een !== false;
   MECHS = (SET.mechanieken || []).filter(q => q && q.naam).map(q => ({ ...q, woord: new RegExp('\\b' + escSrc(q.naam) + '\\b', 'i'), regel: new RegExp('^' + escSrc(q.naam) + '\\s*(?:—|-)?\\s*((?:\\{[^}]+\\})+)', 'i') }));
 }
 function rngFrom(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -6257,10 +6291,28 @@ function boosterPools() {
   const set = [...LIB.values()].filter(c => !c.basic && !c.basicOf && !/Token/i.test(c.t) && !c.k.startsWith('u_') && 'CURM'.includes(c.r || '-') && !isOff(c.k));
   const nl = r => set.filter(c => c.r === r && !isLand(c)).map(c => c.k);
   return { C: nl('C'), U: nl('U'), R: set.filter(c => c.r === 'R').map(c => c.k), M: set.filter(c => c.r === 'M').map(c => c.k),
+    landC: set.filter(c => isLand(c) && c.r === 'C').map(c => c.k), landU: set.filter(c => isLand(c) && c.r === 'U').map(c => c.k),
     landCU: set.filter(c => isLand(c) && 'CU'.includes(c.r)).map(c => c.k), landAll: set.filter(c => isLand(c)).map(c => c.k),
     basic: [...LIB.values()].filter(c => c.basicOf).map(c => c.k) };
 }
+// 'common': every booster has a common of only that colour for each colour. The other commons of the booster are divided so that in the end
+// every common turns up equally often: multicolour and colourless commons never fill one of those five places, so they weigh more here.
+function commonPlan(P) {
+  const g = Object.fromEntries([...'WUBRG', ''].map(q => [q, P.C.filter(k => { const c = card(k).cols || ''; return q ? c === q : c.length !== 1; })]));
+  const avg = BOOSTER.reduce((a, sl) => a + sl.n * sl.from.reduce((x, [f, p]) => x + (f === 'C' || /^land/.test(f) && f !== 'landU' && !P[f].length ? p : 0), 0), 0);
+  return { g, w: Object.entries(g).map(([q, l]) => [q, Math.max(0, l.length * avg / P.C.length - (q ? 1 : 0))]) };
+}
+function fillCommons(rnd, pack, used, plan, pick) {
+  const holes = pack.flatMap((k, i) => k === null ? [i] : []), want = [...'WUBRG'], sum = plan.w.reduce((a, [, w]) => a + w, 0);
+  if (holes.length < want.length) return false;
+  while (want.length < holes.length) { let x = rnd() * sum; want.push((plan.w.find(([, w]) => (x -= w) < 0) || plan.w[5])[0]); }
+  for (let i = want.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [want[i], want[j]] = [want[j], want[i]]; }
+  const free = l => l.some(k => !used.has(k));
+  return holes.every((h, i) => { const l = free(plan.g[want[i]]) ? plan.g[want[i]] : Object.values(plan.g).flat(); return free(l) && (pack[h] = pick(l, used)); });
+}
 function makeBooster(rnd, P) {
+  const plan = EVERY_COLOR === 'common' ? commonPlan(P) : null;
+  if (plan && [...'WUBRG'].some(q => !plan.g[q].length)) return null;
   const pick = (list, used) => { const o = list.filter(k => !used.has(k)); const k = o[Math.floor(rnd() * o.length)]; used.add(k); return k; };
   for (let tries = 0; tries < 200; tries++) {
     const used = new Set(), pack = [];
@@ -6268,11 +6320,13 @@ function makeBooster(rnd, P) {
       let x = rnd(), src = sl.from[sl.from.length - 1][0];
       for (const [f, pr] of sl.from) { if (x < pr) { src = f; break; } x -= pr; }
       if (src === 'RM') src = P.M.length && (rnd() < MYTHIC_RATE || !P.R.length) ? 'M' : 'R';
-      if ((src === 'landCU' || src === 'landAll') && !P[src].length) src = 'C';
+      if (/^land/.test(src) && !P[src].length) src = src === 'landU' ? 'U' : 'C';
       if (src === 'basic' && !P.basic.length) { pack.push('basic_' + 'WUBRG'[Math.floor(rnd() * 5)]); continue; }
+      if (plan && src === 'C') { pack.push(null); continue; }   // chosen below, once it is known how many commons there are
       if (!P[src].some(k => !used.has(k))) return null;
       pack.push(pick(P[src], src === 'basic' ? new Set() : used));
     }
+    if (plan) { if (fillCommons(rnd, pack, used, plan, pick)) return pack; continue; }
     // every colour at least once among the non-land commons and uncommons
     const cu = pack.map(card).filter(c => 'CU'.includes(c.r) && !isLand(c));
     if (!EVERY_COLOR || 'WUBRG'.split('').every(col => cu.some(c => (c.cols || '').includes(col)))) return pack;
@@ -6287,21 +6341,21 @@ function makeSealed(seed) {
 }
 function deckFromDoc(id, d) {
   const D = { id, name: d.name, cards: { ...(d.cards || {}) } };
-  if (d.pool) Object.assign(D, { pool: { ...d.pool }, packs: clone(d.packs || []), seed: d.seed || 0, marks: { ...(d.marks || {}) }, focus: d.focus || '', updated: d.updated || 0, made: d.made || 0 });
+  if (d.pool) Object.assign(D, { pool: { ...d.pool }, packs: clone(d.packs || []), seed: d.seed || 0, marks: { ...(d.marks || {}) }, focus: d.focus || '', place: { ...(d.place || {}) }, updated: d.updated || 0, made: d.made || 0 });
   return D;
 }
 // a slot in words instead of percentages: "meestal common, soms uncommon of rare"
 function slotWords(from) {
-  const NM = { C: 'common', U: 'uncommon', RM: 'rare/mythic', landCU: 'non-basic land', landAll: 'non-basic land', basic: 'basic land' };
-  const ORD = ['C', 'U', 'RM', 'landCU', 'landAll', 'basic'];
-  if (from.length === 1) return from[0][0] === 'RM' ? `1 in ${Math.round(1 / MYTHIC_RATE)} is a mythic` : (NM[from[0][0]] || from[0][0]);
+  const NM = { C: 'common', U: 'uncommon', RM: 'rare/mythic', landC: 'common', landU: 'uncommon', landCU: 'non-basic land', landAll: 'non-basic land', basic: 'basic land' };
+  const ORD = ['C', 'U', 'RM', 'landC', 'landU', 'landCU', 'landAll', 'basic'];
+  if (from.length === 1) return from[0][0] === 'landCU' ? 'common or uncommon' : from[0][0] === 'RM' ? `1 in ${Math.round(1 / MYTHIC_RATE)} is a mythic` : (NM[from[0][0]] || from[0][0]);
   const l = from.slice().sort((a, b) => (b[1] - a[1]) || (ORD.indexOf(a[0]) - ORD.indexOf(b[0]))).map(([f, q]) => [NM[f] || f, q]).filter(([n], i, arr) => arr.findIndex(x => x[0] === n) === i);
   const rest = l.slice(1).map(x => x[0]), tail = rest.length > 1 ? rest.slice(0, -1).join(', ') + ' or ' + rest[rest.length - 1] : rest[0];
   return `${l[0][1] >= 0.45 ? 'usually' : 'often'} ${l[0][0]}, sometimes ${tail}`;
 }
 function sealedDialog() {
   const seedI = h('input', { type: 'number', placeholder: 'empty = random' });
-  const DOT = { C: '#111', U: '#c3ccd4', RM: '#d4a63c', landCU: '#8a7a5a', landAll: '#8a7a5a', basic: '#111' };
+  const DOT = { C: '#111', U: '#c3ccd4', RM: '#d4a63c', landC: '#8a7a5a', landU: '#8a7a5a', landCU: '#8a7a5a', landAll: '#8a7a5a', basic: '#111' };
   const main = sl => sl.from.slice().sort((a, b) => b[1] - a[1])[0][0];
   // land slots green, slots with several rarities a rainbow, otherwise the colour of the set symbol
   const dotBg = sl => sl.from.some(([f]) => /^land|^basic/.test(f)) ? '#3da35d'
@@ -6314,7 +6368,7 @@ function sealedDialog() {
     h('div', { class: 'slots' }, BOOSTER.map(sl => { const ds = slotWords(sl.from); return h('div', { class: 'slot' },
       h('span', { class: 'n', text: sl.n + '×' }), h('i', { class: 'dot', style: `background:${dotBg(sl)}` }),
       h('span', { class: 'tx' }, h('b', { text: sl.slot }), ds && ds.toLowerCase() !== sl.slot.toLowerCase() ? h('span', { text: ds }) : null)); })),
-    h('ul', { class: 'rules' }, h('li', { text: 'No duplicate cards within a booster' }), every ? h('li', { text: 'Every color at least once among the commons and uncommons' }) : null, h('li', { text: 'You can add any number of basic lands' })),
+    h('ul', { class: 'rules' }, h('li', { text: 'No duplicate cards within a booster' }), every ? h('li', { text: every === 'common' ? 'At least one single-color common of every color' : 'Every color at least once among the commons and uncommons' }) : null, every === 'common' ? h('li', { text: 'Every common is equally likely, multicolor and colorless too' }) : null, h('li', { text: 'You can add any number of basic lands' })),
     h('div', { class: 'go' }, h('label', {}, 'Pool code', seedI), h('span', { class: 'small mut', text: 'The same code gives exactly the same boosters.' }),
       h('button', { class: 'pri', onclick: async () => {
         if (S.deck && S.deck.pool && S.deck.wait) { if (canKeep()) flushSealed(S.deck); else if (!(await confirmBox('Not saved', 'This pool isn’t saved with your decks yet. Continue?'))) return; }

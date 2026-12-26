@@ -84,9 +84,9 @@ Tokens en basic lands zet je in dezelfde lijst, met `Token Creature — Goblin` 
 
 ### Instellingen in set.json
 
-- `booster`: de slots van je booster. Achter elke bron staat een verhouding. De bronnen zijn `C`, `U`, `RM` (rare of mythic), `landCU` (non-basic land op common of uncommon), `landAll` (elk non-basic land) en `basic`. Standaard is dit een Play Booster van 15 kaarten.
+- `booster`: de slots van je booster. Achter elke bron staat een verhouding. De bronnen zijn `C`, `U`, `RM` (rare of mythic), `landC` en `landU` (non-basic land op common of op uncommon), `landCU` (beide door elkaar, elk land even vaak), `landAll` (elk non-basic land) en `basic`. Standaard is dit een Play Booster van 15 kaarten.
 - `mythic_kans`: kans dat een rare-trekking een mythic is. Standaard 1 op 8.
-- `elke_kleur_minstens_een`: elke booster heeft elke kleur bij de commons en uncommons.
+- `elke_kleur_minstens_een`: met `true` heeft elke booster elke kleur bij de commons en uncommons, waarbij een multicolor kaart voor elk van zijn kleuren telt. Met `"common"` zit er van elke kleur minstens één common van alleen die kleur in, en zijn de overige commons zo verdeeld dat elke common ongeveer even vaak voorkomt, ook de multicolor en kleurloze. Met `false` geldt er geen regel.
 - `sealed_boosters`: aantal boosters in een sealed pool.
 - `tafel`: de acht spelers aan de gesimuleerde tafel. Kies uit `signaallezer`, `forcer`, `rare-drafter`, `synergiebouwer` en `beginner`.
 - `mechanieken`: keywords van je eigen set met een manakost, zoals `Season {2}{W}`. De playtest maakt er een knop van. Betaal je de kost pas bij het resolven of binnenkomen ("je mag een land exilen; doe je dat, dan gebeurt dit"), geef dan in plaats van een vaste kost `bij_resolven` op, bijvoorbeeld `{"naam": "Oogst", "bij_resolven": "exile a land you control"}`. Een regel `Oogst — Scry 2.` vraagt dan bij het resolven altijd of je betaalt, ook als de app het effect erachter niet kent.
@@ -153,9 +153,9 @@ Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, e
 - **Een kaart op tafel**: een tik doet wat een klik doet; houd hem ingedrukt voor de grote kaart met knoppen.
 - **Slepen** speelt of verplaatst een kaart.
 - **In Cards en Sealed** zet een tik de kaart in je deck. Houd hem ingedrukt om hem groot te zien.
-- **Op een telefoon** zitten de dobbelsteen en de tokens onder het knopje met de D20 bij je andere knoppen, en zit je deck bij Cards en Sealed in een la onderaan: tik erop of veeg hem open.
+- **Op een telefoon** zitten de dobbelsteen en de tokens onder het knopje met de D20 bij je andere knoppen, en zit je deck bij Cards en Sealed in een la onderaan: tik erop of veeg hem open. Bij Sealed staan je kaarten bovenaan in die la, met de curve en de lands eronder.
 
-In Sealed sorteer je je pool en je deck elk op mana value, kleur, type of rarity, en kun je de creatures op een eigen rij zetten. De playtest onthoudt je keuze. De pool filter je op naam, kleur, type en rarity.
+In Sealed sorteer je je pool en je deck elk op mana value, kleur, type of rarity, en kun je de creatures op een eigen rij zetten. De playtest onthoudt je keuze. Staat er bij je deck geen sortering aan, dan liggen de kaarten in kolommen per mana value en sleep je ze zelf naar een andere kolom; op een telefoon schuif je een kaart met je vinger opzij. Klik op de actieve sortering om hem uit te zetten. De pool filter je op naam, kleur, type en rarity. Een non-basic land telt in de kleurfilters mee als de kleuren waarvoor het mana geeft.
 
 Een sealed pool begint met het openen van de boosters: je draait de kaarten zelf om, de rare als laatste (overslaan kan). Je pool en je deck bewaren zichzelf bij elke wijziging. Je bekijkt de pool op vier manieren:
 
