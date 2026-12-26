@@ -1295,7 +1295,7 @@ module.exports = test => {
     } finally { await t.f.evaluate(([k, id, was]) => { S.db.doc('uit/' + k).delete(); S.owner = was; S.bufs = {}; S.deck = null; S.deckDirty = false; openGame(id); }, [k, t.id, was]); await t.is('weer aan', `S.off.has('${k}')`, false, t.f); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); }
   }, { apart: true });
 
-  const draftWeg = async t => { await t.f.evaluate(async id => { S.dr = null; delete S.prefs.draft; for (const d of (await S.db.collection('drafts').get()).docs) if (JSON.stringify(d.data()).includes(S.uid)) await S.db.doc('drafts/' + d.id).delete().catch(() => {}); openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); };
+  const draftWeg = async t => { await t.f.evaluate(async id => { S.dr = null; S.tafel = ''; delete S.prefs.draft; openGame(id); for (const d of (await S.db.collection('drafts').get()).docs) if (JSON.stringify(d.data()).includes(S.uid)) await S.db.doc('drafts/' + d.id).delete().catch(() => {}); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); };
 
   test('draft: zelf meedoen, blijven waar je was, en het deck bouwen', async t => {
     try {
@@ -1333,7 +1333,7 @@ module.exports = test => {
   test('draft: samen aan een tafel, boosters geven door, en wat je van elkaar ziet', async t => {
     try {
       const pak = p => p.evaluate(() => drTake(S.dr.g.pack(S.dr.me)[0].k)), samen = "JSON.stringify(S.dr.g.bots.map(b => b.pool.map(c => c.k)))";
-      await t.f.evaluate(() => { S.prefs.draft = { n: 4, rounds: 2 }; go('draft'); }); await t.o.evaluate(() => go('draft')); await t.f.getByRole('button', { name: 'Draft with others…' }).click();
+      await t.f.evaluate(() => { S.prefs.draft = { n: 4, rounds: 2 }; go('draft'); }); await t.o.evaluate(() => go('draft'));
       await t.is('de tafel staat er', '!!S.tafel', true, t.f); const tafel = await t.f.evaluate(() => S.tafel); await t.is('ook bij de ander', `!!S.drafts['${tafel}'] && !!$('.dtbs')`, true, t.o); await t.o.evaluate(id => joinTable(id), tafel); await t.is('allebei aan tafel', "document.querySelectorAll('.dst .avt').length", 2, t.f); await t.is('alleen de starter kiest', "$('.dset').disabled + ' ' + !!$('.dmid .pri')", 'true false', t.o);
       await t.f.getByRole('button', { name: '4', exact: true }).first().click(); await t.is('de ander ziet de instelling', "$('.dhd .mut').textContent.startsWith('4 boosters')", true, t.o); await t.f.getByRole('button', { name: '2', exact: true }).first().click(); await t.is('terug', "$('.dhd .mut').textContent.startsWith('2 boosters')", true, t.o);
       await t.f.getByRole('button', { name: 'Start the draft' }).click(); for (const p of [t.f, t.o]) await t.is('iedereen gaat mee', "$('.dr-pick h2').textContent + ' ' + S.dr.doc.seats.filter(s => !s.bot).length", 'Pack 1 · pick 1 2', p);
@@ -1346,7 +1346,24 @@ module.exports = test => {
       await t.is('klaar', 'S.dr.g.over', true, t.o); await t.is('klaar bij de starter', 'S.dr.g.over', true, t.f); await t.is('overal dezelfde draft', samen, await t.o.evaluate(samen), t.f); await t.is('en zo bewaard', "S.drafts[S.dr.id].status + ' ' + S.dr.doc.seats.every((_, s) => S.drafts[S.dr.id].p[s] === drPicks(S.dr, s).join(' '))", 'done true', t.f);
       await t.is('de picks van de ander zijn nog geheim', "$('.drows').textContent.includes('Hidden until')", true, t.f); await t.f.evaluate(() => { const q = S.dr.doc.seats.find((s, i) => !s.bot && i !== S.dr.me); return S.db.doc('uitslagen/drproef').set({ ts: Date.now() + 1000, n: 5, w: 'a', why: '', seats: { a: { name: 'A', uid: S.uid, cards: {} }, b: { name: 'B', uid: q.p, cards: {} } } }); });
       await t.is('na een potje zichtbaar', 'S.dr.doc.seats.every((_, s) => drShown(S.dr, s))', true, t.f);
-    } finally { await t.f.evaluate(() => S.db.doc('uitslagen/drproef').delete().catch(() => {})); await t.o.evaluate(id => { S.dr = null; S.tafel = ''; openGame(id); }, t.id); await draftWeg(t); await t.is('ook de ander terug', "S.view === 'game' && !!G", true, t.o); }
+    } finally { await t.f.evaluate(() => S.db.doc('uitslagen/drproef').delete().catch(() => {})); await t.o.evaluate(id => { S.dr = null; openGame(id); return drStand(); }, t.id); await draftWeg(t); await t.is('ook de ander terug', "S.view === 'game' && !!G", true, t.o); }
+  });
+
+  test('draft: elke plaats is open tot je start, en een bot neemt wat leeg blijft', async t => {
+    const plaatsen = "document.querySelectorAll('.dst .avt').length + ' ' + document.querySelectorAll('.dst .dopen').length", van = p => p.evaluate(() => S.tafel);
+    try {
+      for (const p of [t.f, t.o]) await p.evaluate(() => { S.prefs.draft = { n: 4, rounds: 2 }; go('draft'); });
+      await t.is('je tafel is meteen open', "!!S.tafel && S.drafts[S.tafel].host === S.uid", true, t.f); await t.is('jij en drie open plaatsen', plaatsen, '1 3', t.f); await t.is('ook de ander heeft een tafel', '!!S.tafel', true, t.o); const a = await van(t.f), b = await van(t.o);
+      await t.is('en je ziet die van elkaar', `drOthers().some(([id]) => id === '${b}') && !$('.dtbs').textContent.includes('To the table')`, true, t.f); await t.o.evaluate(id => joinTable(id), a);
+      await t.is('aangeschoven', plaatsen, '2 2', t.f); await t.is('de eigen lege tafel is weg', `!S.drafts['${b}']`, true, t.f); await t.is('de ander ziet dezelfde tafel', plaatsen, '2 2', t.o);
+      await t.f.evaluate(() => { go('decks'); }); await t.o.getByRole('button', { name: 'Leave table' }).click(); await t.is('weer een eigen tafel', "!!S.tafel && S.drafts[S.tafel].host === S.uid", true, t.o); await t.is('zijn plaats is weer open', `drWho(S.drafts['${a}']).length`, 1, t.f);
+      await t.o.evaluate(id => joinTable(id), a); await t.is('een melding als je ergens anders bent', "/joined your draft table/.test(document.body.textContent)", true, t.f);
+      await t.f.evaluate(() => { go('draft'); return drStand(); }); await t.is('gaat de starter weg, dan is de tafel van de volgende', `S.drafts['${a}'].host === S.uid && !!$('.dmid .pri')`, true, t.o);
+      await t.f.evaluate(id => { S.tafel = ''; S.drLeft = id; drSit(); }, a); await t.is('de eerste heeft een nieuwe', `!!S.tafel && S.tafel !== '${a}'`, true, t.f);
+      await t.is('zonder starter erbij verdwijnt een lege tafel vanzelf', "drAlive({ status: 'lobby', o: {}, who: { x: { t: 1 } }, seen: Date.now() - 2e5 }) + ' ' + drAlive({ status: 'lobby', o: {}, who: { x: { t: 1 }, y: { t: 2 } }, seen: Date.now() - 2e5 })", 'false true', t.f);
+      const eigen = await van(t.f); await t.f.getByRole('button', { name: 'Start the draft' }).click(); await t.is('alleen: meteen beginnen met drie bots', "!!S.dr && S.dr.g.r === 0 && S.dr.doc.seats.filter(s => s.bot).length", 3, t.f); await t.is('en de tafel is opgeruimd', `!S.drafts['${eigen}']`, true, t.f);
+      await t.o.getByRole('button', { name: 'I only watch' }).click(); await t.is('alleen kijken: geen tafel', `!S.tafel && !S.drafts['${a}'] && document.querySelectorAll('.dst .dbot').length`, 4, t.o);
+    } finally { await t.o.evaluate(id => { S.dr = null; delete S.prefs.draft; openGame(id); return drStand(); }, t.id); await draftWeg(t); await t.is('ook de ander terug', "S.view === 'game' && !!G", true, t.o); }
   });
 
   test('draft: tijd per pick, en iemand die weg is houdt de tafel niet op', async t => {
@@ -1396,7 +1413,7 @@ module.exports = test => {
       const mijn = 'S.dr.g.over || !!S.dr.g.pack(S.dr.me)', doe = async x => { await t.is('aan de beurt', mijn, true, t.f); await t.f.evaluate(x => wiAct(S.dr, x), x); };
       await t.f.evaluate(() => { WI_PACE = 20; S.prefs.draft = { kind: 'winston', wn: 2, known: true, rounds: 2 }; go('draft'); }); await t.is('drie stapels bij twee spelers', "$('.dstp [aria-label=\"More: piles\"]').parentElement.textContent.includes('3')", true, t.f);
       for (let i = 0; i < 2; i++) await t.f.getByRole('button', { name: 'More: seats' }).click(); await t.is('niet meer dan vier', "$('.dstp [aria-label=\"More: seats\"]').disabled", true, t.f); await t.is('hooguit vier spelers, dan vier stapels', "document.querySelectorAll('#v-draft .dst').length + ' ' + $('.dstp [aria-label=\"More: piles\"]').parentElement.textContent.replace(/\\D/g, '')", '4 4', t.f);
-      await t.f.evaluate(() => drPref({ wn: 2 })); await t.f.locator('#v-draft .dcode summary').click(); await t.f.locator('#drcode').fill('78'); await t.f.getByRole('button', { name: 'Start the draft' }).click();
+      for (let i = 0; i < 2; i++) await t.f.getByRole('button', { name: 'Fewer: seats' }).click(); await t.f.locator('#v-draft .dcode summary').click(); await t.f.locator('#drcode').fill('78'); await t.f.getByRole('button', { name: 'Start the draft' }).click();
       await t.is('alle kaarten op één stapel', "S.dr.doc.packs[0].split(' ').length === 4 * drSize() && S.dr.g.piles.length === 3", true, t.f); await t.is('aan de beurt', mijn, true, t.f); await t.is('je ziet alleen de stapel die je bekijkt', "document.querySelectorAll('.wk').length === S.dr.g.pack(S.dr.me).length && $('.wp.on').dataset.i", '0', t.f);
       await t.is('een lijn van jou naar stapel 1', "!!$('.wa.me.on') && document.querySelectorAll('.wl svg path').length >= 1", true, t.f); await t.is('stapel 3 kan nog niet', "$('.wp[data-i=\"2\"]').disabled", true, t.f); const n = await t.f.evaluate(() => S.dr.g.piles[0].length);
       await t.f.locator('.wp.nx').click(); await t.is('laten liggen: er komt een kaart bij die je niet ziet', `(p => p.pile[0] === ${n + 1} && p.zie)((t => ({ pile: [t.looks[0].cards.length + 1], zie: !S.dr.g.seen[S.dr.me].has(t.block[0].id) }))(S.dr.g.turns.find(x => x.s === S.dr.me)))`, true, t.f);
@@ -1413,7 +1430,7 @@ module.exports = test => {
   test('winston: samen, alvast kijken, en voor iedereen dezelfde stapels', async t => {
     const beide = [t.f, t.o], stand = 'JSON.stringify([S.dr.g.piles.map(p => p.map(e => e.id)), S.dr.g.bots.map(b => b.pool.map(c => c.k))])', open = (p, id) => p.evaluate(id => { S.dr = openDraft(id, S.drafts[id]); go('draft'); }, id), doe = (p, x) => p.evaluate(x => wiAct(S.dr, x), x), kan = p => p.evaluate(() => !!S.dr.g.pack(S.dr.me));
     try {
-      for (const p of beide) await p.evaluate(() => { WI_PACE = 20; go('draft'); }); await t.f.evaluate(() => { S.prefs.draft = { kind: 'winston', wn: 2, rounds: 2, even: true }; renderDraft(); }); await t.f.getByRole('button', { name: 'Draft with others…' }).click();
+      for (const p of beide) await p.evaluate(() => { WI_PACE = 20; S.prefs.draft = { kind: 'winston', wn: 2, rounds: 2, even: true }; go('draft'); });
       await t.is('de tafel staat er', '!!S.tafel', true, t.f); const id = await t.f.evaluate(() => S.tafel); await t.is('ook bij de ander', `$('.dtbs').textContent.includes('Winston')`, true, t.o); await t.o.evaluate(id => joinTable(id), id); await t.is('allebei aan tafel', "document.querySelectorAll('.dst .avt').length", 2, t.f);
       await t.f.getByRole('button', { name: 'More: piles' }).click(); await t.is('de ander ziet het aantal stapels', "$('.dstp [aria-label=\"More: piles\"]').parentElement.textContent.includes('4')", true, t.o); await t.f.getByRole('button', { name: 'Start the draft' }).click(); for (const p of beide) await t.is('begonnen', "!!S.dr && S.dr.g.piles.length + ' ' + !!$('.wi')", '4 true', p);
       const [een, twee] = await t.f.evaluate(() => S.dr.g.now(S.dr.me) !== null) ? beide : [t.o, t.f]; await t.is('de tweede wacht', "$('.dwt > b').textContent.endsWith(' is looking at pile 1')", true, twee); await t.is('en ziet geen kaarten', "document.querySelectorAll('.wi [data-peek]').length", 0, twee);
@@ -1425,7 +1442,7 @@ module.exports = test => {
       for (let i = 0; i < 160; i++) { const l = await Promise.all(beide.map((p, k) => p.evaluate(x => { const dr = S.dr; if (!dr.g.over && dr.g.pack(dr.me)) wiAct(dr, x); return dr.g.over; }, (i + k) % 3 === 0))); if (l.every(Boolean)) break; if (i % 5 === 4) await new Promise(r => setTimeout(r, 40)); }
       for (const p of beide) await t.is('klaar', 'S.dr.g.over', true, p); await t.is('overal dezelfde draft', stand, await t.o.evaluate(stand), t.f); await t.is('en zo bewaard', "S.drafts[S.dr.id].status + ' ' + S.dr.doc.seats.every((_, s) => S.drafts[S.dr.id].p[s] === S.dr.g.said(s).join(' '))", 'done true', t.f);
       await t.is('daarna een wedstrijd', "$('.dpair h3').textContent", 'Your match', t.f); await t.f.evaluate(() => { S.dr.log = true; S.dr.at = S.dr.g.turns.findIndex(x => x.s !== S.dr.me); renderDraft(); }); await t.is('wat de ander zag is nog geheim', "$('.dwhy').textContent.includes('once you have played each other') && !$('.wlk')", true, t.f);
-    } finally { for (const p of beide) await p.evaluate(() => { WI_PACE = 650; }); await t.o.evaluate(id => { S.dr = null; S.tafel = ''; openGame(id); }, t.id); await draftWeg(t); await t.is('ook de ander terug', "S.view === 'game' && !!G", true, t.o); }
+    } finally { for (const p of beide) await p.evaluate(() => { WI_PACE = 650; }); await t.o.evaluate(id => { S.dr = null; openGame(id); return drStand(); }, t.id); await draftWeg(t); await t.is('ook de ander terug', "S.view === 'game' && !!G", true, t.o); }
   });
 
   test('winston: de volgorde maakt niet uit, eerlijke rares, en de klok', async t => {
