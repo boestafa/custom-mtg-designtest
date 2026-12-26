@@ -157,7 +157,7 @@ Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, e
 
 In Sealed sorteer je je pool en je deck elk op mana value, kleur, type of rarity, en kun je de creatures op een eigen rij zetten. De playtest onthoudt je keuze. De pool filter je op naam, kleur, type en rarity.
 
-De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf uit: spells, abilities en triggers. Wat hij niet kan lezen, staat als "doe dit zelf" in het logboek. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
+De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf uit: spells, abilities en triggers. Triggers gaan net als spells en abilities over de stack, zodat de ander kan reageren; je kiest de volgorde van je eigen triggers en hun targets als ze op de stack komen. Wat hij niet kan lezen, staat als "doe dit zelf" in het logboek. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
 
 ### Resultaten
 

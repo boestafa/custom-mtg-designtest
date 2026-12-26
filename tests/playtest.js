@@ -1,6 +1,7 @@
 // Speelt vaste situaties na in Playtest, met twee spelers in een echte browser.
 //   node tests/playtest.js            alles
-//   node tests/playtest.js equip      alleen de tests met "equip" in de naam
+//   node tests/playtest.js equip      alleen de tests met "equip" in de naam ("equip|stack": een van beide)
+//   DEEL=1/2 node tests/playtest.js   de eerste helft; draai de tweede tegelijk met een andere POORT
 // Nodig: Node, Chrome en playwright-core (npm install --no-save playwright-core).
 'use strict';
 const { spawn, spawnSync } = require('child_process');
@@ -133,7 +134,8 @@ const test = (name, fn) => TESTS.push([name, fn]);
 require('./situaties.js')(test);
 
 (async () => {
-  const todo = TESTS.filter(([n]) => n.toLowerCase().includes(only)), dir = makeSet();
+  const [part, parts] = (process.env.DEEL || '1/1').split('/').map(Number);
+  const todo = TESTS.filter(([n]) => only.split('|').some(q => n.toLowerCase().includes(q))).filter((_, i) => i % parts === part - 1), dir = makeSet();
   const srv = spawn(PY, [path.join(KIT, 'kit.py'), '--map', dir, 'start', '--poort', String(PORT), '--geen-browser'], { stdio: 'ignore' });
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : { channel: 'chrome', args: ['--no-sandbox'] });
   let bad = 0, n = 0; const total = todo.length, t0 = Date.now();

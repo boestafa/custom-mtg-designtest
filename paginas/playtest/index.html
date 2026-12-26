@@ -1748,7 +1748,7 @@ function handWindow(force) {
     const n = (G.mull || {})[seat] || 0, q = JSON.stringify([n, G.mg, G.mull, zoneOf(seat, 'hand').map(([id]) => id).sort()]); if (q === sig) return; sig = q;
     const deal = n !== m; if (deal) { m = n; step = 'ask'; down = []; } box.classList.remove('weg', 'deel'); put(); if (deal && fxOn()) { void box.offsetWidth; box.classList.add('deel'); }
   };
-  const close = openModal(title(), box, { firm: true, onclose: () => { HANDW = null; if (!done) { S.handShut = S.gid; if (S.view === 'game' && G) setTimeout(renderGame); } } });
+  const close = openModal(title(), box, { firm: true, onclose: () => { HANDW = null; box.put(); if (!done) { S.handShut = S.gid; if (S.view === 'game' && G) setTimeout(renderGame); } } });
   $('#modal .box').classList.add('open'); HANDW = { seat, refresh }; refresh();
 }
 function fitOpening() {   // the largest cards that fit: in one row on a wide screen, in more rows on a phone
@@ -1786,8 +1786,10 @@ const asksAlways = seat => !!(G.stops && G.stops[seat] && G.stops[seat].ask);
 const wantsAsk = () => S.prefs.skipIdle === false || !rulesOn();
 // the top of the stack resolves by itself when this seat has nothing to respond with, after a moment in which everyone can see it
 const topWait = c => c.ab ? 700 : 1500;
+// Attackers and blockers were declared by passing. When what that triggered has resolved, a player who can't do anything isn't asked again.
+const declared = (seat, t) => t.tr === t.n * 100 + t.ph && !asksAlways(seat) && !canRespond(seat, t.n) && (seat === t.active ? PH[t.ph].id === 'attack' && ((G.tc || {}).atk || [])[0] === t.n : PH[t.ph].id === 'block' && G.bd === t.n);
 function skipsTop(seat, t) {
-  const [id, c] = stackCards()[0], mine = (c.by || c.c) === seat; if (asksAlways(seat) || (mine && !S.prefs.autoOwn) || canRespond(seat, t.n)) return false;
+  const [id, c] = stackCards()[0], mine = (c.by || c.c) === seat; if (asksAlways(seat) || (mine && !S.prefs.autoOwn) || !(mine && (c.tr || t.tr)) && canRespond(seat, t.n)) return false;   // your own triggers you let resolve, and also what you already passed on when only a trigger came in between
   const key = [S.gid, id, t.step].join(); if (S.topKey !== key) { S.topKey = key; S.topAt = Date.now(); setTimeout(automation, topWait(c) + 30); }
   return Date.now() - S.topAt >= topWait(c);
 }
@@ -1908,22 +1910,21 @@ function resolveTop() {
   const top = stackCards()[0]; if (!top) return;
   const [cid, c] = top, k = card(c.k), by = c.by || c.c, name = cardLabel(c), p = { cards: {} };
   if (c.rs) { if (!trigs().some(([, x]) => x.sp === cid)) { leaveStack(p, cid); upd(p); } return; }
-  const from = c.src && G.cards[c.src] && onBf(G.cards[c.src]) ? { ...G.cards[c.src], c: by } : { k: c.k, c: by, o: c.o, tok: c.tok, ...(c.was || {}), c: by };
+  const from = c.src && G.cards[c.src] && onBf(G.cards[c.src]) ? { ...G.cards[c.src], c: by } : { k: c.k, c: by, o: c.o, tok: c.tok, ...((c.tx || {}).lk || {}), ...(c.was || {}), c: by };
   const ok = (c.tg || []).filter(g => g.t !== 'enchant').flatMap(g => { const q = { ...targetGroups(g.t)[0], mine: !!g.m }; return g.ids.map(id => stillLegal(id, q, from, c.src || cid)); });
   const gone = ok.length && !ok.includes(true);   // 608.2b: every target is illegal now, so it doesn't resolve
   let hand = false;   // true = players carry out (part of) the effect themselves
   const run = () => {
-    if (rulesOn() && (trigParts(c.fx).some(q => q.ok) || c.fx.split('\n').some(rsvOf))) { p.etb = { ['e' + rid(6)]: { s: c.src || null, k: c.k || '', by, x: c.fx, ent: null, n: nextS(), tg: c.tg || null, sp: cid, ...(c.was ? { lk: c.was } : {}) } }; p.cards[cid] = { rs: true }; return; }
+    if (rulesOn() && (trigParts(c.fx).some(q => q.ok) || c.fx.split('\n').some(rsvOf))) { p.etb = { ['e' + rid(6)]: { s: c.src || null, k: c.k || '', by, x: c.fx, ent: null, n: nextS(), ...(c.tx || {}), tg: c.tg || null, sp: cid, ...(c.was ? { lk: c.was } : {}) } }; p.cards[cid] = { rs: true }; return; }
     hand = true; leaveStack(p, cid); if (c.fx) logp(p, by, `${c.ab ? card(c.k).n || name : name}, do this yourself: ${shortTxt(c.fx.replace(/\n/g, ' ').replace(/~/g, name) + ((c.tg || []).some(g => g.ids.length) ? ` [${c.tg.flatMap(g => g.ids).map(targetName).join(', ')}]` : ''), 200)}`, c.k);
   };
   if (gone) { logp(p, by, `${c.ab ? 'the ability of ' + (card(c.k).n || name) : name} has no legal target anymore and does nothing (608.2b)`, c.k); leaveStack(p, cid); }
   else if (c.ab) {
-    p.cards[cid] = null; logp(p, by, `ability resolves: ${shortTxt(c.ab, 120)}`, c.k);
+    p.cards[cid] = null; if (!c.tr) logp(p, by, `ability resolves: ${shortTxt(c.ab, 120)}`, c.k);
     if (c.eq && c.att && [c.eq, c.att].every(x => G.cards[x] && onBf(G.cards[x])) && !(c.lk && riderOf(G.cards[c.att]))) { if (c.lk) linkPatch(p, c.eq, c.att, by); else p.cards[c.eq] = { att: c.att }; }
     else if (c.eq) logp(p, by, 'the target is gone: nothing happens');
     else if (c.cy) {   // cycling: draw, or search for a card of the given type
       if (c.cy === 'draw') drawPatch(p, by, 1); else p.find = { [by]: { type: c.cy, step: G.turn.step } };
-      for (const line of String(k.x || '').split('\n')) if (/^when you cycle this card/i.test(line.trim())) trigPatch(p, null, { k: c.k, c: by, o: by }, afterComma(etbNorm(line.trim(), k.n)), null, line.trim());
     } else if (noFx(c.fx)) ; else if (c.fx) run(); else hand = true;
   } else if (isInstSorc(k)) { logp(p, by, `${name} resolves`, c.k); if (c.fx) run(); else { hand = true; leaveStack(p, cid); } }
   else if (isAura(c) && c.att && !(G.cards[c.att] && onBf(G.cards[c.att]))) { logp(p, by, `${name} has no legal target anymore and goes to the graveyard (608.2b)`, c.k); movePatch(p, cid, 'gy', { quiet: true, actor: by }); }
@@ -1934,7 +1935,7 @@ function resolveTop() {
     logp(p, by, `${name} resolves and enters the battlefield${c.to && c.to !== by ? ' of ' + nm(c.to) : ''}`, c.k); hand = trigsOf(c).some(([x]) => trigParts(x).some(q => !q.ok));
   }
   // after resolving, the active player gets priority again (117.3b)
-  p.turn = { step: (G.turn.step || 0) + 1, ack: { a: false, b: false }, pr: G.turn.active };
+  p.turn = { step: (G.turn.step || 0) + 1, ack: { a: false, b: false }, pr: G.turn.active, tr: c.tr ? G.turn.n * 100 + G.turn.ph : 0 };
   p.rx = hand ? { step: (G.turn.step || 0) + 1, seat: null } : null;   // what is left of the effect may move, tap or draw cards until the next step
   if (!gone) p.lr = { id: cid, s: G.turn.step || 0 };   // what resolved last; anything else that leaves the stack was countered
   upd(p);
@@ -1966,12 +1967,13 @@ function openFind(seat) {
 // ----- targets (601.2c): a phrase such as "up to one target creature you control" is read from the text while casting or
 // activating. The player clicks the targets; the stack object keeps them as tg: [{ t: the phrase, ids }]. A player is 'p:a' or 'p:b'.
 const TGTEND = "gets?|gains?|has|have|fights?|each|deals?|loses?|draws?|discards?|mills?|sacrifices?|reveals?|becomes?|shuffles?|exiles?|puts?|creates?|can't|doesn't|may|dies|unless|until|and|onto|under|on the|into|to (?:its|their|the|your|another|target|each|up)|from|equal|for each|this turn|where|at|instead|with the same|without paying";
-const TGTSCAN = new RegExp(`\\btarget (?:player|opponent)(?= controls?\\b)|\\bany number of targets\\b|\\bany (?:other )?target\\b|\\b(?:up to (?:one|two|three|four|five|\\d+) |any number of |one or two |two |three |\\d+ )?(?:other |another )?target (?=[a-z])[^.,;:\\n•]*?(?=$|[.,;:\\n•"]| (?:${TGTEND})\\b)`, 'gi');
+const TGTSCAN = new RegExp(`\\btarget (?:player|opponent)(?= controls?\\b)|\\bany number of targets\\b|\\bone, two, or three targets\\b|\\bany (?:other )?target\\b|\\b(?:up to (?:one|two|three|four|five|\\d+) |any number of |one or two |two |three |\\d+ )?(?:other |another )?target (?=[a-z])[^.,;:\\n•]*?(?=$|[.,;:\\n•"]| (?:${TGTEND})\\b)`, 'gi');
 const seatOfP = id => /^p:[ab]$/.test(id) ? id.slice(2) : null, targetName = id => seatOfP(id) ? nm(seatOfP(id)) : G.cards[id] ? cardLabel(G.cards[id]) : '?';
 function trigTarget(txt) {   // "up to one target creature you control" → how many and which
   if (/^any number of targets$/i.test(txt.trim())) return { min: 1, max: 9, other: false, d: '', any: true };
   if (/^one, two, or three targets$/i.test(txt.trim())) return { min: 1, max: 3, other: false, d: '', any: true };
   if (/^any (other )?target$/i.test(txt.trim())) return { min: 1, max: 1, other: /other/i.test(txt), d: '', any: true };
+  const sh = / that share (?:an? |the same )?(card type|creature type|mana value|power|toughness)$/i.exec(txt.trim()); if (sh) { const t = trigTarget(txt.trim().slice(0, sh.index)); return t && { ...t, share: sh[1].toLowerCase() }; }   // only together with one that has the same
   const m = /^(up to (\w+) |any number of |one or two |(two|three|\d+) )?(other )?(another )?(target |an? |another )(.+)$/i.exec(txt.trim()); if (!m) return null;
   const up = m[2] && numWord(m[2].toLowerCase()), n = m[3] && numWord(m[3].toLowerCase());
   return { min: m[2] || /^any/i.test(m[1] || '') ? 0 : n || 1, max: m[2] ? up : n || (/^any/i.test(m[1] || '') ? 99 : /^one or/i.test(m[1] || '') ? 2 : 1), other: !!(m[4] || m[5]) || /another/i.test(m[6]),
@@ -2004,9 +2006,14 @@ function targetIds(g, src, sid) {   // everything that g may target now
 }
 const gyFits = (d, c, src) => trigFits(d.replace(/\s*\bcards?\b/i, '').trim().replace(/^$|^(?=with )/i, 'permanent '), c, { ...src, z: 'gy' });
 const stillLegal = (id, g, src, sid) => seatOfP(id) ? true : !!G.cards[id] && targetIds({ ...g, other: false }, src, sid).includes(id);
+const CARDTYPES = ['Artifact', 'Battle', 'Creature', 'Enchantment', 'Land', 'Planeswalker'];
+function shares(a, b, what) {   // do these two have a card type, mana value, … in common?
+  const q = c => what === 'card type' ? CARDTYPES.filter(t => cardType(c).includes(t)) : what === 'creature type' ? (cardType(c).split(/[—–]/)[1] || '').split(/\s+/).filter(Boolean) : what === 'mana value' ? [card(c.k).mv || 0] : [(ptOf(c) || {})[what[0]]];
+  return q(a).some(x => q(b).includes(x));
+}
 async function pickTargets(g, src, sid, name, not = []) {   // the ids, or null when the player cancels
   const got = [], ask = shortTxt(String(g.line || g.t).replace(/~/g, name).trim(), 320);
-  const pool = () => targetIds(g, src, sid).filter(id => !got.includes(id) && !not.includes(id));
+  const pool = () => { const l = targetIds(g, src, sid).filter(id => !got.includes(id) && !not.includes(id)); return !g.share ? l : l.filter(id => (got.length ? got : l).some(q => q !== id && shares(G.cards[q], G.cards[id], g.share))); };
   if (g.kind === 'player' && pool().length === 1 && g.min) return pool();
   if (g.kind === 'gy') {
     const l = pool().map(id => [id, G.cards[id]]); if (!l.length) return [];
@@ -2020,7 +2027,8 @@ async function pickTargets(g, src, sid, name, not = []) {   // the ids, or null 
   }
   return got;
 }
-const whereX = (text, src) => text.replace(/\bup to X (target[^.]*?), where X is ([^.]+)/gi, (q, a, d) => { const n = numOf(d, src); return n == null ? q : `up to ${n} ${a}`; });   // how many targets is settled while casting
+const whereX = (text, src) => text.replace(/\bup to X (target[^.]*?), where X is ([^.]+)/gi, (q, a, d) => { const n = numOf(d, src); return n == null ? q : `up to ${n} ${a}`; })
+  .replace(/(\btarget [^.]*?\bmana value )X( or (?:less|greater)[^.]*?), where X is ([^.]+)/gi, (q, a, b, d) => { const n = numOf(d, src); return n == null ? q : a + n + b + (/\bX\b/.test(b) ? ', where X is ' + d : ''); });   // how many targets is settled while casting
 // "Sacrifice a creature: … If that creature had counters on it, put those counters on up to one target creature." The counters are
 // written into the text when the cost is chosen; without counters there is nothing to choose.
 const HADCNT = /[ \t]*\bif (?:that (?:creature|permanent)|it) had counters on it, put those counters on ([^.\n]+)\.?/i;
@@ -2114,7 +2122,8 @@ async function askExtra(txt, cid, src, name, opt = {}) {
   return undefined;
 }
 // ----- triggers: "When this enters, …". The player chooses, the app carries it out; a sentence it can't read goes to the log.
-// G.etb holds what still has to happen: { s: source id, k: source card, by: controller, x: remaining text, ref: "it", ent: what entered }.
+// G.etb holds what still has to happen; with w it is a trigger that waits to be put on the stack. { s: source id, k: source card, by: controller, x: remaining text, ref: "it", ent: what entered }.
+const waiting = () => trigs().filter(([, t]) => t.w);
 const trigs = () => Object.entries((G && G.etb) || {}).filter(([, t]) => t).sort((a, b) => a[1].n - b[1].n);
 function etbNorm(line, name) {   // reminder text and quoted abilities out, the card's own name → ~
   const full = String(name).replace(/ \(token\)$/, '').replace(/’/g, "'"), short = full.split(/,| of | the /)[0];
@@ -2125,11 +2134,11 @@ function etbNorm(line, name) {   // reminder text and quoted abilities out, the 
 const afterComma = x => x.replace(/^[^,]*,\s*/, '');
 function trigPatch(p, sid, src, x, ent, line, more, late) {   // late: what an effect left for later is no ability of the permanent
   if (!x) return;
-  const n = nextS(), known = !!more || !!rsvOf(x) || trigParts(x).some(q => q.ok);
+  const n = nextS(), w = rsvOf(x) ? {} : { w: 1 };   // a cost at resolution is part of the spell, everything else goes over the stack (603.3)
   logp(p, src.c, `trigger of ${cardLabel(src)}: ${shortTxt(String(line || x).replace(/\n/g, ' '), 140)}`, src.k);
-  if (known && rulesOn()) (p.etb = p.etb || {})['e' + rid(6)] = { s: sid || null, k: src.k || '', by: src.c, x, ent: ent || null, n, ...(more || {}) };
+  if (rulesOn()) (p.etb = p.etb || {})['e' + rid(6)] = { s: sid || null, k: src.k || '', by: src.c, x, ent: ent || null, n, ...(more || {}), ...w, ...(isTokObj(src) ? { tk: { n: src.tok.n, t: 'Ability', x: '' } } : {}) };
   const twice = ((p.tc || {})['dubbel:' + src.c] || (G.tc || {})['dubbel:' + src.c]), c = sid && (G.cards[sid] || (p.cards || {})[sid]);   // "if a triggered ability of … triggers, it triggers an additional time"
-  if (known && rulesOn() && twice && twice[0] === G.turn.n && c && !late && !rsvOf(x) && x !== 'sacrifice ~' && trigFits(twice[1].replace(/^an? /i, ''), { ...c, ...src, z: 'bf' }, src)) p.etb['e' + rid(6)] = { s: sid, k: src.k || '', by: src.c, x, ent: ent || null, n: nextS(), ...(more || {}) };
+  if (rulesOn() && twice && twice[0] === G.turn.n && c && !late && !rsvOf(x) && x !== 'sacrifice ~' && trigFits(twice[1].replace(/^an? /i, ''), { ...c, ...src, z: 'bf' }, src)) p.etb['e' + rid(6)] = { s: sid, k: src.k || '', by: src.c, x, ent: ent || null, n: nextS(), ...(more || {}), ...w };
 }
 const trigLines = src => { const out = []; for (const q of String(ownTextOf(src)).split('\n')) if (/^\s*[*•]/.test(q) && out.length) out[out.length - 1] += '\n' + q.trim(); else if (q.trim()) out.push(q.trim()); return out; };
 const trigsOf = c => trigLines(c).map(line => rsvOf(line) ? [etbNorm(line, cardLabel(c)), line] : [(/^when(?:ever)? ~ (?:enters|or [^,]+? enters)\b[^,]*,\s*([^]+)$/i.exec(etbNorm(line, cardLabel(c))) || [])[1], line]).filter(([x]) => x);   // its own "When this enters, …"
@@ -2582,7 +2591,7 @@ const TRIG = [
   [/^copy (target .+?|~|this spell|that spell|that ability)$/i, async (m, x, p) => {
     const [id] = /^target/i.test(m[1]) ? await x.pick(m[1]) : [/^that/i.test(m[1]) ? x.it.ref : x.it.sp], c = G.cards[id]; if (!c || c.z !== 'stack') return false;
     let tg = c.tg || null; if (tg && tg.length && await confirmBox(x.title, 'Do you want to choose new targets for the copy?', 'Choose new ones')) { const r = await chooseTargets(c.fx, { ...c, c: x.it.by }, id, cardLabel(c)); if (r && !r.miss.length) tg = r.tg; }
-    p.cards['t' + rid(6)] = { k: c.k, tok: c.ab ? c.tok || null : true, z: 'stack', s: nextS(), o: x.it.by, c: x.it.by, by: x.it.by, ...(c.ab ? { ab: c.ab, src: c.src || null } : {}), ...(c.fx ? { fx: c.fx } : {}), ...(tg ? { tg } : {}) }; x.log(p, `copies ${c.ab ? 'the ability of ' + card(c.k).n : cardLabel(c)}`);
+    p.cards['t' + rid(6)] = { k: c.k, tok: c.ab ? c.tok || null : true, z: 'stack', s: nextS(), o: x.it.by, c: x.it.by, by: x.it.by, ...(c.ab ? { ab: c.ab, src: c.src || null } : {}), ...(c.fx ? { fx: c.fx } : {}), ...(c.tr ? { tr: 1, tx: c.tx || {} } : {}), ...(c.was ? { was: c.was } : {}), ...(tg ? { tg } : {}) }; x.log(p, `copies ${c.ab ? 'the ability of ' + card(c.k).n : cardLabel(c)}`);
   }],
   [/^(?:you may )?choose new targets for (?:the|that) copy$/i, async () => {}],
   [/^flip a coin$/i, async (m, x, p) => { x.it.who = Math.random() < .5 ? 'win' : 'lose'; x.log(p, `flips a coin: ${x.it.who === 'win' ? 'won' : 'lost'}`); }],
@@ -2763,10 +2772,41 @@ function cardsDialog(list, o) {   // pick cards from a pile; resolves with the c
   });
 }
 const optionDialog = (title, opts, sub) => new Promise(res => { let v = -1; const close = openModal(title, h('div', { class: 'optl' }, sub ? h('p', { class: 'small mut', text: sub }) : null, ...opts.map((o, i) => h('button', { onclick: () => { v = i; close(); } }, o))), { onclose: () => res(v) }); });
-const tgNorm = t => String(t).toLowerCase().replace(/^each of /, '').trim();
+const tgNorm = t => String(t).toLowerCase().replace(/^each of /, '').replace(/^one (?=(?:other )?target)/, '').replace(/^another /, 'other ').trim();
 function leaveStack(p, id) {   // a spell that has resolved goes to the graveyard, or to exile when a flashback or its own text says so
   const c = G.cards[id]; if (!c || c.z !== 'stack') return; const q = (p.cards = p.cards || {})[id] || {}; if (q.z) return;
   delete p.cards[id]; if (c.ab) p.cards[id] = null; else movePatch(p, id, c.fb || q.fb ? 'ex' : 'gy', { quiet: true, actor: c.by || c.c });
+}
+// Triggers that are waiting go on the stack before anyone gets priority: first those of the active player, then those of the other one on
+// top (603.3b). Each player picks the order of their own, and chooses modes and targets now. A trigger without a legal target is removed.
+const placer = () => (waiting().some(([, t]) => t.by === G.turn.active) ? G.turn.active : other(G.turn.active));
+async function placeTrigs(seat, again) {
+  const l = waiting().filter(([, t]) => t.by === seat), key = [S.gid, G.turn.step, 'zet', ...l.map(([q]) => q)].join(); S.trigDone = S.trigDone || new Set();
+  if (!l.length || S.trigBusy || modalClose || S.pick || (!again && S.trigDone.has(key))) return;
+  S.trigBusy = true; S.trigDone.add(key);
+  const gid = S.gid, undone = S.undone, asked = ASKED, alive = () => G && S.gid === gid && S.undone === undone && l.every(([q]) => G.etb && G.etb[q]);
+  try {
+    if (fxBusy()) { await fxWait(); if (!alive()) return; }
+    const nameOf = t => (t.tk ? t.tk.n : card(t.k).n) || 'Ability', cap = (x, n) => x.replace(/~/g, n).replace(/^./, y => y.toUpperCase());
+    for (let i = 0; i < l.length - 1; i++) {   // which one happens first; the same ability several times needs no question
+      const rest = l.slice(i), kinds = [...new Map(rest.map(e => [e[1].k + '|' + e[1].x, e])).values()]; if (kinds.length < 2) break;
+      const v = await optionDialog(i ? 'And which one after that?' : 'These abilities trigger at the same time. Which one happens first?', kinds.map(([, t]) => `${nameOf(t)}: ${shortTxt(cap(t.x, nameOf(t)).replace(/\n/g, ' '), 160)}`).concat('Any order is fine')); if (!alive()) return;
+      if (v < 0 || v >= kinds.length) break; const e = kinds[v]; l.splice(l.indexOf(e), 1); l.splice(i, 0, e);
+    }
+    const p = { cards: {}, etb: {} }, put = [];
+    for (const [q, t] of l) {
+      const c = t.s && G.cards[t.s], on = c && onBf(c), src = on ? { ...c, c: seat } : { k: t.k, o: seat, ...(t.lk || {}), c: seat }, name = nameOf(t); p.etb[q] = null; let x = whereX(t.x, src), r = null;
+      if (/^choose (?:one|two|three|up to|any)\b[^\n]*\n/i.test(x)) { let y; do y = await chooseModes(x, name, src, t.s); while (y === null && alive()); if (!alive()) return; if (!y.trim()) { logp(p, seat, `${name}: nothing chosen`, t.k); continue; } x = y; }
+      do r = await chooseTargets(x.replace(/\bwhen you do, [^\n]*/gi, ''), src, t.s, name); while (!r && alive()); if (!alive()) return;   // "when you do" triggers later and gets its own targets
+      if (r.miss.length) { logp(p, seat, `the trigger of ${name} has no legal target and is removed (603.3d)`, t.k); toast(`${name}: there’s no legal target for "${r.miss.join('" and "')}".`); continue; }
+      const { w, s: s0, k, by, x: x0, n, tk, ...tx } = t; put.push({ k: k || '', ab: shortTxt(cap(x, name), 400), fx: x, z: 'stack', o: seat, c: seat, by: seat, src: s0 || null, tr: 1, tx, ...(on ? { was: lastKnown(c) } : {}), ...(r.tg.length ? { tg: r.tg } : {}), ...(tk ? { tok: tk } : {}) });
+    }
+    const s0 = nextS(); put.forEach((c, i) => { p.cards['t' + rid(6)] = { ...c, s: s0 + put.length - i }; });   // the first one to happen lies on top
+    for (const c of put) { const ids = (c.tg || []).flatMap(g => g.ids); if (ids.length) logp(p, seat, `${c.tok ? c.tok.n : card(c.k).n} targets ${ids.map(targetName).join(', ')}`, c.k); }
+    if (put.length) resetAcks(p, seat); else p.turn = { step: (G.turn.step || 0) + 1 };
+    hint(p, 'by'); p._.by = seat; const auto = ASKED === asked; if (auto) AUTO++; try { upd(p); } finally { if (auto) AUTO--; }
+  } finally { S.trigBusy = false; }
+  automation();
 }
 async function runTrig(q, t0, again) {
   const key = [S.gid, q, G.turn.step].join(); S.trigDone = S.trigDone || new Set();
@@ -2878,6 +2918,11 @@ async function runTrig(q, t0, again) {
         for (const id of ids) { for (const [k, q] of Object.entries(got)) x.count(p, id, k.toLowerCase(), q); }
         if (Object.keys(got).length) x.log(p, `${Object.entries(got).map(([k, q]) => `${q > 1 ? q + '× ' : ''}${k}`).join(', ')} counter${n > 1 ? 's' : ''} on ${x.names(ids)}`); save(p, left); continue;
       }
+      if ((m = /^when you do, ([^]+)$/i.exec(it.x))) {   // a reflexive trigger: over the stack, with its own targets (603.12)
+        if (it.did === false || it.sk === 'skip') logp(p, it.by, `${x.title}: that didn’t happen, so nothing triggers`, it.k);
+        else (p.etb = {})['e' + rid(6)] = { s: it.s || null, k: it.k, by: it.by, x: m[1], ent: null, n: nextS(), ref: it.ref || null, refc: it.refc || null, pl: it.pl || null, lk: it.lk || null, w: 1 };
+        save(p, ''); continue;
+      }
       let [head, left] = trigHead(it.x); head = headNorm(head); if (XDIES.test(head)) { save(p, left); continue; } x.now = head.replace(/~/g, x.title); x.left = left; ahead = '';
       if (/^choose (?:one|two|three|up to|any)\b[^\n]*\n/i.test(head)) {
         const r = await chooseModes(head, x.title, { ...x.src, c: it.by }, it.s); if (!alive()) return;
@@ -2914,7 +2959,8 @@ function autoRun() {
     for (const s of finding()) { const key = [S.gid, s, G.find[s].step].join(); if (mine.includes(s) && S.findDone !== key && S.findOpen !== key && !modalClose) { S.findOpen = key; openFind(s); } }
     return;
   }
-  if (trigs().length) { const t = trigs().find(([, x]) => G.solo || mine.includes(x.by)); if (t) runTrig(...t); return; }
+  const busy = trigs().filter(([, x]) => !x.w); if (busy.length) { const t = busy.find(([, x]) => G.solo || mine.includes(x.by)); if (t) runTrig(...t); return; }
+  if (waiting().length) { const s = placer(); if (G.solo || mine.includes(s)) placeTrigs(s); return; }
   if (S.askSync !== S.gid) {   // bring this player's setting into the game, once per game
     S.askSync = S.gid;
     const off = mine.filter(s => asksAlways(s) !== wantsAsk());
@@ -2928,7 +2974,7 @@ function autoRun() {
   if (mine.includes(G.turn.active) && dueNow(G.turn.active).length) runDue(G.turn.active);
   for (let i = 0; i < 3; i++) {   // auto-pass for my seats that hold priority where they don't stop
     const t = G.turn, pr = prioOf(t);
-    if (!pr || !mine.includes(pr) || (stackCards().length ? !skipsTop(pr, t) : wantsStop(pr, t, PH[t.ph].id) && (effWindow() || cdPending() || !idles(pr, t))) || effWindow() || cdPending()) break;
+    if (!pr || !mine.includes(pr) || (stackCards().length ? !skipsTop(pr, t) : wantsStop(pr, t, PH[t.ph].id) && !declared(pr, t) && (effWindow() || cdPending() || !idles(pr, t))) || effWindow() || cdPending()) break;
     const key = [S.gid, t.step, pr].join();   // once per step: an older snapshot can still show my pass as missing, and passing again would land on the next step
     if (S.autoPassed === key) break;
     S.autoPassed = key;
@@ -2948,7 +2994,10 @@ async function okClick() {
   if (!pr || !(G.solo || mySeats().includes(pr))) return;
   if (S.pick) return toast('Choose a card first, or click Cancel.');
   if (finding().length) { const s = finding().find(x => G.solo || mySeats().includes(x)); return s ? openFind(s) : toast(`${nm(finding()[0])} is still searching the library for a card.`); }
-  if (trigs().length) { const t = trigs().find(([, x]) => G.solo || mySeats().includes(x.by)); return t ? runTrig(...t, true) : toast(`${nm(trigs()[0][1].by)} is still handling a trigger.`); }
+  if (trigs().length) {
+    const my = q => G.solo || mySeats().includes(q), busy = trigs().filter(([, x]) => !x.w), t = busy.find(([, x]) => my(x.by)); if (t) return runTrig(...t, true);
+    return !busy.length && my(placer()) ? placeTrigs(placer(), true) : toast(`${nm(busy.length ? busy[0][1].by : placer())} is still handling a trigger.`);
+  }
   S.bsel = null;
   if (cdPending()) { if (G.solo || mySeats().includes(cdWho())) combatDialog(); else toast(`${nm(cdWho())} has to fill in the combat damage first.`); return; }
   if (rulesOn() && !stackCards().length) {
@@ -3855,6 +3904,7 @@ async function activate(cid, ab, opt = {}) {
   hint(p, 'act')[id] = { name: String(ab.name || '').toLowerCase(), i: ab.i }; p._.by = seat;
   Object.assign(p.cards[id], { src: cid, ...(onBf(c) ? { was: lastKnown(c) } : {}), ...(fx ? { fx } : {}), ...(tg ? { tg } : {}) });
   if (ab.cy) p.cards[id].cy = ab.cy;
+  if (ab.cy) for (const line of String(card(c.k).x || '').split('\n')) if (/^when you cycle this card/i.test(line.trim())) trigPatch(p, null, { k: c.k, c: seat, o: seat }, afterComma(etbNorm(line.trim(), name)), null, line.trim());   // it resolves before the cycling ability
   if (opt.att) Object.assign(p.cards[id], { eq: cid, att: opt.att, ...(ab.link ? { lk: true } : {}) });
   if (isTokObj(c)) p.cards[id].tok = { n: c.tok.n, t: 'Ability', x: '' };
   logp(p, seat, `activates ${name}: ${opt.cost != null ? opt.cost : ab.cost}${paid}${tg && tg.some(g => g.ids.length) ? ', target ' + tg.flatMap(g => g.ids).map(targetName).join(', ') : ''}`, c.k);
@@ -4031,10 +4081,11 @@ function applyCombat(info, v, out, manual) {
   upd(p);
 }
 const cdWho = () => G.cdm && G.cdm.n === G.turn.n ? G.cdm.seat : G.turn.active;   // who fills in the damage by hand, or whose tab works it out
-const cdUndoable = () => !!(G.cdr && G.cdr.n === G.turn.n && G.cd === G.turn.n && ['damage', 'ecombat', 'main2'].includes(PH[G.turn.ph].id) && !stackCards().length);
+const cdUndoable = () => !!(G.cdr && G.cdr.n === G.turn.n && G.cd === G.turn.n && ['damage', 'ecombat', 'main2'].includes(PH[G.turn.ph].id) && stackCards().every(([, c]) => c.tr && c.tx.cd));
 function redoCombat() {   // "Klopt niet": back to the moment before the damage; this player fills it in
   if (!canAct() || !cdUndoable()) return toast('This can’t be reversed anymore. Adjust the life totals and cards yourself.');
   const seat = actorSeat(), q = G.cdr, p = { cd: 0, cdr: null, cdm: { n: G.turn.n, seat }, cards: {}, life: {}, etb: {}, _: { nt: true } };
+  for (const [id, c] of stackCards()) if (c.tr && c.tx.cd) p.cards[id] = null;
   for (const [id, t] of trigs()) if (t.cd) p.etb[id] = null;   // what this damage triggered and hasn't happened yet
   for (const [id, c] of Object.entries(JSON.parse(q.pre))) { p.cards[id] = clone(c); for (const k of Object.keys(G.cards[id] || {})) if (!(k in c)) p.cards[id][k] = null; for (const k of ['cnt', 'au', 'vw']) if (c[k] && G.cards[id] && G.cards[id][k]) for (const j of Object.keys(G.cards[id][k])) if (!(j in c[k])) p.cards[id][k][j] = null; }
   for (const s of ['a', 'b']) p.life[s] = ((G.life || {})[s] ?? 20) + (q.lose[s] || 0) - (q.gain[s] || 0);
@@ -4893,7 +4944,7 @@ function renderStack(stk) {
   const items = list.map(([id, c], i) => {
     const who = c.by || c.c, sig = [c.k, c.ab || '', who === S.persp].join('|'); let e = SE.get(id);
     if (!e || e._sig !== sig) {
-      e = h('div', { class: 'sitem new ' + (who === S.persp ? 'me' : 'opp'), 'data-cid': id, 'data-peek': c.art || c.k || '' }, faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null), c.ab ? h('span', { class: 'sab', text: 'ability' }) : c.tok ? h('span', { class: 'sab', text: 'copy' }) : null, h('span', { class: 'snr' }));
+      e = h('div', { class: 'sitem new ' + (who === S.persp ? 'me' : 'opp'), 'data-cid': id, 'data-peek': c.art || c.k || '' }, faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null), c.ab ? h('span', { class: 'sab', text: c.tr ? 'trigger' : 'ability' }) : c.tok ? h('span', { class: 'sab', text: 'copy' }) : null, h('span', { class: 'snr' }));
       e._sig = sig; SE.set(id, e); setTimeout(() => e.classList.remove('new'), 500);
     }
     const nr = n - i; e.querySelector('.snr').textContent = n > 1 ? nr : ''; e.title = nr === 1 ? 'Resolves first' : `Number ${nr} to resolve`;

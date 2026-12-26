@@ -39,7 +39,7 @@ module.exports = test => {
     await t.is('power en toughness', 'JSON.stringify([ptOf(G.cards.mijn).p, ptOf(G.cards.mijn).t])', '[4,4]');
     await t.do(() => moveCard('mentor2', 'bf', { ok: true }));
     await t.is('keuze open', '!!S.pick', true, t.f);
-    await t.button('Choose nobody');
+    await t.button('No target');
     await t.is('geen trigger meer', 'trigs().length', 0);
   });
 
@@ -250,6 +250,7 @@ module.exports = test => {
     await t.is('token weg', tokens('Goblin'), 0);
   });
 
+  const volgorde = async (t, n, page = t.f) => { await page.waitForFunction(() => modalClose && document.querySelector('#modal .optl')); await page.evaluate(n => { document.querySelectorAll('#modal .optl button')[n - 1].click(); }, n); };   // which trigger happens first
   const cast = (t, id, page) => t.do(id => { castFlow(id, 'stack'); }, id, page || t.f);
   const picks = "S.pick ? [...S.pick.ids].sort().join() : null";
 
@@ -438,7 +439,7 @@ module.exports = test => {
 
   test('dies-trigger: van de kaart zelf en van een andere permanent', async t => {
     await t.setup({ erf: ['Testerfgenaam', 'F'], rouw: ['Testrouw', 'F'], rouwO: ['Testrouw', 'O'] });
-    await t.do(() => moveCard('erf', 'gy', { ok: true }));
+    await t.do(() => moveCard('erf', 'gy', { ok: true })); await volgorde(t, 1);
     await t.is('kaart getrokken', hand(t.F), 1);
     await t.is('1 leven erbij', t.life('F'), 21);
     await t.is('de tegenstander krijgt niets', t.life('O'), 20);
@@ -461,7 +462,7 @@ module.exports = test => {
   test('sacrifice als kost: sacrifice- en dies-trigger, daarna pas de ability', async t => {
     await t.setup({ altaar: ['Testoffer', 'F'], rouw: ['Testrouw', 'F'], prooi: ['Cabbage Bear', 'F'] });
     await t.do(() => { activate('altaar', abilitiesOf(G.cards.altaar)[0]); });
-    await t.is('keuze', '!!S.pick', true, t.f); await t.click('prooi');
+    await t.is('keuze', '!!S.pick', true, t.f); await t.click('prooi'); await volgorde(t, 1);
     await t.is('study counter', '(G.cards.rouw.cnt || {}).study || 0', 1);
     await t.is('leven', t.life('F'), 21);
     await t.button('Done');
@@ -1134,7 +1135,7 @@ module.exports = test => {
         await t.f.getByRole('button', { name: 'Out of your deck' }).click(); await t.is('eraf', maat, 0, t.f);
         await v.tap('#v-decks .lade'); await t.is('de la gaat open', "$('#deckpane').getBoundingClientRect().top < 300", true, t.f); const y = await t.f.evaluate(() => $('#v-decks .lade').getBoundingClientRect().top + 30); await v.move([200, y], [200, y + 200]); await t.is('en weer dicht', "$('#deckpane').classList.contains('open')", false, t.f);
         await t.f.evaluate(() => { go('sealed'); S.deck = { id: null, name: 'Sealed 7', cards: {}, ...makeSealed(7) }; renderSealed(); }); await t.is('sealed past', breed, true, t.f); await v.tap('#v-sealed .pool .sc'); await t.is('tik = naar je deck', maat, 1, t.f);
-        await v.tap('#v-sealed .pool [aria-expanded]'); await v.tap('#v-sealed .pool .dsort button:last-child'); await t.is('de pool per rarity', "[...document.querySelectorAll('#v-sealed .pool h3')].map(e => e.textContent.trim().split(' ')[0]).filter(x => /s$/.test(x)).join() + ' ' + (document.documentElement.scrollWidth <= innerWidth)", 'Rares,Uncommons,Commons,Lands true', t.f); await t.f.evaluate(() => { delete S.prefs.psort; S.pfopen = false; renderSealed(); });
+        await v.tap('#v-sealed .pool [aria-expanded]'); await v.tap('#v-sealed .pool .dsort button:last-child'); await t.is('de pool per rarity', "[...document.querySelectorAll('#v-sealed .pool h3')].map(e => e.textContent.trim().split(' ')[0]).filter(x => /s$/.test(x) && x !== 'Mythics').join() + ' ' + (document.documentElement.scrollWidth <= innerWidth)", 'Rares,Uncommons,Commons,Lands true', t.f); await t.f.evaluate(() => { delete S.prefs.psort; S.pfopen = false; renderSealed(); });
         await t.f.evaluate(() => { showPacks(S.deck); }); await t.is('een booster tegelijk', "$('.pn b').textContent", 'Booster 1 of ' + await t.f.evaluate(() => SEALED_PACKS), t.f); await t.f.getByRole('button', { name: 'Next booster' }).click(); await t.is('de volgende', "$('.pn b').textContent.slice(0, 9)", 'Booster 2', t.f); await t.f.evaluate(() => modalClose());
         for (const p of ['play', 'res']) { await t.f.evaluate(p => go(p), p); await t.is(p + ' past', breed, true, t.f); }
         await t.f.evaluate(() => { setName(''); needName(); }); await t.f.locator('#modal input').fill('Vera'); await t.f.locator('#modal button.pri').click(); await t.is('je naam', 'S.name', 'Vera', t.f);
@@ -1201,7 +1202,7 @@ module.exports = test => {
     await t.setup({ ...t.lands(1, 'Forest'), ...t.lands(1), a: ['Cabbage Bear', 'F'], b: ['Cabbage Bear', 'F'], c: ['Cabbage Bear', 'O'], d: ['Teststerver', 'O'], sp: ['Testslag', 'F', { z: 'hand' }], na: ['Testwissel', 'F', { z: 'hand' }] });
     await cast(t, 'sp'); await t.click('a'); await t.click('b');
     await t.is('eerst voor de eerste', "S.pick.label.includes('Cabbage Bear fights a different')", true, t.f); await t.click('d');
-    await t.is('niet nog een keer dezelfde', "S.pick.ids.has('d')", false, t.f); await t.click('c'); await t.resolve();
+    await t.is('niet nog een keer dezelfde', "S.pick.ids.has('d')", false, t.f); await t.click('c'); await t.is('wie er nog is, voor de triggers', "!!modalClose && document.querySelectorAll('#modal .optl button').length", 3, t.o); await volgorde(t, 2, t.o); await t.resolve();
     await t.is('wie er nog is', "['a', 'b', 'c', 'd'].map(i => G.cards[i].z).join()", 'bf,gy,gy,gy');
     await cast(t, 'na'); await t.resolve(); await t.is('voor één mana', t.zone('na'), 'bf');
     await t.is('daarna weer gewoon', 'lessNow(G.cards.na.c)', 0);
@@ -1312,5 +1313,34 @@ module.exports = test => {
     await t.setup({ beer: ['Cabbage Bear', 'F'] }); await t.do(() => { say('hoi daar'); }); await t.is('ballon van de ander', "[...document.querySelectorAll('#logbox .talk.opp q')].pop().textContent", 'hoi daar'); await t.is('eigen ballon', "[...document.querySelectorAll('#logbox .talk.me q')].pop().textContent", 'hoi daar', t.f);
     const kies = n => t.o.evaluate(n => { [...document.querySelectorAll('.lbh button')].find(b => b.textContent === n).click(); return [document.querySelectorAll('#logbox .talk').length > 0, document.querySelectorAll('#logbox > div:not(.talk)').length > 0].join(); }, n);
     for (const [n, w] of [['Chat', 'true,false'], ['Game', 'false,true'], ['All', 'true,true']]) { const g = await kies(n); if (g !== w) throw Error(`${n}: ${g}`); }
+  });
+
+  test('een trigger ligt op de stack: de ander kan reageren, en dan is het target weg', async t => {
+    await t.setup({ ...t.lands(1, 'Mountain', 'O'), mijn: ['Cabbage Bear', 'F'], mentor: ['Testmentor', 'F', { z: 'hand' }], weg: ['Testvergeet', 'O', { z: 'hand' }] });
+    await t.do(() => moveCard('mentor', 'bf', { ok: true })); await t.click('mijn');
+    await t.is('op de stack', "stackCards().map(([, c]) => [c.tr, c.src, c.tg[0].ids[0]].join()).join()", '1,mentor,mijn'); await t.is('nog niets gebeurd', '!!(G.cards.mijn.cnt || {})["+1/+1"]', false); await t.is('de ander is aan zet', 'prioOf(G.turn) === S.persp', true);
+    await t.do(() => moveCard('mijn', 'hand', { ok: true })); await t.is('terug in de hand', t.zone('mijn'), 'hand'); await t.resolve();
+    await t.is('doet niets', "Object.values(G.log).some(e => e && /the ability of Testmentor has no legal target/.test(e.m))", true);
+  });
+
+  test('triggers van beide spelers: die van de actieve speler onderop', async t => {
+    await t.setup({ a: ['Teststerver', 'F'], b: ['Teststerver', 'O'] });
+    await t.do(() => { const p = { cards: {} }; for (const id of ['b', 'a']) movePatch(p, id, 'gy', { quiet: true }); upd(p); automation(); });
+    await t.f.waitForFunction(() => stackCards().length === 2, null, { polling: 20 }).catch(() => { throw Error('niet allebei op de stack'); });
+    const l = await t.f.evaluate(() => stackCards().map(([, c]) => c.by)); if (l.join() !== [t.O, t.F].join()) throw Error('volgorde: ' + l);
+    await t.resolve(); await t.is('allebei gebeurd', '[G.life.a, G.life.b].join()', '23,23');
+  });
+
+  test('een trigger zonder geldig target gaat niet op de stack', async t => {
+    await t.setup({ gat: ['Testgat', 'F', { z: 'hand' }] }); await t.do(() => moveCard('gat', 'bf', { ok: true }));
+    await t.is('verwijderd', "Object.values(G.log).some(e => e && /the trigger of Testgat has no legal target/.test(e.m))", true); await t.is('niets op de stack', 'stackCards().length + trigs().length', 0);
+  });
+
+  test('targets die iets gemeen moeten hebben, en een grens die van X afhangt', async t => {
+    await t.setup({ een: ['Cabbage Bear', 'F'], twee: ['Cabbage Bear', 'O'], drie: ['Teststerver', 'O'], ruil: ['Testruil', 'F', { z: 'hand' }], kist: ['Testkist', 'F', { z: 'hand' }] });
+    const ids = "S.pick ? [...S.pick.ids].sort().join() : ''";
+    await t.do(() => moveCard('ruil', 'bf', { ok: true })); await t.is('alleen met een gelijke', ids, 'een,twee', t.f); await t.click('een'); await t.is('de andere', ids, 'twee', t.f); await t.click('twee');
+    await t.f.waitForFunction(() => modalClose && document.querySelector('#modal .yn.yes')); await t.f.evaluate(() => { document.querySelector('#modal .yn.yes').click(); }); await t.is('geruild', '[G.cards.een.c, G.cards.twee.c].join()', [t.O, t.F].join());
+    await t.do(() => moveCard('kist', 'bf', { ok: true })); await t.is('mana value 1 of minder', ids, 'drie', t.f); await t.click('drie'); await t.is('in exile', t.zone('drie'), 'ex');
   });
 };
