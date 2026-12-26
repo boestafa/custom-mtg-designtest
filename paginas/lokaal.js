@@ -11,7 +11,9 @@
   const copy = o => o === undefined ? undefined : JSON.parse(JSON.stringify(o));
   const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
   const meta = () => ({ fromCache: !up, hasPendingWrites: false });
-  const snapOf = path => { const d = docs.get(path); return { id: path.split('/').pop(), exists: !!d, data: () => d ? copy(d.v) : undefined, metadata: meta() }; };
+  // the platform hands out data that can't be changed, so do the same here: otherwise a mistake only shows once it is published
+  const frozen = o => { if (o && typeof o === 'object') { Object.values(o).forEach(frozen); Object.freeze(o); } return o; };
+  const snapOf = path => { const d = docs.get(path); return { id: path.split('/').pop(), exists: !!d, data: () => d ? frozen(copy(d.v)) : undefined, metadata: meta() }; };
 
   function apply(path, v, n) {
     const cur = docs.get(path);
