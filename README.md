@@ -90,8 +90,9 @@ Tokens en basic lands zet je in dezelfde lijst, met `Token Creature — Goblin` 
 - `sealed_boosters`: aantal boosters in een sealed pool.
 - `tafel`: de acht spelers aan de gesimuleerde tafel. Kies uit `signaallezer`, `forcer`, `rare-drafter`, `synergiebouwer` en `beginner`.
 - `mechanieken`: keywords van je eigen set met een manakost, zoals `Season {2}{W}`. De playtest maakt er een knop van. Betaal je de kost pas bij het resolven of binnenkomen ("je mag een land exilen; doe je dat, dan gebeurt dit"), geef dan in plaats van een vaste kost `bij_resolven` op, bijvoorbeeld `{"naam": "Oogst", "bij_resolven": "exile a land you control"}`. Een regel `Oogst — Scry 2.` vraagt dan bij het resolven altijd of je betaalt, ook als de app het effect erachter niet kent.
+- `teken` bij een mechaniek: een symbooltje dat op elke kaart met dat keyword staat, in je hand en op tafel, zoals de playtest dat zelf doet bij flying en deathtouch. Kies uit `zeis`, `masker`, `zandloper`, `spiegel`, `hoefijzer`, `hamer`, `boek`, `vlam` en `blad`. Zonder `teken` komt er geen symbool. Tekeningen erbij maken kan in `SIGNS` in `paginas/playtest/index.html`.
 - `toestanden`: woorden waarmee kaarten naar de toestand van een speler vragen, zoals `["haunted"]` bij "as long as an opponent is haunted". Een speler heeft die toestand zolang hij een permanent controleert dat van een ander is; via het kaartmenu zet je hem blijvend aan.
-- `uitleg`: uitleg bij de eigen keywords van je set, zoals `{"Season|seasoned": "Krijgt een +1/+1 counter."}`. Wie in de playtest even op een kaart blijft staan, ziet die uitleg ernaast; het deel voor de eerste `|` is de titel, de rest zijn vormen van hetzelfde woord. De gewone keywords van Magic zitten er al in.
+- `uitleg`: uitleg bij de eigen keywords van je set, zoals `{"Season|seasoned": "Krijgt een +1/+1 counter."}`. Wie in de playtest even op een kaart blijft staan, ziet die uitleg ernaast; het deel voor de eerste `|` is de titel, de rest zijn vormen van hetzelfde woord. De gewone keywords van Magic zitten er al in. Bij counters die zelf niets doen, zoals een study counter, zet de playtest vanzelf dat er alleen naar verwezen kan worden.
 
 Een mechaniek ziet er zo uit:
 
@@ -156,7 +157,7 @@ De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf
 
 ### Resultaten
 
-Het tabblad Results van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Wil je eerder stoppen, kies dan Leave game onder het tandwiel rechtsboven en daarna End game bij het spel onder Play; het staat dan bij Archived. Verlaat je een wedstrijd zonder hem te beëindigen, dan blijft hij staan en ga je later verder met Naar de tafel. Een solo-test telt niet mee.
+Het tabblad Results van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Wil je eerder stoppen, kies dan Leave game onder het tandwiel rechtsboven en daarna End game bij het spel onder Play; het staat dan bij Archived. Verlaat je een wedstrijd zonder hem te beëindigen, dan blijft hij staan en ga je later verder met To the table. Een solo-test telt niet mee.
 
 - **Cards** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
 - **Notes** schrijf je tijdens het spelen met de rechtermuisknop op een kaart. Na afloop staan ze bij elkaar.

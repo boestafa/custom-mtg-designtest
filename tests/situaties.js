@@ -1185,4 +1185,81 @@ module.exports = test => {
       await t.do(O => { upd({ life: { [O]: 20 } }); }, t.O);
     } finally { await t.f.emulateMedia({ reducedMotion: 'reduce' }); }
   });
+
+  const knop = (t, txt) => t.f.evaluate(txt => { const b = [...document.querySelectorAll('#modal button')].find(b => b.textContent.includes(txt)); if (!b) throw Error('geen knop ' + txt + ': ' + $('#modal').textContent); b.click(); }, txt);
+  const tot = async (t, expr) => { for (let i = 0; i < 60 && !await t.f.evaluate(expr); i++) { for (const p of [t.f, t.o]) await p.evaluate(() => { if (!modalClose && !S.pick && !fxBusy() && prioOf(G.turn) === S.persp && !$('#okbtn').disabled) okClick(); }); await new Promise(r => setTimeout(r, 100)); } };   // both pass until this is so
+  const abil = (t, id, i) => t.do(({ id, i }) => { activate(id, abilitiesOf(G.cards[id])[i]); }, { id, i });
+
+  test('twee creature types kiezen: wie er een van heeft krijgt de bonus, één keer', async t => {
+    await t.setup({ ...t.lands(2), beer: ['Cabbage Bear', 'F'], gob: ['Testkanon', 'F'], mens: ['Teststerver', 'F'], van: ['Cabbage Bear', 'O'], sp: ['Testduo', 'F', { z: 'hand' }] });
+    const pt = id => `ptOf(G.cards.${id}).p - basePT(G.cards.${id}).p`;
+    await cast(t, 'sp'); await t.is('de keuze', "!!modalClose", true, t.f); await knop(t, 'Bear'); await t.is('de tweede', "[...document.querySelectorAll('#modal button')].some(b => /^Bear/.test(b.textContent))", false, t.f); await knop(t, 'Human'); await t.resolve();
+    await t.is('bonus', `[${['beer', 'mens', 'gob', 'van'].map(pt).join()}].join()`, '1,1,0,0');
+  });
+
+  test('ieder vecht met een ander, en de volgende spell is goedkoper', async t => {
+    await t.setup({ ...t.lands(1, 'Forest'), ...t.lands(1), a: ['Cabbage Bear', 'F'], b: ['Cabbage Bear', 'F'], c: ['Cabbage Bear', 'O'], d: ['Teststerver', 'O'], sp: ['Testslag', 'F', { z: 'hand' }], na: ['Testwissel', 'F', { z: 'hand' }] });
+    await cast(t, 'sp'); await t.click('a'); await t.click('b');
+    await t.is('eerst voor de eerste', "S.pick.label.includes('Cabbage Bear fights a different')", true, t.f); await t.click('d');
+    await t.is('niet nog een keer dezelfde', "S.pick.ids.has('d')", false, t.f); await t.click('c'); await t.resolve();
+    await t.is('wie er nog is', "['a', 'b', 'c', 'd'].map(i => G.cards[i].z).join()", 'bf,gy,gy,gy');
+    await cast(t, 'na'); await t.resolve(); await t.is('voor één mana', t.zone('na'), 'bf');
+    await t.is('daarna weer gewoon', 'lessNow(G.cards.na.c)', 0);
+  });
+
+  test('een geheime kaartnaam countert de volgende spell met die naam', async t => {
+    await t.setup({ ...t.lands(1), ...Object.fromEntries(Object.entries(t.lands(2)).map(([k, v]) => ['o' + k, [v[0], 'O', ...v.slice(2)]])), raad: ['Testraadsel', 'F'], vuur: ['Flambé', 'O', { z: 'hand' }] });
+    await abil(t, 'raad', 0); await tot(t, '!!modalClose'); await t.is('vraagt een naam', "!!$('#modal input[list]')", true, t.f);
+    await t.f.evaluate(() => { const i = $('#modal input'); i.value = 'flambé'; i.oninput(); $('#modal [type=submit]').click(); });
+    await t.is('de tegenstander ziet de naam niet', "$('#logbox').textContent.includes('secretly chooses a card name') && !$('#logbox').textContent.includes('the chosen name is')", true, t.o);
+    await t.do(() => { upd({ turn: { pr: other(S.persp), step: G.turn.step + 1 } }); });
+    await t.is('de ander heeft prioriteit', 'prioOf(G.turn) === S.persp', true); await t.o.evaluate(() => { castFlow('vuur', 'stack'); }); await t.o.waitForFunction(() => S.pick || G.cards.vuur.z !== 'hand'); await t.o.evaluate(() => { if (S.pick) endPick(S.persp === 'a' ? 'pb' : 'pa'); });
+    await t.is('gecounterd', t.zone('vuur'), 'gy'); await t.is('zonder schade', 'G.life.a + G.life.b', 40);
+  });
+
+  test('verliest alle abilities behalve flying', async t => {
+    await t.setup({ ...t.lands(1), draak: ['Dragon of the Pizza Oven', 'O'], baas: ['Testwissel', 'F'], sp: ['Testvergeet', 'F', { z: 'hand' }] });
+    await cast(t, 'sp'); await t.click('draak'); await t.resolve();
+    await t.is('flying wel, haste niet', "['flying', 'haste'].map(w => hasKw(G.cards.draak, w)).join()", 'true,false');
+    await t.do(() => { upd({ cards: { baas: { note: 'loses all abilities, trample' } } }); });
+    await t.is('wat erna komt telt wel', "[hasKw(G.cards.baas, 'trample'), abilitiesOf(G.cards.baas).length].join()", 'true,0');
+  });
+
+  test('counter verplaatsen, basis-P/T, een ability overnemen en dubbel triggeren', async t => {
+    await t.setup({ ...t.lands(4), w: ['Testwissel', 'F', { cnt: { page: 1 } }], beer: ['Cabbage Bear', 'F', { cnt: { '+1/+1': 1 } }], pl: ['Testplicht', 'F'], st: ['Teststerver', 'F', { z: 'hand' }] });
+    await abil(t, 'w', 0); await t.click('beer'); await t.is('welke', "!!modalClose", true, t.f); await knop(t, '+1/+1'); await t.resolve(); await t.is('counters', "[G.cards.w.cnt['+1/+1'], G.cards.beer.cnt['+1/+1']].join()", '1,0');
+    await abil(t, 'w', 1); await t.click('beer'); await t.resolve(); await t.is('4/4', "ptOf(G.cards.beer).p + '/' + ptOf(G.cards.beer).t", '4/4');
+    await abil(t, 'w', 2); await t.is('alleen zonder plicht', "[S.pick.ids.has('beer'), S.pick.ids.has('pl')].join()", 'true,false', t.f); await t.click('beer'); await t.click('pl'); await t.resolve();
+    await t.is('heeft het nu ook', "[hasAb(G.cards.beer, 'plicht'), abilitiesOf(G.cards.beer).length].join()", 'true,1');
+    await abil(t, 'w', 3); await t.resolve(); await t.is('staat klaar', `!!G.tc['dubbel:${t.F}']`, true, t.f); await t.do(() => { const c = { ...G.cards.st, z: 'bf', et: G.turn.n }, p = { cards: { st: c } }; etbPatch(p, 'st', c); upd(p); }); await t.resolve();
+    await t.is('twee keer', `G.life['${t.F}']`, 22);
+  });
+
+  test('onthullen tot er een van elk is, en tellen per paar', async t => {
+    await t.setup({ ...t.lands(3, 'Forest'), sp: ['Testbron', 'F', { z: 'hand' }] });
+    await t.do(() => { const c = {}; ['Flambé', 'Cabbage Bear', 'Cabbage Bear', 'Flambé', 'Testwissel'].forEach((n, i) => { c['z' + (i + 1)] = { k: [...LIB.values()].find(q => q.n === n).k, z: 'lib', o: S.persp, c: S.persp, s: -99 + i }; }); upd({ cards: c }); });
+    await cast(t, 'sp'); await t.resolve();
+    await t.is('waar ze liggen', "['z1', 'z2', 'z3', 'z5'].map(i => G.cards[i].z).join()", 'lib,bf,lib,bf'); await t.is('onderop', "['z1', 'z3'].every(i => G.cards[i].s > 0)", true); await t.is('één paar', `G.life['${t.F}']`, 21);
+  });
+
+  test('bij het begin van combat: alleen wat deze beurt binnenkwam gaat terug', async t => {
+    await t.setup({ ...t.lands(3), oud: ['Cabbage Bear', 'O', { et: -3 }], nieuw: ['Cabbage Bear', 'O'], sp: ['Testbreuk', 'F', { z: 'hand' }] });
+    await t.do(() => { upd({ cards: { oud: { et: -3 }, nieuw: { et: G.turn.n } } }); }); await cast(t, 'sp'); await t.resolve(); await t.is('nog niet', t.zone('nieuw'), 'bf');
+    await tot(t, "G.cards.nieuw.z === 'hand'");
+    await t.is('alleen de nieuwe', "[G.cards.oud.z, G.cards.nieuw.z].join()", 'bf,hand');
+  });
+
+  test('een spell uit je graveyard casten tijdens een ability; daarna in exile', async t => {
+    await t.setup({ ...t.lands(3), h: ['Testherhaler', 'F'], duur: ['Testbron', 'F', { z: 'gy' }], vuur: ['Testvergeet', 'F', { z: 'gy' }], van: ['Dragon of the Pizza Oven', 'O'] });
+    await abil(t, 'h', 0); await t.is('alleen de goedkope', "[...document.querySelectorAll('.mgrid [data-pick]:not(.no)')].map(e => e.dataset.pick).join() || [...S.pick.ids].join()", 'vuur', t.f); await t.f.evaluate(() => { if (S.pick) endPick('vuur'); else { document.querySelector('.mgrid [data-pick=vuur]').click(); } }); await t.f.evaluate(() => { const b = [...document.querySelectorAll('#modal button')].find(b => b.textContent === 'Choose'); if (b) b.click(); });
+    await t.is('de vraag', "!!document.querySelector('#modal .yn.yes')", true, t.f); await t.f.evaluate(() => { document.querySelector('#modal .yn.yes').click(); }); await t.click('van'); await t.resolve();
+    await t.is('in exile', t.zone('vuur'), 'ex'); await t.is('betaald', "zoneOf(G.cards.h.c, 'land').filter(([, c]) => c.t).length", 2); await t.is('gewerkt', "hasKw(G.cards.van, 'haste')", false);
+  });
+
+  test('eigen symbolen voor keywords, en uitleg bij counters die zelf niets doen', async t => {
+    await t.setup({ pl: ['Testplicht', 'F'], rov: ['Testplunderaar', 'F'], hand: ['Testplicht', 'F', { z: 'hand' }], boek: ['Testboekje', 'F'], beer: ['Cabbage Bear', 'F', { cnt: { page: 2 } }] });
+    const kws = id => `[...document.querySelectorAll('[data-cid=${id}] .kws span')].map(e => e.title).join()`;
+    await t.is('op tafel', kws('pl'), 'Plicht', t.f); await t.is('in je hand', kws('hand'), 'Plicht', t.f); await t.is('niet als het woord er alleen staat', kws('rov'), '', t.f);
+    await t.is('uitleg', "kwTips(G.cards.boek.k, G.cards.boek).map(q => q.name).join()", 'Page counter,Trample', t.f); await t.is('ook als hij erop ligt', "kwTips(G.cards.beer.k, G.cards.beer).map(q => q.name).join()", 'Page counter', t.f);
+  });
 };

@@ -48,3 +48,12 @@ nr;naam;kost;type;pt;r;tekst;maakt
 947;Teststerver;{B};Creature — Human;1/1;C;"When this creature enters, you gain 1 life.\nWhen this creature dies, you gain 3 life.\nWhenever another creature you control dies, you gain 5 life.";
 948;Testplunderaar;{2}{B};Creature — Goblin;2/1;C;"{B}, Exile a card with plicht from your graveyard: You gain 2 life."
 949;Testinspecteur;{1}{W};Creature — Human;2/2;C;"This creature gets +1/+0 as long as you control a permanent with plicht."
+950;Testduo;{1}{R};Sorcery;;C;"Choose two creature types. Creatures you control of the chosen types get +1/+1 until end of turn."
+951;Testslag;{G};Sorcery;;C;"The next spell you cast this turn costs {2} less to cast.\nAny number of target creatures you control each fight a different target creature you don't control."
+952;Testraadsel;{1}{R};Enchantment;;C;"{R}: Secretly choose a card name. When an opponent next casts a spell, reveal the chosen name. If that spell has the chosen name, counter it."
+953;Testvergeet;{R};Instant;;C;"Target creature loses all abilities except flying until end of turn."
+954;Testwissel;{2}{R};Creature — Human;2/2;C;"{R}: Move a counter between this creature and another target permanent you control.\n{R}: The base power and toughness of target creature becomes 4/4.\n{R}: Target permanent without plicht gains plicht with the same cost and effect as another target permanent you control has.\n{R}: Until end of turn, if a triggered ability of a creature you control triggers, it triggers an additional time."
+955;Testbron;{2}{G};Sorcery;;C;"Reveal cards from the top of your library until you reveal a Human creature card and a non-Human creature card. Put those cards onto the battlefield and the rest on the bottom of your library in a random order.\nYou gain 1 life for each pair of a Human and a non-Human creature you control."
+956;Testbreuk;{2}{R};Sorcery;;C;"At the beginning of combat this turn, return each creature target opponent controls that entered the battlefield this turn to its owner's hand."
+957;Testherhaler;{1}{R};Creature — Human;1/1;C;"{R}: You may cast target instant or sorcery card with mana value 2 or less from your graveyard. If that spell would be put into a graveyard, exile it instead."
+958;Testboekje;{R};Creature — Human;1/1;C;"Whenever you cast a spell, put a page counter on this creature. Put a trample counter on it."
