@@ -299,7 +299,8 @@ function foilStage(key, label, run, tap, after) {
 // One booster tears open; then() draws what comes after it. Tapping it skips the rest.
 function foilOpen(key, i, design, cards, then) { const end = () => { if (PK.key !== key) return; PK.key = ''; const f = PK.after; PK.after = null; if (f) f(); }; return foilStage(key, 'A booster is being opened', a => a.open(i, design, cards, end), end, then); }
 // The boosters on the table of a draft that hasn't started: as many as will be played with, in a messy heap
+function packHeap(n) { return h('div', { class: 'ppics heap' }, Array.from({ length: n }, (_, i) => { const e = packPic(packOf(i)); e.style.transform = `rotate(${((i * 37) % 41) - 20}deg)`; return e; })); }   // the same heap as a still picture
 function foilTable(n) {
-  if (!packArt().length) return null; const l = Array.from({ length: n }, (_, i) => packOf(i)), tilt = i => ((i * 37) % 41) - 20;
-  return foilStage('heap' + n, `${many(n, 'booster pack')} on the table`, a => a.table(l, true), null, () => renderDraft()) || h('div', { class: 'ppics heap' }, l.map((d, i) => { const e = packPic(d); e.style.transform = `rotate(${tilt(i)}deg)`; return e; }));
+  if (!packArt().length) return null; const l = Array.from({ length: n }, (_, i) => packOf(i));
+  return foilStage('heap' + n, `${many(n, 'booster pack')} on the table`, a => a.table(l, true), null, () => renderDraft()) || packHeap(n);
 }
