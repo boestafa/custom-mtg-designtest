@@ -41,7 +41,7 @@ function startDraft(o) {
   const watch = o.role === 'watch'; if (!watch && S.db && S.uid === undefined) { toast('Still connecting, one moment.'); return; } if (!watch && !S.name && S.db && S.uid === null) { needName(); return; }
   const doc = makeDraft({ ...drKind(o), seed: o.seed || drSeed(), n: o.n, rounds: o.rounds, clock: watch ? '' : o.clock, bots: drBots(o), players: watch ? [] : [{ p: drMe(), n: S.name || 'You', look: { av: (avOf(myLook()) || {}).id || '' } }] });
   if (!doc) { toast('Couldn’t make legal boosters.'); return; }
-  S.drHost = ''; S.dr = openDraft(watch || !canKeep() ? '' : S.db.collection('drafts').doc().id, doc); if (S.dr.id) saveDraft(S.dr, true); renderDraft();
+  S.drHost = ''; S.dr = openDraft(watch || !canKeep() ? '' : S.db.collection('drafts').doc().id, doc); if (!watch) S.dr.deal = {}; if (S.dr.id) saveDraft(S.dr, true); renderDraft();
 }
 // Only the last state counts, so while one write is on its way the next ones wait and go together.
 async function saveDraft(dr, first) {
@@ -65,7 +65,7 @@ function takeDrafts(docs) {
   }
   if (S.tafel && (S.drafts[S.tafel] || {}).status !== 'lobby') { if (!S.drafts[S.tafel]) toast('This table was closed.'); S.tafel = ''; }
   const T = S.drafts[S.tafel]; if (T && old && T.host === drMe() && S.view !== 'draft') for (const [k, q] of drWho(T)) if (q.p !== drMe() && !(old.who || {})[k]) toast(`${q.n} joined your draft table.`);
-  if (to && !(S.dr && !S.dr.g.over && S.dr.me >= 0)) { S.dr = openDraft(to, S.drafts[to]); if (S.view !== 'game' && S.view !== 'draft') return go('draft'); if (S.view === 'draft') return renderDraft(); toast('Your draft has started. You’ll find it under Draft.'); }
+  if (to && !(S.dr && !S.dr.g.over && S.dr.me >= 0)) { S.dr = openDraft(to, S.drafts[to]); S.dr.deal = {}; if (S.view !== 'game' && S.view !== 'draft') return go('draft'); if (S.view === 'draft') return renderDraft(); toast('Your draft has started. You’ll find it under Draft.'); }
   if (S.dr && S.dr.id && S.drafts[S.dr.id]) syncDraft(S.drafts[S.dr.id]);
   drLists(); drCheck();
 }
@@ -255,6 +255,7 @@ async function keepBot(s) {
 function renderDraft() {
   const v = $('#v-draft'), dr = S.dr; drDot(); if (!v || !BUNDLE.length) return; clearInterval(S.drPlay); S.drPlay = 0;
   if (dr && dr.me < 0 && !dr.doc.seats.every(s => s.bot)) { dr.me = dr.doc.seats.findIndex(s => s.p === drMe()); }
+  if (dr && dr.deal && drSpread(v, dr)) return;
   const mode = !dr ? 'home' : dr.log || dr.me < 0 ? 'log' : dr.g.over ? 'end' : 'pick'; v.className = v.className.replace(/ ?\bdr-\w+/g, '') + ' dr-' + mode;
   const win = dr && drWin(dr.doc); ({ home: S.tafel || S.drHost ? drHome : drOver, log: win ? wiLog : drLog, end: drEnd, pick: win ? wiPick : drPick })[mode](v, dr); if (mode === 'home') drSit();
 }
@@ -263,6 +264,22 @@ const drField = (t, ...k) => h('div', { class: 'dfld' }, h('span', { text: t }),
 // seats around the table; the first one sits at the bottom, the others follow clockwise
 function drTable(seats, mid) {
   return h('div', { class: 'dtw' }, h('div', { class: 'dtafel' }, h('div', { class: 'dmid' }, mid), seats.map((s, i) => { const t = Math.PI / 2 + i * 2 * Math.PI / seats.length; return h(s.fn ? 'button' : 'div', { class: 'dst' + (s.on ? ' on' : s.open ? ' vrij' : '') + (s.ok ? ' klaar' : ''), style: `--x:${(50 + 50 * Math.cos(t)).toFixed(1)}%;--y:${(50 + 50 * Math.sin(t)).toFixed(1)}%`, onclick: s.fn, 'aria-pressed': s.fn ? String(!!s.on) : null }, s.face, h('b', { text: s.name }), s.tag ? h('span', { class: 'dtag' }, s.tag) : null); })));
+}
+// The draft starts: the heap on the table is dealt over the seats, for Winston onto one stack. dr.deal = { seat: how many it has }, only on a page that sees the draft begin
+function drSpread(v, dr) {
+  const win = drWin(dr.doc), n = dr.g.n, me = dr.me, each = dr.doc.rounds, all = n * each, at = i => (me + i) % n, q = s => $('#v-draft ' + s), end = () => { if (!dr.deal) return; dr.deal = null; dr.since = dr.since.map(() => Date.now()); if (S.dr === dr) renderDraft(); };   // the time for the first pick starts after this
+  if (me < 0 || dr.g.over || dr.g.seats[me].bot || drPicks(dr, me).length) { dr.deal = null; return false; }
+  const tag = k => (k ? many(k, 'booster') : '\u00a0'), land = (i, k) => { if (!dr.deal) return; if (win) { if (i < 0) { dr.deal.all = true; const e = q('.dstap'); if (e) e.classList.add('af'); } return; } dr.deal[i] = k; const e = q(`[data-deal="${i}"]`); if (e) { e.textContent = tag(k); e.parentElement.classList.add('vol'); } };
+  const spots = () => { if (!q('.dhoop')) return null; const R = PK.cv.getBoundingClientRect(), box = e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2 - R.left, y: r.top + r.height / 2 - R.top, w: Math.max(40, r.width), h: Math.max(40, r.height) }; }, mid = box(q('.dhoop'));
+    if (win) { const b = box(q('.dstap .ds')); return { mid, seats: [{ x: b.x, y: b.y, w: b.w * .9 }] }; }
+    return { mid, seats: [...v.querySelectorAll('.dst')].map(e => { if (PHONE.matches) { const a = box(e.firstChild); return { x: a.x + a.w * .5, y: a.y + a.h * .16, w: 17 }; }
+      const w = Math.max(24, Math.min(38, R.width * .04)), b = box(e), dx = R.width / 2 - b.x, dy = R.height / 2 - b.y, l = Math.hypot(dx, dy) || 1, k = Math.min((b.w * .36 + w) / Math.abs(dx / l || 1e-6), (b.h / 2 + w * 1.1) / Math.abs(dy / l || 1e-6)); return { x: b.x + dx / l * k, y: b.y + dy / l * k, w }; }) }; };
+  const stage = foilDeal('deal' + dr.doc.seed + dr.doc.created, all, win ? 'The boosters go onto one stack' : 'The boosters are dealt', { seats: win ? 1 : n, each: win ? all : each, stack: win, want: (s, k) => (win || s ? null : packOf(dr.doc.seed + k + me)), spots, land }, end);
+  if (!stage) { dr.deal = null; return false; }
+  const seats = dr.doc.seats.map((_, i) => { const s = at(i), k = dr.deal[i]; return { face: drFace(dr.doc.seats[s], i ? null : myLook()), name: i ? drName(dr.doc.seats[s]) : 'You', tag: win ? null : h('span', { 'data-deal': i, text: tag(k) }) }; });
+  const table = drTable(seats, [h('div', { class: 'dhoop' }), win ? h('div', { class: 'dstap' + (dr.deal.all ? ' af' : '') }, h('div', { class: 'ds' }, Array.from({ length: 4 }, () => rugEl(rugOf(myLook())))), h('span', { text: many(dr.doc.packs[0].split(' ').length, 'card') })) : null]); table.firstChild.append(stage);
+  v.className = v.className.replace(/ ?\bdr-\w+/g, '') + ' dr-deal';
+  v.put(h('div', { class: 'dhd' }, h('h2', { text: win ? 'One stack for everyone' : 'Dealing the boosters' }), h('span', { class: 'mut', text: win ? `All ${all} boosters are shuffled together.` : `${many(each, 'booster')} for every seat.` }), h('span', { class: 'sp' }), h('button', { onclick: end }, 'Skip')), table); return true;
 }
 // A draft of yours that isn't finished: you're still picking, or you still have a deck to build or a match to play. The last two only count for a week, so that a deck you
 // never built doesn't stay in the way.

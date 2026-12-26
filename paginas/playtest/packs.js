@@ -146,7 +146,7 @@ async function create(cv, opt) {
   const [crump, ...tt] = await Promise.all([opt.crump, ...opt.designs.flatMap(d => [d.img, d.d])].map(tex)); let back = plain, backUrl = '';
   // the packs: where they are and where they go
   const packs = Array.from({ length: MAX }, (_, i) => ({ i, d: i % N, p: [0, 5, 0], yaw: 0, pit: 0, rol: 0, s: .001, to: null, wait: 0, y0: 0 }));
-  let name = 'table', heap = null, sel = 0, count = 5, hov = -1, feat = -1, featT = 0, t = 0, last = 0, W = 1, H = 1, dpr = 1, VP, eye = [0, 9, 5], cam = null, open = -1, opening = false, done = null;
+  let name = 'table', heap = null, sel = 0, count = 5, hov = -1, feat = -1, featT = 0, t = 0, last = 0, W = 1, H = 1, dpr = 1, VP, eye = [0, 9, 5], cam = null, open = -1, opening = false, done = null, deal = null;
   let cards = 15, ptr = [0, .1], ptrTo = [0, .1];
   const EL = 60 * HALF, FACE = Math.PI / 2 - EL, FOV = 26 * HALF;
   // the layout: one or two rows, whichever makes the packs largest
@@ -163,7 +163,29 @@ async function create(cv, opt) {
     const v = l.flatMap(q => q.c), mid = k => (Math.max(...v.map(c => c[k])) + Math.min(...v.map(c => c[k]))) / 2, mx = mid(0), mz = mid(1);
     l.forEach(q => { q.x -= mx; q.z -= mz; }); heap = { l, box: [Math.max(...v.map(c => c[0])) - mx + .1, Math.max(...v.map(c => c[1])) - mz + .24] };
   }
+  // Dealing: the heap lies where the page says (mid), and every pack goes to a spot on the page. px → the table, seen from where the camera will be
+  const near = (bx, bz) => { const fh = Math.tan(FOV / 2), asp = W / H, dir = [0, Math.sin(EL), Math.cos(EL)]; let D = 4; for (let n = 0; n < 90; n++) { let ok = true; for (const z of [-bz, bz]) { const dz = D - z * dir[2], sy = Math.abs(z * dir[1]) / dz, sx = bx / dz; if (sx > fh * asp * .97 || sy > fh * .97) ok = false; } if (ok) break; D *= 1.035; } return D; };
+  const ground = (x, y, D) => { const fh = Math.tan(FOV / 2), a = (x / W * 2 - 1) * fh * W / H, b = (1 - y / H * 2) * fh, dy = -Math.sin(EL) + b * Math.cos(EL), dz = -Math.cos(EL) - b * Math.sin(EL), k = -Math.sin(EL) * D / dy; return [a * k, Math.cos(EL) * D + dz * k]; };
+  function planDeal() {
+    const o = deal.spots() || deal.was; if (!o) return; deal.was = o; pile(); const D = deal.D = near(heap.box[0] * W / o.mid.w, heap.box[1] * H / o.mid.h), [mx, mz] = ground(o.mid.x, o.mid.y, D), unit = H / (2 * D * Math.tan(FOV / 2));
+    for (const g of heap.l) { g.x += mx; g.z += mz; }
+    if (!deal.order) {   // from the top of the heap down, one for every seat and then the next round
+      const left = heap.l.map((_, i) => i).sort((a, b) => heap.l[b].y - heap.l[a].y || a - b); deal.order = [];
+      for (let k = 0; k < deal.each; k++) for (let s = 0; s < deal.seats && left.length; s++) { const w = deal.want(s, k), j = w == null ? 0 : Math.max(0, left.findIndex(i => packs[i].d === w % N)), i = left.splice(j, 1)[0]; if (w != null) packs[i].d = w % N; deal.order.push({ i, s, k }); }
+    }
+    packs.forEach((q, i) => { const g = heap.l[i]; q.to = g ? { ...g, s: 1, show: true } : { x: q.p[0], y: q.p[1], z: q.p[2], yaw: q.yaw, s: .001, show: false }; });
+    deal.order.forEach((d, j) => { const e = o.seats[d.s], s = e.w / unit, m = d.k - (deal.each - 1) / 2, [x, z] = ground(e.x + (deal.stack ? 0 : m * e.w * .5), e.y, D);
+      d.to = { x, z, y: .09 * s + d.k * (deal.stack ? .075 : .06) * s, yaw: deal.stack ? (rnd(d.i + 7) - .5) * .16 : -m * .16, s: deal.gone ? .001 : s, show: !deal.gone }; if (j < deal.sent) packs[d.i].to = d.to; });
+  }
+  function stepDeal(dt) {
+    const d = deal, n = d.order.length, at = j => d.wait + j * d.gap; d.t += dt;
+    while (d.sent < n && d.t > at(d.sent)) { const o = d.order[d.sent++]; packs[o.i].to = o.to; packs[o.i].up = d.sent; }
+    while (d.landed < n && d.t > at(d.landed) + .55) { const o = d.order[d.landed++]; d.land(o.s, o.k + 1); }
+    if (d.stack && !d.gone && d.t > at(n - 1) + 1) { d.gone = true; d.land(-1); for (const o of d.order) { o.to.s = .001; o.to.show = false; } }
+    if (d.t > at(n - 1) + (d.stack ? 2.5 : 1.35) && done) { const f = done; done = null; f(); }
+  }
   function plan() {
+    if (name === 'deal') return planDeal();
     if (heap && name === 'table') { pile(); packs.forEach((q, i) => { const g = heap.l[i]; q.to = g ? { ...g, s: 1, show: true } : { x: q.p[0], y: q.p[1], z: q.p[2], yaw: q.yaw, s: .001, show: false }; }); return; }
     const R = rows(), C = Math.ceil(count / R);
     packs.forEach((q, i) => {
@@ -175,8 +197,9 @@ async function create(cv, opt) {
   const box = () => { if (name === 'open') return [.56, .83]; if (heap) return heap.box; const R = rows(), C = Math.ceil(count / R); return [C * 1.13 / 2 + .12, R * .975 + .16]; };
   function camera(dt) { // as close as possible with everything in view
     const [bx, bz] = box(), fh = Math.tan(FOV / 2), asp = W / H; let D;
-    if (name === 'open') D = 2 + Math.max(bz / (fh), bx / (fh * asp));
-    else { D = 4; const dir = [0, Math.sin(EL), Math.cos(EL)]; for (let n = 0; n < 60; n++) { let ok = true; for (const [x, z] of [[bx, -bz], [bx, bz]]) { const dz = D - z * dir[2], sy = Math.abs(z * dir[1]) / dz, sx = x / dz; if (sx > fh * asp * .97 || sy > fh * .97) ok = false; } if (ok) break; D *= 1.035; } }
+    if (name === 'deal') D = deal.D;
+    else if (name === 'open') D = 2 + Math.max(bz / (fh), bx / (fh * asp));
+    else D = near(bx, bz);
     cam = cam ? cam + (D - cam) * (1 - Math.exp(-dt * 4.2)) : D; eye = [0, Math.sin(EL) * cam, Math.cos(EL) * cam]; VP = mul(persp(FOV, asp, .2, 80), look(eye, [0, 0, 0]));
   }
   
@@ -186,10 +209,11 @@ async function create(cv, opt) {
     for (const i of [0, 1]) { ptr[i] += (ptrTo[i] - ptr[i]) * kp; }
     // now and then a pack calmly comes up to shine
     if (name === 'table') { featT += dt; if (featT > 6.4) { featT = 0; feat = (feat + 2) % count; if (heap) for (let n = 0; n < count && !heap.l[feat].top; n++) feat = (feat + 1) % count; } } else { feat = -1; featT = 3; }
+    if (name === 'deal') stepDeal(real);
     if (opening) open += real;   // a slow device skips frames, but isn't kept waiting
     packs.forEach((q, i) => {
       if (q.wait > 0) { q.wait -= dt; return; }
-      const g = q.to; let x = g.x, y = g.y, z = g.z, yaw = g.yaw, pit = 0, rol = 0, s = g.s; q.y0 = heap && name === 'table' ? g.y - .09 : 0;
+      const g = q.to; let x = g.x, y = g.y, z = g.z, yaw = g.yaw, pit = 0, rol = 0, s = g.s; q.y0 = heap && name !== 'open' ? Math.max(0, g.y - .09) : 0;
       const on = g.show, far = Math.hypot(g.x - q.p[0], g.z - q.p[2]); q.gl = 0;
       if (on && name !== 'open') y += Math.min(far * .55, 1.1);
       if (on && name === 'table') {
@@ -226,7 +250,7 @@ async function create(cv, opt) {
       // every few seconds the band of light glides over the packs, from left to right
       const ph = ((t * .16 - q.p[0] * .035 - (name === 'open' ? .12 : 0)) % 1 + 1) % 1, sweep = -2.6 + ph * 7;
       const o = {seed: q.i % 2, gl: q.gl || 0, sweep};
-      if (!isOpen) { mesh(M, 0, q.d, { ...o, half: heap && name === 'table' }); continue; }
+      if (!isOpen) { mesh(M, 0, q.d, { ...o, half: heap && name !== 'open' }); continue; }
       const peel = ease((open - .7) / .8), away = clamp((open - 1.25) / 1.1), pose1 = openPose();
       // glow behind the tear
       const N = pose(q.p, q.yaw, q.pit, q.rol, q.s), up = ease((open - 1.0) / .7) * (1 - .72 * ease((open - 2.4) / 1.6));
@@ -262,9 +286,9 @@ async function create(cv, opt) {
   document.addEventListener('visibilitychange', () => { last = 0; go(); });
   cv.addEventListener('webglcontextlost', () => { seen = false; opt.onLost(); });
   const rel = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-  cv.addEventListener('pointermove', e => { const [x, y] = rel(e); ptrTo = [(x / W - .5) * 1.8, (y / H - .5) * 1.6]; if (e.pointerType === 'mouse') { hov = name === 'table' ? pick(x, y) : -1; cv.style.cursor = api.tap && (hov >= 0 || name === 'open') ? 'pointer' : ''; } });
+  cv.addEventListener('pointermove', e => { const [x, y] = rel(e); ptrTo = [(x / W - .5) * 1.8, (y / H - .5) * 1.6]; if (e.pointerType === 'mouse') { hov = name === 'table' ? pick(x, y) : -1; cv.style.cursor = api.tap && (hov >= 0 || name !== 'table') ? 'pointer' : ''; } });
   cv.addEventListener('pointerleave', () => { hov = -1; });
-  cv.addEventListener('click', e => { if (api.tap) { const i = name === 'table' ? pick(...rel(e)) : sel; if (i >= 0) api.tap(i); } });
+  cv.addEventListener('click', e => { if (api.tap) { const i = name === 'table' ? pick(...rel(e)) : name === 'deal' ? 0 : sel; if (i >= 0) api.tap(i); } });
   const api = {
     tap: null, frames: 0,
     // the packs with these designs come flying onto the table, in rows or as a messy heap; the ones that already lie there just stay
@@ -272,6 +296,10 @@ async function create(cv, opt) {
       done = null; open = -1; opening = false; name = 'table'; heap = messy ? {} : null; const n = count = designs.length; if (stay === n) { size(); return go(); }
       hov = feat = -1; featT = 2; packs.forEach((q, i) => { if (i < stay) return; q.wait = 0; if (i >= n) { if (!stay) q.s = .001; return; } q.d = designs[i];
         const k = n < 7 ? i - (n - 1) / 2 : (rnd(i) - .5) * 5; q.p = [k * .5, 4.5, 3]; q.yaw = k * -.4; q.pit = q.rol = 0; q.s = .9; q.wait = (i - stay) * Math.min(.09, 1.3 / (n - stay)); }); if (!stay) cam = null; size(); go(); },
+    // The heap is dealt. o: seats, each (packs per seat), want(seat, n) = its design or null, spots() = { mid: { x, y, w, h }, seats: [{ x, y, w }] } in pixels, land(seat, n), after(), stack: all on one pile, which then
+    // makes way for what the page shows there (land(-1))
+    deal(designs, o) { designs = designs.slice(0, MAX); const lay = name === 'table' && heap && count === designs.length && packs[count - 1].s > .5; if (!lay) this.table(designs, true);
+      deal = { ...o, t: 0, sent: 0, landed: 0, gone: false, order: null, wait: lay ? .7 : 1.9, gap: Math.min(.24, 2.3 / designs.length) }; name = 'deal'; hov = feat = -1; open = -1; opening = false; done = o.after; cam = null; size(); go(); },
     // one pack comes up (from where it lies, if it lies on the table), tears open, and after() is called once the cards are out
     open(i, design, n, after) { const from = name === 'table' && packs[i] && packs[i].d === design % N && packs[i].s > .5; name = 'open'; sel = from ? i : 0; cards = Math.max(1, Math.min(20, n)); const q = packs[sel]; if (!from) { q.d = design % N; q.p = [0, 1, 2.6]; q.yaw = 0; q.s = .3; } q.wait = 0; packs.forEach(o => { if (o !== q) o.s = .001; }); open = -.35; opening = true; done = after; if (!from) cam = null; size(); go(); },
     back(url) { if (url === backUrl) return; backUrl = url; back = plain; if (url) tex(url).then(x => { if (backUrl === url) back = x; }).catch(() => {}); },
@@ -304,3 +332,5 @@ function foilTable(n) {
   if (!packArt().length) return null; const l = Array.from({ length: n }, (_, i) => packOf(i));
   return foilStage('heap' + n, `${many(n, 'booster pack')} on the table`, a => a.table(l, true), null, () => renderDraft()) || packHeap(n);
 }
+// The heap is dealt over the seats of a draft that starts. o as for api.deal, without after; then() draws what comes after it. Tapping it skips the rest.
+function foilDeal(key, n, label, o, then) { const end = () => { if (PK.key !== key) return; PK.key = ''; const f = PK.after; PK.after = null; if (f) f(); }; return foilStage(key, label, a => a.deal(Array.from({ length: n }, (_, i) => packOf(i)), { ...o, after: end }), end, then); }
