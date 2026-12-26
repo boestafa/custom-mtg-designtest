@@ -195,7 +195,7 @@ def extra_images(folder, prefix, names, size):
             dst = prefix + kl.slug(p.stem) + p.suffix.lower()
             shutil.copy2(p, BUILD / "_img" / dst)
         key = "" if p.stem.lower() == "standaard" else p.stem
-        out.append({"id": key, "n": names.get(key, p.stem if key else "Van de set"), "img": "img/" + dst})
+        out.append({"id": key, "n": names.get(key, p.stem if key else "Standard"), "img": "img/" + dst})
     return sorted(out, key=lambda q: q["id"])
 
 

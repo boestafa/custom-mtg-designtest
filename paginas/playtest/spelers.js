@@ -13,7 +13,7 @@ const plBusy = () => S.view === 'game' ? !G || G.status === 'play' : S.view === 
 
 // ---- what others see of you
 function plTell() {
-  if (!S.room) return; const p = { g: S.view === 'game' && S.gid || '', tab: S.tab, name: S.name || '', at: S.view === 'draft' && !plBusy() ? 'draftroom' : S.view, hid: document.hidden ? 1 : 0 }, sig = JSON.stringify(p);
+  if (!S.room) return; const p = { g: S.view === 'game' && S.gid || '', tab: S.tab, name: S.name || '', at: S.view === 'draft' && !plBusy() ? (S.tafel ? 'draftroom' : 'draftlist') : S.view, hid: document.hidden ? 1 : 0 }, sig = JSON.stringify(p);
   if (sig === PL.sent) return; PL.sent = sig; S.room.presence(p).catch(() => { PL.sent = ''; });
 }
 function plSeen() {   // when you were last here; only your own account, and not more often than needed
