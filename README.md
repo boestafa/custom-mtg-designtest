@@ -141,7 +141,11 @@ Heb je alleen een kaarttekst veranderd, dan is `python kit.py bouw --zonder-sim`
 - **Op afstand**: laat Claude de playtest als artifact publiceren en deel die met je medespeler. Hoe dat werkt, staat in `CLAUDE.md`.
 - **Alleen**: kies "Solo test" en speel beide kanten.
 
-Het speelveld past zich aan het venster aan: kaarten worden kleiner als het vol raakt en zoeken zelf hun plek (creatures vooraan, landen linksachter, de rest rechtsachter). Onder het logboek kun je chatten. Met de pijltjes erboven klap je het logboek in; op een telefoon en een staande tablet begint het ingeklapt. Kaartnamen in het logboek zijn onderstreept: ga erop staan om de kaart te zien. Animaties zet je uit onder Instellingen.
+Een potje begint met je openingshand groot in beeld. Kies Keep om te houden of Mulligan voor zeven nieuwe kaarten; na een mulligan wijs je bij Keep aan welke kaarten onder je library gaan. Het spel begint als beide spelers hun hand houden.
+
+Je verplaatst en bedient alleen je eigen kaarten en permanents die je controleert. Kaarten van de ander kun je bekijken en als target kiezen. Blokken staan vast zodra de verdediger klaar is met declare blockers.
+
+Het speelveld past zich aan het venster aan: kaarten worden kleiner als het vol raakt en zoeken zelf hun plek (creatures vooraan, landen linksachter, de rest rechtsachter). Onder het logboek kun je chatten; met All, Game en Chat kies je wat het logboek toont. Met de pijltjes erboven klap je het logboek in; op een telefoon en een staande tablet begint het ingeklapt. Kaartnamen in het logboek zijn onderstreept: ga erop staan om de kaart te zien. Animaties zet je uit onder Instellingen.
 
 Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, en staan de tabbladen onderaan. Een tablet houdt de indeling van de computer. Op beide speel je met je vinger:
 
@@ -153,7 +157,7 @@ Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, e
 
 In Sealed sorteer je je pool en je deck elk op mana value, kleur, type of rarity, en kun je de creatures op een eigen rij zetten. De playtest onthoudt je keuze. De pool filter je op naam, kleur, type en rarity.
 
-De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf uit: spells, abilities en triggers. Wat hij niet kan lezen, staat als "doe dit zelf" in het logboek. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
+De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf uit: spells, abilities en triggers. Triggers gaan net als spells en abilities over de stack, zodat de ander kan reageren; je kiest de volgorde van je eigen triggers en hun targets als ze op de stack komen. Wat hij niet kan lezen, staat als "doe dit zelf" in het logboek. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
 
 ### Resultaten
 

@@ -57,3 +57,5 @@ nr;naam;kost;type;pt;r;tekst;maakt
 956;Testbreuk;{2}{R};Sorcery;;C;"At the beginning of combat this turn, return each creature target opponent controls that entered the battlefield this turn to its owner's hand."
 957;Testherhaler;{1}{R};Creature — Human;1/1;C;"{R}: You may cast target instant or sorcery card with mana value 2 or less from your graveyard. If that spell would be put into a graveyard, exile it instead."
 958;Testboekje;{R};Creature — Human;1/1;C;"Whenever you cast a spell, put a page counter on this creature. Put a trample counter on it."
+959;Testruil;{2}{U};Enchantment;;C;"When this enchantment enters, you may exchange control of two target creatures that share the same mana value.";
+960;Testkist;{2}{W};Enchantment;;C;"When this enchantment enters, exile target creature an opponent controls with mana value X or less until this enchantment leaves the battlefield, where X is 1 plus the number of land cards you own in exile.";

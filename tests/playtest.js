@@ -1,6 +1,7 @@
 // Speelt vaste situaties na in Playtest, met twee spelers in een echte browser.
 //   node tests/playtest.js            alles
-//   node tests/playtest.js equip      alleen de tests met "equip" in de naam
+//   node tests/playtest.js equip      alleen de tests met "equip" in de naam ("equip|stack": een van beide)
+//   DEEL=1/2 node tests/playtest.js   de eerste helft; draai de tweede tegelijk met een andere POORT
 // Nodig: Node, Chrome en playwright-core (npm install --no-save playwright-core).
 'use strict';
 const { spawn, spawnSync } = require('child_process');
@@ -62,6 +63,8 @@ class Table {
     for (const x of [p, q]) await x.waitForFunction(() => S.view === 'game' && G && G.status === 'play' && !S.spect, null, { timeout: 15000 });
     this.F = await p.evaluate(() => G.turn.active); this.O = this.F === 'a' ? 'b' : 'a';
     [this.f, this.o] = this.F === 'a' ? [p, q] : [q, p];
+    await p.evaluate(() => upd({ mg: null }));   // both keep their hand; one of the tests is about the opening hands
+    for (const x of [p, q]) await x.waitForFunction(() => !G.mg && !modalClose);
   }
   // an empty table in the first main phase, with exactly these cards: { id: ['Name', 'F' or 'O', { extra fields }] }
   async setup(cards = {}, more = {}) {
@@ -73,7 +76,7 @@ class Table {
       const etb = {}; for (const i of Object.keys(G.etb || {})) etb[i] = null;
       let i = 0;
       for (const [id, [n, s, x]] of Object.entries(cs)) p[id] = { ...Object.fromEntries(Object.keys(G.cards[id] || {}).map(k => [k, null])), k: key(n), z: 'bf', o: s === 'F' ? F : O, c: s === 'F' ? F : O, et: -3, s: i++, t: false, ...(x || {}) };   // patches are merged: without the nulls a card keeps the damage or counters that a card with the same id had in the test before
-      upd({ status: 'play', res: null, over: null, lostDraw: null, cd: 0, cdr: null, cdm: null, etb, find: { a: null, b: null }, dl: Object.fromEntries(Object.keys(G.dl || {}).map(k => [k, null])), tc: Object.fromEntries(Object.keys(G.tc || {}).map(k => [k, null])), _: { nt: true }, rx: null, life: { a: 20, b: 20 }, cards: p, lp: { a: 0, b: 0 },
+      upd({ status: 'play', mg: null, bd: 0, res: null, over: null, lostDraw: null, cd: 0, cdr: null, cdm: null, etb, find: { a: null, b: null }, dl: Object.fromEntries(Object.keys(G.dl || {}).map(k => [k, null])), tc: Object.fromEntries(Object.keys(G.tc || {}).map(k => [k, null])), _: { nt: true }, rx: null, life: { a: 20, b: 20 }, cards: p, lp: { a: 0, b: 0 },
         pass: { a: 0, b: 0 }, turn: { n: G.turn.n, active: F, ph: PHIDX.main1, ack: { a: false, b: false }, pr: F, step: G.turn.step + 1 }, ...more });
     }, [this.F, this.O, cards, more]);
     const want = Object.keys(cards).sort().join();
@@ -133,7 +136,8 @@ const test = (name, fn) => TESTS.push([name, fn]);
 require('./situaties.js')(test);
 
 (async () => {
-  const todo = TESTS.filter(([n]) => n.toLowerCase().includes(only)), dir = makeSet();
+  const [part, parts] = (process.env.DEEL || '1/1').split('/').map(Number);
+  const todo = TESTS.filter(([n]) => only.split('|').some(q => n.toLowerCase().includes(q))).filter((_, i) => i % parts === part - 1), dir = makeSet();
   const srv = spawn(PY, [path.join(KIT, 'kit.py'), '--map', dir, 'start', '--poort', String(PORT), '--geen-browser'], { stdio: 'ignore' });
   const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--no-sandbox'] } : { channel: 'chrome', args: ['--no-sandbox'] });
   let bad = 0, n = 0; const total = todo.length, t0 = Date.now();
