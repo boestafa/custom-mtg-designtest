@@ -51,12 +51,13 @@ function recAdd(patch, seen, back) {
   if (G.turn.n !== REC.turn || REC.buf.length >= 80 || p.status) { REC.turn = G.turn.n; recSend(); }
 }
 const recPart = async (key, tab, l) => S.db.doc(`opnames/${key}/delen/${tab}-${l[0][2]}`).set({ tab, d: await recPack(l) });
-function recSend() {
+function recSend() {   // takes the changes right away: by the time the previous stretch has been sent, REC can be about another game
+  const key = REC.key, l = REC.buf; if (!l.length || !S.db) return REC.busy;
+  REC.buf = []; REC.out = [...REC.out, ...l];
   return REC.busy = REC.busy.then(async () => {
-    if (!REC.buf.length || !S.db) return; const key = REC.key, l = REC.out = REC.buf; REC.buf = [];
     let ok = true; try { await recPart(key, S.tab, l); } catch (e) { ok = false; console.warn('recording', e && e.code); }
     if (REC.key !== key) { if (ok) try { localStorage.removeItem(REC_LS + key + '.' + S.tab); } catch {} return; }   // otherwise recSweep sends it later
-    REC.out = []; if (!ok) REC.buf = [...l, ...REC.buf]; recKeep();
+    REC.out = REC.out.filter(e => !l.includes(e)); if (!ok) REC.buf = [...l, ...REC.buf]; recKeep();
   });
 }
 async function recSeen() {   // the game came in: keep the names of my own cards apart, and send the last changes once it has ended
