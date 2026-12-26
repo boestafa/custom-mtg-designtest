@@ -87,7 +87,7 @@ class Table {
   lands(n, basic = 'Mountain', side = 'F') { const o = {}; for (let i = 0; i < n; i++) o[`l${side}${basic[0]}${i}`] = [basic, side, { z: 'land' }]; return o; }
   // waits until the expression (seen by the opponent, so it was synchronised) has the expected value
   async is(what, expr, expected, page = this.o) {
-    let got; const end = Date.now() + 5000;
+    let got; const end = Date.now() + 10000;   // the players pass by themselves with a pause in between, so a trigger on a spell takes about 4 seconds
     do {
       got = await page.evaluate(e => { try { return (0, eval)(e); } catch (x) { return 'fout: ' + x.message; } }, expr);
       if (JSON.stringify(got) === JSON.stringify(expected)) return;
