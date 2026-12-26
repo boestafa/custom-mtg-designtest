@@ -1097,7 +1097,9 @@ module.exports = test => {
     try {
       await poolOpen(t, 7); await t.is('bewaard', "Object.values(S.decks).filter(d => d.pool).length", 1, t.f); await t.f.evaluate(() => sealedHome()); await poolOpen(t, 8); await t.is('allebei bewaard', "Object.values(S.decks).filter(d => d.pool).length", 2, t.f); await t.f.evaluate(() => sealedHome());
       const lijst = "[document.querySelectorAll('.dpn > .pool1').length, document.querySelectorAll('.arch .pool1').length, Object.values(S.decks).filter(d => d.pool).length].join()", knop = n => t.f.getByRole('button', { name: n, exact: true }).first().click();
-      await knop('Archive'); await t.is('een in het archief', lijst, '1,1,2', t.f); await t.f.locator('.arch summary').click(); await knop('Restore'); await t.is('en weer terug', lijst, '2,0,2', t.f); await knop('Archive'); await t.is('de eerste', lijst, '1,1,2', t.f); await knop('Archive'); await t.is('allebei', lijst, '0,2,2', t.f);
+      await knop('Archive'); await t.is('een in het archief', lijst, '1,1,2', t.f); await t.f.locator('.arch summary').click();
+      await t.is('je ziet welk deck het is', "/^(No deck yet\\. |With )/.test($('.arch .stars').textContent) + ' ' + document.querySelectorAll('.arch .ver').length", 'true 1', t.f); await t.f.locator('.arch .ver').click(); await t.is('en kunt het bekijken', "!!(S.deck && S.deck.pool)", true, t.f); await t.f.evaluate(() => sealedHome()); await t.is('dan blijft het in het archief', lijst, '1,1,2', t.f);
+      await knop('Restore'); await t.is('en weer terug', lijst, '2,0,2', t.f); await knop('Archive'); await t.is('de eerste', lijst, '1,1,2', t.f); await knop('Archive'); await t.is('allebei', lijst, '0,2,2', t.f);
       for (const n of [1, 0]) { await knop('Delete'); await knop('Yes'); await t.is('definitief weg: nog ' + n, lijst, `0,${n},${n}`, t.f); }
     } finally { await poolWeg(t); }
   });

@@ -253,8 +253,8 @@ function drOver(v) {   // where the tab begins: the open tables, your own drafts
     h('div', { class: 'dtw kaal' }, h('div', { class: 'dtafel' }, h('div', { class: 'dmid' },
       foilTable(drPrefs().rounds * 2) || h('div', { class: 'drugs' }, Array.from({ length: 3 }, () => rugEl(rugOf(myLook())))),
       h('button', { class: 'pri', onclick: () => drHosting('host') }, 'Host a draft'),
-      h('span', { class: 'mut', text: 'You choose the kind of draft and the seats. Others can join until you start, and bots take the seats that are still open.' }),
-      h('button', { class: 'ghost', onclick: () => drHosting('watch') }, 'Watch bots draft'))))));
+      h('span', { class: 'mut', text: 'You choose the kind of draft and the seats. Others can join until you start, and bots take the seats that are still open. ' },
+        h('button', { class: 'sm ghost inl', onclick: () => drHosting('watch') }, 'Watch bots draft')))))));
 }
 function drHome(v) {   // the table: your own settings, or those of the table (T) where you sit
   const id = S.tafel, T = id ? (S.drafts || {})[id] : null, who = T ? drWho(T) : [], host = !T || T.host === drMe(), put = drSet, taken = T ? who.length : 1;
