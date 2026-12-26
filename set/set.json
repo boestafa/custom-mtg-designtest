@@ -24,7 +24,7 @@
     },
     {
       "n": 1,
-      "slot": "Rare of mythic",
+      "slot": "Rare or mythic",
       "van": [
         [
           "RM",
@@ -34,7 +34,7 @@
     },
     {
       "n": 1,
-      "slot": "Land of common/uncommon",
+      "slot": "Land or common/uncommon",
       "van": [
         [
           "landCU",
@@ -70,7 +70,7 @@
     },
     {
       "n": 1,
-      "slot": "Foil-wildcard",
+      "slot": "Foil wildcard",
       "van": [
         [
           "landAll",

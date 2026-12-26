@@ -4,7 +4,7 @@ Met deze kit test je een zelfgemaakte Magic-set zonder dat je kaarten hoeft te d
 
 - **Draftsim** laat acht gesimuleerde spelers je set draften. Je kijkt elke draft pick voor pick terug, ziet waarom een kaart gekozen werd en welke kleurparen vaak of juist zelden ontstaan.
 - **Powerlevels** toont al je kaarten met hun score, archetype en synergie. Je past scores aan door te stemmen.
-- **Playtest** is een speeltafel voor twee spelers, met deckbouw, sealed, fases, de stack en controle op de belangrijkste regels.
+- **Playtest** is een speeltafel voor twee spelers, met deckbouw, sealed, fases, de stack en controle op de belangrijkste regels. Alles op het scherm is Engels.
 
 *English: an open-source toolkit to simulate drafts of, and playtest, a custom Magic set. The interface and docs are in Dutch.*
 
@@ -103,7 +103,7 @@ Optioneel zijn ook `"vanuit": "hand"` of `"graveyard"`, `"cast": true` (je cast 
 
 ### Kaartachterkanten en avatars
 
-Beide zijn optioneel. In de lobby van de playtest kiest elke speler via "Jouw speler" een avatar, een eigen schild en een kaartachterkant.
+Beide zijn optioneel. In de lobby van de playtest kiest elke speler via "Your player" een avatar, een eigen schild en een kaartachterkant.
 
 - `set/ruggen/`: afbeeldingen voor de achterkant, staand in de verhouding 5:7. `standaard.png` is de achterkant van je set. De andere bestanden heten naar een kaartnummer (`104.png`) en krijgen de naam van die kaart. Zonder deze map tekent de playtest zelf een achterkant. Daarnaast kan elke speler een achterkant met een wapenteken maken, in eigen kleuren; dat werkt altijd.
 - `set/avatars/`: portretten die een beetje in 3D bewegen, in een ring. Per portret zijn dat `<kaartnummer>.webp` (vierkant, tot 400×400) en `<kaartnummer>-diepte.webp` (200×200, grijs: hoe lichter, hoe dichterbij, met zwart als achtergrond). In het portret vult de art een cirkel met het midden op 50% van de breedte en 54,5% van de hoogte en een straal van 45%. De rest is doorzichtig, behalve wat boven de ring mag uitsteken, zoals een kruin of oren. Kies karakters die in de camera kijken. Zonder deze map kiezen spelers uit de planeswalkers, legendary creatures en andere creatures van je set, met de gewone kaartafbeelding.
@@ -138,7 +138,7 @@ Heb je alleen een kaarttekst veranderd, dan is `python kit.py bouw --zonder-sim`
 
 - **Op hetzelfde wifi-netwerk**: draai `python kit.py start --netwerk`. De tweede speler opent het adres dat in de terminal verschijnt. Doe dit alleen op een netwerk dat je vertrouwt, want er zit geen wachtwoord op.
 - **Op afstand**: laat Claude de playtest als artifact publiceren en deel die met je medespeler. Hoe dat werkt, staat in `CLAUDE.md`.
-- **Alleen**: kies "Solo-test" en speel beide kanten.
+- **Alleen**: kies "Solo test" en speel beide kanten.
 
 Het speelveld past zich aan het venster aan: kaarten worden kleiner als het vol raakt en zoeken zelf hun plek (creatures vooraan, landen linksachter, de rest rechtsachter). Onder het logboek kun je chatten. Met de pijltjes erboven klap je het logboek in; op een telefoon en een staande tablet begint het ingeklapt. Kaartnamen in het logboek zijn onderstreept: ga erop staan om de kaart te zien. Animaties zet je uit onder Instellingen.
 
@@ -147,8 +147,8 @@ Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, e
 - **Een kaart in je hand**: tik erop om hem groot te zien, met knoppen voor wat je ermee kunt doen. Schuif langs je hand om je kaarten te bekijken.
 - **Een kaart op tafel**: een tik doet wat een klik doet; houd hem ingedrukt voor de grote kaart met knoppen.
 - **Slepen** speelt of verplaatst een kaart.
-- **In Kaarten en Sealed** zet een tik de kaart in je deck. Houd hem ingedrukt om hem groot te zien.
-- **Op een telefoon** zitten de dobbelsteen en de tokens onder het knopje met de D20 bij je andere knoppen, en zit je deck bij Kaarten en Sealed in een la onderaan: tik erop of veeg hem open.
+- **In Cards en Sealed** zet een tik de kaart in je deck. Houd hem ingedrukt om hem groot te zien.
+- **Op een telefoon** zitten de dobbelsteen en de tokens onder het knopje met de D20 bij je andere knoppen, en zit je deck bij Cards en Sealed in een la onderaan: tik erop of veeg hem open.
 
 In Sealed sorteer je je pool en je deck elk op mana value, kleur, type of rarity, en kun je de creatures op een eigen rij zetten. De playtest onthoudt je keuze. De pool filter je op naam, kleur, type en rarity.
 
@@ -156,10 +156,10 @@ De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf
 
 ### Resultaten
 
-Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Wil je eerder stoppen, kies dan Wedstrijd verlaten onder het tandwiel rechtsboven en daarna Beëindigen bij het spel onder Spelen; het staat dan bij Gearchiveerd. Verlaat je een wedstrijd zonder hem te beëindigen, dan blijft hij staan en ga je later verder met Naar de tafel. Een solo-test telt niet mee.
+Het tabblad Results van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Wil je eerder stoppen, kies dan Leave game onder het tandwiel rechtsboven en daarna End game bij het spel onder Play; het staat dan bij Archived. Verlaat je een wedstrijd zonder hem te beëindigen, dan blijft hij staan en ga je later verder met Naar de tafel. Een solo-test telt niet mee.
 
-- **Kaarten** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
-- **Notities** schrijf je tijdens het spelen met de rechtermuisknop op een kaart. Na afloop staan ze bij elkaar.
+- **Cards** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
+- **Notes** schrijf je tijdens het spelen met de rechtermuisknop op een kaart. Na afloop staan ze bij elkaar.
 
 ## Wat staat waar
 

@@ -47,3 +47,4 @@ nr;naam;kost;type;pt;r;tekst;maakt
 946;Teststilte;{1}{B};Sorcery;;C;"Until end of turn, permanents entering or leaving the battlefield don't cause abilities to trigger.\n\nDestroy target creature.";
 947;Teststerver;{B};Creature — Human;1/1;C;"When this creature enters, you gain 1 life.\nWhen this creature dies, you gain 3 life.\nWhenever another creature you control dies, you gain 5 life.";
 948;Testplunderaar;{2}{B};Creature — Goblin;2/1;C;"{B}, Exile a card with plicht from your graveyard: You gain 2 life."
+949;Testinspecteur;{1}{W};Creature — Human;2/2;C;"This creature gets +1/+0 as long as you control a permanent with plicht."

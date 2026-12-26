@@ -59,6 +59,8 @@ De pagina's werken ook als Claude-artifact. Ze gebruiken dan de opslag van het a
 
 ## De vormgeving van Playtest
 
+Alle tekst op het scherm van Playtest is Engels, ook meldingen en het logboek; schrijf nieuwe teksten dus in het Engels. De namen van vormen, kleuren en wapentekens worden bij de keuze van een speler bewaard en blijven daarom Nederlands in de code; `LOOKNAME` is wat de speler leest.
+
 De speeltafel is een herberg: hout, een groen kleed, messing en leer. De lobby en de andere tabbladen gebruiken dezelfde kleuren en letters, maar zonder versiering. De regels staan onderaan het stijlblok in `paginas/playtest/index.html`. De lettertypes en beelden staan in `paginas/playtest/stijl/`; `bouw` maakt daar één `stijl.css` van, waarin `hout.jpg` de variabele `--hout` is. Zo blijft het aantal bestanden laag, want een artifact mag er maar 512 hebben. Publiceer `stijl.css` mee.
 
 De telefoonindeling staat in hetzelfde stijlblok, helemaal onderaan, en geldt alleen bij `(max-width:760px)` of `(max-height:500px)`; in de code is dat `PHONE`, en `UPRIGHT` als hij rechtop staat. Verander je daar iets, controleer dan dat de computerindeling gelijk blijft. Situaties op telefoonformaat schrijf je met `t.phone(breedte, hoogte, async v => …)`: `v.tap`, `v.hold` en `v.move` zijn de vinger.
