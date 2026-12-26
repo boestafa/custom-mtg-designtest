@@ -1798,7 +1798,7 @@ module.exports = test => {
       await t.is('het deck is van deze speler', "Object.values(S.decks).map(d => d.name + d.by).join()", 'Oud deck' + naam, p); await t.is('en niet meer los', `Object.keys(S.loose).includes('${oud}')`, false, t.f); await t.is('een ander ziet het niet', `Object.keys(S.decks).includes('${oud}')`, false, t.f);
       const q = await open(await p.evaluate(() => S.uid)); await t.is('ander apparaat: zelfde account, geen welkom', '[S.name, Object.keys(S.decks).join(), !!modalClose].join()', [naam, oud, false].join(), q);
       await p.evaluate(() => { go('decks'); S.deck.cards = { basic_R: 40 }; S.deck.name = 'Nieuw'; return saveDeck(); }); await t.is('een nieuw deck komt ook daar', 'Object.values(S.decks).map(d => d.name).sort().join()', 'Nieuw,Oud deck', q);
-      await q.evaluate(() => go('me')); await q.locator('.mdk', { hasText: 'Nieuw' }).getByRole('button', { name: 'Rename' }).click(); await q.locator('#modal input').fill('Vuur'); await q.getByRole('button', { name: 'OK' }).click(); await t.is('hernoemd', 'Object.values(S.decks).map(d => d.name).sort().join()', 'Oud deck,Vuur', p);
+      await q.evaluate(() => go('me')); await q.locator('.mdk', { hasText: 'Nieuw' }).getByRole('button', { name: 'Rename' }).click(); await q.locator('#modal input').fill('Vuur'); await q.locator('#modal').getByRole('button', { name: 'OK' }).click(); await t.is('hernoemd', 'Object.values(S.decks).map(d => d.name).sort().join()', 'Oud deck,Vuur', p);
       await q.locator('.mdk', { hasText: 'Vuur' }).getByRole('button', { name: 'Delete' }).click(); await q.getByRole('button', { name: 'Yes' }).click(); await t.is('weg', 'Object.values(S.decks).map(d => d.name).join()', 'Oud deck', p);
       await q.locator('.mdk', { hasText: 'Oud deck' }).getByRole('button', { name: 'Open' }).click(); await t.is('open in de deckbouwer', '[S.view, S.deck.id].join()', 'decks,' + oud, q);
       await q.evaluate(() => { go('me'); accountDialog(); }); await q.locator('#accname').fill(naam + '2'); await q.getByRole('button', { name: 'Save' }).click(); await t.is('nieuwe naam, ook daar', 'S.name', naam + '2', p); await t.is('en het venster is dicht', '!!modalClose', false, q);
@@ -1926,7 +1926,7 @@ module.exports = test => {
       for (const p of [t.f, t.o]) await p.evaluate(async id => { await deckRef(id + S.name).set({ name: 'Deck ' + S.name, by: S.name, cards: { basic_G: 40 }, updated: 1 }); go('play'); }, id);
       await fn(t, { id, uid, nm, samen });
     } finally {
-      for (const p of [t.f, t.o]) await p.evaluate(async ([g, id]) => { S.prefs.plklein = false; plShow(false); await deckRef(id + S.name).delete(); openGame(g); }, [t.id, id]).catch(() => {});
+      for (const p of [t.f, t.o]) await p.evaluate(async ([g, id]) => { S.prefs.plgroot = false; plShow(false); await deckRef(id + S.name).delete(); openGame(g); }, [t.id, id]).catch(() => {});
       await t.f.evaluate(async samen => { for (const [k] of (0, eval)(samen)) { await S.db.doc('lobby/' + k).delete(); await S.db.doc('games/' + k).delete(); } }, samen);
       for (const p of [t.f, t.o]) await p.waitForFunction(() => S.view === 'game' && G && !S.spect);
     }
@@ -1979,7 +1979,14 @@ module.exports = test => {
     await t.is('zonder account', `(u => { S.uid = null; const l = plList(), r = [l.some(q => q.id === '${uid[0]}'), plMail().length, /signed in/.test(plCard(l.find(q => q.id === '${uid[0]}'), []).textContent)].join(); S.uid = u; return r; })(S.uid)`, 'true,0,true');
   }));
 
-  test('spelers: op de telefoon een tabblad, dat je klein kunt maken', spelers(async (t, { uid, nm }) => {
+  test('spelers: klein tenzij je het groot maakt, en op de telefoon dan een tabblad', spelers(async (t, { uid, nm }) => {
+    await t.is('computer: alleen het aantal', "[plSmall(), $('#plb .st'), /^\\d+$/.test($('#plb').textContent)].join()", 'true,,true', t.f);
+    await t.f.locator('#plb').click(); await t.is('openen verandert dat niet', '[PL.open, plSmall()].join()', 'true,true', t.f); await t.f.evaluate(() => plShow(false));
+    await t.phone(412, 760, async v => {
+      const los = "[$('#pltab').offsetWidth > 0, $('#plmini').offsetWidth > 0].join()"; await t.is('klein om te beginnen', los, 'false,true', t.f);
+      await v.tap('#plmini'); await t.is('open', 'PL.open', true, t.f); await v.tap('#spl .hd .x'); await t.is('en nog steeds klein', los, 'false,true', t.f);
+      await v.tap('#plmini'); await t.f.evaluate(() => { $('.pls').scrollTop = 1e6; }); await v.tap('.plt:last-child'); await t.is('groot: een tabblad', los, 'true,false', t.f);
+    });
     for (const [w, h] of [[412, 760], [360, 640], [840, 372]]) await t.phone(w, h, async v => {
       await t.is('tab past ' + w, "[...document.querySelectorAll('header nav button')].filter(b => b.offsetWidth).every(b => b.scrollWidth <= b.clientWidth + 1)", true, t.f);
       await v.tap('#pltab'); await t.is('open ' + w, "[PL.open, $('#spl').scrollWidth <= innerWidth].join()", 'true,true', t.f);
@@ -1990,7 +1997,7 @@ module.exports = test => {
       await t.o.evaluate(u => plChallenge(u), uid[0]); await t.is('brief boven de tabs', "(b => !!b && b.getBoundingClientRect().bottom <= $('header').getBoundingClientRect().top)($('#brief'))", true, t.f);
       await v.tap('#brief .bt button:nth-child(2)'); await t.is('cijfer op de tab', "($('#pltab .bdg') || {}).textContent", '1', t.f);
       await v.tap('#pltab'); await t.f.evaluate(() => { const q = $('.pls'); q.scrollTop = 1e6; }); await v.tap('.plt:last-child'); await t.is('klein', "[$('#pltab').offsetWidth, $('#plmini').offsetWidth > 0, $('#plmini').className].join()", '0,true,nieuw', t.f);
-      await v.tap('#plmini'); await t.is('weer gewoon', "[PL.open, $('#pltab').offsetWidth > 0, !!S.prefs.plklein].join()", 'true,true,false', t.f);
+      await v.tap('#plmini'); await t.is('openen kan ook zo', "[PL.open, $('#pltab').offsetWidth > 0].join()", 'true,false', t.f);
     });
   }));
 

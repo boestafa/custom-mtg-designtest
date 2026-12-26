@@ -95,8 +95,9 @@ function plRing() {   // two soft knocks on a glass
 const plSword = () => svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svgEl('path', { d: 'M3 3l4 .5L16 12.500l1.500-1.500 1.500 1.500-2 2 4 4-2.500 2.500-4-4-2 2L11 17.500l1.500-1.500L3.500 7z' }));
 const plNum = n => (n ? h('span', { class: 'bdg', 'aria-label': `${n} new`, text: n }) : null), plFace = (look, cls) => h('span', { class: 'pav ' + cls }, avThumb(look));
 function plShow(open, who = null) {
-  if (open && S.prefs.plklein) plPref('plklein', false); PL.open = open; PL.who = who; plDraw(true); if (open) { plSeen(); const b = $('#spl .x'); if (b && !PHONE.matches) b.focus({ preventScroll: true }); }
+  PL.open = open; PL.who = who; plDraw(true); if (open) { plSeen(); const b = $('#spl .x'); if (b && !PHONE.matches) b.focus({ preventScroll: true }); }
 }
+const plSmall = () => !S.prefs.plgroot;   // small unless the player chose otherwise
 function plPref(k, v) { S.prefs[k] = v; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); }
 function plList() {   // [uid or name, name, look, line, class, game to watch]
   const on = plPeers(), l = [], game = p => p.g && (S.lobbies[p.g] || {}).status === 'play' ? p.g : '';
@@ -123,11 +124,12 @@ function plCard(q, mail) {
       q.g && q.g !== S.gid ? h('button', { onclick: () => plWatch(q.g) }, 'Watch their game') : null));
 }
 function plPanel(list, mail) {
-  const q = PL.who && list.find(x => x.id === PL.who), on = list.filter(x => x.on), off = list.filter(x => !x.on), hd = t => h('h3', { text: t }), tick = (k, t) => h('label', { class: 'plt' }, h('input', { type: 'checkbox', checked: k === 'plklein' ? !!S.prefs[k] : !S.prefs[k], onchange: e => { plPref(k, k === 'plklein' ? e.target.checked : !e.target.checked); if (k === 'plklein') { plShow(false); toast(PHONE.matches ? 'Players is now a small tab at the side.' : 'Players is now a small button at the top.'); } else { plDraw(true); plRing(); } } }), t);
+  const q = PL.who && list.find(x => x.id === PL.who), on = list.filter(x => x.on), off = list.filter(x => !x.on), hd = t => h('h3', { text: t }), tick = (on, t, set) => h('label', { class: 'plt' }, h('input', { type: 'checkbox', checked: on, onchange: e => set(e.target.checked) }), t);
   return [h('div', { class: 'hd' }, q ? h('button', { class: 'x', 'aria-label': 'Back to all players', onclick: () => plShow(true) }, '‹') : null, h('h2', { text: q ? q.n : 'Players' }), h('button', { class: 'x', 'aria-label': 'Close', onclick: () => plShow(false) }, '✕')),
     h('div', { class: 'pls' }, q ? plCard(q, mail) : [PHONE.matches && S.acc ? h('div', { class: 'prw' }, h('button', { class: 'prb', id: 'plik', onclick: () => go('me') }, avThumb(myLook()), h('span', { class: 'prn' }, h('b', { text: S.name }), h('small', { text: 'Your account, decks and results' })))) : null,   // on a phone there is no room for a tab of its own
       hd(`Online (${on.length})`), on.length ? on.map(x => plRow(x, mail)) : h('p', { class: 'mut', text: 'Nobody else is here right now. You can still challenge someone: it waits for them for three days.' }), off.length ? [hd('Offline'), off.map(x => plRow(x, mail))] : null,
-      h('div', { class: 'plv' }, tick('plstil', 'Sound when someone challenges you'), tick('plklein', 'Make Players smaller'))])];
+      h('div', { class: 'plv' }, tick(!S.prefs.plstil, 'Sound when someone challenges you', on => { plPref('plstil', !on); plDraw(true); plRing(); }),
+        tick(plSmall(), 'Make Players smaller', on => { plPref('plgroot', !on); plShow(false); toast(on ? (PHONE.matches ? 'Players is now a small tab at the side.' : 'Players is now a small button at the top.') : PHONE.matches ? 'Players is now a tab at the bottom.' : 'Players is now a wide button at the top.'); }))])];
 }
 function plLetter([id, l, kind]) {
   const to = kind === 'new', q = l.seats[to ? 'a' : 'b'], n = playerName(q), bt = (t, f, c = 'nee') => h('button', { class: c, onclick: f }, t);
@@ -135,7 +137,7 @@ function plLetter([id, l, kind]) {
     h('div', { class: 'bt' }, to ? [bt('Accept', () => plAnswer(id, 'yes'), 'ja'), bt('Later', () => plAnswer(id, 'later')), bt('Decline', () => plAnswer(id, 'no'))] : kind === 'yes' ? bt('Choose your deck', () => plRead(id, true), 'ja') : bt('OK', () => plRead(id))));
 }
 function plDraw(now) {   // everything at once, but only when something that you see has changed: otherwise a button could disappear under your finger
-  if (!S.db || !BUNDLE.length || !document.body) return; const list = plList(), mail = plMail(), busy = plBusy(), n = mail.length, on = list.filter(q => q.on), small = !!S.prefs.plklein, letter = !busy && !(PL.open && (PHONE.matches || PL.who)) && mail.find(q => q[2] !== 'later') || null;
+  if (!S.db || !BUNDLE.length || !document.body) return; const list = plList(), mail = plMail(), busy = plBusy(), n = mail.length, on = list.filter(q => q.on), small = plSmall(), letter = !busy && !(PL.open && (PHONE.matches || PL.who)) && mail.find(q => q[2] !== 'later') || null;
   if (!busy) for (const [id, , k] of mail) if (k === 'new' && !PL.rang.has(id)) { PL.rang.add(id); plRing(); }
   if (busy) for (const [id] of mail) PL.rang.add(id);
   const sig = JSON.stringify([list, mail.map(q => [q[0], q[2], q[1].bo]), busy, PL.open, PL.who, small, S.view === 'game', S.uid, PHONE.matches, letter && letter[0], Object.values(S.lobbies || {}).filter(plOpen).map(l => l.inv), PL.open && Object.keys(S.results || {}).length]);
