@@ -1396,6 +1396,7 @@ function renderPlay() {
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'New game (2 players)'), h('button', { onclick: () => newLobby(true) }, 'Solo test (both sides)'), h('button', { class: 'mylook', onclick: () => lookDialog() }, avThumb(myLook()), PHONE.matches && S.name ? S.name : 'Your player')),
     S.uid && S.accReady && !S.acc ? h('div', { class: 'note' }, h('span', { text: 'Choose a username to play. Your decks and results are then kept with it.' }), h('button', { class: 'pri', onclick: accountDialog }, 'Create account')) : null,
     h('p', { class: 'intro' }, 'Create a game and have your opponent click "Join" on this page. Both choose a deck and get ready; the creator starts the game. No deck yet? Make one under Cards or Sealed.'),
+    h('p', { class: 'small mut', text: 'Games are recorded, so that they can be watched again. The owner of this page can see every recording, with both hands.' }),
     !S.db ? h('p', { class: 'mut', text: 'Waiting for the database…' }) : null, window.drTables ? drTables() : null,
     h('h3', { class: 'gh', text: `Active (${live.length})` }),
     h('div', { class: 'games' }, live.length ? live.map(([id, l]) => lobbyCard(id, l, deckOpts)) : h('p', { class: 'mut', text: 'No active games.' })),
@@ -1471,7 +1472,7 @@ async function rematch(id) {
 // From the first game on a seat keeps main = its deck and pool as they were then, and side = the swaps, both as text so that an update replaces them whole.
 const isMatch = l => !!l && +l.bo === 3, pastOf = l => (isMatch(l) && l.past) || [], winsIn = (l, s) => pastOf(l).filter(q => q.w === s).length, matchOver = l => ['a', 'b'].some(s => winsIn(l, s) >= 2);
 const between = l => isMatch(l) && l.status === 'lobby' && pastOf(l).length > 0, scoreOf = l => `${winsIn(l, 'a')}–${winsIn(l, 'b')}`, parsed = x => { try { return JSON.parse(x || 'null') || {}; } catch { return {}; } };
-function matchDeck(se) { const m = parsed(se.main), cards = { ...(m.cards || {}) }; for (const [k, d] of Object.entries(parsed(se.side))) { const n = (cards[k] || 0) + d; if (n > 0) cards[k] = n; else delete cards[k]; } return { cards, pool: m.pool || null, main: m.cards || {} }; }
+function matchDeck(se) { const m = parsed(se.main), cards = { ...(m.cards || {}) }; for (const [k, d] of Object.entries(parsed(se.side))) { const n = (cards[k] || 0) + d; if (n > 0) cards[k] = n; else delete cards[k]; } return { cards, pool: m.pool || null, draft: m.draft || '', main: m.cards || {} }; }
 const lastLoser = l => { const q = [...pastOf(l)].reverse().find(q => q.w); return q ? (q.w === 'a' ? 'b' : 'a') : ''; };
 function autoStart(id, l) {   // both ready for the next game, or for a match after a draft: the page of the host starts it
   const key = id + pastOf(l).length + (l.created || 0); if (!(between(l) || l.duo && l.status === 'lobby') || l.host !== S.tab || !l.seats.a.ready || !l.seats.b.ready || (S.begun = S.begun || new Set()).has(key)) return;
@@ -1620,7 +1621,7 @@ const other = s => s === 'a' ? 'b' : 'a';
 const deckSize = cards => Object.values(cards || {}).reduce((a, b) => a + (+b || 0), 0);
 
 async function startGame(id) {
-  const l = S.lobbies[id]; if (!l) return; const dk = {}; const later = pastOf(l).length > 0; for (const s of ['a', 'b']) dk[s] = later ? { name: l.seats[s].deckName, cards: matchDeck(l.seats[s]).cards } : await seatDeck(l.seats[s]);
+  const l = S.lobbies[id]; if (!l) return; const dk = {}; const later = pastOf(l).length > 0; for (const s of ['a', 'b']) dk[s] = later ? { name: l.seats[s].deckName, ...matchDeck(l.seats[s]) } : await seatDeck(l.seats[s]);
   if (rulesOn()) {
     const small = ['a', 'b'].map(s => [s, dk[s]]).filter(([, d]) => d && deckSize(d.cards || {}) < 40);
     if (small.length && !(await confirmBox('Deck too small', small.map(([s, d]) => `${seatName(l, s)}: "${d.name}" has ${deckSize(d.cards || {})} cards.`).join(' ') + ' In limited (sealed, draft) a deck must have at least 40 cards (100.2a). Start anyway?', 'Start anyway'))) return;
@@ -1637,15 +1638,16 @@ async function startGame(id) {
   }
   const lost = lastLoser(l), first = lost ? (l.seats[lost].go === 'second' ? other(lost) : lost) : Math.random() < .5 ? 'a' : 'b';   // the loser of the last game chooses; without a choice they go first
   const seat = s => ({ tab: l.seats[s].tab, uid: l.seats[s].uid || '', name: l.seats[s].name, deck: l.seats[s].deck, deckName: l.seats[s].deckName || '', look: l.seats[s].look || {} });
+  const fmt = s => dk[s].draft ? ((S.drafts || {})[dk[s].draft] || {}).kind || 'draft' : dk[s].pool ? 'sealed' : 'deck';   // where the deck came from
   const g = {
-    title: l.title, solo: !!l.solo, status: 'play', created: now, ...(isMatch(l) ? { bo: 3, no: pastOf(l).length + 1, match: id + '-' + (later ? pastOf(l)[0].t || 0 : now).toString(36) } : {}),
+    title: l.title, solo: !!l.solo, status: 'play', created: now, rec: 1, fmt: { a: fmt('a'), b: fmt('b') }, ...(l.draft ? { draft: l.draft } : {}), ...(isMatch(l) ? { bo: 3, no: pastOf(l).length + 1, match: id + '-' + (later ? pastOf(l)[0].t || 0 : now).toString(36) } : {}),
     seats: { a: seat('a'), b: seat('b') }, life: { a: 20, b: 20 },
     turn: { n: 1, active: first, first, ph: PHIDX.upkeep, step: 1, ack: { a: false, b: false } },
     stops: { a: { mine: DEFSTOPS.mine, opp: DEFSTOPS.opp }, b: { mine: DEFSTOPS.mine, opp: DEFSTOPS.opp } },
     pass: { a: 0, b: 0 }, mull: { a: 0, b: 0 }, mg: { a: 'ask', b: 'ask' }, cards,
     log: { [Date.now().toString(36) + 'x']: { ts: Date.now(), p: '', m: `${isMatch(l) ? `Best of three, game ${pastOf(l).length + 1}${later ? ` (${scoreOf(l)})` : ''}. ` : 'The game begins. '}${l.seats[first].name} goes first (and doesn’t draw on the first turn). Both players choose their opening hand.` } }
   };
-  try { await S.db.doc('games/' + id).set(g); await setLobby(id, { status: 'play', ...(isMatch(l) ? { seats: Object.fromEntries(['a', 'b'].map(s => [s, { ready: false, go: '', ...(later ? {} : { side: '', main: JSON.stringify({ cards: dk[s].cards || {}, pool: dk[s].pool || null }) }) }])) } : {}) }); openGame(id); }
+  try { recStart(id, clone(g)); await S.db.doc('games/' + id).set(g); await setLobby(id, { status: 'play', ...(isMatch(l) ? { seats: Object.fromEntries(['a', 'b'].map(s => [s, { ready: false, go: '', ...(later ? {} : { side: '', main: JSON.stringify({ cards: dk[s].cards || {}, pool: dk[s].pool || null, draft: dk[s].draft || '' }) }) }])) } : {}) }); openGame(id); }
   catch (e) { toast('Starting failed: ' + (e.message || e.code)); }
 }
 
@@ -1701,7 +1703,7 @@ function onGameData(d, again) {
   S.spect = mine.length === 0;
   if (!mine.includes(S.persp)) S.persp = mine[0] || 'a';
   renderGame();
-  automation();
+  automation(); recSeen();
 }
 const hasPatch = (d, p) => Object.entries(p).every(([k, v]) => { const o = d ? d[k] : null; return v && typeof v === 'object' && !Array.isArray(v) ? o != null && hasPatch(o, v) : JSON.stringify(o ?? null) === JSON.stringify(v ?? null); });
 async function pull(again = false) {   // read the game now, without waiting for the subscription
@@ -1724,8 +1726,8 @@ function upd(patch) {
     S.idle = null;   // the player did something: start counting again
     if (!last || Date.now() - last.ts > 250) { HIST.push({ ts: Date.now(), state: clone(G), gid: S.gid }); if (HIST.length > 40) HIST.shift(); }
   }
-  addEvents(patch); markSeen(patch); patch.rv = nextRv();
-  dmerge(G, patch);
+  addEvents(patch); markSeen(patch); const seen = { ...(G.rv || {}) }; patch.rv = nextRv();
+  dmerge(G, patch); recAdd(patch, seen);
   WQ = WQ ? dmerge(WQ, patch) : clone(patch);
   renderGame();
   flush();
@@ -1759,7 +1761,8 @@ async function undo() {
   if (st.turn.ack && st.turn.ack.a && st.turn.ack.b) st.turn.ack[st.turn.active] = false;
   const ts = Date.now(); st.log = { ...(st.log || {}), ...Object.fromEntries(Object.entries(G.log || {}).filter(([, e]) => e && e.chat)) }; st.log[ts.toString(36) + rid(3)] = { ts, p: S.persp, m: 'undoes a step', k: '' };
   st.rv = { ...(G.rv || {}), ...nextRv() };
-  G = st; S.undone = (S.undone || 0) + 1; S.lastStep = -1; CE.clear(); FX.snap = null; WBUSY = true; SENT++; endPick('stop'); renderGame();
+  const seen = { ...(G.rv || {}) }, back = { ...recDiff(G, st), rv: st.rv };
+  G = st; recAdd(back, seen, true); S.undone = (S.undone || 0) + 1; S.lastStep = -1; CE.clear(); FX.snap = null; WBUSY = true; SENT++; endPick('stop'); renderGame();
   try { await S.db.doc('games/' + S.gid).set(st); if (S.room) S.room.emit('sync', { g: S.gid }).catch(() => {}); }
   catch (e) { toast('Undo failed: ' + (e.message || e.code)); }
   saved();
@@ -3303,6 +3306,8 @@ async function passTurn() {
 
 /* ================= RESULTS: who won, which cards were drawn and played, notes about cards ================= */
 // uitslagen/<game>-<start> = { ts, n: turns, w: winning seat or '', why, first, seats: { a: { name, deckName, life, cards: { key: { n: copies, h: turn in hand, p: turn played } } } } }
+// Also t0 (when it began), draft (its id, for a match after a draft) and turns: a row per turn, separated by /, with what stood at its end: number and seat, then for a and b
+// life, lands, cards in hand and lands tapped. A seat has fmt (deck, sealed, draft or winston) and mull (mulligans). opname.js adds turns, and keeps the whole game in replays.
 // A seat also has uid (the player's account) and deck (the deck's id).
 // notities/<id> = { k: card, n: its name, x: text, by, uid, ts, g: game, t: turn }. Solo tests are not stored as a result.
 const resId = (id = S.gid, g = G) => id + '-' + (g.created || 0).toString(36);
@@ -3313,8 +3318,8 @@ function resultDoc(w, why, g = G) {
     if (!c || c.tok || c.ab || !c.k || !cs[c.o]) continue; const q = cs[c.o][c.k] = cs[c.o][c.k] || { n: 0 }; q.n++;
     if (c.hd) q.h = Math.min(q.h || c.hd, c.hd); if (c.pn) q.p = Math.min(q.p || c.pn, c.pn);
   }
-  const seat = x => ({ name: who(x), uid: ((g.seats || {})[x] || {}).uid || '', deck: ((g.seats || {})[x] || {}).deck || '', deckName: ((g.seats || {})[x] || {}).deckName || '', life: (g.life || {})[x] ?? 20, cards: cs[x] });
-  return { ts: Date.now(), n: g.turn.n, first: g.turn.first, w: w || '', why, ...(g.bo ? { bo: g.bo, no: g.no, match: g.match } : {}), seats: { a: seat('a'), b: seat('b') } };
+  const seat = x => ({ name: who(x), uid: ((g.seats || {})[x] || {}).uid || '', deck: ((g.seats || {})[x] || {}).deck || '', deckName: ((g.seats || {})[x] || {}).deckName || '', life: (g.life || {})[x] ?? 20, cards: cs[x], ...(g.fmt ? { fmt: g.fmt[x], mull: (g.mull || {})[x] || 0 } : {}) });
+  return { ts: Date.now(), t0: g.created || 0, ...(g.draft ? { draft: g.draft } : {}), n: g.turn.n, first: g.turn.first, w: w || '', why, ...(g.bo ? { bo: g.bo, no: g.no, match: g.match } : {}), seats: { a: seat('a'), b: seat('b') } };
 }
 async function finishGame(w, why) {   // from the table; w: the winning seat, '' for a draw. Ending a game in any other way happens in the lobby (endFromList)
   if (!G || G.status !== 'play' || S.spect) return;
@@ -3327,7 +3332,9 @@ function endPatch(g, w, why, keep) {
 }
 async function storeEnd(id, g, w, why, keep, open) {   // g: the game's data; open: the game itself is already closed by upd()
   if (g && g.status === 'play') {
-    if (!open) { await S.db.doc('games/' + id).update(endPatch(g, w, why, keep)); if (S.room) S.room.emit('sync', { g: id }).catch(() => {}); }
+    let fin = G && S.gid === id ? clone(G) : null;
+    if (!open) { const p = endPatch(g, w, why, keep); await S.db.doc('games/' + id).update(p); fin = dmerge(clone(g), p); if (S.room) S.room.emit('sync', { g: id }).catch(() => {}); }
+    recEnd(id, fin, w, why, keep);
   }
   const l = S.lobbies[id] || {}, key = g ? resId(id, g) : '', past = isMatch(l) && keep ? [...pastOf(l).filter(q => q.g !== key), { g: key, t: g ? g.created : 0, w: w || '', n: g ? g.turn.n : 0, why: why || '' }] : null, m = past && { ...l, past }, on = m && !matchOver(m), champ = m && !on ? w : '';
   await setLobby(id, on ? { status: 'lobby', past } : { status: 'done', w: champ || w || null, tie: keep && !w ? true : null, ended: Date.now(), ...(past ? { past } : {}) });
@@ -3335,6 +3342,7 @@ async function storeEnd(id, g, w, why, keep, open) {   // g: the game's data; op
 }
 async function resumeGame() {   // finished by mistake
   if (!G || G.status !== 'done' || S.spect) return; const id = resId();
+  await recResume(clone(G), S.gid); if (!G || G.status !== 'done' || resId() !== id) return;
   upd(logp({ status: 'play', res: null, over: null }, S.persp, 'resumes the game; the result is discarded'));
   const l = S.lobbies[S.gid]; setLobby(S.gid, { status: 'play', w: null, tie: null, ended: null, ...(isMatch(l) ? { past: pastOf(l).filter(q => q.g !== id) } : {}) }).catch(() => {}); S.db.doc('uitslagen/' + id).delete().catch(() => {});
 }
@@ -6547,6 +6555,7 @@ async function shrink(file) {
   } catch { return file; }
 }
 </script>
+<script src="opname.js"></script>
 <script src="packs.js"></script>
 <script src="bots.js"></script>
 <script src="winston.js"></script>

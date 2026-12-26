@@ -1766,4 +1766,55 @@ module.exports = test => {
       await t.f.evaluate(async id => { await S.db.doc('lobby/' + id).delete(); await S.db.doc('games/' + id).delete(); }, id);
     }
   });
+
+  // ---- recordings (opname.js) ----
+  const opgenomen = async (t, id, fn) => {   // a game of its own, from the first change to the recording that is put together afterwards
+    await t.f.evaluate(async id => { const l = clone(S.lobbies[S.gid]), d = { deck: 'o' + id, ready: true };
+      await S.db.doc('decks/o' + id).set({ name: 'O', pool: { basic_G: 40 }, cards: { basic_G: 20, basic_R: 20 }, by: 'x' });
+      for (const s of ['a', 'b']) l.seats[s] = { ...l.seats[s], ...d, uid: s === 'a' ? S.uid : '' }; await S.db.doc('lobby/' + id).set({ ...l, title: id, created: 4, status: 'lobby', bo: 1, past: null }); await new Promise(r => setTimeout(r, 300)); await startGame(id); }, id);
+    await t.o.evaluate(id => openGame(id), id); for (const p of [t.f, t.o]) await p.waitForFunction(id => S.gid === id && G && !S.spect, id);
+    try { await t.f.evaluate(() => { if (modalClose) modalClose(); upd({ mg: null }); }); await t.o.waitForFunction(() => !G.mg); await t.o.evaluate(() => { if (modalClose) modalClose(); }); await fn(await t.f.evaluate(() => resId())); }
+    finally {
+      for (const p of [t.f, t.o]) { await p.evaluate(g => { if (modalClose) modalClose(); openGame(g); }, t.id); await p.waitForFunction(g => S.gid === g && G && !S.spect, t.id); }
+      await t.f.evaluate(async id => { for (const c of ['uitslagen', 'replays', 'opnames']) for (const x of (await S.db.collection(c).get()).docs) if (x.id.startsWith(id)) await S.db.doc(c + '/' + x.id).delete(); for (const p of ['lobby/', 'games/', 'decks/o']) await S.db.doc(p + id).delete(); }, id);
+    }
+  };
+  const speelNa = `(async key => { const r = (await S.db.doc('replays/' + key).get()).data(), o = await recUnpack(r.d), g = o.s; for (const x of o.e) dmerge(g, x[2]); return { r, o, g }; })`;
+  const klaar = (t, key) => t.is('de opname staat klaar', `S.db.doc('replays/${key}').get().then(s => s.exists)`, true, t.f);
+
+  test('opname: het hele potje is na te spelen, ook na een undo, en een geheime kaart heeft geen naam', async t => {
+    await opgenomen(t, t.id + 'op', async key => {
+      const hand = await t.f.evaluate(() => zoneOf(S.persp, 'hand').map(([i]) => i));
+      await t.do(i => { const p = {}; movePatch(p, i, 'land', { quiet: true }); upd(p); }, hand[0]); await t.is('land ligt er', `G.cards.${hand[0]}.z`, 'land');
+      await t.f.evaluate(() => new Promise(r => setTimeout(r, 350))); await t.do(() => upd({ life: { [S.persp]: 11 } })); await t.is('leven', t.life('F').replace(t.F, await t.f.evaluate(() => S.persp)), 11);
+      await t.do(() => undo()); await t.is('teruggezet', t.life('F').replace(t.F, await t.f.evaluate(() => S.persp)), 20);
+      await t.do(() => upd({ life: { [S.persp]: 17 } }), null, t.o); await t.is('de ander ook', `G.life.${await t.o.evaluate(() => S.persp)}`, 17, t.f);
+      await t.is('beurt 1 is nog niet verstuurd, maar wel onthouden', `Object.keys(localStorage).some(k => k.startsWith('mtgkit.rec.${key}'))`, true, t.f);
+      const w = await t.f.evaluate(() => S.persp); await t.do(w => finishGame(w, 'test'), w); await klaar(t, key);
+      const uit = await t.f.evaluate(async ([fn, key]) => { const { r, o, g } = await (0, eval)(fn)(key), { log, rv, ...x } = g, { log: l2, rv: r2, ...y } = clone(G); for (const c of [...Object.values(x.cards), ...Object.values(y.cards)]) { delete c.k; delete c.art; }
+        return { gap: r.gap, undo: o.e.filter(q => q[3]).length, diff: Object.keys(recDiff(x, y)).join(), w: r.w, log: Object.values(l2).every(q => !q || Object.values(log).some(z => z && z.ts === q.ts && z.m === q.m)), a: Object.keys(o.k).filter(i => i[0] === 'a').length, b: Object.keys(o.k).filter(i => i[0] === 'b').length }; }, [speelNa, key]);
+      const mine = await t.f.evaluate(() => S.persp), want = { gap: 0, undo: 1, diff: '', w, log: true, a: mine === 'a' ? 1 : 0, b: 40 };   // the b seat has no account here, so its names are in the replay
+      if (JSON.stringify(uit) !== JSON.stringify(want)) throw Error(JSON.stringify(uit) + ', verwacht ' + JSON.stringify(want));
+      await t.is('mijn eigen kaarten staan apart', `['a'].includes(S.persp) || !S.uid ? S.db.doc('geheim/' + S.uid + '/potjes/${key}').get().then(async s => Object.keys(await recUnpack(s.data().d)).length) : 40`, 40, t.f);
+      await t.is('opgeruimd', `Promise.all([S.db.doc('opnames/${key}').get(), S.db.collection('opnames/${key}/delen').get()]).then(([a, b]) => [a.exists, b.size].join())`, 'false,0', t.f);
+      await t.is('de uitslag weet het format en de beurten', `(x => [x.seats.a.fmt, x.seats.a.mull, x.t0 > 0, x.turns.split('/').length, x.turns.split(',').length].join())(S.results['${key}'])`, 'sealed,0,true,1,9', t.f);
+      await t.do(() => resumeGame()); await t.is('weer bezig', `S.db.doc('replays/${key}').get().then(s => s.exists)`, false, t.f); await t.is('voor beiden', 'G.status', 'play');
+      await t.do(() => upd({ life: { [S.persp]: 5 } }), null, t.o); await t.is('verder', `G.life.${await t.o.evaluate(() => S.persp)}`, 5, t.f);
+      await t.do(() => finishGame('', 'agreed')); await klaar(t, key);
+      await t.is('een geheel', `${speelNa}('${key}').then(({ r, g }) => [r.gap, r.w, g.life[other(S.persp)], g.status].join())`, '0,,5,done', t.f);
+    });
+  });
+
+  test('opname: niet verstuurde stappen komen later alsnog, en een einde vanuit de lobby', async t => {
+    await opgenomen(t, t.id + 'oq', async key => {
+      const wie = await t.o.evaluate(() => S.persp);
+      await t.do(() => upd({ life: { [S.persp]: 9 } }), null, t.o); await t.is('gezien', `G.life.${wie}`, 9, t.f);
+      const bak = await t.o.evaluate(() => { const l = JSON.stringify(REC.buf); REC.buf = []; return l; });   // as if that page was closed before it could send them
+      await t.f.evaluate(async id => { const g = (await S.db.doc('games/' + id).get()).data(); await storeEnd(id, g, 'a', 'ended', true); }, await t.f.evaluate(() => S.gid));
+      await t.f.waitForTimeout(1500); await t.is('nog niet compleet', `S.db.doc('replays/${key}').get().then(s => s.exists)`, false, t.f);
+      await t.o.evaluate(async ([key, bak]) => { localStorage.setItem('mtgkit.rec.' + key + '.weg', bak); }, [key, bak]);
+      await t.o.evaluate(async key => { const l = JSON.parse(localStorage.getItem('mtgkit.rec.' + key + '.weg')); localStorage.removeItem('mtgkit.rec.' + key + '.weg'); localStorage.setItem('mtgkit.rec.' + key + '.' + S.tab, JSON.stringify(l)); REC.key = ''; await recSweep(); }, key);
+      await klaar(t, key); await t.is('compleet', `${speelNa}('${key}').then(({ r, g }) => [r.gap, r.w, r.why, g.life.${wie}, g.status].join())`, '0,a,ended,9,done', t.f);
+    });
+  });
 };
