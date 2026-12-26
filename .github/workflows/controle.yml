@@ -36,11 +36,11 @@ jobs:
           python - <<'PY'
           import pathlib, re, subprocess, sys
           bad = 0
-          for f in sorted(pathlib.Path("paginas").glob("*/index.html")) + [pathlib.Path("paginas/lokaal.js")]:
+          for f in sorted(pathlib.Path("paginas").glob("*/index.html")) + [pathlib.Path("paginas/lokaal.js")] + sorted(pathlib.Path("paginas").glob("*/*.js")):
               text = f.read_text(encoding="utf-8")
               parts = [text] if f.suffix == ".js" else re.findall(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", text, re.S)
               for i, code in enumerate(parts):
-                  out = pathlib.Path(f"/tmp/check-{f.parent.name}-{i}.js")
+                  out = pathlib.Path(f"/tmp/check-{f.parent.name}-{f.stem}-{i}.js")
                   out.write_text(code, encoding="utf-8")
                   r = subprocess.run(["node", "--check", str(out)], capture_output=True, text=True)
                   if r.returncode:
@@ -48,6 +48,8 @@ jobs:
                       print(f"{f} script {i}:\n{r.stderr}")
           sys.exit(1 if bad else 0)
           PY
+      - name: Bots van de draft gelijk aan de simulatie
+        run: PYTHON="$(uv python find)" node tests/bots.js 3
 
   playtest:
     runs-on: ubuntu-latest   # heeft Node en Chrome al aan boord
