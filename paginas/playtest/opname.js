@@ -131,6 +131,16 @@ async function recResume(g, id) {   // the game goes on after all: the replay be
     await recDoc(key).set({ game: r.game, ts: r.ts, st: await recPack(o.s), old: await recPack({ e: o.e, tabs: o.tabs, rv: r.rv }) }); await S.db.doc('replays/' + key).delete();
   } catch (e) { console.warn('recording', e && (e.code || e.message)); }
 }
+// The table of a game that ended a week ago takes more room than its replay. If that replay is complete, the table goes; the game stays in the archive, with tidy on it.
+async function recTidy() {
+  for (const [id, l] of Object.entries(S.lobbies || {})) {
+    if (!l || l.status !== 'done' || !l.rep || l.tidy || id === S.gid || !(l.ended < Date.now() - 7 * 864e5)) continue;
+    const g = (await S.db.doc('games/' + id).get()).data(), r = g && (await S.db.doc('replays/' + l.rep).get()).data();
+    if (!g || g.status !== 'done' || resId(id, g) !== l.rep || !r || r.gap !== 0) continue;
+    const now = (await S.db.doc('lobby/' + id).get()).data(); if (!now || now.status !== 'done' || now.rep !== l.rep) continue;   // they are playing again
+    await setLobby(id, { tidy: true }); await S.db.doc('games/' + id).delete();
+  }
+}
 // Once per visit: send what an earlier page left behind, and finish recordings nobody finished.
 async function recSweep() {
   if (!S.db) return;
@@ -144,6 +154,7 @@ async function recSweep() {
       if (d.fin) await recFinish(x.id, Date.now() - d.end > 6e5).catch(e => console.warn('recording', x.id, e && (e.code || e.message)));
       else if (d.ts < old) { const g = (await S.db.doc('games/' + d.game).get()).data(); if (!g || g.created !== d.ts) { await recDoc(x.id).delete(); for (const y of (await S.db.collection(`opnames/${x.id}/delen`).get()).docs) await S.db.doc(`opnames/${x.id}/delen/${y.id}`).delete(); } }   // deleted without an end
     }
+    await recTidy();
   } catch (e) { console.warn('recording', e && (e.code || e.message)); }
 }
 addEventListener('pagehide', () => { if (REC.buf.length) recSend(); });

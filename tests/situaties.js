@@ -1885,6 +1885,18 @@ module.exports = test => {
     });
   });
 
+  test('opname: een week na het einde gaat de tafel weg en blijft de replay', async t => {
+    await opgenomen(t, t.id + 'ow', async (key, p) => {
+      const id = await p.evaluate(() => S.gid), er = `S.db.doc('games/${id}').get().then(s => s.exists)`;
+      await t.do(() => finishGame('a', 'test')); await klaar(t, key);
+      const kijk = ended => p.evaluate(async ([id, ended]) => { go('play'); await setLobby(id, { ended }); await new Promise(r => setTimeout(r, 300)); await recTidy(); }, [id, ended]);
+      await kijk(Date.now() - 6 * 864e5); await t.is('na zes dagen nog niet', er, true, p);
+      await p.evaluate(key => S.db.doc('replays/' + key).update({ gap: 1 }), key); await kijk(Date.now() - 8 * 864e5); await t.is('niet als er iets ontbreekt', er, true, p);
+      await p.evaluate(key => S.db.doc('replays/' + key).update({ gap: 0 }), key); await kijk(Date.now() - 8 * 864e5); await t.is('de tafel is weg', er, false, p);
+      await t.is('de replay is er nog', `[S.lobbies['${id}'].status, S.lobbies['${id}'].tidy].join()`, 'done,true', p); await p.evaluate(key => repOpen(key), key); await p.waitForFunction(() => S.rep && G); await p.evaluate(() => repClose());
+    });
+  });
+
   test('replay: stap voor stap terugkijken, met alleen de handen die je mag zien', async t => {
     await opgenomen(t, t.id + 'or', async (key, p, q) => {
       await t.do(() => { const i = zoneOf(S.persp, 'hand')[0][0], p = {}; movePatch(p, i, 'land', { quiet: true }); upd(logp(p, S.persp, 'speelt een land')); });
