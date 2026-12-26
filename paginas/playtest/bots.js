@@ -211,8 +211,8 @@ const BOTS = (() => {
       if (this.q.every(l => !l.length)) this.next();
       return got.k;
     }
-    run(play = () => null) {   // play(seat, how many cards it has) gives the pick of a player if it is known; the bots go on as far as they can
-      for (let go = true; go && !this.over;) { go = false; for (let s = 0; s < this.n && !this.over; s++) while (this.pack(s)) { const k = this.seats[s].bot ? null : play(s, this.bots[s].log.length); if (!this.seats[s].bot && !k || !this.take(s, k)) break; go = true; if (this.over) break; } }
+    run(play = () => null) {   // play(seat, how many cards it has) gives a pick that is already known; without one a player has to choose, and the bots go on as far as they can
+      for (let go = true; go && !this.over;) { go = false; for (let s = 0; s < this.n && !this.over; s++) while (this.pack(s)) { const bot = this.seats[s].bot, k = play(s, this.bots[s].log.length); if (!bot && !k || !this.take(s, k) && !(bot && k && this.take(s))) break; go = true; if (this.over) break; } }
       return this;
     }
   }
