@@ -11,7 +11,7 @@ const BTYPES = {
 };
 const PARTNAME = { colors: 'fits its colors', archetype: 'archetype', synergy: 'synergy', need: 'needs playables', curve: 'curve', removal: 'removal', fixing: 'fixing', rarity: 'rarity', bomb: 'bomb', noise: 'whim' };
 const drMe = () => S.uid || (S.name ? 'n:' + normName(S.name) : 'me'), drName = s => s.n.split(',')[0], drSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000;
-const drPrefs = () => ({ n: 8, rounds: 3, role: 'draft', mix: true, bots: {}, clock: '', ...(S.prefs.draft || {}) });
+const drPrefs = () => ({ n: 8, wn: 2, piles: 0, known: false, even: false, kind: '', rounds: 3, role: 'draft', mix: true, bots: {}, clock: '', ...(S.prefs.draft || {}) });
 function drPref(p) { S.prefs.draft = { ...drPrefs(), ...p }; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); renderDraft(); }
 const drBots = o => (o.mix ? [] : Object.keys(BTYPES).flatMap(t => Array(o.bots[t] || 0).fill(t)));
 
@@ -22,28 +22,31 @@ function makeDraft(o) {
   const rs = rngFrom(o.seed ^ 0x5bd1e995), mix = l => { for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rs() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; }, free = o.n - o.players.length;
   const types = [...o.bots, ...BOTS.types(rs, o.n, SET.tafel)].slice(0, free), taken = new Set(o.players.map(p => (avOf(p.look) || {}).id)), heads = mix(avatars().filter(q => !taken.has(q.id)));
   const bots = types.map((t, i) => ({ bot: t, av: (heads[i] || {}).id || '', n: heads[i] ? heads[i].n : 'Bot ' + (i + 1) }));
-  return { v: 1, seed: o.seed, n: o.n, rounds: o.rounds, seats: mix([...o.players, ...bots]), packs: packs.map(r => r.map(b => b.join(' ')).join('/')), by: S.name || '', created: Date.now(), status: 'run', p: {}, clock: o.clock || '', bo: o.bo || 1 };
+  const win = o.kind === 'winston', stack = win ? packs.flat(2) : null; if (win) mix(stack);   // Winston: all boosters on one stack
+  return { v: 1, ...(win ? { kind: 'winston', piles: o.piles || wiPiles(o.n), known: !!o.known, even: !!o.even } : {}), seed: o.seed, n: o.n, rounds: o.rounds, seats: mix([...o.players, ...bots]), packs: win ? [stack.join(' ')] : packs.map(r => r.map(b => b.join(' ')).join('/')), by: S.name || '', created: Date.now(), status: 'run', p: {}, clock: o.clock || '', bo: o.bo || 1 };
 }
 // The draft as it stands: the boosters are dealt again and every pick that is known is made again. Known picks of bots are kept too, so a draft goes on as it was after an update of the bots.
 function openDraft(id, doc) {
-  const packs = doc.packs.map(r => r.split('/').map(b => b.split(' '))), all = [...new Set(packs.flat(2))].map(card), W = BOTS.world(all, SYN_PAIRS, { size: packs[0][0].length, rounds: packs.length });
+  const win = drWin(doc), packs = doc.packs.map(r => r.split('/').map(b => b.split(' '))), all = [...new Set(packs.flat(2))].map(card), W = BOTS.world(all, SYN_PAIRS, { size: win ? drSize() : packs[0][0].length, rounds: win ? doc.rounds : packs.length });
   const prof = doc.seats.map((s, i) => { const r = rngFrom(doc.seed * 31 + i + 1); return [{ ...BOTS.profile(r, s.bot || 'signaallezer'), bot: !!s.bot || !!(doc.auto || {})[i] }, r]; }), known = drKnown(doc);
-  const dr = { id, doc, g: new BOTS.Draft(W, packs, prof.map(q => q[0]), prof.map(q => q[1])), me: doc.seats.findIndex(s => s.p && s.p === drMe()), sel: null, place: {}, at: 0, seat: 0, tab: 'table', since: [], had: [] };
-  dr.g.run((s, i) => known[s][i] || null); drSince(dr); return dr;
+  const dr = { id, doc, g: win ? new WINSTON.Draft(W, packs[0][0], prof.map(q => q[0]), prof.map(q => q[1]), { piles: doc.piles, even: doc.even, size: drSize(), rounds: doc.rounds }) : new BOTS.Draft(W, packs, prof.map(q => q[0]), prof.map(q => q[1])), me: doc.seats.findIndex(s => s.p && s.p === drMe()), sel: null, place: {}, at: 0, seat: 0, tab: 'table', since: [], had: [] };
+  if (win) dr.g.run(known, dr.me < 0 ? Infinity : 0); else dr.g.run((s, i) => known[s][i] || null); drSince(dr); return dr;
 }
+const drWin = d => !!d && d.kind === 'winston';
 const drKnown = doc => doc.seats.map((_, i) => ((doc.p || {})[i] || '').split(' ').filter(Boolean)), drPackSize = dr => dr.doc.packs[0].split('/')[0].split(' ').length;
 const drPicks = (dr, s) => dr.g.bots[s].pool.map(k => k.k), drCount = l => { const o = {}; for (const k of l) o[k] = (o[k] || 0) + 1; return o; };
 
+const drKind = o => (o.kind === 'winston' ? { kind: o.kind, piles: o.piles || wiPiles(o.n), known: !!o.known, even: !!o.even } : {});   // what goes along from the settings
 function startDraft(o) {
   const watch = o.role === 'watch'; if (!watch && S.db && S.uid === undefined) { toast('Still connecting, one moment.'); return; } if (!watch && !S.name && S.db && S.uid === null) { needName(); return; }
-  const doc = makeDraft({ seed: o.seed || drSeed(), n: o.n, rounds: o.rounds, clock: watch ? '' : o.clock, bots: drBots(o), players: watch ? [] : [{ p: drMe(), n: S.name || 'You', look: { av: (avOf(myLook()) || {}).id || '' } }] });
+  const doc = makeDraft({ ...drKind(o), seed: o.seed || drSeed(), n: o.n, rounds: o.rounds, clock: watch ? '' : o.clock, bots: drBots(o), players: watch ? [] : [{ p: drMe(), n: S.name || 'You', look: { av: (avOf(myLook()) || {}).id || '' } }] });
   if (!doc) { toast('Couldn’t make legal boosters.'); return; }
   S.dr = openDraft(watch || !canKeep() ? '' : S.db.collection('drafts').doc().id, doc); if (S.dr.id) saveDraft(S.dr, true); renderDraft();
 }
 // Only the last state counts, so while one write is on its way the next ones wait and go together.
 async function saveDraft(dr, first) {
   if (!dr.id || !S.db) return; if (dr.busy) { dr.again = true; return; } dr.busy = true;
-  const have = drKnown(dr.doc), before = dr.doc.p, p = {}; have.forEach((l, s) => { const m = drPicks(dr, s); if (first || m.length > l.length) p[s] = m.join(' '); });
+  const have = drKnown(dr.doc), before = dr.doc.p, p = {}; have.forEach((l, s) => { const m = drSaid(dr, s); if (first || drAhead(dr, m, l)) p[s] = m.join(' '); });
   const now = { p, at: Date.now(), ...(dr.g.over && dr.doc.status !== 'done' ? { status: 'done', done: Date.now() } : {}), ...((dr.doc.vote || {})[dr.me] ? { vote: { [dr.me]: null } } : {}) }; dr.doc = { ...dr.doc, ...now, p: { ...dr.doc.p, ...p }, vote: { ...dr.doc.vote, ...now.vote } };
   try { const ref = S.db.doc('drafts/' + dr.id); if (first) await ref.set(clone(dr.doc)); else { await ref.update(now); if (drMulti(dr)) tellDraft(dr.id); } dr.bad = false; } catch (e) { dr.bad = true; dr.fresh = first; dr.doc.p = before; toast('Saving the draft failed: ' + (e && (e.message || e.code) || e)); }
   dr.busy = false; if (dr.again) { dr.again = false; saveDraft(dr, dr.bad && dr.fresh); }
@@ -53,6 +56,8 @@ const setDraft = (id, patch) => S.db.doc('drafts/' + id).update(patch).then(() =
 async function pullDraft(id) {   // a player just changed something; the subscription follows
   let s; try { s = await S.db.doc('drafts/' + id).get(); } catch { return; } const all = { ...S.drafts }; if (s.exists) all[id] = s.data(); else delete all[id]; takeDrafts(Object.entries(all));
 }
+// What a page knows of a seat: its picks, or for Winston its decisions. And whether that is further than what the document says.
+const drSaid = (dr, s) => (drWin(dr.doc) ? dr.g.said(s) : drPicks(dr, s)), drAhead = (dr, mine, doc) => (drWin(dr.doc) ? WINSTON.far(mine, dr.doc.piles) > WINSTON.far(doc, dr.doc.piles) : mine.length > doc.length);
 function takeDrafts(docs) {
   S.drafts = Object.fromEntries(docs); S.drWait = S.drWait || new Set(); let to = '';
   for (const [id, d] of Object.entries(S.drafts)) {   // tables that you sit at: follow when the draft starts
@@ -68,15 +73,16 @@ function takeDrafts(docs) {
 // The document of the open draft changed: make the picks of the others, and show what is new.
 function syncDraft(doc) {
   const dr = S.dr; if (!doc.packs) return; const known = drKnown(doc), g = dr.g, was = drState(dr);
-  if (known.some((l, s) => { const m = g.bots[s].log; return l.some((k, i) => m[i] && m[i].got !== k); })) {   // for one of the seats someone else’s pick came first
+  if (drWin(doc)) { if (wiSync(dr, doc, known)) return; }
+  else if (known.some((l, s) => { const m = g.bots[s].log; return l.some((k, i) => m[i] && m[i].got !== k); })) {   // for one of the seats someone else’s pick came first
     const { g: G2, me } = openDraft(dr.id, doc); Object.assign(dr, { doc, g: G2, me, decks: null });
   } else { dr.doc = doc; doc.seats.forEach((s, i) => { g.seats[i].bot = !!s.bot || !!(doc.auto || {})[i]; }); g.run((s, i) => known[s][i] || null); }
   drSince(dr); if (dr.g.bots.some((b, s) => b.log.length > known[s].length) || dr.g.over && doc.status !== 'done') saveDraft(dr);
   const now = drState(dr); if (S.view !== 'draft') return drDot(); if (now.main !== was.main) renderDraft(); else if (now.strip !== was.strip && $('.dstrip')) $('.dstrip').replaceWith(drStrip(dr));
 }
-const drState = dr => ({ strip: dr.g.q.map(l => l.length).join(), main: JSON.stringify([dr.g.over, dr.g.r, dr.me < 0 ? 0 : dr.g.bots[dr.me].log.length, dr.me >= 0 && dr.g.pack(dr.me) ? 1 : dr.g.q.map(l => l.length), dr.doc.vote || {}, dr.doc.auto || {}, dr.doc.skip || {}]) });
-function drSince(dr) { const t = Date.now(); dr.doc.seats.forEach((_, s) => { const n = dr.g.pack(s) ? dr.g.bots[s].log.length + 1 : 0; if (n !== dr.had[s]) { dr.had[s] = n; dr.since[s] = t; } }); }   // since when the booster in front of each seat lies there
-const drSlow = dr => { const { n, r } = dr.g; let s = dr.me; for (let i = 0; i < n; i++) { s = r % 2 ? (s + 1) % n : (s + n - 1) % n; if (dr.g.pack(s)) return s; } return -1; };   // who holds the booster that comes to you first
+const drState = dr => (drWin(dr.doc) ? wiState(dr) : { strip: dr.g.q.map(l => l.length).join(), main: JSON.stringify([dr.g.over, dr.g.r, dr.me < 0 ? 0 : dr.g.bots[dr.me].log.length, dr.me >= 0 && dr.g.pack(dr.me) ? 1 : dr.g.q.map(l => l.length), dr.doc.vote || {}, dr.doc.auto || {}, dr.doc.skip || {}]) });
+function drSince(dr) { const t = Date.now(); dr.doc.seats.forEach((_, s) => { const n = drWin(dr.doc) ? dr.g.at(s) : dr.g.pack(s) ? dr.g.bots[s].log.length + 1 : 0; if (n !== dr.had[s]) { dr.had[s] = n; dr.since[s] = t; } }); }   // since when the booster in front of each seat lies there
+const drSlow = dr => { if (drWin(dr.doc)) return dr.g.wait(dr.me); const { n, r } = dr.g; let s = dr.me; for (let i = 0; i < n; i++) { s = r % 2 ? (s + 1) % n : (s + n - 1) % n; if (dr.g.pack(s)) return s; } return -1; };   // who holds the booster that comes to you first
 const drIn = d => Object.values(d.who || {}).some(q => q && q.p === drMe()), drKey = p => p.replace(/[^A-Za-z0-9_-]/g, c => '_' + c.charCodeAt(0));
 function drDot() { const b = $('header nav [data-view=draft]'), dr = S.dr; if (b) b.classList.toggle('wacht', !!(dr && dr.id && dr.me >= 0 && drMulti(dr) && dr.g.pack(dr.me)) || Object.values(S.lobbies || {}).some(l => { const s = l && l.duo && l.status === 'lobby' && ['a', 'b'].find(x => l.duo[x] === drMe()); return s && !l.seats[s].ready && l.seats[s === 'a' ? 'b' : 'a'].ready; })); }
 
@@ -89,7 +95,7 @@ function drTick() {
   if (dr.doc.clock) {
     if (g.pack(dr.me) && !g.seats[dr.me].bot && t - dr.since[dr.me] >= drLimit(dr, dr.me) * 1000) return drTake(dr.sel);
     let late = false; g.seats.forEach((q, s) => { if (s !== dr.me && !g.over && !q.bot && g.pack(s) && t - dr.since[s] >= drLimit(dr, s) * 1000 + 12000) { g.take(s); late = true; } });
-    if (late) { g.run(); drSince(dr); saveDraft(dr); renderDraft(); } drClock();
+    if (late) { g.run(...(drWin(dr.doc) ? [[], 0] : [])); drSince(dr); saveDraft(dr); renderDraft(); } drClock();
   } else if (multi && !g.pack(dr.me) && $('#v-draft.on .dwt') && !$('.dwt button')) { const s = drSlow(dr); if (s >= 0 && t - dr.since[s] > DR_IDLE && !(dr.doc.vote || {})[s]) renderDraft(); }
 }
 setInterval(drTick, 1000);
@@ -109,7 +115,7 @@ function drAsk(dr) {   // what the table has to decide
   if (!dr.id || !drMulti(dr) || dr.g.over) return null; const sp = () => h('span', { class: 'sp' });
   if (dr.g.seats[dr.me].bot) return h('div', { class: 'dask' }, h('span', { text: 'A bot is picking for you.' }), sp(), h('button', { class: 'pri', onclick: () => drBack(dr) }, 'Take my seat back'));
   const q = Object.entries(dr.doc.vote || {}).find(([s, v]) => v && Object.keys(v).length && !dr.g.seats[s].bot); if (!q) return null; const s = +q[0], v = q[1], n = drVoters(dr, s).length;
-  if (s === dr.me) return h('div', { class: 'dask' }, h('span', { text: 'The others are voting to give your seat to a bot. Take a card and you keep it.' }));
+  if (s === dr.me) return h('div', { class: 'dask' }, h('span', { text: 'The others are voting to give your seat to a bot. Make a choice and you keep it.' }));
   return h('div', { class: 'dask' }, h('span', { text: `Let a bot take over from ${drName(dr.doc.seats[s])}? ${Object.values(v).filter(x => x === 1).length} in favor, ${Math.floor(n / 2) + 1} needed.` }), sp(), v[dr.me] == null ? [h('button', { onclick: () => drVote(s, false) }, 'No, wait'), h('button', { class: 'pri', onclick: () => drVote(s, true) }, 'Yes')] : h('span', { class: 'mut', text: 'You voted.' }));
 }
 
@@ -117,14 +123,14 @@ function drAsk(dr) {   // what the table has to decide
 const drSelf = () => ({ p: drMe(), n: S.name || 'You', look: { av: (avOf(myLook()) || {}).id || '' }, t: Date.now() }), drWho = d => Object.entries(d.who || {}).filter(q => q[1]).sort((a, b) => a[1].t - b[1].t);
 async function openTable(o) {
   if (needName()) return; if (!canKeep()) { toast('Waiting for the database…'); return; }
-  const id = S.db.collection('drafts').doc().id, p = drMe(), d = { v: 1, status: 'lobby', by: S.name || '', host: p, created: Date.now(), o: { n: o.n, rounds: o.rounds, mix: o.mix, bots: o.bots, clock: o.clock, bo: o.bo || 1, seed: o.seed || 0 }, who: { [drKey(p)]: drSelf() } };
+  const id = S.db.collection('drafts').doc().id, p = drMe(), d = { v: 1, status: 'lobby', by: S.name || '', host: p, created: Date.now(), o: { n: o.n, rounds: o.rounds, mix: o.mix, bots: o.bots, clock: o.clock, bo: o.bo || 1, seed: o.seed || 0, ...(o.kind === 'winston' ? { kind: o.kind, piles: o.piles || 0, known: !!o.known, even: !!o.even } : {}) }, who: { [drKey(p)]: drSelf() } };
   try { await S.db.doc('drafts/' + id).set(d); } catch (e) { toast('Opening the table failed: ' + (e.message || e.code)); return; }
   tellDraft(id); S.tafel = id; takeDrafts(Object.entries({ ...S.drafts, [id]: d }));
 }
 function toTable(id) { S.tafel = id; if (S.dr && (S.dr.g.over || S.dr.me < 0)) S.dr = null; if (S.view !== 'draft') go('draft'); else renderDraft(); }
 async function joinTable(id) { if (needName()) return; await setDraft(id, { who: { [drKey(drMe())]: drSelf() } }); if ((S.drafts[id] || {}).status === 'lobby') toTable(id); }
 async function startTable(id) {
-  const d = S.drafts[id], o = d.o, players = drWho(d).slice(0, o.n).map(([, q]) => ({ p: q.p, n: q.n, look: q.look || {} })), doc = makeDraft({ seed: o.seed || drSeed(), n: o.n, rounds: o.rounds, clock: o.clock, bo: o.bo, bots: drBots(o), players });
+  const d = S.drafts[id], o = d.o, players = drWho(d).slice(0, o.n).map(([, q]) => ({ p: q.p, n: q.n, look: q.look || {} })), doc = makeDraft({ ...drKind(o), seed: o.seed || drSeed(), n: o.n, rounds: o.rounds, clock: o.clock, bo: o.bo, bots: drBots(o), players });
   if (!doc) { toast('Couldn’t make legal boosters.'); return; } await setDraft(id, { ...doc, at: Date.now(), o: null, who: null });
 }
 async function closeTable(id) { if (!await confirmBox('Close the table', 'Close this table? The draft hasn’t started yet.')) return; S.tafel = ''; await S.db.doc('drafts/' + id).delete().catch(e => toast('Closing failed: ' + (e.message || e.code))); tellDraft(id); }
@@ -133,13 +139,13 @@ function drTables() {   // in the tabs Draft and Play
   const l = Object.entries(S.drafts || {}).filter(([, d]) => d.status === 'lobby' && d.o && Date.now() - d.created < 864e5); if (!l.length) return null;
   return h('div', { class: 'mdks dtbs' }, h('h3', { text: 'Draft tables' }), l.map(([id, d]) => {
     const w = drWho(d), full = w.length >= d.o.n, me = drIn(d);
-    return h('div', { class: 'mdk' }, h('div', { class: 'mdn' }, h('b', { text: `Table of ${d.by}` }), h('div', { class: 'small mut', text: `${w.map(q => q[1].n).join(', ')} · ${w.length} of ${many(d.o.n, 'seat')} taken` })),
+    return h('div', { class: 'mdk' }, h('div', { class: 'mdn' }, h('b', { text: `Table of ${d.by}` }), h('div', { class: 'small mut', text: `${drWin(d.o) ? 'Winston · ' : ''}${w.map(q => q[1].n).join(', ')} · ${w.length} of ${many(d.o.n, 'seat')} taken` })),
       h('div', { class: 'row' }, h('button', { class: 'pri', disabled: full && !me, onclick: () => (me ? toTable(id) : joinTable(id)) }, me ? 'To the table' : full ? 'Full' : 'Join'), d.host === drMe() || S.owner === true ? h('button', { class: 'ghost', onclick: () => closeTable(id) }, 'Close') : null));
   }));
 }
 
 function drTake(k) {
-  const dr = S.dr, g = dr.g; if (g.over || g.seats[dr.me].bot || !g.take(dr.me, k)) return; hidePeek(); g.run(); drSince(dr); dr.sel = null; dr.moved = true; if (g.over) dr.lade = false;
+  const dr = S.dr, g = dr.g; if (drWin(dr.doc)) return wiAct(dr, null); if (g.over || g.seats[dr.me].bot || !g.take(dr.me, k)) return; hidePeek(); g.run(); drSince(dr); dr.sel = null; dr.moved = true; if (g.over) dr.lade = false;
   saveDraft(dr, dr.bad && dr.fresh); renderDraft();
 }
 // ---- the deck of a seat: what a bot plays, or the newest deck that you built from this draft
@@ -176,7 +182,7 @@ function renderDraft() {
   const v = $('#v-draft'), dr = S.dr; drDot(); if (!v || !BUNDLE.length) return; clearInterval(S.drPlay); S.drPlay = 0;
   if (dr && dr.me < 0 && !dr.doc.seats.every(s => s.bot)) { dr.me = dr.doc.seats.findIndex(s => s.p === drMe()); }
   const mode = !dr ? 'home' : dr.log || dr.me < 0 ? 'log' : dr.g.over ? 'end' : 'pick'; v.className = v.className.replace(/ ?\bdr-\w+/g, '') + ' dr-' + mode;
-  ({ home: drHome, log: drLog, end: drEnd, pick: drPick })[mode](v, dr);
+  const win = dr && drWin(dr.doc); ({ home: drHome, log: win ? wiLog : drLog, end: drEnd, pick: win ? wiPick : drPick })[mode](v, dr);
 }
 const drSeg = (l, now, fn, label) => h('div', { class: 'dseg', role: 'group', 'aria-label': label }, l.map(([id, t, tip]) => h('button', { class: id === now ? 'on' : '', 'aria-pressed': String(id === now), title: tip, onclick: () => fn(id) }, t)));
 const drField = (t, ...k) => h('div', { class: 'dfld' }, h('span', { text: t }), ...k), drFace = (s, look) => avThumb(s.bot ? { av: s.av } : look || s.look);
@@ -187,22 +193,23 @@ function drTable(seats, mid) {
 function drHome(v) {   // your own settings, or those of the table (T) where you sit
   S.pairSig = drOpenSig();
   const id = S.tafel, T = id ? (S.drafts || {})[id] : null, who = T ? drWho(T) : [], host = !T || T.host === drMe(), put = T ? p => setDraft(id, { o: p }) : drPref, taken = T ? who.length : 1;
-  const o = { ...drPrefs(), ...(T ? { ...T.o, role: 'draft' } : {}) }, watch = o.role === 'watch', free = Math.max(0, o.n - (watch ? 0 : taken)), chosen = drBots(o).slice(0, free), step = (now, min, max, fn, name) => h('div', { class: 'dstp' }, h('button', { 'aria-label': 'Fewer: ' + name, disabled: now <= min, onclick: () => fn(now - 1) }, '−'), h('b', { text: now }), h('button', { 'aria-label': 'More: ' + name, disabled: now >= max, onclick: () => fn(now + 1) }, '+'));
+  const o = { ...drPrefs(), ...(T ? { kind: '', ...T.o, role: 'draft' } : {}) }, win = drWin(o); if (win && !T) o.n = o.wn; const watch = o.role === 'watch', free = Math.max(0, o.n - (watch ? 0 : taken)), chosen = drBots(o).slice(0, free), step = (now, min, max, fn, name) => h('div', { class: 'dstp' }, h('button', { 'aria-label': 'Fewer: ' + name, disabled: now <= min, onclick: () => fn(now - 1) }, '−'), h('b', { text: now }), h('button', { 'aria-label': 'More: ' + name, disabled: now >= max, onclick: () => fn(now + 1) }, '+'));
   const code = h('input', { type: 'number', id: 'drcode', placeholder: 'empty = random', value: T ? o.seed || '' : S.drCode || '', oninput: () => { if (!T) S.drCode = code.value; }, onchange: () => { if (T) put({ seed: num() }); } }), num = () => (code.value ? parseInt(code.value, 10) >>> 0 : 0), start = () => { const seed = num(); S.drCode = ''; S.codeOpen = false; if (T) startTable(id); else startDraft({ ...o, seed }); };
   const set = h('fieldset', { class: 'dpn dset', disabled: !host }, h('h3', { text: 'Settings' }), T ? (host ? null : h('p', { class: 'mut', text: `${T.by} chooses these.` })) : drField('My role', drSeg([['draft', 'I draft'], ['watch', 'I only watch', 'A draft with only bots']], o.role, role => drPref({ role }), 'My role')),
-    drField('Seats at the table', step(o.n, Math.max(2, taken), 8, n => put({ n }), 'seats')), drField('Boosters per player', drSeg([[2, '2'], [3, '3'], [4, '4']], o.rounds, rounds => put({ rounds }), 'Boosters per player')),
+    drField('Kind of draft', drSeg([['', 'Booster draft'], ['winston', 'Winston']], o.kind || '', kind => (T && kind && taken > 4 ? toast('Winston is for at most four players.') : put({ kind, ...(T && kind ? { n: Math.min(4, o.n) } : {}) })), 'Kind of draft'), win ? h('p', { class: 'mut', text: 'All boosters on one stack, with a few closed piles next to it. Take a pile, or leave it and look at the next one. A pile that you leave gets a card you don’t see.' }) : null),
+    drField('Seats at the table', step(o.n, Math.max(2, taken), win ? 4 : 8, n => put(win && !T ? { wn: n } : { n }), 'seats')), win ? wiFields(o, put, step) : null, drField('Boosters per player', drSeg([[2, '2'], [3, '3'], [4, '4']], o.rounds, rounds => put({ rounds }), 'Boosters per player')),
     drField('Bots', drSeg([[true, 'Mixed table'], [false, 'Choose']], o.mix, mix => put({ mix }), 'Bots'), o.mix ? h('p', { class: 'mut', text: 'A mix of signal readers, forcers, a rare drafter, a synergy builder and a beginner.' + (watch ? '' : ' Who is who stays secret until the end.') })
       : [Object.entries(BTYPES).map(([t, [n, tip]]) => h('div', { class: 'dbt' }, h('span', {}, h('b', { text: n }), h('small', { text: tip })), step(o.bots[t] || 0, 0, (o.bots[t] || 0) + Math.max(0, free - drBots(o).length), x => put({ bots: { ...o.bots, [t]: x } }), n))), h('p', { class: 'mut', text: chosen.length < free ? `The other ${many(free - chosen.length, 'bot')} will be drawn.` : 'All bots are chosen.' })]),
-    watch ? null : drField('Time per pick', drSeg(Object.entries(CLOCKS), o.clock, clock => put({ clock }), 'Time per pick'), o.clock ? h('p', { class: 'mut', text: `${drSecs(o.clock, drSize())} seconds for the first pick, less as the booster gets smaller. When time is up, the card you selected is taken, or else a bot picks for you.` }) : null),
+    watch ? null : drField(win ? 'Time per pile' : 'Time per pick', drSeg(Object.entries(CLOCKS), o.clock, clock => put({ clock }), 'Time per pick'), o.clock && win ? h('p', { class: 'mut', text: `${drSecs(o.clock, 1)} seconds for a pile of one card, more for a larger pile. When time is up, a bot decides for you.` }) : o.clock ? h('p', { class: 'mut', text: `${drSecs(o.clock, drSize())} seconds for the first pick, less as the booster gets smaller. When time is up, the card you selected is taken, or else a bot picks for you.` }) : null),
     T ? drField('Matches after the draft', drSeg([[1, 'Best of one'], [3, 'Best of three']], +o.bo || 1, bo => put({ bo }), 'Matches after the draft'), h('p', { class: 'mut', text: 'Players are paired at random, bots don’t play. With more than two players everyone plays everyone.' })) : null,
-    T && !host ? null : codeBox(code, 'With the same code you draft exactly the same boosters.'));
+    T && !host ? null : codeBox(code, win ? 'With the same code you get the same boosters on the stack.' : 'With the same code you draft exactly the same boosters.'));
   const seats = [...(T ? who.slice(0, o.n).map(([key, q]) => { const me = q.p === drMe(); return { face: avThumb(me ? myLook() : q.look), name: q.n, tag: me ? 'You' : 'Player', on: me, fn: host && !me ? async () => { if (await confirmBox('Remove from the table', `Remove ${q.n} from this table?`)) setDraft(id, { who: { [key]: null } }); } : null }; }) : watch ? [] : [{ face: avThumb(myLook()), name: S.name || 'You', tag: 'You', on: true }]), ...Array.from({ length: free }, (_, i) => ({ face: h('span', { class: 'dbot', 'aria-hidden': 'true' }, rugEl(null)), name: chosen[i] ? BTYPES[chosen[i]][0] : T ? 'Free' : 'Bot', tag: chosen[i] ? 'Bot' : T ? 'Bot if free' : 'Drawn' }))];
   const mine = Object.entries(S.drafts || {}).filter(([, d]) => !T && d.packs && d.seats && d.seats.some(s => s.p === drMe())).sort((a, b) => (b[1].at || b[1].created) - (a[1].at || a[1].created));
-  const line = q => { const d = q[1]; const i = d.seats.findIndex(s => s.p === drMe()), n = ((d.p || {})[i] || '').split(' ').filter(Boolean).length, size = d.packs[0].split('/')[0].split(' ').length; if (d.status === 'done') { const m = drNext(q[0], d); return m ? (m.st === 'play' ? 'your match is on' : `next match: ${drName(d.seats[m.foe])}`) : 'finished'; } return `pack ${Math.floor(n / size) + 1}, pick ${n % size + 1}`; };
-  v.put(h('div', { class: 'dhd' }, h('h2', { text: T ? `Table of ${T.by}` : 'Draft' }), h('span', { class: 'mut', text: `${o.rounds} boosters each, ${drSize()} cards per booster. Where everyone sits is drawn at the start.` }), T ? [h('span', { class: 'sp' }), h('button', { class: 'ghost', onclick: () => { S.tafel = ''; renderDraft(); } }, 'All drafts'), h('button', { class: 'ghost', onclick: () => (host ? closeTable(id) : leaveTable(id)) }, host ? 'Close table' : 'Leave table')] : null), T ? null : drTables(),
+  const line = q => { const d = q[1]; const i = d.seats.findIndex(s => s.p === drMe()), n = ((d.p || {})[i] || '').split(' ').filter(Boolean).length, size = d.packs[0].split('/')[0].split(' ').length; if (d.status === 'done') { const m = drNext(q[0], d); return m ? (m.st === 'play' ? 'your match is on' : `next match: ${drName(d.seats[m.foe])}`) : 'finished'; } if (drWin(d)) return `turn ${((d.p || {})[i] || '').split(' ').filter(x => +x >= 0 && x).length + 1}`; return `pack ${Math.floor(n / size) + 1}, pick ${n % size + 1}`; };
+  v.put(h('div', { class: 'dhd' }, h('h2', { text: T ? `Table of ${T.by}` : 'Draft' }), h('span', { class: 'mut', text: win ? `${o.rounds} boosters each, together a stack of ${many(o.n * o.rounds * drSize(), 'card')}. Who begins is drawn at the start.` : `${o.rounds} boosters each, ${drSize()} cards per booster. Where everyone sits is drawn at the start.` }), T ? [h('span', { class: 'sp' }), h('button', { class: 'ghost', onclick: () => { S.tafel = ''; renderDraft(); } }, 'All drafts'), h('button', { class: 'ghost', onclick: () => (host ? closeTable(id) : leaveTable(id)) }, host ? 'Close table' : 'Leave table')] : null), T ? null : drTables(),
     h('div', { class: 'dhome' }, set, drTable(seats, [h('div', { class: 'drugs' }, Array.from({ length: o.rounds }, () => rugEl(rugOf(myLook())))), h('b', { text: watch ? `${o.n} bots` : T ? `${many(taken, 'player')} and ${many(free, 'bot')}` : `You and ${many(free, 'bot')}` }), host ? h('button', { class: 'pri', onclick: start }, watch ? 'Run the draft' : 'Start the draft') : h('span', { class: 'mut', text: `${T.by} starts the draft.` }),
       T ? (host ? h('span', { class: 'mut', text: 'Others join under Draft or Play. Free seats get a bot.' }) : null) : watch ? null : h('button', { onclick: () => { const seed = num(); S.drCode = ''; S.codeOpen = false; openTable({ ...o, seed }); } }, 'Draft with others…')])),
-    mine.length ? h('div', { class: 'mdks' }, h('h3', { text: 'Your drafts' }), mine.slice(0, 12).map(([id, d]) => h('div', { class: 'mdk' }, h('div', { class: 'mdn' }, h('b', { text: 'Draft ' + day(d.created) }), h('div', { class: 'small mut', text: `${many(d.n, 'seat')} · ${line([id, d])}` })), h('div', { class: 'row' }, h('button', { class: d.status === 'done' && !drNext(id, d) ? '' : 'pri', onclick: () => { S.dr = openDraft(id, d); if (!S.dr.g.over && (d.auto || {})[S.dr.me]) drBack(S.dr); renderDraft(); } }, d.status === 'done' && !drNext(id, d) ? 'View' : 'Continue'),
+    mine.length ? h('div', { class: 'mdks' }, h('h3', { text: 'Your drafts' }), mine.slice(0, 12).map(([id, d]) => h('div', { class: 'mdk' }, h('div', { class: 'mdn' }, h('b', { text: (drWin(d) ? 'Winston draft ' : 'Draft ') + day(d.created) }), h('div', { class: 'small mut', text: `${many(d.n, 'seat')} · ${line([id, d])}` })), h('div', { class: 'row' }, h('button', { class: d.status === 'done' && !drNext(id, d) ? '' : 'pri', onclick: () => { S.dr = openDraft(id, d); if (!S.dr.g.over && (d.auto || {})[S.dr.me]) drBack(S.dr); renderDraft(); } }, d.status === 'done' && !drNext(id, d) ? 'View' : 'Continue'),
       h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete draft', `Delete this draft? Decks you built from it stay.`)) await S.db.doc('drafts/' + id).delete().catch(e => toast('Deleting failed: ' + (e.message || e.code))); } }, 'Delete'))))) : null);
 }
 const drSize = () => BOOSTER.reduce((a, s) => a + (s.from.every(([f]) => f === 'basic') ? 0 : s.n), 0);
@@ -240,10 +247,10 @@ function drFit(box, grid, n) {   // as large as the cards can be without scrolli
   if (PHONE.matches) return; const w = box.clientWidth - 28, H = box.clientHeight - 28, gap = 12; let best = 0; n = Math.max(n, 5);
   for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c); best = Math.max(best, Math.min((w - gap * (c - 1)) / c, (H - gap * (r - 1)) / r / 1.4)); } grid.style.setProperty('--dw', Math.floor(Math.min(230, best)) + 'px');
 }
-addEventListener('resize', () => { const g = S.view === 'draft' && $('#v-draft .dpack'); if (g) drFit(g.parentElement, g, g.children.length); });
+addEventListener('resize', () => { if (S.view === 'draft' && S.dr && $('#v-draft .wi')) wiFit(); const g = S.view === 'draft' && $('#v-draft .dpack'); if (g) drFit(g.parentElement, g, g.children.length); });
 addEventListener('keydown', e => {
   const dr = S.dr; if (S.view !== 'draft' || !dr || modalClose || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
-  if ($('#v-draft.dr-log') && dr.tab === 'table' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); drStep(e.key === 'ArrowLeft' ? -1 : 1); } else if (e.key === 'Enter' && dr.sel && $('#v-draft.dr-pick')) { e.preventDefault(); drTake(dr.sel); }
+  if ($('#v-draft.dr-log') && dr.tab === 'table' && /^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); (drWin(dr.doc) ? wiKeys : drStep)(e.key === 'ArrowLeft' ? -1 : 1); } else if (e.key === 'Enter' && dr.sel && !drWin(dr.doc) && $('#v-draft.dr-pick')) { e.preventDefault(); drTake(dr.sel); }
 });
 
 // ---- the end: who the bots were and what everyone drafted
