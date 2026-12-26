@@ -1180,7 +1180,7 @@ module.exports = test => {
       await t.f.getByRole('button', { name: 'Compare' }).click(); await t.is('naast elkaar', "[...document.querySelectorAll('.cmp .dh i')].map(e => +e.textContent).sort((a, b) => a - b).join()", '1,40', t.f);
       await t.is('groene rand = meer dan in de ander', "[...document.querySelectorAll('.cmp')].every((e, i, l) => { const o = new Set([...l[1 - i].querySelectorAll('.rij')].map(q => q.dataset.peek)); return [...e.querySelectorAll('.rij')].every(q => o.has(q.dataset.peek) || q.classList.contains('plus')); })", true, t.f);
       await t.f.locator('.cmp', { has: t.f.locator('.dh i', { hasText: /^1$/ }) }).getByRole('button', { name: 'Continue with this one' }).click(); await t.is('verder met de eerste', "deckSize(S.deck.cards) + ' ' + !!$('.cmp')", '1 false', t.f);
-      await t.f.getByRole('button', { name: '+ Version' }).click(); await t.f.getByRole('button', { name: 'Copy of this deck' }).click(); await t.is('een kopie', "document.querySelectorAll('#slvers .ver').length + ' ' + deckSize(S.deck.cards) + ' ' + S.deck.name", '3 1 Sealed 7 · version 3', t.f);
+      await t.f.getByRole('button', { name: '+ Version' }).click(); await t.f.getByRole('button', { name: 'Copy of this deck' }).click(); await t.is('een kopie', "document.querySelectorAll('#slvers .ver').length + ' ' + deckSize(S.deck.cards) + ' ' + S.deck.name.split(' · ').pop()", '3 1 version 3', t.f);
       await t.f.evaluate(() => { dropVersion(); }); await t.f.locator('#modal .pri').click(); await t.is('weer weg', "document.querySelectorAll('#slvers .ver').length", 2, t.f);
     } finally { await poolWeg(t); }
   });
@@ -1199,7 +1199,7 @@ module.exports = test => {
   test('sealed: boosters openen, de rare als laatste', async t => {
     await t.setup({});
     try {
-      await t.f.evaluate(() => { go('sealed'); S.deck = null; renderSealedView(); sealedDialog(); }); await t.f.locator('#modal input').fill('7'); await t.f.getByRole('button', { name: 'Open the boosters' }).click();
+      await t.f.evaluate(() => { go('sealed'); S.deck = null; renderSealedView(); sealedDialog(); }); await t.f.locator('#modal .dcode summary').click(); await t.f.locator('#modal input').fill('7'); await t.f.getByRole('button', { name: 'Open the boosters' }).click();
       await t.is('dichte boosters', "document.querySelectorAll('.bst').length === SEALED_PACKS && !document.querySelectorAll('.bk').length", true, t.f); await t.is('de pool is al bewaard', "Object.values(S.decks).filter(d => d.pool).length", 1, t.f);
       await t.f.locator('.bst').first().click(); const n = await t.f.evaluate(() => S.deck.packs[0].length); await t.is('alles nog dicht', "document.querySelectorAll('.bk').length + ' ' + document.querySelectorAll('.bk.om, .bk[data-peek]').length", n + ' 0', t.f); await t.is('de rare ligt achteraan', "'RM'.includes(card([...document.querySelectorAll('.bk')].pop().k).r)", true, t.f);
       await t.f.locator('.bk').first().click(); await t.is('een open', "document.querySelectorAll('.bk.om').length", 1, t.f); await t.f.getByRole('button', { name: 'Flip all' }).click(); await t.is('allemaal open', "document.querySelectorAll('.bk:not(.om)').length", 0, t.f);
@@ -1293,6 +1293,82 @@ module.exports = test => {
       await t.f.evaluate(() => { showPacks(S.deck); }); await t.is('weg uit de boosters', `document.querySelectorAll('#modal [data-peek="${k}"]').length + ' ' + document.querySelectorAll('#modal [data-peek]').length`, '0 1', t.f); await t.f.evaluate(() => modalClose());
       await eigenaar(true); await t.is('de eigenaar ziet hem in de pool', inSealed, true, t.f); await t.f.evaluate(() => { S.deck = null; go('decks'); }); await t.is('en in Kaarten, als uit', `$('#pool [data-peek="${k}"]').classList.contains('off')`, true, t.f);
     } finally { await t.f.evaluate(([k, id, was]) => { S.db.doc('uit/' + k).delete(); S.owner = was; S.bufs = {}; S.deck = null; S.deckDirty = false; openGame(id); }, [k, t.id, was]); await t.is('weer aan', `S.off.has('${k}')`, false, t.f); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); }
+  });
+
+  const draftWeg = async t => { await t.f.evaluate(async id => { S.dr = null; delete S.prefs.draft; for (const d of (await S.db.collection('drafts').get()).docs) if (JSON.stringify(d.data()).includes(S.uid)) await S.db.doc('drafts/' + d.id).delete().catch(() => {}); openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); };
+
+  test('draft: zelf meedoen, blijven waar je was, en het deck bouwen', async t => {
+    try {
+      const pick = () => t.f.evaluate(() => { const dr = S.dr; drTake(dr.g.pack(dr.me)[0].k); });
+      await t.f.evaluate(() => { S.prefs.draft = { n: 6, rounds: 2 }; go('draft'); }); await t.is('zes plaatsen', "document.querySelectorAll('#v-draft .dst').length", 6, t.f);
+      await t.f.locator('#v-draft .dcode summary').click(); await t.f.locator('#drcode').fill('77'); await t.f.getByRole('button', { name: 'Start the draft' }).click(); const n = await t.f.evaluate(() => S.dr.g.pack(S.dr.me).length);
+      await t.is('de code is weer dicht', '!!S.codeOpen', false, t.f); await t.is('een booster zonder basics', "document.querySelectorAll('.dk').length === drSize() && S.dr.g.pack(S.dr.me).every(k => !k.basic)", true, t.f); await t.is('de bots zijn geheim', "/Forcer|Signal reader|Beginner/.test($('#v-draft').textContent)", false, t.f);
+      await t.f.locator('.dk').nth(1).click(); await t.is('nog niet gepakt', 'drPicks(S.dr, S.dr.me).length', 0, t.f); await t.f.keyboard.press('Enter'); await t.is('gepakt', "$('.dr-pick h2').textContent", 'Pack 1 · pick 2', t.f);
+      await t.f.locator('.dk').first().dblclick(); await t.is('dubbelklik pakt ook', 'drPicks(S.dr, S.dr.me).length', 2, t.f); await t.is('elke booster één kaart kleiner', "document.querySelectorAll('.dk').length", n - 2, t.f);
+      const k = await t.f.evaluate(() => drPicks(S.dr, S.dr.me)[0]); await t.f.evaluate(k => placeCard(k, '6'), k); await t.is('zelf in een andere kolom', `!!document.querySelector('.dmine [data-col="6"] [data-peek="${k}"]')`, true, t.f);
+      await t.is('bewaard', "Object.values(S.drafts).some(d => d.seed === 77 && d.status === 'run' && Object.values(d.p).every(p => p.split(' ').length >= 2))", true, t.f);
+      const voor = await t.f.evaluate(() => JSON.stringify(S.dr.g.pack(S.dr.me).map(c => c.k))); await t.f.getByRole('button', { name: 'Leave' }).click(); await t.f.getByRole('button', { name: 'Continue' }).click(); await t.is('later verder met dezelfde booster', 'JSON.stringify(S.dr.g.pack(S.dr.me).map(c => c.k))', voor, t.f);
+      while (!await t.f.evaluate(() => S.dr.g.over)) await pick();
+      await t.is('iedereen evenveel kaarten', '[...new Set(S.dr.g.bots.map(b => b.pool.length))].join()', String(n * 2), t.f); await t.is('nu zie je de bots', "document.querySelectorAll('.dtb:not(.hd)').length + ' ' + /Forcer|Signal reader/.test($('#v-draft').textContent)", '6 true', t.f);
+      await t.is('bots met een legaal deck', '[0, 1, 2, 3, 4, 5].filter(s => s !== S.dr.me).every(s => { const d = drDeck(S.dr, s), p = drCount(drPicks(S.dr, s)); return deckSize(d.cards) === 40 && Object.entries(d.cards).every(([k, n]) => card(k).basic || n <= (p[k] || 0)); })', true, t.f);
+      await t.f.getByRole('button', { name: 'Draft log' }).click(); await t.is('de log begint bij jouw eerste pick', "$('.drd.on').textContent.includes('Your pick')", true, t.f); await t.f.locator('.dst').nth(1).click(); await t.is('waarom een bot iets pakt', "$('.drd.on small').textContent.startsWith('power')", true, t.f); await t.f.getByRole('button', { name: 'Back' }).click();
+      await t.f.getByRole('button', { name: 'Build my deck' }).first().click(); await t.is('de deckbouwer met je picks', "S.view + ' ' + (S.deck.name === poolBase(S.deck)) + ' ' + deckSize(S.deck.pool)", 'sealed true ' + n * 2, t.f);
+      await t.f.evaluate(() => applyBest(bestDecks()[0])); await t.is('bewaard bij de draft', "Object.values(S.decks).some(d => d.draft && d.seed === 77 && deckSize(d.cards) === 40)", true, t.f);
+      await t.f.getByRole('button', { name: 'Back to the draft' }).click(); await t.is('je deck staat in het overzicht', "$('.dtb.on').textContent.includes('Open my deck')", true, t.f);
+    } finally { await poolWeg(t); await draftWeg(t); }
+  });
+
+  test('draft: alleen bots, met dezelfde code dezelfde boosters', async t => {
+    try {
+      await t.f.evaluate(() => { S.prefs.draft = { n: 8, rounds: 3, role: 'watch', mix: false, bots: { forcer: 3 } }; go('draft'); }); await t.f.locator('#v-draft .dcode summary').click(); await t.f.locator('#drcode').fill('5'); await t.f.getByRole('button', { name: 'Run the draft' }).click();
+      await t.is('drie forcers gekozen', "S.dr.g.over + ' ' + (S.dr.doc.seats.filter(s => s.bot === 'forcer').length >= 3)", 'true true', t.f); await t.is('niet in de database', 'Object.values(S.drafts || {}).filter(d => JSON.stringify(d).includes(S.uid)).length', 0, t.f);
+      const zelfde = await t.f.evaluate(() => { const o = { seed: 5, n: 8, rounds: 3, bots: ['forcer', 'forcer', 'forcer'], players: [] }, a = openDraft('', makeDraft(o)), l = d => JSON.stringify(d.g.bots.map(b => b.pool.map(c => c.k))); return l(a) === l(S.dr) && JSON.stringify(makeDraft({ ...o, bots: [] }).packs) === JSON.stringify(S.dr.doc.packs); }); await t.is('zelfde code, zelfde draft', String(zelfde), true, t.f);
+      await t.f.getByRole('button', { name: 'Pick ›' }).click(); await t.is('een pick verder', "$('#v-draft .mut').textContent", 'Pack 1 · pick 2', t.f); await t.is('de keuze van de bot staat bovenaan', "$('.dlist .drd').matches('.on')", true, t.f);
+      await t.f.getByRole('button', { name: 'Statistics' }).click(); await t.f.evaluate(() => drStatRun(S.dr, 4)); await t.is('vier drafts geteld', "DST.todo + ' ' + DST.n + ' ' + DST.decks + ' ' + Object.values(DST.cards).reduce((a, q) => a + q.n, 0)", '0 4 32 ' + 4 * 8 * 3 * await t.f.evaluate(() => drPackSize(S.dr)), t.f);
+      await t.is('vroegst gepakt bovenaan', "(l => l.length > 5 && l.every((x, i) => !i || x >= l[i - 1]))([...document.querySelectorAll('.dsr:not(.hd) > :nth-child(3)')].map(e => +e.textContent))", true, t.f); await t.f.locator('.dslist').getByRole('button', { name: 'Rare', exact: true }).click(); await t.is('alleen rares', "[...document.querySelectorAll('.dsr .dkl')].every(e => card(e.dataset.peek).r === 'R')", true, t.f);
+      await t.f.getByRole('button', { name: 'Decks' }).click(); await t.f.getByRole('button', { name: 'View deck' }).first().click(); await t.f.getByRole('button', { name: 'Save with my decks' }).click(); await t.is('deck van een bot bewaard', "Object.values(S.decks).some(d => /\\(draft bot\\)/.test(d.name) && !d.pool)", true, t.f);
+    } finally { await t.f.evaluate(async () => { if (modalClose) modalClose(); for (const [id, d] of Object.entries(S.decks)) if (/\(draft bot\)/.test(d.name)) await deckRef(id).delete().catch(() => {}); }); await draftWeg(t); }
+  });
+
+  test('draft: samen aan een tafel, boosters geven door, en wat je van elkaar ziet', async t => {
+    try {
+      const pak = p => p.evaluate(() => drTake(S.dr.g.pack(S.dr.me)[0].k)), samen = "JSON.stringify(S.dr.g.bots.map(b => b.pool.map(c => c.k)))";
+      await t.f.evaluate(() => { S.prefs.draft = { n: 4, rounds: 2 }; go('draft'); }); await t.o.evaluate(() => go('draft')); await t.f.getByRole('button', { name: 'Draft with others…' }).click();
+      await t.is('de tafel staat er', '!!S.tafel', true, t.f); const tafel = await t.f.evaluate(() => S.tafel); await t.is('ook bij de ander', `!!S.drafts['${tafel}'] && !!$('.dtbs')`, true, t.o); await t.o.evaluate(id => joinTable(id), tafel); await t.is('allebei aan tafel', "document.querySelectorAll('.dst .avt').length", 2, t.f); await t.is('alleen de starter kiest', "$('.dset').disabled + ' ' + !!$('.dmid .pri')", 'true false', t.o);
+      await t.f.getByRole('button', { name: '4', exact: true }).first().click(); await t.is('de ander ziet de instelling', "$('.dhd .mut').textContent.startsWith('4 boosters')", true, t.o); await t.f.getByRole('button', { name: '2', exact: true }).first().click(); await t.is('terug', "$('.dhd .mut').textContent.startsWith('2 boosters')", true, t.o);
+      await t.f.getByRole('button', { name: 'Start the draft' }).click(); for (const p of [t.f, t.o]) await t.is('iedereen gaat mee', "$('.dr-pick h2').textContent + ' ' + S.dr.doc.seats.filter(s => !s.bot).length", 'Pack 1 · pick 1 2', p);
+      for (let i = 0; i < 5 && await t.f.evaluate(() => !!S.dr.g.pack(S.dr.me)); i++) await pak(t.f); await t.is('de ander is te langzaam', "$('.dwt > b').textContent.startsWith('Waiting for ')", true, t.f); await t.is('daar liggen boosters te wachten', "+$('.dstrip .on .dbdg').textContent > 1", true, t.o);
+      await pak(t.o); await t.is('en je kunt weer', "document.querySelectorAll('.dk').length > 0", true, t.f);
+      await t.o.evaluate(() => { S.dr = null; go('cards'); }); while (await t.f.evaluate(() => !!S.dr.g.pack(S.dr.me))) await pak(t.f); await t.f.evaluate(() => { S.dr.since = S.dr.since.map(() => 0); renderDraft(); });
+      await t.f.locator('.dwt button').click(); await t.is('een bot neemt de plaats over', "Object.values(S.dr.doc.auto || {}).filter(Boolean).length + ' ' + !!$('.dk')", '1 true', t.f); for (let i = 0; i < 3; i++) await pak(t.f);
+      await t.o.evaluate(() => go('draft')); await t.o.getByRole('button', { name: 'Continue' }).click(); await t.is('terug op je eigen plaats', "Object.values(S.dr.doc.auto || {}).filter(Boolean).length + ' ' + S.dr.g.seats[S.dr.me].bot", '0 false', t.o); await t.is('en bij de ander ook', "Object.values(S.dr.doc.auto || {}).filter(Boolean).length", 0, t.f);
+      for (let i = 0; i < 120; i++) { let n = 0; for (const p of [t.f, t.o]) n += await p.evaluate(() => { const dr = S.dr; if (dr.g.over || !dr.g.pack(dr.me)) return dr.g.over ? 1 : 0; drTake(dr.g.pack(dr.me)[0].k); return 0; }); if (n === 2) break; }
+      await t.is('klaar', 'S.dr.g.over', true, t.o); await t.is('klaar bij de starter', 'S.dr.g.over', true, t.f); await t.is('overal dezelfde draft', samen, await t.o.evaluate(samen), t.f); await t.is('en zo bewaard', "S.drafts[S.dr.id].status + ' ' + S.dr.doc.seats.every((_, s) => S.drafts[S.dr.id].p[s] === drPicks(S.dr, s).join(' '))", 'done true', t.f);
+      await t.is('de picks van de ander zijn nog geheim', "$('.drows').textContent.includes('Hidden until')", true, t.f); await t.f.evaluate(() => { const q = S.dr.doc.seats.find((s, i) => !s.bot && i !== S.dr.me); return S.db.doc('uitslagen/drproef').set({ ts: Date.now() + 1000, n: 5, w: 'a', why: '', seats: { a: { name: 'A', uid: S.uid, cards: {} }, b: { name: 'B', uid: q.p, cards: {} } } }); });
+      await t.is('na een potje zichtbaar', 'S.dr.doc.seats.every((_, s) => drShown(S.dr, s))', true, t.f);
+    } finally { await t.f.evaluate(() => S.db.doc('uitslagen/drproef').delete().catch(() => {})); await t.o.evaluate(id => { S.dr = null; S.tafel = ''; openGame(id); }, t.id); await draftWeg(t); await t.is('ook de ander terug', "S.view === 'game' && !!G", true, t.o); }
+  });
+
+  test('draft: tijd per pick, en iemand die weg is houdt de tafel niet op', async t => {
+    try {
+      const start = (a, b) => t.f.evaluate(async ([a, b]) => { const doc = makeDraft({ seed: 9, n: 3, rounds: 2, clock: 'snel', bots: [], players: b ? [a, b] : [a] }); const id = 'klok' + S.uid; await S.db.doc('drafts/' + id).set(doc); S.dr = openDraft(id, doc); go('draft'); }, [a, b]), ik = p => p.evaluate(() => drSelf());
+      await start(await ik(t.f), await ik(t.o)); await t.is('de klok loopt', "/^0:(39|40)$/.test($('.dclk span').textContent)", true, t.f); const k = await t.f.evaluate(() => { const k = S.dr.g.pack(S.dr.me)[2].k; S.dr.sel = k; S.dr.since[S.dr.me] -= 41000; drTick(); return k; });
+      await t.is('tijd op: je gekozen kaart', 'drPicks(S.dr, S.dr.me)[0]', k, t.f); await t.f.evaluate(() => { const o = S.dr.doc.seats.findIndex((s, i) => !s.bot && i !== S.dr.me); S.dr.since[o] -= 45000; drTick(); }); await t.is('nog even geduld', "S.dr.doc.seats.some((s, i) => !s.bot && !drPicks(S.dr, i).length)", true, t.f);
+      await t.f.evaluate(() => { const o = S.dr.doc.seats.findIndex((s, i) => !s.bot && i !== S.dr.me); S.dr.since[o] -= 9000; drTick(); }); await t.is('dan pakt een bot één kaart', "S.dr.doc.seats.every((s, i) => s.bot || i === S.dr.me || drPicks(S.dr, i).length === 1)", true, t.f); await t.is('niet overgenomen', 'Object.values(S.dr.doc.auto || {}).length', 0, t.f);
+    } finally { await draftWeg(t); }
+  });
+
+  test('telefoon: draften', async t => {
+    const breed = 'document.documentElement.scrollWidth <= innerWidth';
+    try {
+      await t.phone(412, 780, async v => {
+        await t.f.evaluate(() => { S.prefs.draft = { n: 8, rounds: 2 }; S.dr = null; go('draft'); }); await t.is('past, en starten kan meteen', `${breed} && $('.dmid .pri').getBoundingClientRect().bottom < innerHeight`, true, t.f); await v.tap('.dmid .pri');
+        await t.is('drie naast elkaar', `${breed} && getComputedStyle($('.dpack')).gridTemplateColumns.split(' ').length`, 3, t.f); await v.tap('.dk:nth-child(2)'); await t.is('gekozen', "$('.dtake').textContent.startsWith('Take ')", true, t.f); await v.tap('.dtake'); await t.is('gepakt', 'drPicks(S.dr, S.dr.me).length', 1, t.f);
+        await v.hold('.dk:nth-child(3)'); await t.is('vasthouden toont hem groot', "!!$('#menu.vel .mk .cf')", true, t.f); await v.tap('#menu .top button'); await t.is('en pakken kan daar ook', 'drPicks(S.dr, S.dr.me).length', 2, t.f);
+        await v.tap('.dbar'); await t.is('je picks in de la', `${breed} && document.querySelectorAll('.dlade.open .sc').length`, 2, t.f);
+        await t.f.evaluate(() => { while (!S.dr.g.over) drTake(S.dr.g.pack(S.dr.me)[0].k); }); await t.is('overzicht past', breed, true, t.f); await t.f.evaluate(() => { S.dr.log = true; S.dr.seat = S.dr.me; renderDraft(); }); await t.is('log past', breed, true, t.f);
+      });
+    } finally { await draftWeg(t); }
   });
 
   test('telefoon: kaarten, sealed, boosters, resultaten en je naam', async t => {

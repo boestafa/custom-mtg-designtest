@@ -4,7 +4,7 @@ Met deze kit test je een zelfgemaakte Magic-set zonder dat je kaarten hoeft te d
 
 - **Draftsim** laat acht gesimuleerde spelers je set draften. Je kijkt elke draft pick voor pick terug, ziet waarom een kaart gekozen werd en welke kleurparen vaak of juist zelden ontstaan.
 - **Powerlevels** toont al je kaarten met hun score, archetype en synergie. Je past scores aan door te stemmen.
-- **Playtest** is een speeltafel voor twee spelers, met deckbouw, sealed, fases, de stack en controle op de belangrijkste regels. Alles op het scherm is Engels.
+- **Playtest** is een speeltafel voor twee spelers, met deckbouw, sealed, draften met bots, fases, de stack en controle op de belangrijkste regels. Alles op het scherm is Engels.
 
 *English: an open-source toolkit to simulate drafts of, and playtest, a custom Magic set. The interface and docs are in Dutch.*
 
@@ -156,6 +156,10 @@ Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, e
 - **Op een telefoon** zitten de dobbelsteen en de tokens onder het knopje met de D20 bij je andere knoppen, en zit je deck bij Cards en Sealed in een la onderaan: tik erop of veeg hem open. Bij Sealed staan je kaarten bovenaan in die la, met de curve en de lands eronder.
 
 In Sealed sorteer je je pool en je deck elk op mana value, kleur, type of rarity, en kun je de creatures op een eigen rij zetten. De playtest onthoudt je keuze. Staat er bij je deck geen sortering aan, dan liggen de kaarten in kolommen per mana value en sleep je ze zelf naar een andere kolom; op een telefoon schuif je een kaart met je vinger opzij. Klik op de actieve sortering om hem uit te zetten. De pool filter je op naam, kleur, type en rarity. Een non-basic land telt in de kleurfilters mee als de kleuren waarvoor het mana geeft.
+
+In **Draft** draft je met bots. Je kiest hoeveel plaatsen er aan tafel zijn (2 tot 8), hoeveel boosters iedereen krijgt en welke bots meedoen; wie waar zit, wordt geloot. De bots komen uit de draftsimulatie en hebben dezelfde types: signaallezer, forcer, rare-drafter, synergiebouwer en beginner. Wie welk type is, zie je pas na afloop. Een draft bewaart zichzelf bij elke pick, dus je kunt later verder. Na de laatste pick zie je de decks van de bots, open je de draft log met elke pick en de redenen van de bots, en bouw je je deck in dezelfde deckbouwer als bij Sealed. Met "I only watch" draften alleen bots; onder Statistics laat je ze 50 of 200 drafts achter elkaar doen en zie je welke kaarten vroeg gaan, hoe vaak ze gespeeld worden en welke kleuren het meest voorkomen. Onder "Use a code" vul je een code in om precies dezelfde boosters nog eens te openen; de code staat klein onder het overzicht.
+
+Samen draften kan ook: "Draft with others…" opent een tafel die anderen bij Draft en Play zien staan. Wie de tafel opent, kiest de instellingen en start; vrije plaatsen krijgen een bot. Een booster gaat door zodra iemand gepakt heeft. Zonder klok kan de tafel na een minuut wachten stemmen om de plaats van iemand die wegblijft aan een bot te geven (meer dan de helft van de andere spelers); die speler kan altijd terugkomen. Met een klok wordt bij het verstrijken van de tijd de gekozen kaart gepakt, of anders de keuze van een bot. Wat een medespeler gedraft heeft, zie je pas als jullie daarna tegen elkaar gespeeld hebben. De bots hebben scores nodig (`score`, `score_arch`, `archetypes`); zonder scores kiezen ze vrijwel willekeurig. Met `tafel` in `set.json` bepaal je uit welke types een gemengde tafel wordt geloot.
 
 Een sealed pool begint met het openen van de boosters: je draait de kaarten zelf om, de rare als laatste (overslaan kan). Je pool en je deck bewaren zichzelf bij elke wijziging. Je bekijkt de pool op vier manieren:
 

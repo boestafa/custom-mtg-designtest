@@ -59,6 +59,12 @@ De pagina's werken ook als Claude-artifact. Ze gebruiken dan de opslag van het a
   - `python kit.py naspelen --bestand feedback.json`;
   - zet rangschikkingen in `set/rankings.json`; `bouw` leest ze vanzelf.
 
+## De draft in Playtest
+
+`paginas/playtest/bots.js` is het botmodel uit `motor/draftsim.py`, overgezet naar JavaScript, en `paginas/playtest/draft.js` is het tabblad Draft. Verander je iets aan het model in de een, verander het dan ook in de ander en draai `node tests/bots.js` (met `--map` voor een eigen set): zonder toeval moeten de picks, kleuren en decks gelijk zijn. `cards.json` heeft voor de bots de velden `fx` (fixing), `lc` (kleuren van een land) en `ba` (build around).
+
+Een draft staat in de collectie `drafts`: `seats`, `packs` (per ronde één tekst) en `p`, de picks per plaats. Ook de picks van bots staan erin, zodat een lopende draft niet verandert als het model verandert. De rest rekent de pagina opnieuw uit. Een draft met alleen bots wordt niet bewaard. Elke pagina rekent alle plaatsen door en schrijft alleen de picks bij die nog niet in het document staan; verschillen die twee, dan geldt het document (`syncDraft`). Een tafel die nog op spelers wacht heeft `status: 'lobby'`, met `who` (wie er zit) en `o` (de instellingen). `auto` zijn plaatsen die een bot heeft overgenomen, `vote` de lopende stemming, `clock` de klok (`rustig` of `snel`). Een deck uit een draft is een sealed deck met `draft` erbij. Pools heten naar het moment waarop ze geopend zijn (`start`); de code (`seed`) staat alleen klein onder de boosters of het overzicht.
+
 ## De vormgeving van Playtest
 
 Alle tekst op het scherm van Playtest is Engels, ook meldingen en het logboek; schrijf nieuwe teksten dus in het Engels. De namen van vormen, kleuren en wapentekens worden bij de keuze van een speler bewaard en blijven daarom Nederlands in de code; `LOOKNAME` is wat de speler leest.
@@ -73,6 +79,6 @@ Deze repository is openbaar. Verbeteringen gaan zo:
 
 1. Maak een branch en houd elke wijziging algemeen: wat alleen voor één set geldt, hoort in die set (`set.json`, `mechanieken`, kaarttekst), niet in de code.
 2. Test met de voorbeeldset: `python kit.py check` en `python kit.py bouw --versie proef --drafts 2 --statistiek 20`. Test de pagina's in een browser als je ze verandert (`python kit.py start`).
-   Verander je Playtest, draai dan ook `node tests/playtest.js` (zie boven in dat bestand wat je nodig hebt). Dat speelt vaste situaties na met twee spelers. Zet voor nieuw spelgedrag een situatie bij in `tests/situaties.js`; kaarten die daarvoor nodig zijn en niet in de voorbeeldset zitten, komen in `tests/kaarten.csv`. De tests draaien zonder animaties; met `ANIMATIES=1` staan ze aan. `TAFELS` is het aantal tafels tegelijk en `POORT` de poort. Nieuwe soorten triggers horen in `EVS` (de gebeurtenis) en `TRIG` (het effect) in `paginas/playtest/index.html`.
+   Verander je Playtest, draai dan ook `node tests/bots.js` (de bots) en `node tests/playtest.js` (zie boven in dat bestand wat je nodig hebt). Dat speelt vaste situaties na met twee spelers. Zet voor nieuw spelgedrag een situatie bij in `tests/situaties.js`; kaarten die daarvoor nodig zijn en niet in de voorbeeldset zitten, komen in `tests/kaarten.csv`. De tests draaien zonder animaties; met `ANIMATIES=1` staan ze aan. `TAFELS` is het aantal tafels tegelijk en `POORT` de poort. Nieuwe soorten triggers horen in `EVS` (de gebeurtenis) en `TRIG` (het effect) in `paginas/playtest/index.html`.
 3. Open een pull request en beschrijf wat er verandert. De eigenaar merget zelf. Op GitHub draaien bij elke pull request dezelfde controle en de situaties (`.github/workflows/controle.yml`).
 4. Pas `README.md` en dit bestand aan als een opdracht, kolom of instelling verandert.

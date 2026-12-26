@@ -220,7 +220,8 @@ def page(app, files, img):
     if d.exists():
         shutil.rmtree(d)
     (d / "img").mkdir(parents=True)
-    shutil.copy2(ROOT / "paginas" / app / "index.html", d / "index.html")
+    for p in [ROOT / "paginas" / app / "index.html", *(ROOT / "paginas" / app).glob("*.js")]:
+        shutil.copy2(p, d / p.name)
     if (ROOT / "paginas" / app / "stijl").is_dir():
         (d / "stijl.css").write_text(style_css(ROOT / "paginas" / app / "stijl"), encoding="utf-8")
     for k, v in files.items():
@@ -240,7 +241,7 @@ def cmd_bouw(a):
     t0 = time.time()
     cfg, cards, basics, tokens, syn = load_all()
     img = images(cards + basics + tokens)
-    settings = {k: cfg.get(k) for k in ("naam", "booster", "mythic_kans", "elke_kleur_minstens_een", "sealed_boosters", "mechanieken", "toestanden", "uitleg") if cfg.get(k) is not None}
+    settings = {k: cfg.get(k) for k in ("naam", "booster", "mythic_kans", "elke_kleur_minstens_een", "sealed_boosters", "mechanieken", "toestanden", "uitleg", "tafel") if cfg.get(k) is not None}
     # Powerlevels
     pub = ["nr", "naam", "kost", "type", "pt", "r", "tekst", "flavor", "g", "cols", "score", "archetype", "score_arch", "sideboard",
            "build_around", "oordeel", "creature", "mv", "on_curve", "bomb", "removal", "fixing", "archetypes", "kleurtype", "mono_als", "fix_kleuren"]
@@ -261,8 +262,10 @@ def cmd_bouw(a):
             x["tk"] = made
         if c in cards:  # for the automatic sealed deck: power, archetypes, removal, bomb
             x.update(sc=c["score"], sa=c["score_arch"], ar=c["archetypes"], rm=c["removal"], bomb=bool(c["bomb"]), sb=bool(c["sideboard"]))
+            fix, lc = ds.parse_fixing(c), ds.land_colors(c) if "Land" in c["type"] else ""  # and for the bots that draft
+            x.update({k: v for k, v in (("fx", fix), ("lc", lc), ("ba", bool(c["build_around"]))) if v})
         pt.append(x)
-    # synergy pairs by card number: [a, b, strength], negative strength for pairs that work against each other
+    # synergy pairs by card number: [a, b, strength], negative strength for pairs that work against each other; a match made in heaven has a 1 behind it
     psyn = []
     for a_, d in syn["syn"].items():
         for b_, v in d.get("p", {}).items():
@@ -270,7 +273,7 @@ def cmd_bouw(a):
                 psyn.append([a_, b_, round(float(v[0]), 1)])
         for b_ in d.get("h", {}):
             if a_ < b_:
-                psyn.append([a_, b_, 12])
+                psyn.append([a_, b_, 12, 1])
         for b_ in d.get("n", {}):
             if a_ < b_:
                 psyn.append([a_, b_, -4])
