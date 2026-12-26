@@ -644,7 +644,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
   .vsw{display:flex;border:0;padding:0;margin-bottom:8px}.vsw button{flex:1;min-height:42px;font-size:15px}.fchip{min-height:42px;margin-bottom:8px;width:100%}.pool .tg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.ktl{font-size:14px}.sl-pairs{overflow:visible;margin-bottom:10px}.pr{min-height:46px}.mdk.pool1 .row{flex-wrap:wrap}.ver{min-height:42px}.deckpane .slname{width:100%}.deckpane .sp{display:none}.deckpane .help .sm{align-self:flex-start}.hck{min-height:44px;font-size:16px}.hck input{width:22px;height:22px}.tips{font-size:15px}.rij{height:40px;font-size:16px}
   #v-sealed:is(.z-walk,.z-open,.z-cmp).on{display:flex;flex-direction:column;padding:8px 10px;gap:8px}
   .walk{gap:8px;--wh:min(calc(100dvh - var(--balk) - 330px),470px)}.whead{gap:6px}.whead b{flex:1;text-align:center;font-size:15px}.whead .sp{display:none}.whead button{min-height:42px;flex:1 1 auto}.wside{display:none}.wknop{gap:8px}.wknop button{flex:1;min-width:0;min-height:52px}.wknop kbd{display:none}.wpiles{gap:6px}.wpile{padding:6px 8px}.wpile .dh b{font-size:19px}
-  .z-open .sl-top button{min-height:44px;flex:1}.z-open .sl-top .sp{display:none}.z-open .sl-top h2,.z-open .sl-top .mut{flex:1 1 100%}#v-sealed .cloth2{padding:10px 6px;border-width:5px;gap:12px;--pw:min(calc((100vw - 74px)/4),calc((100dvh - var(--balk) - 270px)/5.9))}.bsts{gap:7px;flex-wrap:nowrap}.bst{width:min(52px,14vw);height:64px}.bst b{font-size:11px}.bst::before,.bst::after{height:5px}.bkrt{gap:8px;max-width:calc((var(--pw) + 8px)*4)}
+  .z-open .sl-top button{min-height:44px;flex:1}.z-open .sl-top .sp{display:none}.z-open .sl-top h2,.z-open .sl-top .mut{flex:1 1 100%}#v-sealed .cloth2{padding:10px 6px;border-width:5px;gap:12px;--pw:min(calc((100vw - 74px)/4),calc((100dvh - var(--balk) - var(--tb,0px) - 270px)/5.9))}.bsts{gap:7px;flex-wrap:nowrap}.bst{width:min(52px,14vw);height:64px}.bst b{font-size:11px}.bst::before,.bst::after{height:5px}.bkrt{gap:8px;max-width:calc((var(--pw) + 8px)*4)}
   .cmps{gap:6px}.cmp{padding:8px 6px}.cmp .rij{height:34px;font-size:13px;padding:0 5px;gap:5px}.cmp .rij .pips{display:none}.cmp .dh b{font-size:18px}.z-cmp .sl-top .mut{flex:1 1 100%;font-size:14px}.phand{grid-template-columns:repeat(4,minmax(0,1fr))}
   .mgr,.mgr.los{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;gap:8px}.mgr .rijen{height:38vh;flex:none}.mgr .rij{height:36px;font-size:14px;padding:0 6px;gap:5px}.mgr .mdeck .pips,.mgr .mpool .pips{display:none}.mgr .lnd{grid-template-columns:repeat(3,1fr)}#modal .mgr .lnd button{min-height:34px;padding:0 9px}.mswap{grid-column:1/-1}.mscore{gap:6px}.mwho{gap:7px;flex-wrap:wrap}.mwho .avt{--at:40px}.mwho i{font-size:28px}.mmid b{font-size:20px}.mmid{max-width:110px}
   /* windows */
@@ -708,7 +708,8 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
 .dhome{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:start}.dset,.dlk{display:flex;flex-direction:column;gap:15px;min-width:0}.dfld{display:flex;flex-direction:column;gap:6px}.dfld>span,.dfld>p{font-size:14px;color:var(--mut);line-height:1.4}.dfld input{max-width:180px}.dseg{display:flex;gap:5px}.dseg button{flex:1;padding:6px 10px;white-space:nowrap}.dseg button.on{border-color:var(--acc);color:var(--acc);background:var(--panel2)}
 .dstp{display:flex;align-items:center;gap:10px}.dstp b{min-width:1.3em;text-align:center;font-size:18px}.dstp button{width:34px;height:32px;padding:0;font-size:18px}.dbt{display:flex;align-items:center;gap:10px}.dbt>span{flex:1}.dbt b{display:block}.dbt small,.dnm small,.drd small{display:block;font-size:13px;line-height:1.35;color:var(--mut)}
 .dtw{padding:66px 78px 62px;min-width:0;box-sizing:border-box;height:640px;max-height:calc(100vh - 130px);min-height:440px}.dtafel{position:relative;height:100%;box-sizing:border-box;border:14px solid #3a2412;border-radius:200px;background:#24443a var(--vilt) 50%/cover;box-shadow:inset 0 0 70px #000b,0 10px 30px #000a,0 0 0 2px #8a6a35}
-.dmid{position:absolute;inset:15% 17%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}.dmid>b{font-size:18px}.dmid .mut{color:#c9d3c4;line-height:1.4}.dmid span:has(>.inl){text-wrap:balance;max-width:560px}.dmid .inl{display:inline-block;width:auto;min-height:0;margin:3px 0 3px 4px;padding:3px 9px;font-size:13px;line-height:1.3;vertical-align:baseline;white-space:nowrap}.idot{position:relative;display:inline-flex}.idot button{width:24px;height:24px;min-height:0!important;padding:0;border-radius:50%;font:italic 600 15px/1 Georgia,serif;display:grid;place-items:center}.iuit{position:absolute;z-index:20;top:calc(100% + 8px);left:-12px;width:min(340px,80vw);display:none;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid #8a6a35;border-radius:6px;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.4;box-shadow:0 4px 14px #000b}.zin{position:relative;line-height:1.5}.nw1{white-space:nowrap}.zin .idot{position:static;margin-left:8px;vertical-align:middle}.zin .iuit{left:auto;right:-12px;white-space:normal}.idot:hover .iuit,.idot.vast .iuit{display:flex}.arch{margin-top:12px}.arch summary{cursor:pointer;color:var(--mut)}.dtw.kaal{padding:0}.kaal .dmid{inset:6% 7%}.kaal .dmid>.foils{flex:1 1 auto}.kaal .ppics{flex-wrap:wrap;gap:18px;max-width:360px}.kaal .ppics .ppic{width:104px}.z-home .bst{cursor:default}.drugs{display:flex}.drugs>*{width:58px!important;height:81px!important;aspect-ratio:5/7}.drugs>*+*{margin-left:-34px}
+.dmid{position:absolute;inset:15% 17%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}.dmid>b{font-size:18px}.dmid .mut{color:#c9d3c4;line-height:1.4}.dmid span:has(>.inl){text-wrap:balance;max-width:560px}.dmid .inl{display:inline-block;width:auto;min-height:0;margin:3px 0 3px 4px;padding:3px 9px;font-size:13px;line-height:1.3;vertical-align:baseline;white-space:nowrap}.dlvs{display:flex;flex-direction:column;gap:14px;width:100%;align-items:center;min-height:0;overflow:auto;margin:auto 0}.dlv{flex:none;display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;color:#f3e6c4}.dlv+.dlv{border-top:1px solid #c9a25755;padding-top:14px}@media (min-width:1101px){.dlvs:has(.dlv+.dlv){flex-flow:row wrap;justify-content:center;align-content:center;gap:22px 14px}.dlvs:has(.dlv+.dlv) .dlv{width:calc(50% - 7px)}.dlvs .dlv+.dlv{border:0;padding:0}.dlv+.dlv .dlt span,.dlv:not(:only-child) .dlt span{text-align:center}}.dlt{display:flex;flex-direction:column;align-items:center;gap:7px}.dlt b{font:600 27px/1.15 var(--kop,inherit)}.dlt small{color:#c9d3c4;font-size:13px}.dlt .row{margin-top:8px}.dlt .row .pri{min-height:46px;padding:0 34px;font-size:18px;width:auto;flex:none}.dlt .row .ghost{flex:none;width:auto}.dmini{--at:46px;position:relative;box-sizing:border-box;width:min(430px,calc(100% - 60px));height:190px;margin:28px 30px 24px;border:9px solid #3a2412;border-radius:95px;background:#1c382f var(--vilt) 50%/cover;box-shadow:inset 0 0 30px #000a,0 0 0 1px #8a6a35,0 8px 20px #0009;display:flex;align-items:center;justify-content:center}.dmini>i{position:absolute;width:var(--at);height:var(--at);margin:calc(var(--at)/-2) 0 0 calc(var(--at)/-2)}.dmini .avt{--at:inherit;display:block;border-radius:50%;box-shadow:0 0 0 2px #8a6a35,0 4px 10px #000a}.dmini .on .avt{box-shadow:0 0 0 3px #f1d58a,0 0 14px 3px #e3b85a99}.dmini .ppic{width:30px!important;margin:-6px -3px!important}.dmini .drugs>*{width:44px!important;height:62px!important}.dlvs:has(.dlv+.dlv) .dmini{--at:38px;width:min(330px,calc(100% - 50px));height:138px;margin:20px 24px 16px}.dfan{display:flex;justify-content:center;padding:4px 0 0}.dfan>span{width:72px;margin:0 -13px;transform-origin:50% 130%;transform:rotate(calc((var(--i) - var(--m))*7deg));filter:drop-shadow(0 4px 8px #000a)}.dlv:not(:only-child) .dfan>span{width:50px;margin:0 -9px}.dlv:not(:only-child) .dlt b{font-size:21px}.loopt{grid-template-rows:auto 1fr}.loopt .dlk{grid-row:1/3}.loopt .dtw{height:560px;max-height:calc(100vh - 286px)}.dkl2{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px 34px;min-height:134px;padding:8px 24px;border:8px solid #3a2412;border-radius:26px;background:#24443a var(--vilt) 50%/cover;box-shadow:inset 0 0 40px #000a,0 0 0 1px #8a6a35,0 6px 18px #0009}.dkl2>.foils{flex:0 1 300px;height:120px;min-height:0;margin:-6px 0}.dkl2 .heap{flex:0 1 220px;padding:8px}.dkl2 .heap .ppic{width:42px}.dkl2>div:last-child{display:flex;flex-direction:column;align-items:center;gap:9px}.dkl2 button{width:auto}.dkl2 .pri{min-height:42px;padding:0 24px;font-size:17px}#drklaar{position:fixed;z-index:62;left:50%;bottom:calc(var(--balk,0px) + var(--tb,0px) + 22px);transform:translateX(-50%);box-sizing:border-box;width:min(440px,calc(100vw - 20px));display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:2px solid #c9a257;border-radius:14px;background:linear-gradient(#265543,#173a2d);box-shadow:0 14px 50px #000e;color:#f3e6c4;text-align:center}body:has(#v-game.on) #drklaar{bottom:auto;top:12px}#drklaar b{font-size:19px}#drklaar .row{flex-wrap:nowrap;margin-top:4px}#drklaar .row .ghost{white-space:nowrap;min-height:44px}.dst.klaar .dtag{background:#3f7a45;border-color:#79b36f;color:#fff}.dmid .row{justify-content:center}.idot{position:relative;display:inline-flex}.idot button{width:24px;height:24px;min-height:0!important;padding:0;border-radius:50%;font:italic 600 15px/1 Georgia,serif;display:grid;place-items:center}.iuit{position:absolute;z-index:20;top:calc(100% + 8px);left:-12px;width:min(340px,80vw);display:none;flex-direction:column;gap:8px;padding:12px 14px;border:1px solid #8a6a35;border-radius:6px;background:var(--paper);color:var(--ink);font-size:14px;line-height:1.4;box-shadow:0 4px 14px #000b}.zin{position:relative;line-height:1.5}.nw1{white-space:nowrap}.zin .idot{position:static;margin-left:8px;vertical-align:middle}.zin .iuit{left:auto;right:-12px;white-space:normal}.idot:hover .iuit,.idot.vast .iuit{display:flex}.arch{margin-top:12px}.arch summary{cursor:pointer;color:var(--mut)}.dtw.kaal{padding:0}.kaal .dmid{inset:6% 7%}.kaal .dmid>.foils{flex:1 1 auto}.kaal .ppics{flex-wrap:wrap;gap:18px;max-width:360px}.kaal .ppics .ppic{width:104px}.z-home .bst{cursor:default}.drugs{display:flex}.drugs>*{width:58px!important;height:81px!important;aspect-ratio:5/7}.drugs>*+*{margin-left:-34px}
+.dr-deal .dtafel>.foils{position:absolute;inset:0;z-index:2;border-radius:inherit}.dr-deal .dmid{flex-direction:row;inset:22% 24%;gap:8%}.dhoop{flex:1 1 60%;align-self:stretch;min-height:120px}.dstap{flex:0 0 96px;text-align:center;color:#c9d3c4;font-size:15px}.ds{position:relative;aspect-ratio:5/7;margin-bottom:12px}.ds>*{position:absolute;inset:0;width:100%!important;height:100%!important}.ds>:nth-child(2){translate:2px -3px}.ds>:nth-child(3){translate:4px -6px}.ds>:nth-child(4){translate:6px -9px}.dstap>*{opacity:0;transition:opacity .45s}.dstap.af>*{opacity:1}.dr-deal .dtag{visibility:hidden}.dr-deal .dtag.vol{visibility:visible}
 .dst{position:absolute;left:var(--x);top:var(--y);width:156px;margin:-58px 0 0 -78px;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:inherit;font:inherit;text-align:center}.dst b{font-size:16px;line-height:1.2;text-shadow:0 1px 4px #000,0 0 8px #000}.dst .avt,.dbot{--at:78px;border-radius:50%;box-shadow:0 0 0 3px #8a6a35,0 6px 14px #000a}.dst.on .avt{box-shadow:0 0 0 3px #f1d58a,0 0 22px 5px #e3b85aaa}button.dst:hover .avt{box-shadow:0 0 0 3px #e3c27a,0 6px 14px #000a}
 .dopen{width:78px;height:78px;border:2px dashed #c9a25799;border-radius:50%;background:#0c1f1759}.vrij b{color:#c9d3c4;font-weight:600}.dbot{width:78px;height:78px;overflow:hidden;display:block}.dbot>*{width:100%!important;height:140%!important;margin-top:-16%;border-radius:0!important}.dtag{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:1px 9px;border:1px solid #5c4528;border-radius:10px;background:#120a05d9;color:#e9d8b4;font-size:13px;white-space:nowrap}.dtag .pips{display:inline-flex;gap:2px}
 .dstrip{flex:1;display:flex;justify-content:center;gap:4px;min-width:0}.dstrip>div{width:84px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;line-height:1.2}.dstrip>div span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dstrip>i{font-style:normal;font-size:19px;color:#cda558;margin-top:9px}.dstrip .avt{--at:44px;border-radius:50%;box-shadow:0 0 0 2px #8a6a35}.dstrip .on .avt{box-shadow:0 0 0 2px #f1d58a,0 0 14px 3px #e3b85a99}
@@ -756,9 +757,10 @@ body.metbalk{--tb:64px}#tafelbalk{box-sizing:border-box;height:var(--tb);padding
 @media (max-width:1100px){.dlook{grid-template-columns:minmax(0,1fr) 360px}.dtb{grid-template-columns:48px 130px 66px 130px minmax(0,1fr) 44px 124px;gap:9px}.dhome{grid-template-columns:290px minmax(0,1fr)}.dst{width:118px;margin-left:-59px}.dst .avt,.dbot{--at:62px}:is(.dbot,.dopen){width:62px;height:62px}.dtw{padding-inline:62px}}
 @media (max-width:760px),(max-height:500px){
   .zin .iuit{left:0;right:0;width:auto}
+  .dr-deal .dmid{min-height:min(300px,70vw)}.dr-deal .dhoop{min-height:min(280px,64vw)}.dstap{flex-basis:66px;margin-right:22px}.dr-deal .dhd button{margin-left:auto}
   .dmid>.foils{flex:none;height:min(210px,56vw)}.kaal .dmid>.foils{height:min(340px,82vw)}.kaal .ppics{gap:10px}.kaal .ppics .ppic{width:24vw}.ppics{gap:6px}.ppics .ppic{width:min(56px,15vw)}.bst.pic{width:40px}.dpick>.foils{width:100%;height:100%;margin:0}.cloth2>.foils{min-height:260px;margin:-10px -6px}
   :is(#v-draft,#v-sealed.z-home).on{padding:12px;gap:12px;overflow:visible}.dhome{grid-template-columns:minmax(0,1fr)}.dseg button{min-height:44px;font-size:15px}.dstp button{width:46px;height:44px}.dfld input{max-width:none;min-height:44px;width:100%}:is(#v-draft,.z-home) .dhd h2{font-size:23px}.kaal .dmid .pri{min-height:48px;font-size:18px;align-self:center;width:auto;padding-inline:26px;margin-inline:0}#v-draft .dhd button{min-height:42px}
-  .dhome:not(.vol) .dtw{order:-1}.dtw,.dleft .dtw{height:auto;max-height:none;min-height:0;padding:0}.dtafel{height:auto;border-width:7px;border-radius:26px;padding:14px 8px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 6px}.dmid{position:static;flex:1 1 100%;order:2}.dst{position:static;width:calc(25% - 6px);margin:0}.dst .avt,.dbot{--at:52px}:is(.dbot,.dopen){width:52px;height:52px}.dst b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.dtag{white-space:normal;font-size:12px;line-height:1.2;padding:2px 6px;flex-wrap:wrap;justify-content:center}.dmid button{min-height:46px;width:100%;max-width:320px;font-size:17px}
+  .dhome:not(.vol) .dtw{order:-1}.dfan>span{width:58px}.dmini{--at:42px;height:160px}.loopt{grid-template-rows:none}.loopt .dtw{height:auto;max-height:none}.loopt .dlk{display:contents}.dmini .ppic{width:25px!important}.loopt .dkl2{order:1}.loopt .dmy{order:2}.dkl2{min-height:0;gap:8px 16px;padding:6px 10px;border-width:6px;border-radius:22px}.dkl2>.foils{flex:1 1 150px;height:124px;margin:0}.dkl2 .heap .ppic{width:36px}.dkl2>div:last-child{flex:none}.dkl2 .sm{min-height:36px;padding:0 14px;font-size:14px}.dtw,.dleft .dtw{height:auto;max-height:none;min-height:0;padding:0}.dtafel{height:auto;border-width:7px;border-radius:26px;padding:14px 8px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 6px}.dmid{position:static;flex:1 1 100%;order:2}.dst{position:static;width:calc(25% - 6px);margin:0}.dst .avt,.dbot{--at:52px}:is(.dbot,.dopen){width:52px;height:52px}.dst b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.dtag{white-space:normal;font-size:12px;line-height:1.2;padding:2px 6px;flex-wrap:wrap;justify-content:center}.dmid button{min-height:46px;width:100%;max-width:320px;font-size:17px}
   #v-draft.dr-pick.on{position:relative;padding:8px 10px 0;gap:8px;overflow:hidden}.dpick{border-width:0;background:none;box-shadow:none;padding:4px 4px 132px;margin:0 -4px;display:block}.dpack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.dk{width:auto}
   .dlade{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:4px;padding:10px 12px 4px;border-top:2px solid var(--brass);background:#26160c;box-shadow:0 -6px 20px #000b;box-sizing:border-box}.dlade.open{top:70px;border:2px solid var(--brass);border-bottom:0;border-radius:14px 14px 0 0;overflow:auto;padding-top:4px}.dtake{min-height:48px;font-size:17px;width:100%}.dbar{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 4px;border:0;background:none}.dbar b{font:600 20px/1 var(--kop);color:#e3c27a}.dbar::after{content:"⌃";font-size:18px;color:var(--mut);margin-left:8px}.dbar .mut{margin-left:auto}.dlade.open .dbar::after{content:"⌄"}
   .dlade .dcols{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px 5px}.dlade .dcols>div{min-height:150px}.dlade .dcols .sc+.sc,.dshow .dcols .sc+.sc{margin-top:-78%}.dcols .ch{font-size:12px}
@@ -797,6 +799,24 @@ body.metbalk{--tb:64px}#tafelbalk{box-sizing:border-box;height:var(--tb);padding
   #plmini:not([hidden]){display:block;position:fixed;right:0;bottom:calc(var(--balk) + var(--tb,0px) + 84px);z-index:19;width:26px;height:58px;padding:0;border:1px solid #7d6130;border-right:0;border-radius:10px 0 0 10px;background:#26160c}#plmini::before{content:"";position:absolute;inset:0;background:#cdb98f;-webkit-mask:var(--ic) 50%/17px no-repeat;mask:var(--ic) 50%/17px no-repeat;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM1.500 20c0-4 3.300-6.500 7.500-6.500s7.500 2.500 7.500 6.500zM16 5a3.500 3.500 0 1 1-.5 7 6 6 0 0 0 .5-7zM18.500 20c0-2.800-1-5-2.800-6.600 4 0 7 2.400 7 6.600z'/%3E%3C/svg%3E")}#plmini.nieuw::after{content:"";position:absolute;left:-5px;top:-5px;width:13px;height:13px;border-radius:50%;background:#c03a28;box-shadow:0 0 0 2px #1a0f08}
   .dicht .gtop #zegel{width:34px;height:34px;margin:5px 3px}
 }
+.cfg{gap:6px;margin-bottom:10px;flex-wrap:wrap}.cfg .on{border-color:var(--acc);color:var(--acc)}.cfh{display:flex;flex-direction:row;align-items:center;gap:8px}#v-res .cft{max-width:1180px}#v-res .cft :is(th,td){vertical-align:middle;padding:6px 10px 6px 0;font-size:14px}.cfn{display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.cfn:hover{text-decoration:underline}.cfi{flex:none;width:44px;height:31px;border-radius:4px;background:#1c1009 50% 21%/118%}
+/* --- replays (replay.js): the table with a timeline under it --- */
+body.rep{--rb:118px}.rcl{white-space:nowrap}.dicht .rcl{display:none}body.rep #v-game.on{height:calc(100% - var(--rb))}body.rep #v-game :is(.tbtns,.dbox,.tbox,.chat,.die,#die){display:none}
+#repbar{position:fixed;left:0;right:0;bottom:0;height:var(--rb);z-index:36;box-sizing:border-box;padding:10px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;background:linear-gradient(#2b1a0d,#1c1008);border-top:2px solid #8a6a35;color:#ead9b0;font-size:15px}
+.rkn{display:flex;gap:6px;align-items:center}.rkn button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:8px}.rkn svg{width:20px;height:20px;fill:currentColor}.rkn .pri{width:54px;height:54px;border-radius:50%}
+.rmid{min-width:0}.rtl{cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}.rtr{display:flex;gap:2px;height:20px}.rtr span{min-width:0;font-size:12.5px;line-height:20px;text-align:center;background:#4a3218;color:#e0ca9a;border-radius:3px;overflow:hidden}.rtr span.sb{background:#23394a;color:#b3d2e8}.rtr span.nu{outline:2px solid #f1d58a;color:#fff}
+.rgr{position:relative;height:46px;margin-top:4px;background:#120a05;border-radius:5px}.rgr svg{position:absolute;inset:0;width:100%;height:100%}.rgr .la{stroke:#e6b95c}.rgr .lb{stroke:#5fb0e6}.rhd{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #fff}.rst b{position:absolute;top:-3px;margin-left:-7px;color:#f1d58a;font-size:14px;line-height:1;text-shadow:0 1px 2px #000}
+.rle{display:flex;gap:16px;margin-top:4px;font-size:13px;color:#d3bf95;white-space:nowrap;overflow:hidden}.rle i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}.rle i.la{background:#e6b95c}.rle i.lb{background:#5fb0e6}.rgap{color:#f0a48f}
+.rop{display:grid;grid-template-columns:auto auto;gap:6px}.rop button{padding:6px 11px;font-size:14px;white-space:nowrap}.rop button.on{border-color:var(--acc);color:var(--acc)}
+#logbox>.nu{background:#e6b95c1f;border-radius:4px;box-shadow:-4px 0 0 #e6b95c1f,4px 0 0 #e6b95c1f}
+#repbar.ask{height:auto;min-height:var(--rb);max-height:45vh;overflow:auto;grid-template-columns:minmax(0,1fr) auto}.rq>b{display:block;font:600 21px/1.2 var(--kop);color:#f0d594}.mans{margin-top:4px;line-height:1.4}
+.momf{display:flex;flex-direction:column;gap:12px}.momf textarea{width:100%;box-sizing:border-box}.momp{display:flex;flex-direction:row;gap:10px;align-items:flex-start;line-height:1.4}.momp input{flex:none;width:18px;height:18px;margin:2px 0 0}
+.moms{max-width:820px}.mom{display:flex;gap:14px;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.mom .row{flex:none}
+.gfil{gap:8px;margin-bottom:10px}.gml{max-width:1180px}.gmr{display:grid;grid-template-columns:120px minmax(0,1fr) 24px minmax(0,1fr) 150px 86px 136px;gap:12px;align-items:center;min-height:58px;border-bottom:1px solid var(--line)}.gmr small{display:block;font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+.gsd{display:flex;align-items:center;gap:10px;min-width:0;--at:36px}.gsd>.avt{flex:none}.gsd>span:nth-child(2){min-width:0}.gsd small{white-space:nowrap}.gsd.won b{color:#f1d58a}.gsd em{margin-left:8px;font-style:normal;font-size:13px;color:var(--mut)}.gco{display:inline-flex;gap:3px;flex:none}.gbt{display:flex;gap:6px;justify-content:flex-end;align-items:center}.gbt button{white-space:nowrap}
+@media (max-width:760px){.gmr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:11px 0}.gmr>*{grid-column:1}.gmr .gvs{display:none}.gmr .gbt{grid-column:2;grid-row:1/5;flex-direction:column;align-items:flex-end}.gbt button{min-height:44px}.gmr :is(.gwh,.gfm,.gtu){font-size:13.5px;color:var(--mut)}.gmr :is(.gwh,.gfm,.gtu) small{display:inline;margin-left:6px}.cfg button{min-height:40px;font-size:14px;padding:4px 12px}.gfil>*{flex:1 1 40%;min-height:44px;min-width:0}.mom{flex-direction:column}}
+@media (max-width:760px),(max-height:500px){body.rep{--rb:172px}#repbar{grid-template-columns:minmax(0,1fr);gap:8px;padding:8px 12px 10px}.rkn{order:2;justify-content:space-between}.rkn button{width:52px;height:46px}#repbar .rop{display:none}#repbar.ask{grid-template-columns:minmax(0,1fr)}}
+@media (max-height:500px){body.rep{--rb:84px}#repbar{grid-template-columns:auto minmax(0,1fr);align-content:center}.rkn{order:0}.rkn button{width:40px}.rkn .pri{width:46px;height:46px}.rgr{height:26px}.rle{display:none}}
 </style>
 </head>
 <body>
@@ -957,6 +977,7 @@ const CE = new Map();      // game card element cache
 document.querySelectorAll('header nav button[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
 $('#who').onclick = () => go('me');
 function go(v) {
+  if (S.rep) repClose(false);
   if (S.view === 'game' && v !== 'game') leaveGame();
   if (S.view === 'sealed' && S.deck && S.deck.wait) flushSealed(S.deck);
   if (S.view === 'decks' || S.view === 'sealed') { S.bufs = S.bufs || {}; S.bufs[S.view] = { deck: S.deck, dirty: S.deckDirty }; }
@@ -1025,7 +1046,7 @@ $('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal' && 
 addEventListener('keydown', e => {
   if (e.key === 'Escape') { hideMenu(); if (modalClose) { if (!modalMust) modalClose(); } else if (S.pick) endPick('stop'); else if (S.bsel) { S.bsel = null; renderGame(); } }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && S.view === 'game' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && (!modalClose || S.trigBusy)) { e.preventDefault(); undo(); }
-  if (e.key === ' ' && S.view === 'game' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); okClick(); }
+  if (e.key === ' ' && S.view === 'game' && !S.rep && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); okClick(); }
   if (e.key === 'Enter' && S.view === 'game' && !e.repeat && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !modalClose) { e.preventDefault(); passTurn(); }
 });
 function ask(title, label, def = '', type = 'text') {
@@ -1269,7 +1290,7 @@ function signIn(id) {
   const err = e => { if (S.uid === id) { S.uid = null; takeDecks(); showWho(); } console.warn('accounts', e && e.code); };   // the accounts can't be read: play on with only a name
   S.db.collection('accounts').onSnapshot(snap => {
     const was = JSON.stringify(S.accs, (k, v) => (k === 'seen' ? undefined : v)), had = S.accReady;
-    S.accs = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); S.acc = S.accs[id] || null; S.accReady = S.accReady || !!S.acc || !snap.metadata.fromCache;
+    if (S.uid !== id) return; S.accs = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); S.acc = S.accs[id] || null; S.accReady = S.accReady || !!S.acc || !snap.metadata.fromCache;
     if (S.acc) { setName(S.acc.n); if (S.acc.look && JSON.stringify(S.acc.look) !== JSON.stringify(myLook())) { S.prefs.look = clone(S.acc.look); store.set('mtgkit.prefs', JSON.stringify(S.prefs)); } if (ACCD && ACCD.fresh) ACCD(); }
     if (!had || was !== JSON.stringify(S.accs, (k, v) => (k === 'seen' ? undefined : v))) { showWho(); refreshIf('play', 'me', 'res'); }   // when someone was last here changes often and is only in Players
     if (window.plDraw) plDraw();
@@ -1472,6 +1493,7 @@ function renderPlay() {
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'New game (2 players)'), h('button', { onclick: () => newLobby(true) }, 'Solo test (both sides)'), h('button', { class: 'mylook', onclick: () => lookDialog() }, avThumb(myLook()), PHONE.matches && S.name ? S.name : 'Your player')),
     S.uid && S.accReady && !S.acc ? h('div', { class: 'note' }, h('span', { text: 'Choose a username to play. Your decks and results are then kept with it.' }), h('button', { class: 'pri', onclick: () => welcome() }, 'Create account')) : null,
     h('p', { class: 'intro' }, 'Create a game and have your opponent click "Join" on this page. Both choose a deck and get ready; the creator starts the game. No deck yet? Make one under Cards or Sealed.'),
+    h('p', { class: 'small mut', text: 'Games are recorded, so that they can be watched again. The owner of this page can see every recording, with both hands.' }),
     !S.db ? h('p', { class: 'mut', text: 'Waiting for the database…' }) : null,
     h('h3', { class: 'gh', text: `Active (${live.length})` }),
     h('div', { class: 'games' }, live.length ? live.map(([id, l]) => lobbyCard(id, l, deckOpts)) : h('p', { class: 'mut', text: 'No active games.' })),
@@ -1523,6 +1545,7 @@ function lobbyCard(id, l, deckOpts) {
   if (between(l)) btns.push(h('button', { onclick: () => openGame(id) }, 'Look at the last game'), mine.length ? h('button', { onclick: () => endMatch(id) }, 'End match') : null);
   if (l.status === 'lobby' && !isHost && mine.length && !between(l)) btns.push(h('span', { class: 'small mut', text: l.inv ? 'The game starts when you’re both ready.' : 'The creator starts the game.' }));
   if (l.status !== 'lobby') btns.push(h('button', { class: mine.length ? 'pri' : '', onclick: () => openGame(id) }, mine.length ? 'To the table' : 'Watch'));
+  if (l.status === 'done' && l.rep && repMay(l.rep, l)) btns.push(h('button', { onclick: () => repOpen(l.rep) }, '▶ Watch replay'));
   if (l.status === 'done' && isHost && !l.duo) btns.push(h('button', { onclick: () => rematch(id) }, 'Again (same players)'));
   if (l.status === 'play') btns.push(h('button', { onclick: () => endFromList(id) }, 'End game'));
   if (l.status !== 'play' && !forMe) btns.push(h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete game', l.status === 'done' ? 'Delete this game from the archive? A saved result stays under Results.' : `Delete this game? It hasn’t started yet.${isHost ? '' : ' Someone else created it.'}`)) { await S.db.doc('games/' + id).delete().catch(() => {}); await S.db.doc('lobby/' + id).delete(); tellLobby(id); } } }, asked ? 'Withdraw' : 'Delete'));
@@ -1549,7 +1572,7 @@ async function rematch(id) {
 // From the first game on a seat keeps main = its deck and pool as they were then, and side = the swaps, both as text so that an update replaces them whole.
 const isMatch = l => !!l && +l.bo === 3, pastOf = l => (isMatch(l) && l.past) || [], winsIn = (l, s) => pastOf(l).filter(q => q.w === s).length, matchOver = l => ['a', 'b'].some(s => winsIn(l, s) >= 2);
 const between = l => isMatch(l) && l.status === 'lobby' && pastOf(l).length > 0, scoreOf = l => `${winsIn(l, 'a')}–${winsIn(l, 'b')}`, parsed = x => { try { return JSON.parse(x || 'null') || {}; } catch { return {}; } };
-function matchDeck(se) { const m = parsed(se.main), cards = { ...(m.cards || {}) }; for (const [k, d] of Object.entries(parsed(se.side))) { const n = (cards[k] || 0) + d; if (n > 0) cards[k] = n; else delete cards[k]; } return { cards, pool: m.pool || null, main: m.cards || {} }; }
+function matchDeck(se) { const m = parsed(se.main), cards = { ...(m.cards || {}) }; for (const [k, d] of Object.entries(parsed(se.side))) { const n = (cards[k] || 0) + d; if (n > 0) cards[k] = n; else delete cards[k]; } return { cards, pool: m.pool || null, draft: m.draft || '', main: m.cards || {} }; }
 const lastLoser = l => { const q = [...pastOf(l)].reverse().find(q => q.w); return q ? (q.w === 'a' ? 'b' : 'a') : ''; };
 function autoStart(id, l) {   // both ready for the next game, or for a match after a draft: the page of the host starts it
   const key = id + pastOf(l).length + (l.created || 0); if (!(between(l) || (l.duo || l.inv && S.view !== 'game') && l.status === 'lobby') || l.host !== S.tab || !l.seats.a.ready || !l.seats.b.ready || (S.begun = S.begun || new Set()).has(key)) return;
@@ -1698,7 +1721,7 @@ const other = s => s === 'a' ? 'b' : 'a';
 const deckSize = cards => Object.values(cards || {}).reduce((a, b) => a + (+b || 0), 0);
 
 async function startGame(id) {
-  const l = S.lobbies[id]; if (!l) return; const dk = {}; const later = pastOf(l).length > 0; for (const s of ['a', 'b']) dk[s] = later ? { name: l.seats[s].deckName, cards: matchDeck(l.seats[s]).cards } : await seatDeck(l.seats[s]);
+  const l = S.lobbies[id]; if (!l) return; const dk = {}; const later = pastOf(l).length > 0; for (const s of ['a', 'b']) dk[s] = later ? { name: l.seats[s].deckName, ...matchDeck(l.seats[s]) } : await seatDeck(l.seats[s]);
   if (rulesOn()) {
     const small = ['a', 'b'].map(s => [s, dk[s]]).filter(([, d]) => d && deckSize(d.cards || {}) < 40);
     if (small.length && !(await confirmBox('Deck too small', small.map(([s, d]) => `${seatName(l, s)}: "${d.name}" has ${deckSize(d.cards || {})} cards.`).join(' ') + ' In limited (sealed, draft) a deck must have at least 40 cards (100.2a). Start anyway?', 'Start anyway'))) return;
@@ -1715,15 +1738,16 @@ async function startGame(id) {
   }
   const lost = lastLoser(l), first = lost ? (l.seats[lost].go === 'second' ? other(lost) : lost) : Math.random() < .5 ? 'a' : 'b';   // the loser of the last game chooses; without a choice they go first
   const seat = s => ({ tab: l.seats[s].tab, uid: l.seats[s].uid || '', name: l.seats[s].name, deck: l.seats[s].deck, deckName: l.seats[s].deckName || '', look: l.seats[s].look || {} });
+  const fmt = s => dk[s].draft ? ((S.drafts || {})[dk[s].draft] || {}).kind || 'draft' : dk[s].pool ? 'sealed' : 'deck';   // where the deck came from
   const g = {
-    title: l.title, solo: !!l.solo, status: 'play', created: now, ...(isMatch(l) ? { bo: 3, no: pastOf(l).length + 1, match: id + '-' + (later ? pastOf(l)[0].t || 0 : now).toString(36) } : {}),
+    title: l.title, solo: !!l.solo, status: 'play', created: now, rec: 1, fmt: { a: fmt('a'), b: fmt('b') }, ...(l.draft ? { draft: l.draft } : {}), ...(isMatch(l) ? { bo: 3, no: pastOf(l).length + 1, match: id + '-' + (later ? pastOf(l)[0].t || 0 : now).toString(36) } : {}),
     seats: { a: seat('a'), b: seat('b') }, life: { a: 20, b: 20 },
     turn: { n: 1, active: first, first, ph: PHIDX.upkeep, step: 1, ack: { a: false, b: false } },
     stops: { a: { mine: DEFSTOPS.mine, opp: DEFSTOPS.opp }, b: { mine: DEFSTOPS.mine, opp: DEFSTOPS.opp } },
     pass: { a: 0, b: 0 }, mull: { a: 0, b: 0 }, mg: { a: 'ask', b: 'ask' }, cards,
     log: { [Date.now().toString(36) + 'x']: { ts: Date.now(), p: '', m: `${isMatch(l) ? `Best of three, game ${pastOf(l).length + 1}${later ? ` (${scoreOf(l)})` : ''}. ` : 'The game begins. '}${l.seats[first].name} goes first (and doesn’t draw on the first turn). Both players choose their opening hand.` } }
   };
-  try { await S.db.doc('games/' + id).set(g); await setLobby(id, { status: 'play', ...(isMatch(l) ? { seats: Object.fromEntries(['a', 'b'].map(s => [s, { ready: false, go: '', ...(later ? {} : { side: '', main: JSON.stringify({ cards: dk[s].cards || {}, pool: dk[s].pool || null }) }) }])) } : {}) }); if (!(S.gid === id && G && G.created === g.created)) openGame(id); }   // the subscription may have opened it already, and by now you may be on another page
+  try { recStart(id, clone(g)); await S.db.doc('games/' + id).set(g); await setLobby(id, { status: 'play', ...(isMatch(l) ? { seats: Object.fromEntries(['a', 'b'].map(s => [s, { ready: false, go: '', ...(later ? {} : { side: '', main: JSON.stringify({ cards: dk[s].cards || {}, pool: dk[s].pool || null, draft: dk[s].draft || '' }) }) }])) } : {}) }); if (!(S.gid === id && G && G.created === g.created)) openGame(id); }   // the subscription may have opened it already, and by now you may be on another page
   catch (e) { toast('Starting failed: ' + (e.message || e.code)); }
 }
 
@@ -1778,7 +1802,7 @@ function onGameData(d, again) {
   S.spect = mine.length === 0;
   if (!mine.includes(S.persp)) S.persp = mine[0] || 'a';
   renderGame();
-  automation();
+  automation(); recSeen();
 }
 const hasPatch = (d, p) => Object.entries(p).every(([k, v]) => { const o = d ? d[k] : null; return v && typeof v === 'object' && !Array.isArray(v) ? o != null && hasPatch(o, v) : JSON.stringify(o ?? null) === JSON.stringify(v ?? null); });
 async function pull(again = false) {   // read the game now, without waiting for the subscription
@@ -1801,8 +1825,8 @@ function upd(patch) {
     S.idle = null;   // the player did something: start counting again
     if (!last || Date.now() - last.ts > 250) { HIST.push({ ts: Date.now(), state: clone(G), gid: S.gid }); if (HIST.length > 40) HIST.shift(); }
   }
-  addEvents(patch); markSeen(patch); patch.rv = nextRv();
-  dmerge(G, patch);
+  addEvents(patch); markSeen(patch); const seen = { ...(G.rv || {}) }; patch.rv = nextRv();
+  dmerge(G, patch); recAdd(patch, seen);
   WQ = WQ ? dmerge(WQ, patch) : clone(patch);
   renderGame();
   flush();
@@ -1836,7 +1860,8 @@ async function undo() {
   if (st.turn.ack && st.turn.ack.a && st.turn.ack.b) st.turn.ack[st.turn.active] = false;
   const ts = Date.now(); st.log = { ...(st.log || {}), ...Object.fromEntries(Object.entries(G.log || {}).filter(([, e]) => e && e.chat)) }; st.log[ts.toString(36) + rid(3)] = { ts, p: S.persp, m: 'undoes a step', k: '' };
   st.rv = { ...(G.rv || {}), ...nextRv() };
-  G = st; S.undone = (S.undone || 0) + 1; S.lastStep = -1; CE.clear(); FX.snap = null; WBUSY = true; SENT++; endPick('stop'); renderGame();
+  const seen = { ...(G.rv || {}) }, back = { ...recDiff(G, st), rv: st.rv };
+  G = st; recAdd(back, seen, true); S.undone = (S.undone || 0) + 1; S.lastStep = -1; CE.clear(); FX.snap = null; WBUSY = true; SENT++; endPick('stop'); renderGame();
   try { await S.db.doc('games/' + S.gid).set(st); if (S.room) S.room.emit('sync', { g: S.gid }).catch(() => {}); }
   catch (e) { toast('Undo failed: ' + (e.message || e.code)); }
   saved();
@@ -3380,6 +3405,8 @@ async function passTurn() {
 
 /* ================= RESULTS: who won, which cards were drawn and played, notes about cards ================= */
 // uitslagen/<game>-<start> = { ts, n: turns, w: winning seat or '', why, first, seats: { a: { name, deckName, life, cards: { key: { n: copies, h: turn in hand, p: turn played } } } } }
+// Also t0 (when it began), draft (its id, for a match after a draft) and turns: a row per turn, separated by /, with what stood at its end: number and seat, then for a and b
+// life, lands, cards in hand and lands tapped. A seat has fmt (deck, sealed, draft or winston) and mull (mulligans). opname.js adds turns, and keeps the whole game in replays.
 // A seat also has uid (the player's account) and deck (the deck's id).
 // notities/<id> = { k: card, n: its name, x: text, by, uid, ts, g: game, t: turn }. Solo tests are not stored as a result.
 const resId = (id = S.gid, g = G) => id + '-' + (g.created || 0).toString(36);
@@ -3390,8 +3417,8 @@ function resultDoc(w, why, g = G) {
     if (!c || c.tok || c.ab || !c.k || !cs[c.o]) continue; const q = cs[c.o][c.k] = cs[c.o][c.k] || { n: 0 }; q.n++;
     if (c.hd) q.h = Math.min(q.h || c.hd, c.hd); if (c.pn) q.p = Math.min(q.p || c.pn, c.pn);
   }
-  const seat = x => ({ name: who(x), uid: ((g.seats || {})[x] || {}).uid || '', deck: ((g.seats || {})[x] || {}).deck || '', deckName: ((g.seats || {})[x] || {}).deckName || '', life: (g.life || {})[x] ?? 20, cards: cs[x] });
-  return { ts: Date.now(), n: g.turn.n, first: g.turn.first, w: w || '', why, ...(g.bo ? { bo: g.bo, no: g.no, match: g.match } : {}), seats: { a: seat('a'), b: seat('b') } };
+  const seat = x => ({ name: who(x), uid: ((g.seats || {})[x] || {}).uid || '', deck: ((g.seats || {})[x] || {}).deck || '', deckName: ((g.seats || {})[x] || {}).deckName || '', life: (g.life || {})[x] ?? 20, cards: cs[x], ...(g.fmt ? { fmt: g.fmt[x], mull: (g.mull || {})[x] || 0 } : {}) });
+  return { ts: Date.now(), t0: g.created || 0, ...(g.draft ? { draft: g.draft } : {}), n: g.turn.n, first: g.turn.first, w: w || '', why, ...(g.bo ? { bo: g.bo, no: g.no, match: g.match } : {}), seats: { a: seat('a'), b: seat('b') } };
 }
 async function finishGame(w, why) {   // from the table; w: the winning seat, '' for a draw. Ending a game in any other way happens in the lobby (endFromList)
   if (!G || G.status !== 'play' || S.spect) return;
@@ -3404,14 +3431,17 @@ function endPatch(g, w, why, keep) {
 }
 async function storeEnd(id, g, w, why, keep, open) {   // g: the game's data; open: the game itself is already closed by upd()
   if (g && g.status === 'play') {
-    if (!open) { await S.db.doc('games/' + id).update(endPatch(g, w, why, keep)); if (S.room) S.room.emit('sync', { g: id }).catch(() => {}); }
+    let fin = G && S.gid === id ? clone(G) : null;
+    if (!open) { const p = endPatch(g, w, why, keep); await S.db.doc('games/' + id).update(p); fin = dmerge(clone(g), p); if (S.room) S.room.emit('sync', { g: id }).catch(() => {}); }
+    recEnd(id, fin, w, why, keep);
   }
   const l = S.lobbies[id] || {}, key = g ? resId(id, g) : '', past = isMatch(l) && keep ? [...pastOf(l).filter(q => q.g !== key), { g: key, t: g ? g.created : 0, w: w || '', n: g ? g.turn.n : 0, why: why || '' }] : null, m = past && { ...l, past }, on = m && !matchOver(m), champ = m && !on ? w : '';
-  await setLobby(id, on ? { status: 'lobby', past } : { status: 'done', w: champ || w || null, tie: keep && !w ? true : null, ended: Date.now(), ...(past ? { past } : {}) });
+  await setLobby(id, on ? { status: 'lobby', past } : { status: 'done', w: champ || w || null, tie: keep && !w ? true : null, ended: Date.now(), ...(g && g.rec ? { rep: key } : {}), ...(past ? { past } : {}) });
   if (g && g.status === 'play' && keep && !g.solo) await S.db.doc('uitslagen/' + resId(id, g)).set(resultDoc(w, why, g));
 }
 async function resumeGame() {   // finished by mistake
   if (!G || G.status !== 'done' || S.spect) return; const id = resId();
+  await recResume(clone(G), S.gid); if (!G || G.status !== 'done' || resId() !== id) return;
   upd(logp({ status: 'play', res: null, over: null }, S.persp, 'resumes the game; the result is discarded'));
   const l = S.lobbies[S.gid]; setLobby(S.gid, { status: 'play', w: null, tie: null, ended: null, ...(isMatch(l) ? { past: pastOf(l).filter(q => q.g !== id) } : {}) }).catch(() => {}); S.db.doc('uitslagen/' + id).delete().catch(() => {});
 }
@@ -3424,18 +3454,17 @@ function doneBox() {
   const q = G.res || {}, l = notesOf(y => y.g === resId()), L = (S.lobbies || {})[S.gid] || {}, host = myHost(L), next = between(L), score = ['a', 'b'].map(s => `${nm(s)} ${winsIn(L, s)}`).join(', ');
   return [h('div', { class: 'it' }, h('span', { class: 'fw', text: q.w ? `${nm(q.w)} wins` : q.keep === false || !G.res ? 'Game stopped' : 'Draw' }), q.why ? h('span', { class: 'mut', text: `${q.why}, turn ${q.n}` }) : null, pastOf(L).length ? h('span', { class: 'bo', text: matchOver(L) ? `${nm(L.w)} wins the match (${score})` : `Best of three: ${score}` }) : null),
     h('div', { class: 'it' }, h('span', { text: l.length ? 'Notes from this game:' : (touch ? 'Hold a card' : 'Right-click a card') + ' to write a note about it.' }), l.map(([, y]) => h('span', { 'data-peek': y.k }, h('b', { text: y.n + ': ' }), y.x))),
-    h('div', { class: 'row' }, next && !S.spect ? h('button', { class: 'pri', onclick: () => { const id = S.gid, s = S.persp; go('play'); matchDialog(id, s); } }, `Game ${pastOf(L).length + 1}: swap cards`) : null, L.draft && !next && !S.spect ? h('button', { class: 'pri', onclick: () => drTo(L.draft) }, 'Back to the draft') : null, h('button', { class: 'sm' + (next || L.draft ? '' : ' pri'), onclick: () => go('res') }, 'Results'), host && !next && !L.draft ? h('button', { class: 'sm', onclick: async () => { const id = S.gid; await rematch(id); go('play'); } }, 'Again') : null, S.spect ? null : h('button', { class: 'sm', title: 'The result is deleted', onclick: resumeGame }, 'Keep playing anyway'))];
+    h('div', { class: 'row' }, next && !S.spect ? h('button', { class: 'pri', onclick: () => { const id = S.gid, s = S.persp; go('play'); matchDialog(id, s); } }, `Game ${pastOf(L).length + 1}: swap cards`) : null, L.draft && !next && !S.spect ? h('button', { class: 'pri', onclick: () => drTo(L.draft) }, 'Back to the draft') : null, h('button', { class: 'sm' + (next || L.draft ? '' : ' pri'), onclick: () => go('res') }, 'Results'), G.rec && !next && (!isMatch(L) || matchOver(L)) && (S.owner === true || mySeats().length) ? h('button', { class: 'sm', onclick: () => repOpen(resId()) }, '▶ Watch replay') : null, host && !next && !L.draft ? h('button', { class: 'sm', onclick: async () => { const id = S.gid; await rematch(id); go('play'); } }, 'Again') : null, S.spect ? null : h('button', { class: 'sm', title: 'The result is deleted', onclick: resumeGame }, 'Keep playing anyway'))];
 }
-function cardStats(results) {   // per card: g decks it was in, h games in which it was drawn (hw won), p games in which it was played (pw won), pt average turn
+function cardStats(results) {   // per card: g decks it was in, h games in which it was drawn (hw won), p games in which it was played (pw won), pt average turn, o games with it in the opening hand (ow won), d games in which it stayed in the deck (dw won)
   const out = {};
   for (const x of results) for (const s of ['a', 'b']) for (const [k, q] of Object.entries(((x.seats || {})[s] || {}).cards || {})) {
-    const y = out[k] = out[k] || { k, g: 0, h: 0, hw: 0, p: 0, pw: 0, pt: 0 }, won = x.w === s ? 1 : x.w ? 0 : .5; y.g++;
-    if (q.h) { y.h++; y.hw += won; } if (q.p) { y.p++; y.pw += won; y.pt += Math.ceil(q.p / 2); }
+    const y = out[k] = out[k] || { k, g: 0, h: 0, hw: 0, p: 0, pw: 0, pt: 0, o: 0, ow: 0, d: 0, dw: 0 }, won = x.w === s ? 1 : x.w ? 0 : .5; y.g++;
+    if (q.h) { y.h++; y.hw += won; } else { y.d++; y.dw += won; } if (q.h === 1) { y.o++; y.ow += won; } if (q.p) { y.p++; y.pw += won; y.pt += Math.ceil(q.p / 2); }
   }
   return Object.values(out).map(y => ({ ...y, hp: y.h ? y.hw / y.h : null, pp: y.p ? y.pw / y.p : null, pt: y.p ? y.pt / y.p : null }));
 }
-const FEW = 5;   // below this number of games a percentage says next to nothing
-const pct = x => x == null ? '–' : Math.round(x * 100) + '%', dec = x => x == null ? '–' : x.toFixed(1).replace('.', ',');
+const pct = x => x == null ? '–' : Math.round(x * 100) + '%';
 const day = ts => new Date(ts || Date.now()).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const delDoc = (path, what) => async () => { if (await confirmBox('Delete', `Delete ${what}?`)) S.db.doc(path).delete().catch(e => toast('Deleting failed: ' + (e.message || e.code))); };
 // res: [[id, result]]. of(seat, its side) gives [key, name] of what is counted, or nothing.
@@ -3444,28 +3473,18 @@ function tallyTable(title, res, of) {
   const l = Object.values(o).sort((a, b) => b.w / b.g - a.w / a.g || b.g - a.g);
   return l.length ? [h('h3', { text: title }), h('div', { class: 'wide' }, h('table', {}, h('tr', {}, h('th', { text: 'Name' }), h('th', { class: 'num', text: 'Games' }), h('th', { class: 'num', text: 'Won' })), l.map(y => h('tr', {}, h('td', { text: y.n }), h('td', { class: 'num', text: y.g }), h('td', { class: 'num', text: `${y.w} (${pct(y.w / y.g)})` })))))] : null;
 }
-function gameTable(res) {
-  return h('div', { class: 'wide' }, h('table', {}, h('tr', {}, ['When', 'Winner', 'Against', 'Turns', 'How', ''].map(t => h('th', { text: t }))), res.map(([id, x]) => {
-    const w = x.w || 'a', l = w === 'a' ? 'b' : 'a', who = (...q) => h('td', {}, q.map(s => [h('div', { text: playerName(x.seats[s]) }), h('div', { class: 'small mut', text: x.seats[s].deckName })]));
-    const mayDel = S.owner === true || !S.uid || ['a', 'b'].some(s => !x.seats[s].uid || x.seats[s].uid === S.uid);
-    return h('tr', {}, h('td', { text: day(x.ts) }), x.w ? [who(w), who(l)] : [h('td', { class: 'mut', text: 'draw' }), who('a', 'b')], h('td', { text: x.n }), h('td', {}, x.why, x.bo ? h('div', { class: 'small mut', text: `best of three, game ${x.no}` }) : null), h('td', {}, mayDel ? h('button', { class: 'sm ghost', title: 'Delete result', onclick: delDoc('uitslagen/' + id, 'this result') }, '✕') : null));
-  })));
-}
 // On a phone every row of a table is a block, with the names of the columns in it.
 function nameCells(v) { for (const t of v.querySelectorAll('.wide table')) { const l = [...t.rows[0].cells].map(e => e.textContent.replace(' ↓', '')); for (const q of [...t.rows].slice(1)) [...q.cells].forEach((e, i) => { e.dataset.l = l[i]; }); } }
 function renderRes() {
-  const v = $('#v-res'), res = Object.entries(S.results || {}).filter(([, x]) => x && x.seats).sort((a, b) => b[1].ts - a[1].ts), tab = S.resTab || 'games';
+  const v = $('#v-res'), res = Object.entries(S.results || {}).filter(([, x]) => x && x.seats).sort((a, b) => b[1].ts - a[1].ts), tab = S.resTab === 'cards' && S.owner !== true ? 'games' : S.resTab || 'games';
   const nots = notesOf(() => true), del = delDoc;
-  const bar = h('div', { class: 'row tabs' }, [['games', `Games (${res.length})`], ['cards', 'Cards'], ['notes', `Notes (${nots.length})`]].map(([id, t]) => h('button', { class: tab === id ? 'pri' : '', onclick: () => { S.resTab = id; renderRes(); } }, t)));
+  const bar = h('div', { class: 'row tabs' }, [['games', `Games (${res.length})`], S.owner === true ? ['cards', 'Cards'] : null, ['moments', 'Moments'], ['notes', `Notes (${nots.length})`]].filter(Boolean).map(([id, t]) => h('button', { class: tab === id ? 'pri' : '', onclick: () => { S.resTab = id; renderRes(); } }, t)));
   let body;
   if (tab === 'games') {
-    body = !res.length ? h('p', { class: 'mut', text: 'No games yet. End a game under Play, or with the button that appears when someone loses; it’s listed here afterwards.' }) : [gameTable(res), tallyTable('By deck', res, y => [y.deck || y.deckName, y.deckName]), tallyTable('By player', res, y => [y.uid || y.name, playerName(y)])];
+    body = !res.length ? h('p', { class: 'mut', text: 'No games yet. End a game under Play, or with the button that appears when someone loses; it’s listed here afterwards.' }) : [gameTable(res, true), tallyTable('By deck', res, y => [y.deck || y.deckName, y.deckName]), tallyTable('By player', res, y => [y.uid || y.name, playerName(y)])];
+  } else if (tab === 'moments') { body = momList();
   } else if (tab === 'cards') {
-    const o = S.resSort || 'h', l = cardStats(res.map(([, x]) => x)).filter(y => LIB.has(y.k) && !card(y.k).basic && y.h).sort((a, b) => (o === 'n' ? 0 : (b[o] ?? -1) - (a[o] ?? -1)) || (o === 'n' ? 0 : b.h - a.h) || String(card(a.k).n).localeCompare(String(card(b.k).n)));
-    const head = (id, t, tip) => h('th', { class: id === 'n' ? '' : 'num', title: tip }, h('button', { class: o === id ? 'on' : '', onclick: () => { S.resSort = id; renderRes(); } }, t + (o === id && id !== 'n' ? ' ↓' : '')));
-    body = !l.length ? h('p', { class: 'mut', text: 'No numbers yet: they come after the first game with a result.' }) : [h('p', { class: 'intro' }, `From ${res.length} ${res.length === 1 ? 'game' : 'games'}. Grey means drawn fewer than ${FEW} times; those percentages don’t say much yet.`), h('div', { class: 'wide' }, h('table', {},
-      h('tr', {}, head('n', 'Card'), head('h', 'Drawn', 'In how many games someone had this card in hand'), head('hp', 'Won after drawing', 'How often that player won'), head('p', 'Played', 'In how many games it was played'), head('pp', 'Won after playing', 'How often that player won'), head('pt', 'Average turn', 'The turn (of its own player) on which it was first played')),
-      l.map(y => h('tr', { class: y.h < FEW ? 'few' : '', 'data-peek': y.k }, h('td', { text: card(y.k).n }), h('td', { class: 'num', text: y.h }), h('td', { class: 'num', text: pct(y.hp) }), h('td', { class: 'num', text: y.p }), h('td', { class: 'num', text: pct(y.pp) }), h('td', { class: 'num', text: dec(y.pt) })))))];
+    body = cardsView(res);
   } else {
     const by = {}; for (const [id, y] of nots) (by[y.k] = by[y.k] || []).push([id, y]);
     body = !nots.length ? h('p', { class: 'mut', text: 'No notes yet. While playing, right-click a card (or hold it with your finger) and choose "Note about this card".' }) : h('div', { class: 'nots' }, Object.entries(by).map(([k, l]) => h('div', {}, h('div', { class: 'nk', 'data-peek': LIB.has(k) ? k : null, text: LIB.has(k) ? card(k).n : l[0][1].n }),
@@ -4521,7 +4540,7 @@ function buildGameSkeleton() {
     h('div', { class: 'tbanner', id: 'tbanner', 'aria-live': 'polite' }),
     h('div', { class: 'board' }, h('div', { class: 'cloth', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), pbar('opp'), half('opp'), half('me'), pbar('me'), tbar('me'), dieEl(), boxEl(), h('div', { class: 'stackbox', id: 'stackbox', 'data-drop': 'me:stack' }), document.createElementNS(SVGNS, 'svg'), h('div', { class: 'pickhint', id: 'pickhint' })),
     h('div', { class: 'side', onclick: e => { if (PHONE.matches && e.clientX < e.currentTarget.getBoundingClientRect().left && e.target === e.currentTarget) foldSide(true); } },
-      h('div', { class: 'gtop' }, h('button', { class: 'vouw', id: 'fold', 'aria-controls': 'logbox', onclick: () => foldSide(!sideShut()) }, svgEl('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true' }, svgEl('path', { d: 'M4 4l6 6-6 6M10.500 4l6 6-6 6' })), h('span', { text: 'Log' })), h('span', { id: 'gstat' }), window.plSeal ? plSeal() : null, cogEl()),
+      h('div', { class: 'gtop' }, h('button', { class: 'vouw', id: 'fold', 'aria-controls': 'logbox', onclick: () => foldSide(!sideShut()) }, svgEl('svg', { viewBox: '0 0 20 20', 'aria-hidden': 'true' }, svgEl('path', { d: 'M4 4l6 6-6 6M10.500 4l6 6-6 6' })), h('span', { text: 'Log' })), h('span', { id: 'gstat' }), S.rep ? h('button', { class: 'sm rcl', onclick: () => repClose() }, '✕ Close replay') : window.plSeal ? plSeal() : null, cogEl()),
       h('div', { class: 'snotes' }, h('div', { class: 'cdbox', id: 'cdbox' }), h('div', { class: 'sbabox', id: 'sbabox' })),   // above the preview: its height changes on hover, which would move these buttons away from the mouse
       h('div', { class: 'preview', id: 'preview' }, h('div', { class: 'mut small', text: 'Hover over a card to see it large.' })),
       h('div', { class: 'logbox', id: 'logbox' }),
@@ -4550,7 +4569,7 @@ function noteBox(box, was, must) {
 function sideSeat(side) { return side === 'me' ? S.persp : other(S.persp); }
 function isHiddenToMe(c) {
   if (c.z === 'lib') return true;
-  const see = s => G.solo ? true : (!S.spect && mySeats().includes(s));
+  const see = s => S.rep ? repSees(s) : G.solo ? true : (!S.spect && mySeats().includes(s));
   if (c.z === 'hand') return !see(c.o);
   if (c.f) return !see(c.o);
   return false;
@@ -4844,7 +4863,7 @@ const dieItems = () => { const say1 = m => { if (!canAct()) return; AUTO++; try 
 function dieMenu(ev) { ev.preventDefault(); ev.stopPropagation(); if (canAct() && G) showMenu(ev.clientX, ev.clientY, 'Roll', dieItems()); }
 function gameMenu(ev) {   // the cog at the top right; everything else (cards, results, ending the game) is in the lobby
   ev.stopPropagation(); const r = ev.currentTarget.getBoundingClientRect();
-  showMenu(r.right - 190, r.bottom + 5, null, [S.spect || !G ? null : ['Settings', () => stopsDialog()], ['Leave game', () => go('play')]].filter(Boolean));
+  showMenu(r.right - 190, r.bottom + 5, null, S.rep ? [...(PHONE.matches ? repItems().map(([t, f]) => [t, f]) : []), ['Close replay', () => repClose()]] : [S.spect || !G ? null : ['Settings', () => stopsDialog()], ['Leave game', () => go('play')]].filter(Boolean));
 }
 function extraMenu(ev) {   // on a phone the die and the box of tokens are not on the table, but under this button
   ev.stopPropagation(); if (canAct() && G) showMenu(0, 0, 'Die and tokens', [['Take a token…', tokenDialog], ...dieItems().map(([n, f]) => [/^D/.test(n) ? 'Roll a ' + n : n, f]), ...(G.solo ? [['To the other side', flipSide]] : [])]);
@@ -6634,10 +6653,13 @@ async function shrink(file) {
   } catch { return file; }
 }
 </script>
+<script src="opname.js"></script>
+<script src="replay.js"></script>
 <script src="packs.js"></script>
 <script src="bots.js"></script>
 <script src="winston.js"></script>
 <script src="draft.js"></script>
 <script src="spelers.js"></script>
+<script src="cijfers.js"></script>
 </body>
 </html>
