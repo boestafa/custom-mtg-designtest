@@ -249,10 +249,10 @@ def demanding_bomb(k):
 DEFAULT_BOOSTER = [
     {"n": 7, "slot": "Common", "van": [["C", 1]]},
     {"n": 3, "slot": "Uncommon", "van": [["U", 1]]},
-    {"n": 1, "slot": "Rare of mythic", "van": [["RM", 1]]},
-    {"n": 1, "slot": "Land of common/uncommon", "van": [["landCU", 3], ["C", 4], ["U", 2]]},
+    {"n": 1, "slot": "Rare or mythic", "van": [["RM", 1]]},
+    {"n": 1, "slot": "Land or common/uncommon", "van": [["landCU", 3], ["C", 4], ["U", 2]]},
     {"n": 1, "slot": "Wildcard", "van": [["RM", 1], ["U", 1], ["C", 2]]},
-    {"n": 1, "slot": "Foil-wildcard", "van": [["landAll", 4], ["RM", 6], ["U", 6], ["C", 12]]},
+    {"n": 1, "slot": "Foil wildcard", "van": [["landAll", 4], ["RM", 6], ["U", 6], ["C", 12]]},
     {"n": 1, "slot": "Basic land", "van": [["basic", 1]]},
 ]
 SOURCES = ("C", "U", "RM", "landCU", "landAll", "basic")

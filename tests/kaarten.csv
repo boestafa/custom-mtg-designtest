@@ -31,3 +31,29 @@ nr;naam;kost;type;pt;r;tekst;maakt
 930;Testtweeling;{1}{G};Creature — Human;2/2;C;"Spiegel {3}{G} (The spiegel is Testnicht, the Other.)\nThis creature has reach.";931
 931;Testnicht, the Other;;Token Creature — Human;1/1;;;
 932;Testlijst;{G};Enchantment;;C;"Spiegel costs you pay cost {1} less.";
+933;Testmengsel;{X}{G};Sorcery;;C;"Put X counters on target creature. For each of those counters, choose +1/+1, trample, vigilance, or reach.\n\nIf X is 2 or less, draw a card.\n\nIf X is 3 or greater, that creature fights up to one target creature you don't control.";
+934;Testsage;{1}{W};Enchantment — Saga;;C;"Goblins you control have menace.\nI — Exile up to one target nontoken creature until this enchantment leaves the battlefield.\nII — You gain 2 life.\nIII — Whenever a creature blocks this turn, destroy it at end of combat. You may play an additional land this turn.";
+935;Testruiter;{W};Creature — Human Knight;1/1;C;"First strike\nDraagtocht {1}\n{2}: You gain 1 life.";
+936;Testrek;{4};Artifact;;C;"This artifact enters with four +1/+1 counters on it.\n{T}: Move a +1/+1 counter from this artifact onto target creature. Activate only as a sorcery.\n{2}, {T}, Sacrifice this artifact: It deals damage equal to the number of counters on this artifact to target creature or planeswalker.";
+937;Testkanon;{R};Creature — Goblin;3/3;C;"{1}: This creature deals damage equal to its power to target creature.";
+938;Testoogst met doelwit;{1}{B};Instant;;C;"Destroy target non-Human creature.\n\nOogst — Put three study counters on target permanent you control.";
+939;Testinsluiper;{3}{G};Creature — Goblin;2/2;C;"Sluip {G}\nWhen this creature enters, its owner draws two cards.";
+940;Testslager;{2}{B};Creature — Human;2/3;C;"{1}, {T}, Sacrifice another creature you control: Draw a card. If that creature had counters on it, put those counters on up to one target creature.";
+941;Testverdeler;{2}{R};Creature — Goblin;3/3;C;"When this creature enters, it deals 3 damage divided as you choose among one, two, or three targets.";
+942;Testboom;{2}{G};Creature — Elf;1/1;C;"When this creature enters, put three +1/+1 counters on up to one target Forest you control. It becomes a 0/0 Treefolk creature with haste. It's still a land.";
+943;Testgat;{3}{W};Enchantment;;C;"When this enchantment enters, exile two target creatures an opponent controls and one other target creature you control. If none of them are tokens, draw a card.";
+944;Testgloed;{3}{R};Creature — Goblin;2/2;C;"When this creature enters, it deals 1 damage to each creature your opponents control. If a creature dealt damage this way would die this turn, exile it instead.";
+945;Testritueel;{R};Enchantment;;C;"{1}, Sacrifice a creature you control: Each permanent you control named Testritueel deals 1 damage to target creature. If a Goblin was sacrificed this way, each Testritueel you control deals 2 damage instead.";
+946;Teststilte;{1}{B};Sorcery;;C;"Until end of turn, permanents entering or leaving the battlefield don't cause abilities to trigger.\n\nDestroy target creature.";
+947;Teststerver;{B};Creature — Human;1/1;C;"When this creature enters, you gain 1 life.\nWhen this creature dies, you gain 3 life.\nWhenever another creature you control dies, you gain 5 life.";
+948;Testplunderaar;{2}{B};Creature — Goblin;2/1;C;"{B}, Exile a card with plicht from your graveyard: You gain 2 life."
+949;Testinspecteur;{1}{W};Creature — Human;2/2;C;"This creature gets +1/+0 as long as you control a permanent with plicht."
+950;Testduo;{1}{R};Sorcery;;C;"Choose two creature types. Creatures you control of the chosen types get +1/+1 until end of turn."
+951;Testslag;{G};Sorcery;;C;"The next spell you cast this turn costs {2} less to cast.\nAny number of target creatures you control each fight a different target creature you don't control."
+952;Testraadsel;{1}{R};Enchantment;;C;"{R}: Secretly choose a card name. When an opponent next casts a spell, reveal the chosen name. If that spell has the chosen name, counter it."
+953;Testvergeet;{R};Instant;;C;"Target creature loses all abilities except flying until end of turn."
+954;Testwissel;{2}{R};Creature — Human;2/2;C;"{R}: Move a counter between this creature and another target permanent you control.\n{R}: The base power and toughness of target creature becomes 4/4.\n{R}: Target permanent without plicht gains plicht with the same cost and effect as another target permanent you control has.\n{R}: Until end of turn, if a triggered ability of a creature you control triggers, it triggers an additional time."
+955;Testbron;{2}{G};Sorcery;;C;"Reveal cards from the top of your library until you reveal a Human creature card and a non-Human creature card. Put those cards onto the battlefield and the rest on the bottom of your library in a random order.\nYou gain 1 life for each pair of a Human and a non-Human creature you control."
+956;Testbreuk;{2}{R};Sorcery;;C;"At the beginning of combat this turn, return each creature target opponent controls that entered the battlefield this turn to its owner's hand."
+957;Testherhaler;{1}{R};Creature — Human;1/1;C;"{R}: You may cast target instant or sorcery card with mana value 2 or less from your graveyard. If that spell would be put into a graveyard, exile it instead."
+958;Testboekje;{R};Creature — Human;1/1;C;"Whenever you cast a spell, put a page counter on this creature. Put a trample counter on it."

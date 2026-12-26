@@ -4,7 +4,7 @@ Met deze kit test je een zelfgemaakte Magic-set zonder dat je kaarten hoeft te d
 
 - **Draftsim** laat acht gesimuleerde spelers je set draften. Je kijkt elke draft pick voor pick terug, ziet waarom een kaart gekozen werd en welke kleurparen vaak of juist zelden ontstaan.
 - **Powerlevels** toont al je kaarten met hun score, archetype en synergie. Je past scores aan door te stemmen.
-- **Playtest** is een speeltafel voor twee spelers, met deckbouw, sealed, fases, de stack en controle op de belangrijkste regels.
+- **Playtest** is een speeltafel voor twee spelers, met deckbouw, sealed, fases, de stack en controle op de belangrijkste regels. Alles op het scherm is Engels.
 
 *English: an open-source toolkit to simulate drafts of, and playtest, a custom Magic set. The interface and docs are in Dutch.*
 
@@ -90,8 +90,9 @@ Tokens en basic lands zet je in dezelfde lijst, met `Token Creature — Goblin` 
 - `sealed_boosters`: aantal boosters in een sealed pool.
 - `tafel`: de acht spelers aan de gesimuleerde tafel. Kies uit `signaallezer`, `forcer`, `rare-drafter`, `synergiebouwer` en `beginner`.
 - `mechanieken`: keywords van je eigen set met een manakost, zoals `Season {2}{W}`. De playtest maakt er een knop van. Betaal je de kost pas bij het resolven of binnenkomen ("je mag een land exilen; doe je dat, dan gebeurt dit"), geef dan in plaats van een vaste kost `bij_resolven` op, bijvoorbeeld `{"naam": "Oogst", "bij_resolven": "exile a land you control"}`. Een regel `Oogst — Scry 2.` vraagt dan bij het resolven altijd of je betaalt, ook als de app het effect erachter niet kent.
+- `teken` bij een mechaniek: een symbooltje dat op elke kaart met dat keyword staat, in je hand en op tafel, zoals de playtest dat zelf doet bij flying en deathtouch. Kies uit `zeis`, `masker`, `zandloper`, `spiegel`, `hoefijzer`, `hamer`, `boek`, `vlam` en `blad`. Zonder `teken` komt er geen symbool. Tekeningen erbij maken kan in `SIGNS` in `paginas/playtest/index.html`.
 - `toestanden`: woorden waarmee kaarten naar de toestand van een speler vragen, zoals `["haunted"]` bij "as long as an opponent is haunted". Een speler heeft die toestand zolang hij een permanent controleert dat van een ander is; via het kaartmenu zet je hem blijvend aan.
-- `uitleg`: uitleg bij de eigen keywords van je set, zoals `{"Season|seasoned": "Krijgt een +1/+1 counter."}`. Wie in de playtest even op een kaart blijft staan, ziet die uitleg ernaast; het deel voor de eerste `|` is de titel, de rest zijn vormen van hetzelfde woord. De gewone keywords van Magic zitten er al in.
+- `uitleg`: uitleg bij de eigen keywords van je set, zoals `{"Season|seasoned": "Krijgt een +1/+1 counter."}`. Wie in de playtest even op een kaart blijft staan, ziet die uitleg ernaast; het deel voor de eerste `|` is de titel, de rest zijn vormen van hetzelfde woord. De gewone keywords van Magic zitten er al in. Bij counters die zelf niets doen, zoals een study counter, zet de playtest vanzelf dat er alleen naar verwezen kan worden.
 
 Een mechaniek ziet er zo uit:
 
@@ -99,16 +100,16 @@ Een mechaniek ziet er zo uit:
 {"naam": "Season", "effect": "Put a +1/+1 counter on this creature.", "vanuit": "battlefield", "sorcery": true}
 ```
 
-Optioneel zijn ook `"vanuit": "hand"` of `"graveyard"`, `"cast": true` (je cast de kaart voor deze kost), `"bij_binnenkomst": "create a token that's a copy of ~"` (wat er extra gebeurt als de kaart voor die kost gecast is en binnenkomt; bij deze zin pakt de app de token uit `maakt` met dezelfde naam, of die in de regel van het keyword genoemd wordt), `"extra_kost": "Sacrifice a creature"`, `"eens_per_beurt": true` en `"offer_eindstap": true` (heb je de ability deze beurt niet geactiveerd, dan offer je de permanent aan het begin van je end step; de app waarschuwt eerst). Met `"koppel": {"min_toughness": 3, "toestand": "ridden"}` kies je bij het activeren een ander creature van jezelf: de kaart gaat in exile en geeft dat creature zijn power, toughness, types, abilities en counters. Verlaat dat creature het battlefield, dan komt de kaart terug. De toestand is het woord dat andere kaarten ervoor gebruiken, zoals in "as long as it's ridden". Equip en cycling kent de playtest al.
+Optioneel zijn ook `"vanuit": "hand"` of `"graveyard"`, `"cast": true` (je cast de kaart voor deze kost), `"onder_tegenstander": true` (samen met `cast`: de kaart komt binnen onder controle van je tegenstander; jij blijft de eigenaar), `"bij_binnenkomst": "create a token that's a copy of ~"` (wat er extra gebeurt als de kaart voor die kost gecast is en binnenkomt; bij deze zin pakt de app de token uit `maakt` met dezelfde naam, of die in de regel van het keyword genoemd wordt), `"extra_kost": "Sacrifice a creature"`, `"eens_per_beurt": true` en `"offer_eindstap": true` (heb je de ability deze beurt niet geactiveerd, dan offer je de permanent aan het begin van je end step; de app waarschuwt eerst, zet een knop op de kaart en kan de ability op een vast moment vanzelf activeren). Met `"koppel": {"min_toughness": 3, "toestand": "ridden"}` kies je bij het activeren een ander creature van jezelf: de kaart gaat in exile en geeft dat creature zijn power, toughness, types, abilities en counters. Alleen de koppel-ability zelf gaat niet mee over. Verlaat dat creature het battlefield, dan komt de kaart terug. De toestand is het woord dat andere kaarten ervoor gebruiken, zoals in "as long as it's ridden". Equip en cycling kent de playtest al.
 
 ### Kaartachterkanten en avatars
 
-Beide zijn optioneel. In de lobby van de playtest kiest elke speler via "Jouw speler" een avatar, een eigen schild en een kaartachterkant.
+Beide zijn optioneel. In de lobby van de playtest kiest elke speler via "Your player" een avatar, een eigen schild en een kaartachterkant.
 
-- `set/ruggen/`: afbeeldingen voor de achterkant, staand in de verhouding 5:7. `standaard.png` is de achterkant van je set. De andere bestanden heten naar een kaartnummer (`104.png`) en krijgen de naam van die kaart. Zonder deze map tekent de playtest zelf een achterkant.
+- `set/ruggen/`: afbeeldingen voor de achterkant, staand in de verhouding 5:7. `standaard.png` is de achterkant van je set. De andere bestanden heten naar een kaartnummer (`104.png`) en krijgen de naam van die kaart. Zonder deze map tekent de playtest zelf een achterkant. Daarnaast kan elke speler een achterkant met een wapenteken maken, in eigen kleuren; dat werkt altijd.
 - `set/avatars/`: portretten die een beetje in 3D bewegen, in een ring. Per portret zijn dat `<kaartnummer>.webp` (vierkant, tot 400×400) en `<kaartnummer>-diepte.webp` (200×200, grijs: hoe lichter, hoe dichterbij, met zwart als achtergrond). In het portret vult de art een cirkel met het midden op 50% van de breedte en 54,5% van de hoogte en een straal van 45%. De rest is doorzichtig, behalve wat boven de ring mag uitsteken, zoals een kruin of oren. Kies karakters die in de camera kijken. Zonder deze map kiezen spelers uit de planeswalkers, legendary creatures en andere creatures van je set, met de gewone kaartafbeelding.
 
-De wapentekens griffioen, adelaar, wyvern, eenhoorn, hert, lelie, zon, blad en schedel komen van [game-icons.net](https://game-icons.net) (Lorc, Delapouite en anderen, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), verkleind naar 24 × 24.
+De wapentekens griffioen, adelaar, wyvern, eenhoorn, hert, lelie, zon, blad, schedel, slang, draak, leeuw, olifant, wolf, eekhoorn, schildpad, kwal, spin, goblin, boom, kap, staf, zeis, hoorn, elixer en sleutel komen van [game-icons.net](https://game-icons.net) (Lorc, Delapouite en anderen, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)), verkleind naar 24 × 24.
 
 ### Synergie
 
@@ -138,7 +139,7 @@ Heb je alleen een kaarttekst veranderd, dan is `python kit.py bouw --zonder-sim`
 
 - **Op hetzelfde wifi-netwerk**: draai `python kit.py start --netwerk`. De tweede speler opent het adres dat in de terminal verschijnt. Doe dit alleen op een netwerk dat je vertrouwt, want er zit geen wachtwoord op.
 - **Op afstand**: laat Claude de playtest als artifact publiceren en deel die met je medespeler. Hoe dat werkt, staat in `CLAUDE.md`.
-- **Alleen**: kies "Solo-test" en speel beide kanten.
+- **Alleen**: kies "Solo test" en speel beide kanten.
 
 Het speelveld past zich aan het venster aan: kaarten worden kleiner als het vol raakt en zoeken zelf hun plek (creatures vooraan, landen linksachter, de rest rechtsachter). Onder het logboek kun je chatten. Met de pijltjes erboven klap je het logboek in; op een telefoon en een staande tablet begint het ingeklapt. Kaartnamen in het logboek zijn onderstreept: ga erop staan om de kaart te zien. Animaties zet je uit onder Instellingen.
 
@@ -147,17 +148,19 @@ Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, e
 - **Een kaart in je hand**: tik erop om hem groot te zien, met knoppen voor wat je ermee kunt doen. Schuif langs je hand om je kaarten te bekijken.
 - **Een kaart op tafel**: een tik doet wat een klik doet; houd hem ingedrukt voor de grote kaart met knoppen.
 - **Slepen** speelt of verplaatst een kaart.
-- **In Kaarten en Sealed** zet een tik de kaart in je deck. Houd hem ingedrukt om hem groot te zien.
-- **Op een telefoon** zit je deck bij Kaarten en Sealed in een la onderaan: tik erop of veeg hem open.
+- **In Cards en Sealed** zet een tik de kaart in je deck. Houd hem ingedrukt om hem groot te zien.
+- **Op een telefoon** zitten de dobbelsteen en de tokens onder het knopje met de D20 bij je andere knoppen, en zit je deck bij Cards en Sealed in een la onderaan: tik erop of veeg hem open.
+
+In Sealed sorteer je je pool en je deck elk op mana value, kleur, type of rarity, en kun je de creatures op een eigen rij zetten. De playtest onthoudt je keuze. De pool filter je op naam, kleur, type en rarity.
 
 De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf uit: spells, abilities en triggers. Wat hij niet kan lezen, staat als "doe dit zelf" in het logboek. Handen zijn verborgen op het scherm, maar niet echt beveiligd.
 
 ### Resultaten
 
-Het tabblad Resultaten van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met Spel beëindigen onder het tandwiel rechtsboven, of met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Een solo-test telt niet mee. Onder Spelen kun je een spel ook beëindigen zonder het te openen; daarna staat het daar bij Gearchiveerd.
+Het tabblad Results van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Wil je eerder stoppen, kies dan Leave game onder het tandwiel rechtsboven en daarna End game bij het spel onder Play; het staat dan bij Archived. Verlaat je een wedstrijd zonder hem te beëindigen, dan blijft hij staan en ga je later verder met To the table. Een solo-test telt niet mee.
 
-- **Kaarten** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
-- **Notities** schrijf je tijdens het spelen met de rechtermuisknop op een kaart. Na afloop staan ze bij elkaar.
+- **Cards** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
+- **Notes** schrijf je tijdens het spelen met de rechtermuisknop op een kaart. Na afloop staan ze bij elkaar.
 
 ## Wat staat waar
 

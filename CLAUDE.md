@@ -50,7 +50,7 @@ De pagina's werken ook als Claude-artifact. Ze gebruiken dan de opslag van het a
 
 - Behoud de paden (`index.html`, `stijl.css`, de json-bestanden en `img/…`). Zijn er te veel bestanden voor één keer publiceren, stuur de rest dan in volgende versies van hetzelfde artifact.
 - Werk een bestaand artifact bij op zijn eigen adres; een nieuw artifact begint met een lege database.
-- Een medespeler moet in de database kunnen schrijven: binnen een Team- of Enterprise-organisatie als Contributor, iemand van buiten (en op een persoonlijk abonnement iedereen) als Editor, via een uitnodiging per e-mail. Met alleen een openbare link kan iemand kijken maar niet spelen. Kaarten toevoegen (tabblad Admin) en kaarten tijdelijk uitzetten (collectie `uit`) kan alleen de eigenaar; de regels op `cards` en `uit` dwingen dat af. De gebruiker deelt het artifact zelf.
+- Een medespeler moet in de database kunnen schrijven: binnen een Team- of Enterprise-organisatie als Contributor, iemand van buiten (en op een persoonlijk abonnement iedereen) als Editor, via een uitnodiging per e-mail. Met alleen een openbare link kan iemand kijken maar niet spelen. Kaarten toevoegen (tabblad Admin) en kaarten tijdelijk uitzetten (collectie `uit`) kan alleen de eigenaar; de regels op `cards` en `uit` dwingen dat af. Anderen zien een uitgezette kaart niet meer in Kaarten, pools, boosters en de tokenlijst (`veiled`); in `cards.json` staat hij nog wel. De gebruiker deelt het artifact zelf.
 - De playtest bewaart uitslagen in de collectie `uitslagen` en opmerkingen over kaarten in `notities`. Lees die als de gebruiker vraagt wat de potjes over zijn set zeggen. Reken met kleine aantallen: vijf potjes met een kaart zeggen nog weinig.
 - Stemmen, feedback en rangschikkingen staan dan in de database van het artifact, in de collecties `votes`, `feedback` en `rankings`. Bewaar een collectie als json in de vorm `{"<document-id>": {…}}` en geef hem mee:
   - `python kit.py stemmen --bestand votes.json`, en wis daarna de verwerkte stemmen in het artifact;
@@ -58,6 +58,8 @@ De pagina's werken ook als Claude-artifact. Ze gebruiken dan de opslag van het a
   - zet rangschikkingen in `set/rankings.json`; `bouw` leest ze vanzelf.
 
 ## De vormgeving van Playtest
+
+Alle tekst op het scherm van Playtest is Engels, ook meldingen en het logboek; schrijf nieuwe teksten dus in het Engels. De namen van vormen, kleuren en wapentekens worden bij de keuze van een speler bewaard en blijven daarom Nederlands in de code; `LOOKNAME` is wat de speler leest.
 
 De speeltafel is een herberg: hout, een groen kleed, messing en leer. De lobby en de andere tabbladen gebruiken dezelfde kleuren en letters, maar zonder versiering. De regels staan onderaan het stijlblok in `paginas/playtest/index.html`. De lettertypes en beelden staan in `paginas/playtest/stijl/`; `bouw` maakt daar één `stijl.css` van, waarin `hout.jpg` de variabele `--hout` is. Zo blijft het aantal bestanden laag, want een artifact mag er maar 512 hebben. Publiceer `stijl.css` mee.
 

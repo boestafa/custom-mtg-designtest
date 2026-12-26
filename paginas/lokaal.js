@@ -22,9 +22,9 @@
   async function post(path, body, headers) {
     let r;
     try { r = await fetch(api + path, { method: 'POST', body: body instanceof Blob ? body : JSON.stringify(body), headers: headers || { 'Content-Type': 'application/json' } }); }
-    catch { throw { code: 'unavailable', message: 'De lokale server reageert niet. Draait kit.py start nog?' }; }
+    catch { throw { code: 'unavailable', message: 'The local server isn’t responding. Is kit.py start still running?' }; }
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw { code: j.code || 'unavailable', message: j.message || 'fout ' + r.status };
+    if (!r.ok) throw { code: j.code || 'unavailable', message: j.message || 'error ' + r.status };
     return j;
   }
   async function write(op, path, data) {

@@ -23,8 +23,10 @@ function makeSet() {
   fs.appendFileSync(file, (fs.readFileSync(file, 'utf8').endsWith('\n') ? '' : '\n') + extra.join('\n') + '\n');
   const sj = path.join(dir, 'set', 'set.json'), set = JSON.parse(fs.readFileSync(sj, 'utf8'));
   set.mechanieken = [...(set.mechanieken || []), { naam: 'Oogst', bij_resolven: 'exile a land you control' },
-    { naam: 'Plicht', vanuit: 'battlefield', sorcery: true, eens_per_beurt: true, offer_eindstap: true },
-    { naam: 'Spiegel', vanuit: 'hand', cast: true, bij_binnenkomst: "create a token that's a copy of ~" }];
+    { naam: 'Plicht', teken: 'zandloper', vanuit: 'battlefield', sorcery: true, eens_per_beurt: true, offer_eindstap: true },
+    { naam: 'Spiegel', vanuit: 'hand', cast: true, bij_binnenkomst: "create a token that's a copy of ~" },
+    { naam: 'Sluip', vanuit: 'hand', cast: true, onder_tegenstander: true },
+    { naam: 'Draagtocht', effect: 'Ride target creature you control.', sorcery: true, koppel: { min_toughness: 1, toestand: 'gedragen' } }];
   fs.writeFileSync(sj, JSON.stringify(set));
   const r = spawnSync(PY, [path.join(KIT, 'kit.py'), '--map', dir, 'bouw', '--zonder-sim'], { encoding: 'utf8' });
   if (r.status) { console.error(r.stdout + r.stderr); process.exit(1); }
@@ -46,7 +48,7 @@ class Table {
       p.on('pageerror', e => this.errors.push(e.message));
       await p.goto(`http://localhost:${PORT}/playtest/`);
       await p.waitForFunction(() => typeof S !== 'undefined' && S.db && LIB.size > 5);
-      await p.evaluate(n => { S.name = n; }, name);
+      await p.evaluate(n => { S.name = n; S.idleWait = 1e9; }, name);
       return p;
     };
     const [p, q] = await Promise.all([one('A'), one('B')]);
