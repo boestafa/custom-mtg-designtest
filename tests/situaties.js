@@ -1841,7 +1841,8 @@ module.exports = test => {
     await opgenomen(t, t.id + 'oq', async key => {
       const wie = await t.o.evaluate(() => S.persp);
       await t.do(() => upd({ life: { [S.persp]: 9 } }), null, t.o); await t.is('gezien', `G.life.${wie}`, 9, t.f);
-      const bak = await t.o.evaluate(() => { const l = JSON.stringify(REC.buf); REC.buf = []; return l; });   // as if that page was closed before it could send them
+      const bak = await t.o.evaluate(() => { const l = REC.buf; REC.buf = []; return l.some(e => (e[4].life || {})[S.persp] === 9) ? JSON.stringify(l) : 'al verstuurd'; });   // as if that page was closed before it could send them
+      if (bak === 'al verstuurd') throw new Error('de stap is al verstuurd, terwijl de beurt nog loopt');
       await t.f.evaluate(async id => { const g = (await S.db.doc('games/' + id).get()).data(); await storeEnd(id, g, 'a', 'ended', true); }, await t.f.evaluate(() => S.gid));
       await t.f.waitForTimeout(1500); await t.is('nog niet compleet', `S.db.doc('replays/${key}').get().then(s => s.exists)`, false, t.f);
       await t.o.evaluate(async ([key, bak]) => { localStorage.setItem('mtgkit.rec.' + key + '.weg', bak); }, [key, bak]);
