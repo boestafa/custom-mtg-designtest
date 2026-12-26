@@ -1725,7 +1725,7 @@ async function startGame(id) {
     pass: { a: 0, b: 0 }, mull: { a: 0, b: 0 }, mg: { a: 'ask', b: 'ask' }, cards,
     log: { [Date.now().toString(36) + 'x']: { ts: Date.now(), p: '', m: `${isMatch(l) ? `Best of three, game ${pastOf(l).length + 1}${later ? ` (${scoreOf(l)})` : ''}. ` : 'The game begins. '}${l.seats[first].name} goes first (and doesn’t draw on the first turn). Both players choose their opening hand.` } }
   };
-  try { recStart(id, clone(g)); await S.db.doc('games/' + id).set(g); await setLobby(id, { status: 'play', ...(isMatch(l) ? { seats: Object.fromEntries(['a', 'b'].map(s => [s, { ready: false, go: '', ...(later ? {} : { side: '', main: JSON.stringify({ cards: dk[s].cards || {}, pool: dk[s].pool || null, draft: dk[s].draft || '' }) }) }])) } : {}) }); openGame(id); }
+  try { recStart(id, clone(g)); await S.db.doc('games/' + id).set(g); await setLobby(id, { status: 'play', ...(isMatch(l) ? { seats: Object.fromEntries(['a', 'b'].map(s => [s, { ready: false, go: '', ...(later ? {} : { side: '', main: JSON.stringify({ cards: dk[s].cards || {}, pool: dk[s].pool || null, draft: dk[s].draft || '' }) }) }])) } : {}) }); if (!(S.gid === id && G && G.created === g.created)) openGame(id); }   // the subscription may have opened it already, and by now you may be on another page
   catch (e) { toast('Starting failed: ' + (e.message || e.code)); }
 }
 
