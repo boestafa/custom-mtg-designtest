@@ -138,6 +138,7 @@ async function drSit() {   // to the table where you already sit, or else to a t
   S.drOpens = true; const id = S.db.collection('drafts').doc().id, p = drMe(), t = Date.now(), d = { v: 1, status: 'lobby', by: S.name || '', host: p, created: t, seen: t, o: drOptions(drHome1()), who: { [drKey(p)]: drSelf() } };
   try { if (own) { drForget(own[0]); await S.db.doc('drafts/' + own[0]).delete(); } await S.db.doc('drafts/' + id).set(d); } catch (e) { S.drNo = true; S.drOpens = false; return; }   // you may look here but not write: then you draft with bots
   S.drOpens = false; tellDraft(id); if (S.dr || S.view !== 'draft' || S.tafel || !drMayHost()) return S.db.doc('drafts/' + id).delete().catch(() => {});
+  const o = drOptions(drHome1()); if (JSON.stringify(o) !== JSON.stringify(d.o)) { d.o = o; setDraft(id, { o }); }   // you already changed a setting while the table was being opened
   S.tafel = id; takeDrafts(Object.entries({ ...S.drafts, [id]: d })); if (!S.dr) refreshView();
 }
 function drBeat() { const d = (S.drafts || {})[S.tafel]; if (!d || d.status !== 'lobby' || d.host !== drMe() || S.view !== 'draft' || document.hidden || drAge(d) < DR_BEAT) return; const seen = Date.now(); S.drafts[S.tafel] = { ...d, seen }; S.db.doc('drafts/' + S.tafel).update({ seen }).catch(() => {}); }

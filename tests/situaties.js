@@ -1369,7 +1369,8 @@ module.exports = test => {
     const plaatsen = "document.querySelectorAll('.dst .avt').length + ' ' + document.querySelectorAll('.dst .dopen').length", van = p => p.evaluate(() => S.tafel);
     try {
       for (const p of [t.f, t.o]) await p.evaluate(() => { S.prefs.draft = { n: 4, rounds: 2 }; go('draft'); });
-      await t.is('je tafel is meteen open', "!!S.tafel && S.drafts[S.tafel].host === S.uid", true, t.f); await t.is('jij en drie open plaatsen', plaatsen, '1 3', t.f); await t.is('ook de ander heeft een tafel', '!!S.tafel', true, t.o); const a = await van(t.f), b = await van(t.o);
+      await t.is('je tafel is meteen open', "!!S.tafel && S.drafts[S.tafel].host === S.uid", true, t.f); await t.is('jij en drie open plaatsen', plaatsen, '1 3', t.f); await t.is('ook de ander heeft een tafel', '!!S.tafel', true, t.o); const b = await van(t.o);
+      await t.f.evaluate(async () => { await drStand(); S.drLeft = ''; drSit(); drSet({ kind: 'winston', n: 3 }); }); await t.is('meteen iets anders gekozen: de tafel gaat mee', "!!S.tafel && S.drafts[S.tafel].o.kind + S.drafts[S.tafel].o.n + ' ' + document.querySelectorAll('.dst').length", 'winston3 3', t.f); await t.f.evaluate(() => drSet({ kind: '', n: 4 })); const a = await van(t.f);
       await t.is('en je ziet die van elkaar', `drOthers().some(([id]) => id === '${b}') && !$('.dtbs').textContent.includes('To the table')`, true, t.f); await t.o.evaluate(id => joinTable(id), a);
       await t.is('aangeschoven', plaatsen, '2 2', t.f); await t.is('de eigen lege tafel is weg', `!S.drafts['${b}']`, true, t.f); await t.is('de ander ziet dezelfde tafel', plaatsen, '2 2', t.o);
       await t.f.evaluate(() => { go('decks'); }); await t.o.getByRole('button', { name: 'Leave table' }).click(); await t.is('weer een eigen tafel', "!!S.tafel && S.drafts[S.tafel].host === S.uid", true, t.o); await t.is('zijn plaats is weer open', `drWho(S.drafts['${a}']).length`, 1, t.f);
