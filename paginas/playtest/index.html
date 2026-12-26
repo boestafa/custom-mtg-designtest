@@ -1350,7 +1350,7 @@ async function startGame(id) {
 function openGame(id) {
   if (!S.db) return;
   if (S.unsubGame) S.unsubGame();
-  clearTimeout(S.pullT); S.gid = id; S.lastActive = null; S.entered.add(id); store.set('mtgkit.gid', id, true); G = null; CE.clear(); WRAP.clear(); S.pick = S.bsel = null; WQ = WIP = null; MISSED = false; S.lastStep = -1; S.pileModal = null; S.sideUp = false; S.chatSeen = null;
+  clearTimeout(S.pullT); S.gid = id; S.lastActive = null; S.entered.add(id); store.set('mtgkit.gid', id, true); G = null; CE.clear(); WRAP.clear(); S.pick = S.bsel = null; WQ = WIP = null; MISSED = false; S.lastStep = -1; S.pileModal = null; S.sideUp = false; S.chatSeen = null; S.behind = 0;
   S.view = 'game';
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-game'));
   document.querySelectorAll('header nav button').forEach(b => b.classList.remove('on'));
@@ -1380,11 +1380,18 @@ function leaveGame() {
 // What comes in can be older than what this tab shows: it was read just before the last change, or while a change of this tab was
 // being saved. Own changes that are not in it yet are put back on top. If the game would still go back to an earlier step, it is
 // left alone and read once more; that second answer always counts (again). Undo raises the step, so that does get through.
+// The step alone doesn't tell: an old game with only this tab's own new step on top looks up to date, but misses what the other
+// player did in between (a block, for example). So every tab counts its own changes in the game (rv), and something that misses a
+// counted change is never taken over, unless it stays that way: then a change got lost on the way.
+const behind = n => !!G && Object.entries(G.rv || {}).some(([tab, v]) => ((n.rv || {})[tab] || 0) < v);
+const nextRv = () => ({ [S.tab]: ((G.rv || {})[S.tab] || 0) + 1 });
 function onGameData(d, again) {
   const n = clone(d);
   if (WIP && !hasPatch(d, WIP)) { MISSED = true; dmerge(n, WIP); }
   if (WQ) dmerge(n, WQ);
-  if (!again && G && ((n.turn || {}).step || 0) < (G.turn.step || 0)) { clearTimeout(S.pullT); S.pullT = setTimeout(() => pull(true), 600); return; }
+  const old = behind(n); if (!old) S.behind = 0;
+  if (old ? (S.behind = (S.behind || 0) + (again ? 1 : 0)) < 5 : !again && G && ((n.turn || {}).step || 0) < (G.turn.step || 0)) { clearTimeout(S.pullT); S.pullT = setTimeout(() => pull(true), 600); return; }
+  S.behind = 0;
   clearTimeout(S.pullT);
   G = n;
   const mine = mySeats();
@@ -1414,7 +1421,7 @@ function upd(patch) {
     S.idle = null;   // the player did something: start counting again
     if (!last || Date.now() - last.ts > 250) { HIST.push({ ts: Date.now(), state: clone(G), gid: S.gid }); if (HIST.length > 40) HIST.shift(); }
   }
-  addEvents(patch); markSeen(patch);
+  addEvents(patch); markSeen(patch); patch.rv = nextRv();
   dmerge(G, patch);
   WQ = WQ ? dmerge(WQ, patch) : clone(patch);
   renderGame();
@@ -1433,7 +1440,7 @@ function markSeen(p) {
 async function undo() {
   if (G && G.status === 'done') return resumeGame();
   while (HIST.length && HIST[HIST.length - 1].gid !== S.gid) HIST.pop();
-  const same = g => { const { log, _, turn, ...rest } = g; return JSON.stringify([rest, { ...turn, step: 0 }]); }, cur = G && same(G);
+  const same = g => { const { log, _, turn, rv, ...rest } = g; return JSON.stringify([rest, { ...turn, step: 0 }]); }, cur = G && same(G);
   while (HIST.length && same(HIST[HIST.length - 1].state) === cur) HIST.pop();   // nothing would change
   const h0 = HIST[HIST.length - 1];
   const choosing = S.trigBusy && !!h0 && !S.spect; if (choosing) { S.undone = (S.undone || 0) + 1; if (modalClose) modalClose(); else endPick('stop'); }   // in the middle of a choice: that question goes away
@@ -1448,6 +1455,7 @@ async function undo() {
   st.turn.step = (G.turn.step || 0) + 1;   // a fresh step, so the game does not skip ahead again
   if (st.turn.ack && st.turn.ack.a && st.turn.ack.b) st.turn.ack[st.turn.active] = false;
   const ts = Date.now(); st.log = { ...(st.log || {}), ...Object.fromEntries(Object.entries(G.log || {}).filter(([, e]) => e && e.chat)) }; st.log[ts.toString(36) + rid(3)] = { ts, p: S.persp, m: 'maakt een stap ongedaan', k: '' };
+  st.rv = { ...(G.rv || {}), ...nextRv() };
   G = st; S.undone = (S.undone || 0) + 1; S.lastStep = -1; CE.clear(); FX.snap = null; WBUSY = true; SENT++; endPick('stop'); renderGame();
   try { await S.db.doc('games/' + S.gid).set(st); if (S.room) S.room.emit('sync', { g: S.gid }).catch(() => {}); }
   catch (e) { toast('Ongedaan maken mislukt: ' + (e.message || e.code)); }

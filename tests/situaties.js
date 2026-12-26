@@ -100,6 +100,21 @@ module.exports = test => {
     await t.do(() => upd({ pass: { a: 0, b: 0 } }));
   });
 
+  test('blokken tellen mee, ook als het abonnement van de aanvaller achterloopt', async t => {
+    await t.setup({ een: ['Cabbage Bear', 'F', { atk: true, t: true }], twee: ['Cabbage Bear', 'F', { atk: true, t: true }], blok: ['Cabbage Bear', 'O'] }, { turn: { ph: 6 } });
+    await t.is('blockers', 'PH[G.turn.ph].id', 'block');
+    // the subscription of the attacker still has the game from before the block, with only this tab's own change on top
+    await t.do(() => { window.OUD = clone(G); });
+    await t.do(() => { upd({ cards: { blok: { blk: 'een' } } }); }, null, t.o);
+    await t.is('de aanvaller ziet het blok', 'G.cards.blok.blk', 'een', t.f);
+    await t.do(() => {
+      const u = upd; upd = p => { u(p); if (p.turn && p.turn.ph != null) { upd = u; onGameData(dmerge(clone(window.OUD), clone({ turn: p.turn, rv: p.rv }))); } };
+      u({ turn: { ack: { a: true, b: true } } }); automation();
+    });
+    await t.is('alleen de ongeblokte doet schade', t.life('O'), 17);
+    await t.is('gevecht', '[G.cards.een.z, G.cards.blok.z].join()', 'gy,gy');
+  });
+
   test('beurt: de volgende speler untapt en trekt', async t => {
     await t.setup({ ...t.lands(1, 'Forest', 'O'), beer: ['Cabbage Bear', 'O', { t: true }] });
     const n = await t.o.evaluate(() => G.turn.n);
