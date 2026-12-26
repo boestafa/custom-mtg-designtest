@@ -46,7 +46,7 @@ De pagina's werken ook als Claude-artifact. Ze gebruiken dan de opslag van het a
 |---|---|
 | `build/draftsim/` | `{"db": {}}` |
 | `build/powerlevels/` | `{"db": {}}` |
-| `build/playtest/` | `{"db": {"rules": [{"path": "cards", "read": "view", "write": "owner"}, {"path": "uit", "read": "view", "write": "owner"}, {"path": "accounts", "read": "view", "write": "owner"}, {"path": "accounts/{self}", "write": "interact"}, {"path": "geheim", "read": "owner", "write": "owner"}, {"path": "geheim/{self}", "write": "interact"}]}, "assets": {}, "room": {"topics": {"sync": "interact"}}, "user": {}}` |
+| `build/playtest/` | `{"db": {"rules": [{"path": "cards", "read": "view", "write": "owner"}, {"path": "uit", "read": "view", "write": "owner"}, {"path": "accounts", "read": "view", "write": "owner"}, {"path": "accounts/{self}", "write": "interact"}, {"path": "geheim", "read": "owner", "write": "owner"}, {"path": "geheim/{self}", "read": "interact", "write": "interact"}]}, "assets": {}, "room": {"topics": {"sync": "interact"}}, "user": {}}` |
 
 - Behoud de paden (`index.html`, `stijl.css`, de json-bestanden en `img/…`). Zijn er te veel bestanden voor één keer publiceren, stuur de rest dan in volgende versies van hetzelfde artifact.
 - Werk een bestaand artifact bij op zijn eigen adres; een nieuw artifact begint met een lege database.
