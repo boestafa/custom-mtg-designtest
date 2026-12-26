@@ -69,6 +69,8 @@ Een draft staat in de collectie `drafts`: `seats`, `packs` (per ronde één teks
 
 ## De vormgeving van Playtest
 
+De app en de set hebben elk een eigen naam: `app` en `naam` in `set.json`. Gebruik in teksten over het programma nooit de naam van de set, en schrijf een van beide nooit vast in de code (`SET.app`, `SET.naam`, `ofSet()`).
+
 Alle tekst op het scherm van Playtest is Engels, ook meldingen en het logboek; schrijf nieuwe teksten dus in het Engels. De namen van vormen, kleuren en wapentekens worden bij de keuze van een speler bewaard en blijven daarom Nederlands in de code; `LOOKNAME` is wat de speler leest.
 
 De speeltafel is een herberg: hout, een groen kleed, messing en leer. De lobby en de andere tabbladen gebruiken dezelfde kleuren en letters, maar zonder versiering. De regels staan onderaan het stijlblok in `paginas/playtest/index.html`. De lettertypes en beelden staan in `paginas/playtest/stijl/`; `bouw` maakt daar één `stijl.css` van, waarin `hout.jpg` de variabele `--hout` is. Zo blijft het aantal bestanden laag, want een artifact mag er maar 512 hebben. Publiceer `stijl.css` mee.
@@ -81,6 +83,6 @@ Deze repository is openbaar. Verbeteringen gaan zo:
 
 1. Maak een branch en houd elke wijziging algemeen: wat alleen voor één set geldt, hoort in die set (`set.json`, `mechanieken`, kaarttekst), niet in de code.
 2. Test met de voorbeeldset: `python kit.py check` en `python kit.py bouw --versie proef --drafts 2 --statistiek 20`. Test de pagina's in een browser als je ze verandert (`python kit.py start`).
-   Verander je Playtest, draai dan ook `node tests/bots.js` (de bots) en `node tests/playtest.js` (zie boven in dat bestand wat je nodig hebt). Dat speelt vaste situaties na met twee spelers. Zet voor nieuw spelgedrag een situatie bij in `tests/situaties.js`; kaarten die daarvoor nodig zijn en niet in de voorbeeldset zitten, komen in `tests/kaarten.csv`. De tests draaien zonder animaties; met `ANIMATIES=1` staan ze aan. `TAFELS` is het aantal tafels tegelijk en `POORT` de poort. Nieuwe soorten triggers horen in `EVS` (de gebeurtenis) en `TRIG` (het effect) in `paginas/playtest/index.html`.
+   Verander je Playtest, draai dan ook `node tests/bots.js` (de bots) en `node tests/playtest.js` (zie boven in dat bestand wat je nodig hebt). Dat speelt vaste situaties na met twee spelers. Zet voor nieuw spelgedrag een situatie bij in `tests/situaties.js`; kaarten die daarvoor nodig zijn en niet in de voorbeeldset zitten, komen in `tests/kaarten.csv`. De tafels delen één database: verandert een situatie iets voor iedereen (een kaart uitzetten bijvoorbeeld), geef dan `{ apart: true }` mee, dan draait hij als laatste en alleen. De tests draaien zonder animaties; met `ANIMATIES=1` staan ze aan. `TAFELS` is het aantal tafels tegelijk en `POORT` de poort. Nieuwe soorten triggers horen in `EVS` (de gebeurtenis) en `TRIG` (het effect) in `paginas/playtest/index.html`.
 3. Open een pull request en beschrijf wat er verandert. De eigenaar merget zelf. Op GitHub draaien bij elke pull request dezelfde controle en de situaties (`.github/workflows/controle.yml`).
 4. Pas `README.md` en dit bestand aan als een opdracht, kolom of instelling verandert.

@@ -17,6 +17,7 @@ Alleen Python 3.9 of nieuwer is nodig. Met Pillow (pip install pillow) worden af
 import argparse
 import base64
 import datetime
+import html
 import json
 import os
 import re
@@ -241,7 +242,7 @@ def cmd_bouw(a):
     t0 = time.time()
     cfg, cards, basics, tokens, syn = load_all()
     img = images(cards + basics + tokens)
-    settings = {k: cfg.get(k) for k in ("naam", "booster", "mythic_kans", "elke_kleur_minstens_een", "sealed_boosters", "mechanieken", "toestanden", "uitleg", "tafel") if cfg.get(k) is not None}
+    settings = {k: cfg.get(k) for k in ("naam", "app", "booster", "mythic_kans", "elke_kleur_minstens_een", "sealed_boosters", "mechanieken", "toestanden", "uitleg", "tafel") if cfg.get(k) is not None}
     # Powerlevels
     pub = ["nr", "naam", "kost", "type", "pt", "r", "tekst", "flavor", "g", "cols", "score", "archetype", "score_arch", "sideboard",
            "build_around", "oordeel", "creature", "mv", "on_curve", "bomb", "removal", "fixing", "archetypes", "kleurtype", "mono_als", "fix_kleuren"]
@@ -286,6 +287,9 @@ def cmd_bouw(a):
     avatars = [{**q, "img": inline(q), "d": inline(heads[i + "-diepte"])} for i, q in heads.items() if i + "-diepte" in heads]
     page("playtest", {"cards.json": pt, "set.json": settings, "synergie.json": psyn, "avatars.json": avatars},
          [*img.values(), *(q["img"][4:] for q in backs)])
+    if cfg.get("app"):   # the name of the app is already in the page before set.json has loaded
+        f, app = BUILD / "playtest" / "index.html", html.escape(cfg["app"])
+        f.write_text(f.read_text(encoding="utf-8").replace("<title>Playtest</title>", f"<title>{app}</title>", 1).replace('id="logo">Playtest<', f'id="logo">{app}<', 1), encoding="utf-8")
     # Draftsim
     if a.zonder_sim:
         page("draftsim", {}, [img[c["nr"]] for c in cards + tokens if c["nr"] in img])

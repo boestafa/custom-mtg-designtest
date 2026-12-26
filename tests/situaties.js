@@ -1293,7 +1293,7 @@ module.exports = test => {
       await t.f.evaluate(() => { showPacks(S.deck); }); await t.is('weg uit de boosters', `document.querySelectorAll('#modal [data-peek="${k}"]').length + ' ' + document.querySelectorAll('#modal [data-peek]').length`, '0 1', t.f); await t.f.evaluate(() => modalClose());
       await eigenaar(true); await t.is('de eigenaar ziet hem in de pool', inSealed, true, t.f); await t.f.evaluate(() => { S.deck = null; go('decks'); }); await t.is('en in Kaarten, als uit', `$('#pool [data-peek="${k}"]').classList.contains('off')`, true, t.f);
     } finally { await t.f.evaluate(([k, id, was]) => { S.db.doc('uit/' + k).delete(); S.owner = was; S.bufs = {}; S.deck = null; S.deckDirty = false; openGame(id); }, [k, t.id, was]); await t.is('weer aan', `S.off.has('${k}')`, false, t.f); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); }
-  });
+  }, { apart: true });
 
   const draftWeg = async t => { await t.f.evaluate(async id => { S.dr = null; delete S.prefs.draft; for (const d of (await S.db.collection('drafts').get()).docs) if (JSON.stringify(d.data()).includes(S.uid)) await S.db.doc('drafts/' + d.id).delete().catch(() => {}); openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G", true, t.f); };
 

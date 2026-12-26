@@ -84,6 +84,7 @@ Tokens en basic lands zet je in dezelfde lijst, met `Token Creature — Goblin` 
 
 ### Instellingen in set.json
 
+- `naam` en `app`: `naam` is de naam van je set. `app` is de naam van de speelpagina zelf, die los staat van de set: hij komt linksboven en in de titel van het tabblad. Zonder `app` heet de pagina gewoon "Playtest". De naam van de set staat er apart bij, en in de teksten over kaarten en boosters.
 - `booster`: de slots van je booster. Achter elke bron staat een verhouding. De bronnen zijn `C`, `U`, `RM` (rare of mythic), `landC` en `landU` (non-basic land op common of op uncommon), `landCU` (beide door elkaar, elk land even vaak), `landAll` (elk non-basic land) en `basic`. Standaard is dit een Play Booster van 15 kaarten.
 - `mythic_kans`: kans dat een rare-trekking een mythic is. Standaard 1 op 8.
 - `elke_kleur_minstens_een`: met `true` heeft elke booster elke kleur bij de commons en uncommons, waarbij een multicolor kaart voor elk van zijn kleuren telt. Met `"common"` zit er van elke kleur minstens één common van alleen die kleur in, en zijn de overige commons zo verdeeld dat elke common ongeveer even vaak voorkomt, ook de multicolor en kleurloze. Met `false` geldt er geen regel.

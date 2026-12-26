@@ -135,7 +135,8 @@ class Table {
 }
 
 const TESTS = [];
-const test = (name, fn) => TESTS.push([name, fn]);
+// { apart: true }: the test changes something for every table (they share one database), so it runs after the others, on its own
+const test = (name, fn, o = {}) => TESTS.push([name, fn, !!o.apart]);
 require('./situaties.js')(test);
 
 (async () => {
@@ -146,7 +147,7 @@ require('./situaties.js')(test);
   let bad = 0, n = 0; const total = todo.length, t0 = Date.now();
   try {
     for (let i = 0; i < 50; i++) { try { await fetch(`http://localhost:${PORT}/playtest/`); break; } catch (e) { await new Promise(r => setTimeout(r, 200)); } }
-    await Promise.all(Array.from({ length: Math.min(WORKERS, total) }, async (_, w) => {
+    const run = async (todo, w) => {
       let t = new Table(browser, 'T' + w); await t.open();
       for (let x; (x = todo.shift());) {
         let err = null; t.errors.length = 0;
@@ -156,7 +157,10 @@ require('./situaties.js')(test);
         console.log((err ? 'FOUT  ' : 'goed  ') + x[0] + (err ? '\n      ' + err : ''));
         if (err) { await t.f.context().close(); await t.o.context().close(); t = new Table(browser, 'T' + w + 'x' + n); await t.open(); }   // a clean table after a failure
       }
-    }));
+    };
+    const same = todo.filter(x => !x[2]), apart = todo.filter(x => x[2]);
+    await Promise.all(Array.from({ length: Math.min(WORKERS, same.length) }, (_, w) => run(same, w)));
+    if (apart.length) await run(apart, 'apart');
   } finally { await browser.close(); srv.kill(); await new Promise(r => srv.once('exit', r)); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
   console.log(`${n - bad} van ${total} goed, ${Math.round((Date.now() - t0) / 1000)} s`);
   process.exit(bad ? 1 : 0);
