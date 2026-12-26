@@ -1804,4 +1804,84 @@ module.exports = test => {
       await t.f.evaluate(async id => { await S.db.doc('lobby/' + id).delete(); await S.db.doc('games/' + id).delete(); }, id);
     }
   });
+
+  // ---- Players: online, uitdagen
+  const spelers = fn => async t => {   // beide spelers van tafel en op Play, met een eigen deck; naderhand weer aan tafel en alles opgeruimd
+    await t.setup({}); const id = t.id.toLowerCase() + 'sp', uid = [await t.f.evaluate(() => S.uid), await t.o.evaluate(() => S.uid)], nm = [await t.f.evaluate(() => S.name), await t.o.evaluate(() => S.name)];
+    const samen = `Object.entries(S.lobbies).filter(([, l]) => l.inv && [l.inv.from, l.inv.to].sort().join() === '${[...uid].sort().join()}')`;
+    try {
+      for (const p of [t.f, t.o]) await p.evaluate(async id => { await deckRef(id + S.name).set({ name: 'Deck ' + S.name, by: S.name, cards: { basic_G: 40 }, updated: 1 }); go('play'); }, id);
+      await fn(t, { id, uid, nm, samen });
+    } finally {
+      for (const p of [t.f, t.o]) await p.evaluate(async ([g, id]) => { S.prefs.plklein = false; plShow(false); await deckRef(id + S.name).delete(); openGame(g); }, [t.id, id]).catch(() => {});
+      await t.f.evaluate(async samen => { for (const [k] of (0, eval)(samen)) { await S.db.doc('lobby/' + k).delete(); await S.db.doc('games/' + k).delete(); } }, samen);
+      for (const p of [t.f, t.o]) await p.waitForFunction(() => S.view === 'game' && G && !S.spect);
+    }
+  };
+  const rij = uid => `(plList().find(q => q.id === '${uid}') || {})`;
+
+  test('spelers: wie er online is en wat die doet', spelers(async (t, { uid, nm }) => {
+    await t.is('online', `${rij(uid[1])}.t`, 'Looking around', t.f);
+    await t.o.evaluate(() => go('decks')); await t.is('bouwt een deck', `${rij(uid[1])}.t`, 'Building a deck', t.f);
+    await t.o.evaluate(() => go('sealed')); await t.is('bouwt sealed', `${rij(uid[1])}.t`, 'Building a sealed deck', t.f);
+    await t.o.evaluate(g => openGame(g), t.id); await t.is('in een potje, dus oranje en te bekijken', `(q => [q.t, q.cls, q.g].join())(${rij(uid[1])})`, `Playing against ${nm[0]},bz,${t.id}`, t.f);
+    await t.is('jezelf niet', `plList().some(q => q.id === S.uid)`, false, t.f);
+    await t.f.evaluate(() => { S.peers = S.peers.filter(p => p.isMe); plDraw(); }); await t.is('weg: laatst gezien', `[${rij(uid[1])}.on, /^(Last here|Offline)/.test(${rij(uid[1])}.t)].join()`, 'false,true', t.f);
+    await t.is('tijd', "[plAgo(0), plAgo(Date.now()), plAgo(Date.now() - 10 * 6e4), plAgo(Date.now() - 864e5), plAgo(Date.now() - 4 * 864e5)].map(x => x.replace(/at \\d\\d:\\d\\d/, '10 minutes ago')).join('|')", 'Offline|Last here just now|Last here 10 minutes ago|Last here yesterday|Last here 4 days ago', t.f);
+  }));
+
+  test('spelers: uitdagen, aannemen, en vanzelf samen aan tafel', spelers(async (t, { id, uid, nm, samen }) => {
+    await t.o.evaluate(() => go('sealed')); await t.f.locator('#plb').click(); await t.f.evaluate(u => plShow(true, u), uid[1]);
+    await t.f.getByRole('button', { name: 'Best of one' }).last().click(); await t.f.getByRole('button', { name: 'Challenge ' + nm[1], exact: true }).last().click();
+    await t.is('de brief', "($('#brief h3') || {}).textContent", nm[0] + ' challenges you'); await t.is('best of one', "/^Best of one/.test($('#brief p').textContent)", true);
+    await t.is('de uitdager wacht', "[...$('#spl').querySelectorAll('.fm button')].map(b => b.textContent).join()", 'Withdraw', t.f);
+    await t.o.locator('#brief').getByRole('button', { name: 'Accept' }).click(); await t.is('naar Play, brief weg', "[S.view, !!$('#brief')].join()", 'play,false');
+    await t.is('de uitdager weet het', `${samen}.map(([, l]) => l.inv.st + l.inv.seen).join()`, 'yes1', t.f); await t.f.evaluate(() => plShow(false));
+    for (const p of [t.o, t.f]) { const k = p.locator('.gcard', { hasText: `${nm[0]} against ${nm[1]}` }).filter({ has: p.locator('select') }); await k.locator('select').selectOption(id + await p.evaluate(() => S.name)); await p.evaluate(s => { const [k, l] = (0, eval)(s)[0]; return setLobby(k, { seats: { [mySeatsIn(l)[0]]: { ready: true } } }); }, samen); }
+    for (const p of [t.f, t.o]) await t.is('samen aan tafel', `[S.view, S.gid === (${samen}[0] || [])[0], !!G && G.status, S.spect].join()`, 'game,true,play,false', p);
+  }));
+
+  test('spelers: later, weigeren, intrekken en verlopen', spelers(async (t, { uid, nm, samen }) => {
+    const daag = () => t.f.evaluate(u => plChallenge(u), uid[1]), brief = "($('#brief h3') || {}).textContent || ''";
+    await daag(); await t.is('brief', brief, nm[0] + ' challenges you'); await daag(); await t.is('niet dubbel', samen + '.length', 1);
+    await t.o.locator('#brief').getByRole('button', { name: 'Later' }).click(); await t.is('weg, maar nog te beantwoorden', `[!!$('#brief'), plMail().length, $('#plb .bdg').textContent].join()`, 'false,1,1');
+    await t.is('en dat ziet de uitdager', `(plShow(true, '${uid[1]}'), /They’ll answer later/.test($('#spl').textContent))`, true, t.f);
+    await t.o.evaluate(u => plShow(true, u), uid[0]); await t.o.locator('#spl').getByRole('button', { name: 'Decline' }).click(); await t.f.evaluate(() => plShow(false));
+    await t.is('geweigerd', brief, nm[1] + ' can’t play now', t.f); await t.f.locator('#brief').getByRole('button', { name: 'OK' }).click(); await t.is('opgeruimd', samen + '.length', 0);
+    await t.o.evaluate(() => plShow(false)); await daag(); await t.is('opnieuw', brief, nm[0] + ' challenges you'); await t.f.evaluate(s => plDrop((0, eval)(s)[0][0]), samen); await t.is('ingetrokken: de brief gaat weg', brief, '');
+    await daag(); await t.is('en weer', brief, nm[0] + ' challenges you'); await t.f.evaluate(s => setLobby((0, eval)(s)[0][0], { inv: { at: Date.now() - 4 * 864e5 } }), samen); await t.is('na drie dagen vervallen', `[${samen}.length, ${brief}].join()`, '0,');
+  }));
+
+  test('spelers: een uitdaging tijdens een potje is alleen een zegel', spelers(async (t, { uid, nm, samen }) => {
+    await t.o.evaluate(g => openGame(g), t.id); await t.o.waitForFunction(() => G && !S.spect); await t.is('geen zegel', "$('#zegel').hidden", true);
+    await t.f.evaluate(u => plChallenge(u), uid[1]); await t.is('zegel, geen brief', "[$('#zegel').hidden, !!$('#brief'), PL.open].join()", 'false,false,false');
+    await t.phone(412, 760, async v => { await t.is('ook op de telefoon', "(r => r.width > 20 && r.right <= innerWidth && r.top >= 0)($('#zegel').getBoundingClientRect())", true); await v.tap('#zegel'); await t.is('open', "[PL.open, $('#spl .prn .bdg') && 1].join()", 'true,1'); await v.tap('#spl .x'); await t.is('dicht', 'PL.open', false); }, t.o);
+    await t.o.locator('#zegel').click(); await t.is('het paneel, over de tafel', "[S.view, /Challenges you/.test($('#spl').textContent)].join()", 'game,true'); await t.o.keyboard.press('Escape'); await t.is('Escape sluit', 'PL.open', false);
+    await t.o.evaluate(() => go('play')); await t.is('na het potje de brief', "($('#brief h3') || {}).textContent", nm[0] + ' challenges you');
+  }));
+
+  test('spelers: een ander ziet de uitdaging niet, en alleen met een account', spelers(async (t, { uid, samen }) => {
+    await t.f.evaluate(u => plChallenge(u), uid[1]); await t.is('de ander wel', "document.querySelectorAll('#v-play .gcard button').length > 0 && [...document.querySelectorAll('#v-play .gcard')].some(e => /Decline/.test(e.textContent))", true);
+    await t.is('verborgen voor wie er niet bij hoort', `(l => { const u = S.uid; S.uid = 'derde'; const r = plHidden(l); S.uid = u; return [r, plHidden(l)].join(); })(${samen}[0][1])`, 'true,false');
+    await t.is('zonder account', `(u => { S.uid = null; const l = plList(), r = [l.some(q => q.id === '${uid[0]}'), plMail().length, /signed in/.test(plCard(l.find(q => q.id === '${uid[0]}'), []).textContent)].join(); S.uid = u; return r; })(S.uid)`, 'true,0,true');
+  }));
+
+  test('spelers: op de telefoon een tabblad, dat je klein kunt maken', spelers(async (t, { uid, nm }) => {
+    for (const [w, h] of [[412, 760], [360, 640], [840, 372]]) await t.phone(w, h, async v => {
+      await t.is('tab past ' + w, "[...document.querySelectorAll('header nav button')].filter(b => b.offsetWidth).every(b => b.scrollWidth <= b.clientWidth + 1)", true, t.f);
+      await v.tap('#pltab'); await t.is('open ' + w, "[PL.open, $('#spl').scrollWidth <= innerWidth].join()", 'true,true', t.f);
+      await v.tap('header nav [data-view=decks]'); await t.is('een ander tabblad sluit het', '[PL.open, S.view].join()', 'false,decks', t.f);
+    });
+    await t.phone(412, 760, async v => {
+      await v.tap('#pltab'); await v.tap('#plik'); await t.is('naar je account', '[S.view, PL.open].join()', 'me,false', t.f);
+      await t.o.evaluate(u => plChallenge(u), uid[0]); await t.is('brief boven de tabs', "(b => !!b && b.getBoundingClientRect().bottom <= $('header').getBoundingClientRect().top)($('#brief'))", true, t.f);
+      await v.tap('#brief .bt button:nth-child(2)'); await t.is('cijfer op de tab', "($('#pltab .bdg') || {}).textContent", '1', t.f);
+      await v.tap('#pltab'); await t.f.evaluate(() => { const q = $('.pls'); q.scrollTop = 1e6; }); await v.tap('.plt:last-child'); await t.is('klein', "[$('#pltab').offsetWidth, $('#plmini').offsetWidth > 0, $('#plmini').className].join()", '0,true,nieuw', t.f);
+      await v.tap('#plmini'); await t.is('weer gewoon', "[PL.open, $('#pltab').offsetWidth > 0, !!S.prefs.plklein].join()", 'true,true,false', t.f);
+    });
+  }));
+
+  test('spelers: onderlinge stand, ook met oude uitslagen zonder account', async t => {
+    await t.is('stand', `(x => headToHead({ uid: 'p', n: 'Ann' }, { uid: 'q', n: 'Bo' }, [x('p', 'Ann', 'q', 'Bo', 'a'), x('q', 'Bo', 'p', 'Ann', 'a'), x('', 'ann', '', 'BO', 'a'), x('p', 'Oude naam', 'q', 'Bo', ''), x('r', 'Ann', 'q', 'Bo', 'a'), x('p', 'Ann', 'z', 'Bo', 'a')]))((u, n, v, m, w) => ({ w, seats: { a: { uid: u, name: n }, b: { uid: v, name: m } } }))`, { w: 2, l: 1, d: 1 });
+  });
 };
