@@ -3568,11 +3568,16 @@ function manaColors(c) {   // what a permanent's plain "{T}: Add …" ability ca
   const name = normName(isTokObj(c) ? c.tok.n : k.n);
   if (/Land/.test(cardType(c)) && BN[name]) return [BN[name]];
   if (onBf(c) && keeps(c) != null) return [];
-  const x = cardText(c), out = new Set(), re = /(?:^|\n)\s*\{t\}\s*:\s*add ([^.\n]*)/gi; let m;
+  return addsMana(cardText(c));
+}
+function addsMana(x) {
+  const out = new Set(), re = /(?:^|\n)\s*\{t\}\s*:\s*add ([^.\n]*)/gi; let m;
   while ((m = re.exec(x))) { if (/any colou?r/i.test(m[1])) 'WUBRG'.split('').forEach(q => out.add(q)); for (const y of m[1].matchAll(/\{([wubrgc])\}/gi)) out.add(y[1].toUpperCase()); }
   if (out.size && /add one mana of any colou?r instead/i.test(x)) 'WUBRG'.split('').forEach(q => out.add(q));
   return MANA.filter(q => out.has(q));
 }
+// the colours a non-basic land makes: filters, focus and Quick deck treat it as a card of those colours
+const landCols = c => (isLand(c) && !c.basic && !c.basicOf && !/\bBasic\b/.test(c.t || '') ? addsMana(c.x || '').filter(q => q !== 'C').join('') : '');
 function manaSources(seat) {
   return liveCards().filter(([, c]) => c.c === seat && (c.z === 'bf' || c.z === 'land') && !c.t && !c.f && !isSick(c))
     .map(([id, c]) => ({ cid: id, cols: manaColors(c), name: cardLabel(c) })).filter(r => r.cols.length);
@@ -5646,7 +5651,7 @@ function renderDecks() {
 function cardMatches(c, f = S.filt) {
   if (f.q) { const s = normName(f.q); if (!normName(c.n).includes(s) && !normName(c.t).includes(s)) return false; }
   if (f.cols.size) {
-    const cols = c.cols || '';
+    const cols = [...new Set((c.cols || '') + landCols(c))];
     const ok = [...f.cols].some(x => x === 'M' ? cols.length > 1 : x === 'C' ? (!cols.length && !isLand(c)) : x === 'L' ? isLand(c) : cols.includes(x));
     if (!ok) return false;
   }
@@ -5868,9 +5873,10 @@ function buildBest(P, poolCounts, nSpells = 23) {
     if (!improved) break;
   }
   const res = deckScore(deck, val);
-  // non-basic lands from the pool that fit these colours and are worth a slot (at most two)
-  const lands = Object.entries(poolCounts).map(([k]) => card(k)).filter(c => isLand(c) && !c.basic && !c.basicOf && !isOff(c.k) && ((c.cols || '').split('').every(x => P.includes(x))) && (c.sc ?? 0) >= 2.5)
-    .sort((a, b) => (b.sc || 0) - (a.sc || 0)).slice(0, 2);
+  // non-basic lands from the pool that fit these colours, at most three: first the ones that make both, then others worth a slot
+  const both = c => [...P].every(x => landCols(c).includes(x));
+  const lands = Object.entries(poolCounts).map(([k]) => card(k)).filter(c => isLand(c) && !c.basic && !c.basicOf && !isOff(c.k) && landFits(c, P) && (c.sc ?? (both(c) ? 2 : 0)) >= (both(c) ? 2 : 2.5))
+    .sort((a, b) => both(b) - both(a) || (b.sc || 0) - (a.sc || 0)).slice(0, 3);
   const total = res.total + CURVE_BONUS;   // power + synergy + curve
   return { P, deck, lands, power: res.power, syn: res.syn, curve: CURVE_BONUS - res.pen, total, score: score10(total), cre: res.cre, short: deck.length < nSpells };
 }
@@ -6074,7 +6080,9 @@ function setView(v) { if (v === 'rows' || v === 'cols') { S.prefs.slview = v; S.
 const viewSwitch = () => h('div', { class: 'vsw', role: 'group', 'aria-label': 'View' }, [['rows', 'Rows', 'Rows by color, with a column per mana value'], PHONE.matches ? null : ['cols', 'Columns', 'The whole pool in columns; cards in your deck stay in place'], ['colors', 'Colors', 'What does each color pair give you?'], ['walk', 'One by one', 'Go through your pool card by card and make three piles']].filter(Boolean).map(([id, t, tip]) => h('button', { class: 'sm' + (slView() === id ? ' on' : ''), 'aria-pressed': String(slView() === id), title: tip, onclick: () => setView(id) }, t)));
 function setFocus(P) { S.deck.focus = [...'WUBRG'].filter(c => P.includes(c)).join(''); S.deckDirty = true; renderSealed(); }
 const focusChip = D => (D.focus ? h('button', { class: 'sm fchip', title: 'Show every color again', onclick: () => setFocus('') }, h('span', { class: 'pips' }, [...D.focus].map(pip)), 'only these colors ✕') : null);
-const outOfFocus = c => { const P = S.deck.focus; return !!P && (isLand(c) ? [...(c.cols || '')].some(x => !P.includes(x)) : !castableIn(c, P)); };
+// a land fits when it makes two of these colours, or all it makes if that is only one; a land without colours always fits
+const landFits = (c, P) => { const l = [...landCols(c)]; return [...(c.cols || '')].every(x => P.includes(x)) && l.filter(x => P.includes(x)).length >= Math.min(2, P.length, l.length); };
+const outOfFocus = c => { const P = S.deck.focus; return !!P && (isLand(c) ? !landFits(c, P) : !castableIn(c, P)); };
 const playable = (D, P) => copies(D.pool, c => !isLand(c) && castableIn(c, P));
 // ---- colors: how many cards each color and each pair gives; only counts, no judgement
 function colorTiles(D) {
@@ -6294,7 +6302,7 @@ function deckFromDoc(id, d) {
 function slotWords(from) {
   const NM = { C: 'common', U: 'uncommon', RM: 'rare/mythic', landCU: 'non-basic land', landAll: 'non-basic land', basic: 'basic land' };
   const ORD = ['C', 'U', 'RM', 'landCU', 'landAll', 'basic'];
-  if (from.length === 1) return from[0][0] === 'RM' ? `1 in ${Math.round(1 / MYTHIC_RATE)} is a mythic` : (NM[from[0][0]] || from[0][0]);
+  if (from.length === 1) return from[0][0] === 'landCU' ? 'common or uncommon' : from[0][0] === 'RM' ? `1 in ${Math.round(1 / MYTHIC_RATE)} is a mythic` : (NM[from[0][0]] || from[0][0]);
   const l = from.slice().sort((a, b) => (b[1] - a[1]) || (ORD.indexOf(a[0]) - ORD.indexOf(b[0]))).map(([f, q]) => [NM[f] || f, q]).filter(([n], i, arr) => arr.findIndex(x => x[0] === n) === i);
   const rest = l.slice(1).map(x => x[0]), tail = rest.length > 1 ? rest.slice(0, -1).join(', ') + ' or ' + rest[rest.length - 1] : rest[0];
   return `${l[0][1] >= 0.45 ? 'usually' : 'often'} ${l[0][0]}, sometimes ${tail}`;

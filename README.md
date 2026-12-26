@@ -155,7 +155,7 @@ Op een telefoon krijgt de speeltafel een eigen indeling, rechtop en gekanteld, e
 - **In Cards en Sealed** zet een tik de kaart in je deck. Houd hem ingedrukt om hem groot te zien.
 - **Op een telefoon** zitten de dobbelsteen en de tokens onder het knopje met de D20 bij je andere knoppen, en zit je deck bij Cards en Sealed in een la onderaan: tik erop of veeg hem open. Bij Sealed staan je kaarten bovenaan in die la, met de curve en de lands eronder.
 
-In Sealed sorteer je je pool en je deck elk op mana value, kleur, type of rarity, en kun je de creatures op een eigen rij zetten. De playtest onthoudt je keuze. De pool filter je op naam, kleur, type en rarity.
+In Sealed sorteer je je pool en je deck elk op mana value, kleur, type of rarity, en kun je de creatures op een eigen rij zetten. De playtest onthoudt je keuze. De pool filter je op naam, kleur, type en rarity. Een non-basic land telt in de kleurfilters mee als de kleuren waarvoor het mana geeft.
 
 Een sealed pool begint met het openen van de boosters: je draait de kaarten zelf om, de rare als laatste (overslaan kan). Je pool en je deck bewaren zichzelf bij elke wijziging. Je bekijkt de pool op vier manieren:
 

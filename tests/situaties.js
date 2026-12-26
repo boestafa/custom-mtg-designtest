@@ -1116,6 +1116,21 @@ module.exports = test => {
     } finally { await poolWeg(t); }
   });
 
+  test('landen met kleuren: filter, focus en Quick deck', async t => {
+    await t.setup({});
+    const sl = n => t.f.evaluate(n => [...LIB.values()].find(c => c.n === n).k, n), vind = k => `[...'WUBRGMCL'].filter(f => cardMatches(card('${k}'), { q: '', type: '', r: '', cols: new Set(f) })).join('')`;
+    const wu = await sl('Pantry by the Sink'), rg = await sl('Oven by the Garden'), los = await sl('Community Kitchen');
+    try {
+      await t.is('een dual telt als zijn kleuren', vind(wu), 'WUML', t.f);
+      await t.is('een land zonder kleur alleen bij land', vind(los), 'L', t.f);
+      await t.f.evaluate(() => { S.filt = { ...S.filt, q: 'pantry by the sink', cols: new Set('W') }; go('decks'); }); await t.is('in Cards', `!!$('#pool [data-peek="${wu}"]')`, true, t.f); await t.f.evaluate(() => { S.filt.q = ''; S.filt.cols.clear(); });
+      await poolOpen(t); await t.f.evaluate(([a, b]) => { S.deck.pool[a] = S.deck.pool[b] = 1; S.pfilt.cols = new Set('U'); setView('rows'); }, [wu, rg]);
+      await t.is('in de pool', `!!$('.sl-pool .sc[data-peek="${wu}"]') + ' ' + !!$('.sl-pool .sc[data-peek="${rg}"]')`, 'true false', t.f);
+      await t.f.evaluate(() => { S.pfilt.cols.clear(); setFocus('WU'); }); await t.is('bij wit-blauw blijft hij helder', `['${wu}', '${rg}'].map(k => $('.sl-pool .sc[data-peek="' + k + '"]').classList.contains('uit')).join()`, 'false,true', t.f);
+      await t.is('Quick deck neemt alleen de dual van zijn kleuren', `bestDecks().filter(r => r.lands.some(c => c.k === '${wu}')).map(r => r.P).join() + ' ' + bestDecks().filter(r => r.lands.some(c => c.k === '${rg}')).map(r => canonPair(r.P)).join()`, await t.f.evaluate(() => canonPair('WU') + ' ' + canonPair('RG')), t.f);
+    } finally { await poolWeg(t); }
+  });
+
   test('sealed: kaart voor kaart, drie stapels', async t => {
     await t.setup({});
     try {
