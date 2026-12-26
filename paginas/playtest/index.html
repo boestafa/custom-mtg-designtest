@@ -1544,7 +1544,7 @@ function lobbyCard(id, l, deckOpts) {
   if (l.status === 'lobby' && isHost) btns.push(h('button', { class: 'pri', disabled: !bothReady, onclick: () => startGame(id) }, 'Start game'));
   if (between(l)) btns.push(h('button', { onclick: () => openGame(id) }, 'Look at the last game'), mine.length ? h('button', { onclick: () => endMatch(id) }, 'End match') : null);
   if (l.status === 'lobby' && !isHost && mine.length && !between(l)) btns.push(h('span', { class: 'small mut', text: l.inv ? 'The game starts when you’re both ready.' : 'The creator starts the game.' }));
-  if (l.status !== 'lobby') btns.push(h('button', { class: mine.length ? 'pri' : '', onclick: () => openGame(id) }, mine.length ? 'To the table' : 'Watch'));
+  if (l.status !== 'lobby' && !l.tidy) btns.push(h('button', { class: mine.length ? 'pri' : '', onclick: () => openGame(id) }, mine.length ? 'To the table' : 'Watch'));
   if (l.status === 'done' && l.rep && repMay(l.rep, l)) btns.push(h('button', { onclick: () => repOpen(l.rep) }, '▶ Watch replay'));
   if (l.status === 'done' && isHost && !l.duo) btns.push(h('button', { onclick: () => rematch(id) }, 'Again (same players)'));
   if (l.status === 'play') btns.push(h('button', { onclick: () => endFromList(id) }, 'End game'));
@@ -1564,7 +1564,7 @@ async function takeSeat(id, s) {
 }
 async function rematch(id) {
   const no = { ready: false, side: '', main: '', go: '' };
-  await setLobby(id, { status: 'lobby', w: null, tie: null, ended: null, past: [], seats: { a: no, b: no } });
+  await setLobby(id, { status: 'lobby', w: null, tie: null, ended: null, tidy: null, past: [], seats: { a: no, b: no } });
   await S.db.doc('games/' + id).delete().catch(() => {});
 }
 
