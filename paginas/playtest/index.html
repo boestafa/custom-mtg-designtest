@@ -400,6 +400,11 @@ table.rev img{height:70px;border-radius:4px}
 #kwtip{position:fixed;z-index:61;pointer-events:none;width:248px;display:none;flex-direction:column;gap:7px}#kwtip.on{display:flex;animation:kwin .16s ease-out}@keyframes kwin{from{opacity:0;translate:0 5px}}
 #kwtip div{padding:8px 11px 9px;border-radius:5px;background:var(--panel);border:1px solid var(--acc);font-size:14px;line-height:1.32;box-shadow:0 4px 12px #000a}#kwtip b{display:flex;align-items:center;gap:6px;margin-bottom:2px;font-size:15px}#kwtip b svg{width:15px;height:15px;fill:currentColor;flex:none}#kwtip b .ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ynrow{display:flex;gap:10px}.yn{flex:1;min-width:120px;font-size:17px;font-weight:700;padding:10px 16px;color:#fff}.yn.yes{background:#2e7d4f;border-color:var(--grn)}.yn.no{background:#a93632;border-color:var(--red)}.yn:hover{filter:brightness(1.15)}
+#modal .box.open{width:min(96vw,1560px);max-width:none;max-height:96vh;overflow:hidden}.ohi{display:flex;flex-wrap:wrap;gap:6px 8px;justify-content:center;margin:0 0 12px}.ohi span{padding:3px 11px;border-radius:12px;background:#0004;border:1px solid #7d5c2766;font-size:14px;color:var(--fg)}.ohi .eerst{border-color:var(--acc);color:#ffe9bd}.ohi .ok{border-color:var(--grn)}
+.ohg{display:flex;justify-content:center}.ohr{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding-bottom:14px}.ohr .gc{transition:translate .15s,opacity .15s;box-shadow:0 5px 16px #000a}.kies .ohr .gc{cursor:pointer}.kies .ohr .gc:hover{translate:0 -4px}.ohr .gc.sel{translate:0 10px}.ohr .gc.sel .cf{opacity:.4}.ohr .gc.sel::after{content:"To the bottom";position:absolute;left:0;right:0;top:42%;padding:5px 2px;text-align:center;font-weight:700;font-size:clamp(12px,calc(var(--cw) * .1),17px);background:var(--paper);color:var(--ink);box-shadow:0 2px 8px #000}
+.ohb{display:flex;gap:14px;justify-content:center}.ohb .yn{flex:0 1 330px;padding:11px 18px}.ohb .ynt,.ohb .yns{justify-content:center}.ohb .yn:disabled{opacity:.5}
+@media (prefers-reduced-motion:no-preference){.deel .ohr .gc{animation:deel .42s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i) * 65ms)}.weg .ohr .gc{transition:translate .24s ease-in,opacity .24s,rotate .24s;translate:0 60px;rotate:5deg;opacity:0}}@keyframes deel{from{opacity:0;translate:0 90px;rotate:-7deg;scale:.8}}
+.fxf{position:absolute;inset:0;transform-style:preserve-3d}.fxg:has(.fxf){perspective:900px}.fxf>.gc{position:absolute;inset:0;margin:0;width:100%;height:100%;backface-visibility:hidden;box-shadow:0 8px 20px #000a}.fxf>.voor{transform:rotateY(180deg)}
 .fxl{position:absolute;inset:0;z-index:24;overflow:hidden;pointer-events:none}.fxl>*{position:absolute}.fxg>.gc,.fxg>.sitem{margin:0;width:100%;height:100%;box-shadow:0 6px 18px #000a}.fxg>.gc.tapped{margin:0}
 .fxn{z-index:4;transform:translate(-50%,-50%);font-size:34px;font-weight:800;line-height:1;color:#ff6a55;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 8px #000}.fxn.plus{color:#7be08a}
 .fxb{height:8px;margin-top:-4px;border-radius:4px;transform-origin:0 50%;background:linear-gradient(90deg,transparent,var(--c) 60%,#fff);box-shadow:0 0 14px var(--c)}
@@ -498,8 +503,11 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
 /* beside the table: leather, with the log as in a ledger */
 .side{background:#26160c var(--leer) 0 0/100% 100%;border-left:2px solid var(--brass)}.preview{border-bottom:0}.preview .pv .cf{box-shadow:0 0 0 2px var(--brass),0 4px 12px #000}
 .logbox{font-size:13px;line-height:1.4;margin:2px 8px 6px;padding:4px 10px 8px;border:1px solid #6b4e2a;border-radius:6px;background:#1609048c;box-shadow:inset 0 0 16px #0008}
-.logbox::before{content:"Log";display:block;font-family:var(--kop);font-size:23px;line-height:1.25;font-weight:600;font-size-adjust:none;color:#e3c27a;border-bottom:1px solid #8a6a3566;margin-bottom:4px}
-.logbox div{border-bottom-color:#e3c27a14}.logbox .pa{color:#f0c46c}.logbox .pb{color:#8fcbe6}.logbox .talk q{font-size:14px;color:#fff3d6}
+.logbox .lbh{position:sticky;top:-4px;z-index:2;display:flex;align-items:center;gap:4px;margin:-4px -10px 4px;padding:4px 10px 3px;background:#1c0d06;border-bottom:1px solid #8a6a3566}.lbh b{flex:1;font-family:var(--kop);font-size:23px;line-height:1.25;font-weight:600;font-size-adjust:none;color:#e3c27a}
+.lbh button{padding:2px 8px;font-size:12px;background:none;border:1px solid transparent;border-radius:4px;color:var(--mut)}.lbh button.on{border-color:#8a6a35;background:#3b2415;color:#ffe9bd}
+.logbox div.talk{width:fit-content;max-width:88%;margin:6px 0;padding:5px 10px 6px;border:0;border-left:3px solid #4d86a3;border-radius:3px 9px 9px 3px;background:var(--paper);color:var(--ink);box-shadow:0 1px 4px #0008}.logbox div.talk.me{margin-left:auto;border-left:0;border-right:3px solid #b07d22;border-radius:9px 3px 3px 9px}
+.logbox .talk .pa,.logbox .talk .pb{display:block;font-size:11px;font-weight:700;line-height:1.2;color:#6b4e2a}
+.logbox div{border-bottom-color:#e3c27a14}.logbox .pa{color:#f0c46c}.logbox .pb{color:#8fcbe6}.logbox .talk q{font-size:14px;line-height:1.3;color:var(--ink);quotes:none}
 .chat,.sidebtns{border-top:0;padding-top:4px}
 .logbox .cn,.cdbox .cn,.sbabox .cn{color:#fff6de;text-decoration:underline dotted #c9a257b3 1.5px;text-underline-offset:3px;cursor:help}.logbox .cn:hover,.cdbox .cn:hover,.sbabox .cn:hover{color:#ffe08a;text-decoration-style:solid}
 /* the log folds away to a strip; what needs the player then lies on the table for a while */
@@ -593,6 +601,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
   .deckpane :is(select,input){min-height:42px;max-width:100%}.deckpane button.sm:not(.lade){min-width:42px;min-height:42px;font-size:16px}.deckpane .row>.pri,.deckpane .row>button{min-height:42px}.dl-row{font-size:16px;gap:10px}.deckpane label{width:100%}.deckpane .sl-top{align-items:center}.deckpane .sl-top button.sm{font-size:15px}.deckpane .sl-top :is(label:last-child,.np){display:none}.deckpane .dstat{font-size:15px}
   /* windows */
   #modal{align-items:flex-end}#modal .box,#modal .box.wide,#modal .box.mid{width:100%;max-width:640px;min-width:0;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);padding:0 14px calc(14px + env(safe-area-inset-bottom));border-bottom:0;border-radius:14px 14px 0 0;overscroll-behavior:contain}
+  #modal .box.open{width:100%;max-width:none;max-height:100dvh}.ohb{gap:10px}.ohb .yn{flex:1;min-width:0;padding:8px 8px}.ohb .yns{font-size:13px}.ohi{margin-bottom:8px;gap:5px}.ohi span{font-size:13px;padding:2px 9px}
   #modal .bh{position:sticky;top:0;z-index:6;flex-wrap:nowrap;margin:0 -14px 8px;padding:10px 12px 8px 14px;background:#2a1a10;border-bottom:1px solid #7d5c2766}#modal .bh h2{min-width:0;font-size:24px}#modal .bh button{flex:none;width:44px;height:44px;border-radius:50%;background:#3d2415}
   #modal .box button{min-height:44px}#modal .voet{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));z-index:5;margin:10px -14px 0;padding:10px 14px;background:#2a1a10;border-top:1px solid #7d5c2766}#modal .voet button{flex:1}#modal label input:not([type=checkbox]){width:100%}#modal form .row button{flex:1}
   .mgrid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.mgrid .gc{width:100%;height:auto;aspect-ratio:5/7}
@@ -842,7 +851,7 @@ addEventListener('mousedown', e => { if (!MENU.contains(e.target) || e.target ==
 const bigCard = (k, tok) => k && showMenu(0, 0, null, [], { k, tok });   // only the card in large, with what its keywords mean
 let modalClose = null, modalMust = false;   // modalMust: this question has to be answered, so Escape or a click beside it does nothing
 function openModal(title, body, opt = {}) {
-  const box = $('#modal .box'); modalMust = !!opt.must; $('#modal').classList.toggle('see', !!opt.see);
+  const box = $('#modal .box'); modalMust = !!(opt.must || opt.firm); $('#modal').classList.toggle('see', !!opt.see);
   box.className = 'box' + (opt.wide ? ' wide' : opt.mid ? ' mid' : '');
   box.put(h('div', { class: 'row bh', style: 'justify-content:space-between;flex-wrap:nowrap;margin-bottom:8px' }, h('h2', { style: 'margin:0;margin-right:auto', text: title }),
     S.view === 'game' && S.trigBusy && HIST.length ? h('button', { class: 'ghost', style: 'white-space:nowrap;flex:none', title: 'Undo: back to before this choice', onclick: undo }, '↶', h('span', { class: 'ol', text: ' Undo' })) : null, opt.must ? null : h('button', { class: 'ghost', onclick: () => close() }, '✕')), body);
@@ -997,7 +1006,7 @@ document.addEventListener('mouseover', e => {
   const t = e.target.closest('[data-peek]');
   clearTimeout(peekT);
   if (!t) { PEEK.style.display = 'none'; peekOff = ''; tipHide(); return; }
-  tipWait(t, t.closest('#v-sealed') ? 1500 : 900);
+  tipWait(t, t.closest('#v-sealed') ? 1500 : 900); if (t.closest('.ohg') && t.offsetWidth > 170) { PEEK.style.display = 'none'; return; }   // large enough to read
   const k = t.dataset.peek;
   if (S.view === 'game' && !modalClose) { PEEK.style.display = 'none'; if (sideShut()) peekBeside(t, k); else showPreview(k); return; }
   if (t.closest('#v-sealed')) {
@@ -1358,8 +1367,8 @@ async function startGame(id) {
     seats: { a: seat('a'), b: seat('b') }, life: { a: 20, b: 20 },
     turn: { n: 1, active: first, first, ph: PHIDX.upkeep, step: 1, ack: { a: false, b: false } },
     stops: { a: { mine: DEFSTOPS.mine, opp: DEFSTOPS.opp }, b: { mine: DEFSTOPS.mine, opp: DEFSTOPS.opp } },
-    pass: { a: 0, b: 0 }, mull: { a: 0, b: 0 }, cards,
-    log: { [Date.now().toString(36) + 'x']: { ts: Date.now(), p: '', m: `The game begins. ${l.seats[first].name} goes first (and doesn’t draw on the first turn). Everyone has 7 cards; you can mulligan from the menu of your library.` } }
+    pass: { a: 0, b: 0 }, mull: { a: 0, b: 0 }, mg: { a: 'ask', b: 'ask' }, cards,
+    log: { [Date.now().toString(36) + 'x']: { ts: Date.now(), p: '', m: `The game begins. ${l.seats[first].name} goes first (and doesn’t draw on the first turn). Both players choose their opening hand.` } }
   };
   try { await S.db.doc('games/' + id).set(g); await setLobby(id, { status: 'play' }); openGame(id); }
   catch (e) { toast('Starting failed: ' + (e.message || e.code)); }
@@ -1429,13 +1438,13 @@ async function pull(again = false) {   // read the game now, without waiting for
   onGameData(s.data(), again);
 }
 function mySeats() { if (!G || !G.seats) return []; return ['a', 'b'].filter(s => G.seats[s] && G.seats[s].tab === S.tab); }
-const canAct = () => !S.spect;
+const canAct = () => !S.spect && !opening();
 const HIST = [];   // this tab's own actions: the state just before each one (in memory, up to 40)
 let ASKED = 0;     // how many times this tab asked the player to choose something
 let AUTO = 0;      // >0 while automation writes (auto-pass, advancing, resolving): those are not separate undo steps
 function upd(patch) {
   if (!G || !S.db || !Object.keys(patch).length) return;
-  if (!AUTO && G.status === 'play') {
+  if (!AUTO && G.status === 'play' && !opening()) {   // a hand you kept, or a mulligan, is for good
     const last = HIST[HIST.length - 1];
     S.idle = null;   // the player did something: start counting again
     if (!last || Date.now() - last.ts > 250) { HIST.push({ ts: Date.now(), state: clone(G), gid: S.gid }); if (HIST.length > 40) HIST.shift(); }
@@ -1613,9 +1622,11 @@ function resetAcks(patch, caster) {   // a new object on the stack: the caster p
   else patch.turn.pr = caster || G.turn.active;
   patch.turn.step = (G.turn.step || 0) + 1;
 }
+// A player only handles their own deck and the cards they control: the opponent's cards can be looked at and targeted, nothing else.
+const holder = c => (onBf(c) ? c.c : c.z === 'stack' ? c.by || c.c : c.o), mayUse = c => mySeatsOrSolo().includes(holder(c));
 async function moveCard(cid, z, opt = {}) {
   if (!canAct()) return;
-  const c = G.cards[cid]; if (!c) return;
+  const c = G.cards[cid]; if (!c) return; if (!opt.ok && !mayUse(c)) return toast(`${isHiddenToMe(c) ? 'This card' : cardLabel(c)} is ${nm(holder(c))}’s: you can’t move it.`);
   if ((z === 'bf' || z === 'land') && isInstSorc(card(c.k)) && !opt.f && !c.f) return c.z === 'stack' ? toast(`${cardLabel(c)} isn’t a permanent and doesn’t go to the battlefield.`) : c.z === 'hand' ? playCard(cid) : castFlow(cid, 'stack');
   if (z === 'bf' || z === 'land') z = laneZ(c, opt.f ?? (onBf(c) && !!c.f));
   const p = {}, actor = actorSeat(), from = c.z;
@@ -1700,9 +1711,52 @@ function mulligan(seat) {
   ids.forEach((id, i) => { p.cards[id] = { z: i < 7 ? 'hand' : 'lib', s: i, so: null }; });
   const m = ((G.mull || {})[seat] || 0) + 1;
   p.mull = { [seat]: m };
-  logp(p, seat, `takes a mulligan (${m}) and draws 7 new cards; put ${m} card${m > 1 ? 's' : ''} on the bottom yourself`);
+  logp(p, seat, `takes a mulligan${m > 1 ? ` (number ${m})` : ''} and draws 7 new cards${G.mg ? '' : `; put ${m} card${m > 1 ? 's' : ''} on the bottom yourself`}`);
   upd(p);
 }
+// ----- the opening hands (103.5). G.mg = { a: 'ask' | 'keep', b: … }: the game waits until both players keep. Both decide at the same time.
+// After a mulligan you see 7 new cards, and only when you keep do you choose which ones go to the bottom of your library.
+const opening = () => !!(G && G.mg && G.status === 'play' && ['a', 'b'].some(q => G.mg[q] !== 'keep'));
+const toKeep = () => (opening() && !S.spect ? [G.turn.first || G.turn.active, other(G.turn.first || G.turn.active)].find(q => (G.solo || mySeats().includes(q)) && G.mg[q] !== 'keep') || null : null);
+const nCards = n => `${n} card${n === 1 ? '' : 's'}`;
+function keepHand(seat, down) {
+  const p = { mg: { [seat]: 'keep' }, mb: { [seat]: down.length }, cards: {} }, s = Math.max(0, ...zoneOf(seat, 'lib').map(([, c]) => c.s)), n = zoneOf(seat, 'hand').length - down.length;
+  down.forEach((id, i) => { movePatch(p, id, 'lib', { bottom: true, quiet: true }); p.cards[id].s = s + 1 + i; });
+  logp(p, seat, down.length ? `keeps ${nCards(n)} and puts ${down.length} on the bottom of the library` : `keeps ${nCards(n)}`); upd(p); automation();
+}
+let HANDW = null;   // the window with the opening hand: { seat, refresh }
+function handWindow(force) {
+  const seat = toKeep(); if (HANDW) return HANDW.refresh(); if (!seat || modalClose || (!force && S.handShut === S.gid)) return;
+  let m = -1, step = 'ask', down = [], done = false, sig = '';
+  const box = h('div', { class: 'oh' }), title = () => `${G.solo ? nm(seat) + ': ' : ''}${step === 'bottom' ? `Choose ${nCards(m)} for the bottom of your library` : m ? 'Your new hand' : 'Your opening hand'}`;
+  const shut = () => { done = true; close(); }, put = () => {
+    const cs = zoneOf(seat, 'hand').sort(([, x], [, y]) => isLand(card(y.k)) - isLand(card(x.k)) || (card(x.k).mv || 0) - (card(y.k).mv || 0) || card(x.k).n.localeCompare(card(y.k).n)), land = cs.filter(([, c]) => isLand(card(c.k))).length, opp = other(seat), om = (G.mull || {})[opp] || 0, last = m >= 6;
+    const first = (G.turn.first || G.turn.active) === seat, chip = (x, c) => h('span', { class: c || '', text: x });
+    $('#modal .bh h2').textContent = title();
+    const row = h('div', { class: 'ohg' }, h('div', { class: 'ohr' }, cs.map(([id, c], i) => { const e = h('div', { class: 'gc' + (down.includes(id) ? ' sel' : ''), 'data-peek': c.art || c.k, 'data-hc': id, style: `--i:${i}`, onclick: step === 'bottom' ? () => { down = down.includes(id) ? down.filter(q => q !== id) : [...down, id].slice(-m); put(); } : null }, faceEl(c.art || c.k)); return e; })));
+    box.classList.toggle('kies', step === 'bottom');
+    box.put(h('div', { class: 'ohi' }, chip(first ? 'You go first: no card in your first draw step' : `${nm(opp)} goes first`, 'eerst'), chip(`${land} land${land === 1 ? '' : 's'}, ${cs.length - land} other`), G.solo ? null : chip(G.mg[opp] === 'keep' ? `${nm(opp)} keeps ${nCards(zoneOf(opp, 'hand').length)}` : om ? `${nm(opp)}: ${om} mulligan${om > 1 ? 's' : ''}, still choosing` : `${nm(opp)} is still choosing`, G.mg[opp] === 'keep' ? 'ok' : '')),
+      row, h('div', { class: 'ohb' }, step === 'bottom'
+        ? [h('button', { class: 'yn no', onclick: () => { step = 'ask'; down = []; put(); } }, h('span', { class: 'ynt', text: 'Back' })),
+          h('button', { class: 'yn yes', disabled: down.length !== m, onclick: () => { shut(); keepHand(seat, down); } }, h('span', { class: 'ynt', text: down.length === m ? `Start with these ${7 - m}` : `Click ${nCards(m - down.length)}` }))]
+        : [last ? null : h('button', { class: 'yn no', onclick: async ev => { const b = ev.currentTarget; if (b.disabled) return; box.querySelectorAll('button').forEach(x => x.disabled = true); if (fxOn()) { box.classList.add('weg'); await new Promise(q => setTimeout(q, 260)); } if (!done && opening()) mulligan(seat); } }, h('span', { class: 'ynt', text: 'Mulligan' }), h('span', { class: 'yns', text: `7 new cards, then ${m + 1} to the bottom` })),
+          h('button', { class: 'yn yes', onclick: () => { if (m) { step = 'bottom'; put(); } else { shut(); keepHand(seat, []); } } }, h('span', { class: 'ynt', text: 'Keep' }), h('span', { class: 'yns', text: m ? `Put ${nCards(m)} on the bottom, start with ${7 - m}` : 'Start with these 7 cards' }))]));
+    fitOpening();
+  };
+  const refresh = () => {   // something in the game changed: only redraw for what this window shows
+    if (!opening() || G.mg[seat] === 'keep' || S.view !== 'game') return shut();
+    const n = (G.mull || {})[seat] || 0, q = JSON.stringify([n, G.mg, G.mull, zoneOf(seat, 'hand').map(([id]) => id).sort()]); if (q === sig) return; sig = q;
+    const deal = n !== m; if (deal) { m = n; step = 'ask'; down = []; } box.classList.remove('weg', 'deel'); put(); if (deal && fxOn()) { void box.offsetWidth; box.classList.add('deel'); }
+  };
+  const close = openModal(title(), box, { firm: true, onclose: () => { HANDW = null; if (!done) { S.handShut = S.gid; if (S.view === 'game' && G) setTimeout(renderGame); } } });
+  $('#modal .box').classList.add('open'); HANDW = { seat, refresh }; refresh();
+}
+function fitOpening() {   // the largest cards that fit: in one row on a wide screen, in more rows on a phone
+  const g = $('#modal .ohg'); if (!g) return; const b = g.closest('.box'), q = getComputedStyle(b), n = g.firstChild.children.length, gap = 10, W = b.clientWidth - parseFloat(q.paddingLeft) - parseFloat(q.paddingRight), H = innerHeight * .95 - 4 - (b.scrollHeight - g.offsetHeight); let best = 0, cols = 1;
+  for (let c = 1; c <= n; c++) { const l = Math.ceil(n / c), w = Math.min((W - (c - 1) * gap) / c, (H - (l - 1) * gap - 14) / l / 1.4, 250); if (w > best) { best = w; cols = c; } }
+  g.style.setProperty('--cw', Math.floor(best) + 'px'); g.style.setProperty('--ch', Math.floor(best * 1.4) + 'px'); g.firstChild.style.width = Math.floor(best) * cols + (cols - 1) * gap + 1 + 'px';
+}
+addEventListener('resize', fitOpening);
 function stopsOf(seat, role) {
   const st = G.stops && G.stops[seat] && G.stops[seat][role];
   if (!st || (role === 'opp' && st.length === 1 && st[0] === 'block')) return DEFSTOPS[role];   // games from before priority
@@ -1803,8 +1857,11 @@ function prioOf(t) {
 }
 function passPatch(seat) {
   const t = G.turn, o = other(seat);
-  return { turn: { ack: { [seat]: true }, pr: t.ack[o] ? null : o } };
+  return { turn: { ack: { [seat]: true }, pr: t.ack[o] ? null : o }, ...(seat !== t.active && toBlock() ? { bd: t.n } : {}) };
 }
+// Blocks are final once the defending player is done with them (509.1). bd: the turn in which that happened; casting something in this step counts as well.
+const toBlock = () => PH[G.turn.ph].id === 'block' && G.bd !== G.turn.n && liveCards().some(([, c]) => c.atk);
+const noBlocks = () => (PH[G.turn.ph].id === 'block' && liveCards().some(([, c]) => c.atk) ? 'The blockers have been declared: blocks can’t be changed anymore.' : 'You can only choose blockers in the declare blockers step.');
 function advancePatch() {
   const t = clone(G.turn); const wc = clone(G.cards); const p = { cards: {}, turn: {}, pool: {} };
   if (t.n === 1 && t.step === 1 && t.ph === PHIDX.upkeep) {   // the very first upkeep, once both players have kept their hand
@@ -1837,6 +1894,7 @@ function advancePatch() {
       const hasAtk = Object.values(wc).some(c => c && c.atk);
       const [first, second] = id === 'block' && hasAtk ? [opp, act] : [act, opp];
       const stopFirst = first === act ? stopAct : stopOpp;
+      if (id === 'block' && hasAtk && !stopFirst) p.bd = t.n;
       t.ack = { [first]: !stopFirst, [second]: false }; t.pr = stopFirst ? first : second; break;
     }
   }
@@ -2850,6 +2908,7 @@ async function runTrig(q, t0, again) {
 }
 function autoRun() {
   const mine = mySeats();
+  if (opening()) return handWindow();
   if (runSba()) return void setTimeout(automation);
   if (finding().length) {
     for (const s of finding()) { const key = [S.gid, s, G.find[s].step].join(); if (mine.includes(s) && S.findDone !== key && S.findOpen !== key && !modalClose) { S.findOpen = key; openFind(s); } }
@@ -2884,6 +2943,7 @@ function autoRun() {
 }
 async function okClick() {
   if (!G || S.spect || G.status !== 'play') return;
+  if (opening()) return handWindow(true);
   const pr = prioOf(G.turn);
   if (!pr || !(G.solo || mySeats().includes(pr))) return;
   if (S.pick) return toast('Choose a card first, or click Cancel.');
@@ -2908,7 +2968,7 @@ async function okClick() {
 function stayHere() { S.idleNo = S.idle.key; S.idle = null; clearTimeout(S.idleT); renderGame(); }
 const isPassing = seat => !!(G && G.pass && G.pass[seat] === G.turn.n);
 async function passTurn() {
-  if (!G || S.spect) return;
+  if (!G || S.spect) return; if (opening()) return handWindow(true);
   if (G.status !== 'play') return;
   const seats = G.solo ? [S.persp] : mySeats(), off = seats.some(isPassing), pass = {}, act = G.turn.active;
   if (!off && seats.includes(act) && G.turn.ph <= PHIDX.main2) { const n = G.turn.n; if (!await payFirst(act) || !G || G.turn.n !== n) return; }
@@ -4536,7 +4596,7 @@ function fxStart() {   // before the page changes: what is different, and where 
   }
   for (const [id, c] of Object.entries(G.cards)) if (c && c.z !== 'lib' && !a.cards[id] && !c.ab && fresh(`${id}:new${c.z}`)) { if (c.tok) { if (bf(c.z)) ev.pop.push(id); } else ev.go.push({ id, o: { z: 'lib', o: c.o, c: c.c, k: c.k, hid: true, tg: [] }, z: c.z }); }
   for (const q of ['a', 'b']) { const n = ((G.life || {})[q] ?? 20) - a.life[q]; if (n && fresh(`life${q}${a.life[q]}>${n}`)) ev.life.push([q, n]); }
-  const lib = ev.go.filter(q => q.z === 'lib' || q.o.z === 'lib'); if (lib.length > 4) ev.go = ev.go.filter(q => !lib.includes(q));   // not for a new hand
+  const lib = ev.go.filter(q => q.z === 'lib' || q.o.z === 'lib'); if (lib.length > 7 || G.turn.n === 1 && opening()) ev.go = ev.go.filter(q => !lib.includes(q));   // not for a new hand
   if (ev.go.length > 24) return null;
   const f = fxFight(); if (f && f !== a.fight && fresh('fight' + f)) ev.fight = Object.entries(a.cards).filter(([, o]) => bf(o.z) && (o.atk || (o.blk && a.cards[o.blk]))).map(([id, o]) => ({ id, o }));
   const fin = fxEnd(); if (fin && fin !== a.end && fresh('end' + fin)) ev.end = fin;
@@ -4578,6 +4638,13 @@ function fxBeam(from, to, col, at) {   // a spell: runes at its source, a glowin
 function fxFly(q, to, at, ms, turn) {   // from its old place to a new one, growing or shrinking on the way
   const w = Math.max(q.box.w, to.w), g = fxGhost(q, w), s0 = q.box.w / w, s1 = to.w / w;
   g.animate([{ translate: '0 0', scale: s0 }, { translate: `${to.x - q.box.x}px ${to.y - q.box.y}px`, scale: s1, rotate: turn ? '90deg' : '0deg' }], { duration: ms, delay: at, fill: 'both', easing: 'cubic-bezier(.4,.1,.3,1)' }); fxGone(g, at + ms); return at + ms;
+}
+function fxDraw(q, to, at) {   // from the library to the hand: the card rises from the stack, turns over on the way when you may see it, and lands in the fan
+  const c = G.cards[q.id], w = Math.max(q.box.w, to.w), open = c && !isHiddenToMe(c), turn = h('div', { class: 'fxf' }, h('div', { class: 'gc' }, backEl(q.o.o)), open ? h('div', { class: 'gc voor' }, faceEl(c.art || c.k)) : null), g = fxGhost({ ...q, look: turn }, w), ms = 760;
+  const dx = to.x - q.box.x, dy = to.y - q.box.y, s0 = q.box.w / w, s1 = to.w / w, up = (q.o.o === S.persp ? -1 : 1) * Math.max(70, to.h * .75), e = CE.get(q.id), tilt = e ? getComputedStyle(e).getPropertyValue('--fr').trim() || '0deg' : '0deg';
+  g.animate([{ translate: '0 0', scale: s0, easing: 'cubic-bezier(.3,0,.5,1)' }, { translate: `${dx * .12}px ${up * .7}px`, scale: Math.max(s0, s1) * 1.12, offset: .3, easing: 'cubic-bezier(.4,0,.6,1)' }, { translate: `${dx * .72}px ${dy * .6 + up}px`, scale: s1 * 1.15, rotate: '4deg', offset: .72, easing: 'cubic-bezier(.3,0,.4,1)' }, { translate: `${dx}px ${dy}px`, scale: s1, rotate: tilt }], { duration: ms, delay: at, fill: 'both' });
+  if (open) turn.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(0)', offset: .28 }, { transform: 'rotateY(180deg)', offset: .68 }, { transform: 'rotateY(180deg)' }], { duration: ms, delay: at, fill: 'both', easing: 'ease-in-out' });
+  fxFlash('fxr', to, at + ms - 90, 340, '#e3c27a'); fxGone(g, at + ms); return at + ms;
 }
 function fxDie(q, to, at, slash, wait) {   // the card is struck, goes grey and then goes to the graveyard; a token falls apart
   const g = fxGhost(q, q.box.w), look = g.firstChild; if (wait) look.animate([{ opacity: 0 }, { opacity: 0 }], { duration: at });
@@ -4654,7 +4721,7 @@ function fxRun(ev) {
     else if (from && z === 'ex' && !onBoard) { const g = fxGhost(q, q.box.w); g.animate([{ filter: 'brightness(1)', opacity: 1, scale: 1 }, { filter: 'brightness(2.2) drop-shadow(0 0 16px #fff)', opacity: 1, scale: 1.05, offset: .45 }, { filter: 'brightness(3) drop-shadow(0 0 24px #fff)', opacity: 0, scale: 1.1, translate: '0 -22px' }], { duration: 560, delay: late, fill: 'both' }); fxGone(g, late + 560); t = late + 480; }
     else if (!q.to) continue;
     else {
-      const start = from ? late : o.z === 'lib' ? Math.min(nth - 1, 6) * 90 : 0; const star = onBoard && o.z === 'stack' && z === 'bf' && card(o.k).r === 'M'; t = star ? fxStar(q, q.to, start, G.cards[q.id].t) : fxFly(q, q.to, start, o.z === 'hand' ? 260 : 340, onBoard && z !== 'hand' && G.cards[q.id].t);
+      const start = from ? late : o.z === 'lib' ? Math.min(nth - 1, 6) * 130 : 0; const star = onBoard && o.z === 'stack' && z === 'bf' && card(o.k).r === 'M'; t = star ? fxStar(q, q.to, start, G.cards[q.id].t) : o.z === 'lib' && z === 'hand' && onBoard ? fxDraw(q, q.to, start) : fxFly(q, q.to, start, o.z === 'hand' ? 260 : 340, onBoard && z !== 'hand' && G.cards[q.id].t);
       if (onBoard) { fxHide(q.id, t); 
         if (z === 'bf' || z === 'land') { if (o.z !== 'hand') { fxFlash('fxr', q.to, t - 40, 380, col(o)); fxRune(q.to, t - 120, col(o)); } fxBits(q.to.x, q.to.y + q.to.h * .48, t - 30, star ? 22 : 8, { c: ['#b79a6a', '#8d7348', '#d8c391'], r: star ? 120 : 34, up: 6, wide: q.to.w, size: 7, ms: 520, cls: 'stof' }); }
       }
@@ -4699,7 +4766,8 @@ function renderGame() {
   }
   const me = S.persp, op = other(me);
   const was = S.banner && S.banner.g === S.gid ? S.banner.n : 0;   // the turn this tab showed last
-  if (G.status === 'play' && was !== G.turn.n) { S.banner = { g: S.gid, n: G.turn.n }; if (was ? G.turn.n > was : G.turn.n === 1) turnBanner(); }   // not when undo goes back to an earlier turn
+  if (G.status === 'play' && was !== G.turn.n && !opening()) { S.banner = { g: S.gid, n: G.turn.n }; if (was ? G.turn.n > was : G.turn.n === 1) turnBanner(); }   // not when undo goes back to an earlier turn
+  if (S.bsel && rulesOn() && !toBlock()) S.bsel = null;
   if (S.bsel && !(G.cards[S.bsel] && onBf(G.cards[S.bsel]) && !G.cards[S.bsel].blk && PH[G.turn.ph].id === 'block')) S.bsel = null;
   renderDie(); if (tipOn && !tipOn.isConnected) tipHide();
   const fx = fxStart();
@@ -4707,7 +4775,7 @@ function renderGame() {
   for (const id of [...CE.keys()]) if (!G.cards[id]) { CE.get(id).remove(); CE.delete(id); }
   for (const [side, seat] of [['me', me], ['opp', op]]) {
     $(`[data-name="${side}"]`).textContent = nm(seat);
-    { const pl = poolOf(seat); $(`[data-pool="${side}"]`).put(MANA.some(q => pl[q]) ? h('span', { class: 'manapool', title: 'Mana pool: empties at the end of every step or phase (106.4). Click to empty it.', onclick: () => canAct() && upd({ pool: { [seat]: ZPOOL() } }) }, poolPips(pl)) : null); }
+    { const pl = poolOf(seat); $(`[data-pool="${side}"]`).put(MANA.some(q => pl[q]) ? h('span', { class: 'manapool', title: 'Mana pool: empties at the end of every step or phase (106.4). Click to empty it.', onclick: () => canAct() && mySeatsOrSolo().includes(seat) && upd({ pool: { [seat]: ZPOOL() } }) }, poolPips(pl)) : null); }
     renderAvatar(side, seat);
     fillRows(side, seat);
     renderPiles(side, seat);
@@ -4719,7 +4787,7 @@ function renderGame() {
   renderPresence();
   const t = G.turn;
   const stk = stackCards();
-  const pr = prioOf(t);
+  const pr = opening() ? null : prioOf(t);
   const myPrio = !!pr && !S.spect && (G.solo || mySeats().includes(pr));
   const cdp = cdPending();
   for (const [side, seat] of [['me', me], ['opp', op]]) {
@@ -4727,7 +4795,8 @@ function renderGame() {
     const bar = $('[data-tbar="me"]'); if (side === 'me') { bar.classList.toggle('act', act); bar.classList.toggle('idle', !act); }
     const lostWhy = ((G.life || {})[seat] ?? 20) <= 0 ? 'is at 0 or less and loses (104.3b)' : (G.lostDraw || {})[seat] ? 'had to draw from an empty library and loses (704.5b)' : '';
     const parts = []; phaseStrip(side, seat);
-    if (G.status === 'done') parts.push(h('span', { class: 'tl', text: side === 'me' ? 'Game over' : nm(seat) }));
+    if (opening()) parts.push(h('span', { class: G.mg[seat] === 'keep' ? 'tl' : 'wait', text: G.mg[seat] === 'keep' ? 'ready to start' : 'choosing an opening hand' }));
+    else if (G.status === 'done') parts.push(h('span', { class: 'tl', text: side === 'me' ? 'Game over' : nm(seat) }));
     else if (act) parts.push(h('span', { class: 'tl', text: side === 'opp' ? 'taking their turn' : `Turn ${t.n} · ${you ? 'your turn' : nm(seat)}` }));
     else if (side === 'opp') parts.push(h('span', { class: 'wait', text: 'waiting' }));
     else parts.push(h('span', { class: 'tl', text: you && pr === seat ? 'You may respond' : `Turn ${t.n} · ${nm(t.active)}` }));
@@ -4745,23 +4814,24 @@ function renderGame() {
     const own = G.turn.active === S.persp, on = isPassing(S.persp);
     pb.textContent = idle ? 'Hold on' : own ? (on ? '✓ Turn passed' : 'Pass turn') : on ? '✓ Not responding' : 'No response';
     pb.classList.toggle('on', on); pb.setAttribute('aria-pressed', String(on));
-    pb.disabled = $('#extra').disabled = G.status !== 'play' || S.spect;
+    pb.disabled = $('#extra').disabled = G.status !== 'play' || S.spect || opening();
     pb.title = idle ? 'You can’t do anything else, so your turn passes automatically in a moment. Click to stay in this step.' : on ? 'Click again to turn this off (Enter)'
       : own ? 'Pass automatically until the end of this turn (stops if something is put on the stack). Click again to turn it off. (Enter)'
       : 'Let the rest of your opponent’s turn run: you play nothing. You still get to block, and to respond if something is put on the stack. Click again to turn it off. (Enter)';
   }
   const ok = $('#okbtn');
   ok.disabled = G.status !== 'play' || !myPrio;
+  if (toKeep()) ok.disabled = false;
   ok.classList.toggle('want', !ok.disabled && !idle); ok.classList.toggle('aftel', idle);
   const who = G.solo && pr ? ` (${nm(pr)})` : '';
-  ok.textContent = finding().length ? (finding().some(x => G.solo || mySeats().includes(x)) ? 'Search for a card…' : `${nm(finding()[0])} is searching…`) : trigs().length ? (trigs().some(([, x]) => G.solo || mySeats().includes(x.by)) ? 'Handling trigger…' : `Trigger of ${nm(trigs()[0][1].by)}…`) : !pr ? 'One moment…' : !myPrio ? 'Waiting for ' + nm(pr) : cdp && (G.solo || mySeats().includes(cdWho())) ? 'Combat damage…' : idle ? 'Turn is ending…' : okLabel(pr) + who;
+  ok.textContent = toKeep() ? 'Your opening hand' : opening() ? `Waiting for ${nm(['a', 'b'].find(q => G.mg[q] !== 'keep'))}` : finding().length ? (finding().some(x => G.solo || mySeats().includes(x)) ? 'Search for a card…' : `${nm(finding()[0])} is searching…`) : trigs().length ? (trigs().some(([, x]) => G.solo || mySeats().includes(x.by)) ? 'Handling trigger…' : `Trigger of ${nm(trigs()[0][1].by)}…`) : !pr ? 'One moment…' : !myPrio ? 'Waiting for ' + nm(pr) : cdp && (G.solo || mySeats().includes(cdWho())) ? 'Combat damage…' : idle ? 'Turn is ending…' : okLabel(pr) + who;
   ok.title = (stk.length ? `${cardLabel(stk[0][1])} resolves if your opponent passes too` : t.active === pr ? 'Done with this step' : 'You do nothing now') + ' (space bar)';
   priorityGlow(G.status === 'play' && !S.spect && pr === me && (G.solo || mySeats().includes(me)));
   renderSba();
   renderStack(stk);
   renderLog(); renderSay();
   renderSide();
-  if (S.pileModal) S.pileModal.refresh(); if (S.lifeUp) S.lifeUp();
+  if (S.pileModal) S.pileModal.refresh(); if (S.lifeUp) S.lifeUp(); if (HANDW || toKeep()) handWindow();
   fxPlay(fx);
 }
 // the steps of a turn: yours in the bar at the bottom, your opponent's under their avatar. In both you see, and set, where you stop.
@@ -4783,7 +4853,7 @@ function okLabel(seat) {
   if (stackCards().length) return 'Resolve';
   const atk = n(c => c.atk), blk = n(c => c.blk && c.c === seat);
   if (!own && id === 'attack' && atk && wantsStop(seat, t, 'block')) return 'Go to blockers';
-  if (!own) return id === 'block' && atk ? (blk ? `Block with ${blk}` : 'No blocks') : 'Pass';
+  if (!own) return id === 'block' && atk && toBlock() ? (blk ? `Block with ${blk}` : 'No blocks') : 'Pass';
   if (id === 'attack') return atk ? `Attack with ${atk}` : 'No attacks';
   if (id === 'block' && atk) return 'To damage';
   const next = PH.slice(t.ph + 1).find(p => wantsStop(seat, t, p.id));
@@ -4860,11 +4930,12 @@ function namesIn(text, k) {
 }
 function renderLog() {
   const lb = $('#logbox');
-  const ents = Object.values(G.log || {}).filter(Boolean).sort((a, b) => a.ts - b.ts).slice(-80);
+  const ents = Object.values(G.log || {}).filter(e => e && (!S.logf || (S.logf === 'chat') === !!e.chat)).sort((a, b) => a.ts - b.ts).slice(-80);
   const atBottom = lb.scrollTop + lb.clientHeight >= lb.scrollHeight - 30;
-  lb.put(...ents.map(e => e.chat ? h('div', { class: 'talk' }, h('span', { class: 'p' + e.p, text: nm(e.p) + ': ' }), h('q', { text: e.m })) : h('div', e.k ? { 'data-peek': e.k } : {}, e.p ? h('span', { class: 'p' + e.p, text: nm(e.p) + ' ' }) : null, h('span', {}, namesIn(e.m, e.k)))));
+  const f = S.logf || '', head = h('p', { class: 'lbh' }, h('b', { text: 'Log' }), [['', 'All'], ['game', 'Game'], ['chat', 'Chat']].map(([k, n]) => h('button', { class: f === k ? 'on' : '', 'aria-pressed': String(f === k), onclick: () => { S.logf = k; renderLog(); const l = $('#logbox'); l.scrollTop = l.scrollHeight; } }, n)));
+  lb.put(head, ...ents.map(e => e.chat ? h('div', { class: 'talk ' + (e.p === S.persp ? 'me' : 'opp') }, h('span', { class: 'p' + e.p, text: nm(e.p) }), h('q', { text: e.m })) : h('div', e.k ? { 'data-peek': e.k } : {}, e.p ? h('span', { class: 'p' + e.p, text: nm(e.p) + ' ' }) : null, h('span', {}, namesIn(e.m, e.k)))));
   if (atBottom) lb.scrollTop = lb.scrollHeight;
-  const said = ents.filter(e => e.chat && e.p !== S.persp).length, shut = sideShut();   // folded away: a dot when the other player said something since
+  const said = Object.values(G.log || {}).filter(e => e && e.chat && e.p !== S.persp).length, shut = sideShut();   // folded away: a dot when the other player said something since
   S.chatSeen = !shut || S.chatSeen == null ? said : Math.min(S.chatSeen, said); $('#fold').classList.toggle('nieuw', said > S.chatSeen);
 }
 function flipSide() { S.persp = other(S.persp); CE.clear(); buildGameSkeleton(); renderGame(); }
@@ -4901,7 +4972,6 @@ GV.addEventListener('click', e => {
   const pile = e.target.closest('[data-pile]');
   if (pile) { const [seat, z] = pile.dataset.pile.split(':'); return pileClick(seat, z, e); }
   const pl = S.pick && e.target.closest('.who.cand'); if (pl) return endPick(pl.dataset.pl);
-  if (touch && !S.pick && canAct() && G && e.target.closest('[data-ohand]') && !e.target.closest('.fromex')) return oppHandMenu(other(S.persp), e);
   const el = e.target.closest('[data-cid]'); if (el && G) cardClick(el.dataset.cid, e, el);
 });
 function cardClick(cid, e, el) {
@@ -4911,12 +4981,12 @@ function cardClick(cid, e, el) {
   if (c.z === 'bf' || c.z === 'land') {
     const ph = PH[G.turn.ph].id;
     if (onBf(c) && ph === 'attack' && c.c === G.turn.active && mySeatsOrSolo().includes(c.c) && (!c.t || c.atk)) return toggleAttack(cid);
-    if (onBf(c) && ph === 'block' && c.c !== G.turn.active && mySeatsOrSolo().includes(c.c) && (c.blk || !c.t && gIsCreature(c))) return toggleBlock(cid, e);
-    if (ph === 'block' && c.atk && mySeatsOrSolo().includes(other(c.c))) {
+    if (onBf(c) && ph === 'block' && (toBlock() || !rulesOn()) && c.c !== G.turn.active && mySeatsOrSolo().includes(c.c) && (c.blk || !c.t && gIsCreature(c))) return toggleBlock(cid, e);
+    if (ph === 'block' && c.atk && (toBlock() || !rulesOn()) && mySeatsOrSolo().includes(other(c.c))) {
       if (S.bsel) return toggleBlock(S.bsel, e, cid);
       if (!G.solo) return toast('First click your own creature that should block, then this attacker.');
     }
-    return touch && !mySeatsOrSolo().includes(c.c) ? cardMenu(cid, e) : tapToggle(cid, e);
+    return !mayUse(c) ? (touch ? cardMenu(cid, e) : undefined) : tapToggle(cid, e);
   }
   if (touch) cardMenu(cid, e);   // a card in your hand
 }
@@ -4924,14 +4994,12 @@ GV.addEventListener('contextmenu', e => {
   if (touch) return e.preventDefault();   // some phones send this too when you hold a card; the finger code below already did the work
   const pile = e.target.closest('[data-pile]');
   if (pile) { e.preventDefault(); const [seat, z] = pile.dataset.pile.split(':'); return z === 'lib' ? libMenu(seat, e) : pileClick(seat, z, e); }
-  const oh = e.target.closest('[data-ohand]');
-  if (oh && canAct() && !e.target.closest('.fromex')) { e.preventDefault(); return oppHandMenu(other(S.persp), e); }
   const el = e.target.closest('[data-cid]'); if (!el || !G) return;
   e.preventDefault(); cardMenu(el.dataset.cid, e);
 });
 GV.addEventListener('dragstart', e => {
   const el = e.target.closest && e.target.closest('[data-cid]'); if (!el || !canAct()) { e.preventDefault(); return; }
-  const c = G.cards[el.dataset.cid]; if (!c || c.z === 'lib' || (c.z === 'hand' && isHiddenToMe(c))) { e.preventDefault(); return; }
+  const c = G.cards[el.dataset.cid]; if (!c || c.z === 'lib' || !mayUse(c) && !mayPlay(c, S.persp)) { e.preventDefault(); return; }
   e.dataTransfer.setData('text/plain', el.dataset.cid); e.dataTransfer.effectAllowed = 'move'; S.dragging = el.dataset.cid; S.sort = sortRow(el.dataset.cid); S.hup = null; showGoal(c);
   setTimeout(() => { if (S.dragging) { const u = S.sort ? unitOf(S.dragging) : el; u.classList.add('drag'); el.classList.remove('up'); } });   // after the browser has taken its picture of the card
 });
@@ -4973,14 +5041,14 @@ document.addEventListener('touchstart', e => {
   if (hand && !(at && at.classList.contains('fromex'))) { const i = fanAt(p.clientX, true); cid = i < 0 ? null : fanOf(hand)[i].dataset.cid; handUp(cid); } else if (game) handUp(null);
   if (!at && !cid || e.target.closest('button')) return;
   TP = { x: p.clientX, y: p.clientY, cid, hand, k: at ? at.dataset.peek : '', opp: game && !!e.target.closest('[data-ohand]') && !e.target.closest('.fromex'), stack: game && !!e.target.closest('.sitem'), game };
-  TP.t = setTimeout(() => { if (!TP || TP.moved) return; TP.held = true; const ev = { clientX: TP.x, clientY: TP.y }; if (TP.opp) { if (canAct() && !S.pick) oppHandMenu(other(S.persp), ev); } else if (TP.cid && !S.pick) cardMenu(TP.cid, ev); else if (TP.cid && !isHiddenToMe(G.cards[TP.cid])) bigCard(G.cards[TP.cid].art || G.cards[TP.cid].k); else if (!TP.cid) { if (at.matches('.tile, .sc, .dl-row')) poolCard(TP.k); else bigCard(TP.k); } }, 380);
+  TP.t = setTimeout(() => { if (!TP || TP.moved) return; TP.held = true; const ev = { clientX: TP.x, clientY: TP.y }; if (TP.opp) return; if (TP.cid && !S.pick) cardMenu(TP.cid, ev); else if (TP.cid && !isHiddenToMe(G.cards[TP.cid])) bigCard(G.cards[TP.cid].art || G.cards[TP.cid].k); else if (!TP.cid) { if (at.matches('.tile, .sc, .dl-row')) poolCard(TP.k); else bigCard(TP.k); } }, 380);
 }, { passive: true, capture: true });
 document.addEventListener('touchmove', e => {
   if (!TP) return; const p = e.touches[0], dx = p.clientX - TP.x, dy = p.clientY - TP.y; if (TP.held) { if (e.cancelable) e.preventDefault(); return; }
   if (!TP.moved && Math.hypot(dx, dy) < 10) return; TP.moved = true; clearTimeout(TP.t); if (!TP.game || TP.stack || TP.opp) return; if (e.cancelable) e.preventDefault();
   if (!TP.drag && TP.hand && !(dy < -24 && -dy > Math.abs(dx)) && p.clientY > TP.hand.getBoundingClientRect().top - 8) { const i = fanAt(p.clientX, true); if (i >= 0 && !(G.cards[TP.cid] || {}).pl) { TP.cid = fanOf(TP.hand)[i].dataset.cid; handUp(TP.cid); } return; }
   if (!TP.drag) {
-    const c = G.cards[TP.cid]; if (!c || !canAct() || S.pick || G.status !== 'play' || c.z === 'lib' || isHiddenToMe(c)) return;
+    const c = G.cards[TP.cid]; if (!c || !canAct() || S.pick || G.status !== 'play' || c.z === 'lib' || !mayUse(c) && !mayPlay(c, S.persp)) return;
     TP.drag = true; S.dragging = TP.cid; S.sort = null; S.hup = null; showGoal(c); const el = CE.get(TP.cid); if (el) { el.classList.remove('up'); el.classList.add('drag'); }
     document.body.append(TP.ghost = h('div', { class: 'sleep' }, faceEl(c.art || c.k, typeof c.tok === 'object' ? c.tok : null)));
   }
@@ -5049,7 +5117,7 @@ async function toggleAttack(cid) {
   upd(logp({ cards: { [cid]: { atk: on, t } } }, c.c, on ? `attacks with ${cardLabel(c)}` : `takes ${cardLabel(c)} back out of the attack`, c.k));
 }
 async function toggleBlock(cid, e, target) {   // first the blocker, then the attacker it blocks
-  const c = G.cards[cid]; if (!c) return;
+  const c = G.cards[cid]; if (!c) return; if (rulesOn() && !toBlock()) { S.bsel = null; renderGame(); return toast(noBlocks()); }
   if (c.blk) return upd(logp({ cards: { [cid]: { blk: false } } }, c.c, `no longer blocks with ${cardLabel(c)}`, c.k));
   const attackers = liveCards().filter(([, x]) => x.atk && x.c !== c.c);
   if (!target && attackers.length) { S.bsel = S.bsel === cid ? null : cid; mouseXY = e ? { x: e.clientX, y: e.clientY } : null; return renderGame(); }
@@ -5105,6 +5173,11 @@ function cardMenu(cid, e) {
   const big = hidden || c.f && isHiddenToMe(c) ? {} : { k: c.art || c.k, tok: typeof c.tok === 'object' ? c.tok : null, c };
   if (!canAct()) { if (touch && big.k) bigCard(big.k); return; }
   if (G.status === 'done') { if (!hidden && c.k) showMenu(e.clientX, e.clientY, title, [['Note about this card…', () => noteDialog(c.k)]], big); return; }
+  if (!mayUse(c)) {   // someone else's card: only look, or play it when an effect lets you
+    const own = hidden ? '' : `owner: ${nm(c.o)}` + (holder(c) !== c.o ? `, now controlled by ${nm(holder(c))}` : ''), l = mayPlay(c, S.persp) ? [[isLand(card(c.k)) ? 'Play land from exile' : 'Cast from exile (on the stack)', () => playCard(cid), 1]] : [];
+    if (!hidden && c.k) l.push(['Note about this card…', () => noteDialog(c.k)]); if (!l.length) return;
+    return showMenu(e.clientX, e.clientY, own ? h('span', {}, title, h('span', { class: 'own' + (holder(c) !== c.o ? ' away' : ''), text: own })) : title, l, big);
+  }
   const it = []; const mv = (l, z, o, top) => it.push([l, () => moveCard(cid, z, o), top]);   // the third value: a big button when the menu is a sheet
   const k = card(c.k);
   if (c.z === 'hand') {
@@ -5118,7 +5191,7 @@ function cardMenu(cid, e) {
   } else if (c.z === 'bf' || c.z === 'land') {
     const mine = mySeatsOrSolo().includes(c.c), ph = PH[G.turn.ph].id, act = G.turn.active === c.c;   // for a finger: what makes sense now comes first
     it.push([c.t ? 'Untap' : 'Tap', () => tapToggle(cid, e), mine]);
-    if (onBf(c)) { it.push([c.atk ? 'No attacks' : 'Attack', () => toggleAttack(cid), mine && ph === 'attack' && act && gIsCreature(c)]); it.push([c.blk ? 'Don’t block' : 'Block', () => toggleBlock(cid), mine && ph === 'block' && !act && gIsCreature(c)]); }
+    if (onBf(c)) { it.push([c.atk ? 'No attacks' : 'Attack', () => toggleAttack(cid), mine && ph === 'attack' && act && gIsCreature(c)]); if (!rulesOn() || toBlock() && !act) it.push([c.blk ? 'Don’t block' : 'Block', () => toggleBlock(cid), mine && ph === 'block' && !act && gIsCreature(c)]); }
     if (mine) for (const a of dueAbs(c).slice(0, 1)) it.push([`${a.name} automatically: ${dueAt(c) ? DUEAT[dueAt(c)] : 'no'}…`, () => dueAtDialog(c, a)]);
     if (mine) it.push([`Sacrifice${c.f ? '' : ' ' + cardLabel(c)}`, () => sacrifice(cid)]);
     if (!gIsCreature(c) && !isLand(k)) it.push([hostOf(c) ? 'Move to another card…' : 'Attach to…', () => attachTo(cid)]);
@@ -5173,22 +5246,18 @@ function cardMenu(cid, e) {
   showMenu(e.clientX, e.clientY, own ? h('span', {}, title, h('span', { class: 'own' + (onBf(c) && c.c !== c.o ? ' away' : ''), text: own })) : title, it, big);
 }
 function libMenu(seat, e) {
-  if (!canAct()) return;
-  const mine = mySeatsOrSolo().includes(seat);
+  if (!canAct() || !mySeatsOrSolo().includes(seat)) return;
   const it = [];
-  if (mine) {
-    it.push(['Draw 1 card', () => draw(seat, 1)]);
-    it.push(['Draw X cards…', async () => { const n = await askNum('Draw', 'How many cards?', 2); if (n > 0) draw(seat, n); }]);
-    it.push(['Look at top X (scry/surveil)…', async () => { if (!(await libGate(seat, 'look'))) return; const n = await askNum('Top cards', 'How many?', 3); if (n > 0) openPile(seat, 'lib', { top: n }); }]);
-    it.push(['Search library', async () => { if (await libGate(seat, 'search')) openPile(seat, 'lib', { search: true }); }]);
-    it.push(['Shuffle', () => upd(shufflePatch({}, seat))]);
-    it.push(null);
-    it.push(['Mulligan (hand back, 7 new cards)', async () => { if (await confirmBox('Mulligan', 'Shuffle your hand back into your library and draw 7 new cards?')) mulligan(seat); }]);
-  }
+  it.push(['Draw 1 card', () => draw(seat, 1)]);
+  it.push(['Draw X cards…', async () => { const n = await askNum('Draw', 'How many cards?', 2); if (n > 0) draw(seat, n); }]);
+  it.push(['Look at top X (scry/surveil)…', async () => { if (!(await libGate(seat, 'look'))) return; const n = await askNum('Top cards', 'How many?', 3); if (n > 0) openPile(seat, 'lib', { top: n }); }]);
+  it.push(['Search library', async () => { if (await libGate(seat, 'search')) openPile(seat, 'lib', { search: true }); }]);
+  it.push(['Shuffle', () => upd(shufflePatch({}, seat))]);
+  if (!G.mg) it.push(null, ['Mulligan (hand back, 7 new cards)', async () => { if (await confirmBox('Mulligan', 'Shuffle your hand back into your library and draw 7 new cards?')) mulligan(seat); }]);
+
   it.push(['Mill 1', () => millN(seat, 1)]);
   it.push(['Mill X…', async () => { const n = await askNum('Mill', 'How many cards?', 3); if (n > 0) millN(seat, n); }]);
   it.push(['Exile the top card', () => { const t = zoneOf(seat, 'lib')[0]; if (t) moveCard(t[0], 'ex'); }]);
-  if (!mine) it.push(['Shuffle', () => upd(shufflePatch({}, seat))]);
   showMenu(e.clientX, e.clientY, 'Library of ' + nm(seat) + ` (${zoneOf(seat, 'lib').length})`, it);
 }
 async function millN(seat, n) {
@@ -5199,12 +5268,6 @@ async function millN(seat, n) {
     if (await ruleDialog(probs) !== 'ignore') return;
   }
   zoneOf(seat, 'lib').slice(0, n).forEach(([id]) => movePatch(p, id, 'gy', { quiet: true })); logp(p, seat, `mills ${n}`); upd(p);
-}
-function oppHandMenu(seat, e) {
-  const hand = zoneOf(seat, 'hand');
-  showMenu(e.clientX, e.clientY, 'Hand of ' + nm(seat) + ` (${hand.length})`, [
-    ['Make them discard at random', async () => { if (!hand.length) return; const p = {}; if (rulesOn() && !effWindow()) { const probs = [`${nm(seat)} only discards through an effect that resolves (701.9).`]; if (await ruleDialog(probs) !== 'ignore') return; } const [id] = hand[Math.floor(Math.random() * hand.length)]; movePatch(p, id, 'gy', { quiet: true }); logp(p, S.persp, `makes ${nm(seat)} discard ${card(G.cards[id].k).n} at random`, G.cards[id].k); upd(p); }],
-    ['Look at hand (is logged)', () => { upd(logp({}, S.persp, `looks at the hand of ${nm(seat)}`)); openPile(seat, 'hand', { peek: true }); }]]);
 }
 function pileClick(seat, z, e) {
   if (z === 'lib') { if (canAct()) libMenu(seat, e); return; }
@@ -5225,7 +5288,7 @@ function openPile(seat, z, opt) {
   const foot = h('div', { class: 'row' },
     opt.search ? h('button', { class: 'pri', onclick: () => { upd(shufflePatch({}, seat)); close(); } }, 'Done, and shuffle') : null,
     h('button', { onclick: () => close() }, 'Close'));
-  const close = openModal(title, h('div', {}, h('p', { class: 'small mut', text: 'Click a card to move it.' }), grid, foot), { wide: true, onclose: () => { S.pileModal = null; } });
+  const close = openModal(title, h('div', {}, mySeatsOrSolo().includes(seat) && !S.spect ? h('p', { class: 'small mut', text: 'Click a card to move it.' }) : null, grid, foot), { wide: true, onclose: () => { S.pileModal = null; } });
   if (opt.search) upd(logp({}, seat, 'searches through the library'));
   S.pileModal = { refresh }; refresh();
 }
@@ -5404,7 +5467,7 @@ function renderDeckSide() {
     h('div', { class: 'row' }, sel, h('button', { class: 'sm', onclick: quickDeckDialog }, 'Quick deck…')),
     h('label', {}, 'Name', name),
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: saveDeck }, 'Save'), D.id ? h('button', { onclick: () => { S.deck = { ...clone(D), id: null, name: D.name + ' (copy)' }; S.deckDirty = true; renderDeckSide(); } }, 'Copy') : null,
-      D.id ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete deck', `Delete "${D.name}"?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = newDeckBuf(); S.deckDirty = false; renderPool(); renderDeckSide(); } } }, 'Delete') : null,
+      D.id && (!notMine(D) || S.owner === true) ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete deck', `Delete "${D.name}"?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = newDeckBuf(); S.deckDirty = false; renderPool(); renderDeckSide(); } } }, 'Delete') : null,
       h('button', { class: 'ghost', onclick: deckTextDialog }, 'Text in/out')),
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', { text: `${total} cards` }), h('span', { class: 'small mut', text: total < 40 ? 'limited: at least 40' : '' })),
     h('div', { class: 'curve' }, curve.map((n, i) => h('div', { style: `height:${(n / mx) * 100}%` }, h('b', { text: n || '' }), h('span', { text: i === 7 ? '7+' : i })))),
@@ -5413,14 +5476,16 @@ function renderDeckSide() {
     groups.map(([t, list]) => list.length ? [h('h3', { text: `${t} (${list.reduce((a, [, q]) => a + q, 0)})` }), list.sort((a, b) => (a[0].mv - b[0].mv) || a[0].n.localeCompare(b[0].n)).map(([c, q]) => row(c, q))] : null),
     !S.db ? h('p', { class: 'small mut', text: 'You can save once the database is connected.' }) : null);
 }
+const notMine = D => !!(D && D.id && S.decks[D.id] && S.decks[D.id].by && normName(S.decks[D.id].by) !== normName(S.name || ''));   // a deck another player saved
 async function saveDeck() {
   if (!S.db) return; if (needName()) return;
-  const D = S.deck; const data = { name: (D.name || 'Deck').trim().slice(0, 60), by: S.name, cards: D.cards, updated: Date.now() };
+  const D = S.deck; if (notMine(D)) { const w = S.decks[D.id]; D.id = null; if (D.name === w.name) D.name = `${w.name} (${S.name})`; toast(`This deck is ${w.by}’s, so your version is saved as a new deck.`); }
+  const data = { name: (D.name || 'Deck').trim().slice(0, 60), by: S.name, cards: D.cards, updated: Date.now() };
   if (D.pool) Object.assign(data, { pool: D.pool, packs: D.packs || [], seed: D.seed || 0 });
   try {
     if (D.id) await S.db.doc('decks/' + D.id).set(data);
     else { const ref = S.db.collection('decks').doc(); await ref.set(data); D.id = ref.id; }
-    S.deckDirty = false; toast('Deck saved.'); renderDeckSide();
+    S.deckDirty = false; toast(`“${data.name}” saved.`); renderDeckSide();
   } catch (e) { toast('Saving failed: ' + (e.message || e.code)); }
 }
 function deckTextDialog() {
@@ -5708,7 +5773,7 @@ function renderSealed() {
     h('button', { class: 'np', onclick: bestDeckDialog, title: 'Builds the strongest two-color deck from your pool: by power, curve and synergy' }, 'Quick deck…'),
     h('button', { onclick: () => { if (Object.keys(D.cards).length) { D.cards = {}; S.deckDirty = true; renderSealed(); } } }, 'Empty deck'),
     h('button', { class: 'sm pri', onclick: sealedDialog }, 'New pool…'),
-    D.id ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete deck', `Delete "${D.name}"?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = null; S.deckDirty = false; renderSealedView(); } } }, 'Delete') : null,
+    D.id && (!notMine(D) || S.owner === true) ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete deck', `Delete "${D.name}"?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = null; S.deckDirty = false; renderSealedView(); } } }, 'Delete') : null,
     h('span', { class: 'small mut', text: `Pool ${D.seed} · ${Object.keys(sp).reduce((a, k) => a + (veiled(k) ? 0 : +sp[k] || 0), 0)} cards` }),
     h('label', { class: 'small', style: 'margin-left:auto' }, 'Card size', size));
   if (PHONE.matches) return sealedPhone(v, top, left);

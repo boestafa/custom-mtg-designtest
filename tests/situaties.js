@@ -1268,4 +1268,49 @@ module.exports = test => {
     await t.do(() => { activate('pl', abilitiesOf(G.cards.pl).find(a => a.name === 'Season')); }); await t.is('de naam van het keyword staat er niet voor', "[G.cards[stackCards()[0][0]].ab.startsWith('Season: '), /season/i.test($('#stackbox .sfx').textContent), $('#stackbox .sfx').textContent.length > 5].join()", 'true,false,true');
     await t.is('geen naam van de kaart', "$('#stackbox .sinfo').textContent.includes('Steam Sprite')", false); await t.resolve();
   });
+
+  test('openingshand: houden, mulligan en kaarten onderop', async t => {
+    const seven = side => Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map(i => [side.toLowerCase() + i, [i < 3 ? 'Mountain' : 'Cabbage Bear', side, { z: 'hand' }]]));
+    await t.setup({ ...seven('F'), ...seven('O') });
+    for (const p of [t.f, t.o]) await p.evaluate(() => { S.handShut = null; });
+    await t.do(() => upd({ mg: { a: 'ask', b: 'ask' }, mull: { a: 0, b: 0 }, turn: { first: G.turn.active } }));
+    const shown = "document.querySelectorAll('#modal .ohr .gc').length", hand = s => `zoneOf('${t[s]}', 'hand').length`, title = "$('#modal .bh h2').textContent";
+    for (const p of [t.f, t.o]) await t.is('beide spelers zien hun hand', shown, 7, p);
+    await t.is('landen vooraan', "[...document.querySelectorAll('#modal .ohr .gc')].map(e => e.dataset.hc).slice(0, 3).sort().join()", 'f0,f1,f2', t.f);
+    await t.is('niets anders kan nog', "[canAct(), $('#passbtn').disabled].join()", 'false,true', t.f);
+    await t.f.click('#modal .ohb .yes'); await t.is('gehouden', `G.mg['${t.F}']`, 'keep'); await t.is('venster dicht', '!modalClose', true, t.f); await t.is('wacht op de ander', "/^Waiting for/.test($('#okbtn').textContent)", true, t.f);
+    await t.is('de ander ziet dat', "/keeps 7 cards/.test($('#modal .ohi').textContent)", true, t.o);
+    for (let i = 1; i <= 2; i++) { await t.o.click('#modal .ohb .no'); await t.is('mulligan', `G.mull['${t.O}']`, i, t.f); await t.is('zeven nieuwe', shown, 7, t.o); }
+    await t.is('nieuwe titel', title, 'Your new hand', t.o); await t.o.click('#modal .ohb .yes'); await t.is('kiezen', title, 'Choose 2 cards for the bottom of your library', t.o);
+    await t.is('nog niet', "$('#modal .ohb .yes').disabled", true, t.o); await t.o.evaluate(() => { for (const i of [0, 6]) document.querySelectorAll('#modal .ohr .gc')[i].click(); });
+    const ids = await t.o.evaluate(() => [...document.querySelectorAll('#modal .ohr .gc.sel')].map(e => e.dataset.hc));
+    if (ids.length !== 2) throw Error('twee gekozen, niet ' + ids.length);
+    await t.o.click('#modal .ohb .yes'); await t.is('vijf over', hand('O'), 5, t.f);
+    await t.is('onderaan', `zoneOf('${t.O}', 'lib').slice(-2).map(([i]) => i).sort().join()`, ids.sort().join(), t.f); await t.is('het spel begint', '[opening(), canAct()].join()', 'false,true', t.f);
+  });
+
+  test('alleen je eigen kaarten en wat je controleert', async t => {
+    await t.setup({ mijn: ['Cabbage Bear', 'F'], zijn: ['Cabbage Bear', 'O'], geleend: ['Cabbage Bear', 'O', { c: t.F }], graf: ['Cabbage Bear', 'O', { z: 'gy' }], h: ['Cabbage Bear', 'O', { z: 'hand' }] });
+    for (const id of ['zijn', 'graf', 'h']) await t.do(id => { moveCard(id, 'ex'); }, id);
+        await t.is('niets van de ander verplaatst', "['zijn', 'graf', 'h'].map(i => G.cards[i].z).join()", 'bf,gy,hand');
+    const menu = id => t.f.evaluate(id => { hideMenu(); cardMenu(id, { clientX: 200, clientY: 200, preventDefault() {}, stopPropagation() {} }); return [...document.querySelectorAll('#menu button')].map(b => b.textContent).join(); }, id);
+    if (await menu('zijn') !== 'Note about this card…') throw Error('menu van de ander: ' + await menu('zijn'));
+    if (!/Sacrifice/.test(await menu('geleend'))) throw Error('menu van wat je controleert: ' + await menu('geleend'));
+    await t.do(() => { hideMenu(); libMenu(other(S.persp), { clientX: 200, clientY: 200 }); }); await t.is('geen menu op zijn library', "$('#menu').style.display !== 'block'", true, t.f);
+    await t.do(() => { sacrifice('geleend'); }); await t.is('wat je controleert wel', t.zone('geleend'), 'gy');
+  });
+
+  test('blokken staan vast zodra de verdediger klaar is', async t => {
+    await t.setup({ groot: ['Dragon of the Pizza Oven', 'F', { atk: true, t: true }], muur: ['Cabbage Bear', 'O'], tweede: ['Cabbage Bear', 'O'] });
+    await t.do(() => upd({ cards: { groot: { k: G.cards.muur.k } }, turn: { ph: PHIDX.block, ack: { a: false, b: false }, pr: other(G.turn.active), step: G.turn.step + 1 } })); await t.is('blokkeren mag', 'toBlock()', true);
+    await t.do(async () => { await toggleBlock('muur', null, 'groot'); }, null, t.o); await t.is('geblokt', 'G.cards.muur.blk', 'groot'); await t.do(() => { okClick(); }, null, t.o); await t.is('vast', '[G.bd === G.turn.n, toBlock()].join()', 'true,false');
+    await t.do(() => { upd({ turn: { pr: other(G.turn.active), ack: { a: false, b: false } } }); }); await t.is('weer aan zet', 'prioOf(G.turn) === S.persp', true);
+    await t.do(async () => { await toggleBlock('tweede', null, 'groot'); await toggleBlock('muur'); }, null, t.o); await t.is('niets veranderd', '[G.cards.muur.blk, !!G.cards.tweede.blk].join()', 'groot,false', t.f);
+  });
+
+  test('chat en spelacties zijn in het logboek te scheiden', async t => {
+    await t.setup({ beer: ['Cabbage Bear', 'F'] }); await t.do(() => { say('hoi daar'); }); await t.is('ballon van de ander', "[...document.querySelectorAll('#logbox .talk.opp q')].pop().textContent", 'hoi daar'); await t.is('eigen ballon', "[...document.querySelectorAll('#logbox .talk.me q')].pop().textContent", 'hoi daar', t.f);
+    const kies = n => t.o.evaluate(n => { [...document.querySelectorAll('.lbh button')].find(b => b.textContent === n).click(); return [document.querySelectorAll('#logbox .talk').length > 0, document.querySelectorAll('#logbox > div:not(.talk)').length > 0].join(); }, n);
+    for (const [n, w] of [['Chat', 'true,false'], ['Game', 'false,true'], ['All', 'true,true']]) { const g = await kies(n); if (g !== w) throw Error(`${n}: ${g}`); }
+  });
 };
