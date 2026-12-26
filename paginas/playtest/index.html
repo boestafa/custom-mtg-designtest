@@ -1860,7 +1860,7 @@ function resolveTop() {
   };
   if (gone) { logp(p, by, `${c.ab ? 'the ability of ' + (card(c.k).n || name) : name} has no legal target anymore and does nothing (608.2b)`, c.k); leaveStack(p, cid); }
   else if (c.ab) {
-    p.cards[cid] = null; logp(p, by, `ability resolves: ${c.ab}`, c.k);
+    p.cards[cid] = null; logp(p, by, `ability resolves: ${shortTxt(c.ab, 120)}`, c.k);
     if (c.eq && c.att && [c.eq, c.att].every(x => G.cards[x] && onBf(G.cards[x])) && !(c.lk && riderOf(G.cards[c.att]))) { if (c.lk) linkPatch(p, c.eq, c.att, by); else p.cards[c.eq] = { att: c.att }; }
     else if (c.eq) logp(p, by, 'the target is gone: nothing happens');
     else if (c.cy) {   // cycling: draw, or search for a card of the given type
@@ -3791,7 +3791,7 @@ async function activate(cid, ab, opt = {}) {
   if (ab.loy != null) p.cards[cid] = dmerge(p.cards[cid] || {}, { au: { loy: G.turn.n }, cnt: { loyalty: Math.max(0, ((c.cnt || {}).loyalty || 0) + ab.loy) } });
   for (const f of extra) f(p);
   const id = 't' + rid(6);
-  p.cards[id] = { k: c.k || '', ab: noFx(ab.eff) ? ab.name : shortTxt((ab.name ? ab.name + ': ' : '') + (ab.name === 'Equip' && opt.att && G.cards[opt.att] ? `attach to ${cardLabel(G.cards[opt.att])}` : ab.eff), 120), z: 'stack', s: nextS(), o: seat, c: seat, by: seat };
+  p.cards[id] = { k: c.k || '', ab: noFx(ab.eff) ? ab.name : shortTxt((ab.name ? ab.name + ': ' : '') + (ab.name === 'Equip' && opt.att && G.cards[opt.att] ? `attach to ${cardLabel(G.cards[opt.att])}` : ab.eff), 400), z: 'stack', s: nextS(), o: seat, c: seat, by: seat };
   hint(p, 'act')[id] = { name: String(ab.name || '').toLowerCase(), i: ab.i }; p._.by = seat;
   Object.assign(p.cards[id], { src: cid, ...(onBf(c) ? { was: lastKnown(c) } : {}), ...(fx ? { fx } : {}), ...(tg ? { tg } : {}) });
   if (ab.cy) p.cards[id].cy = ab.cy;
@@ -4832,8 +4832,9 @@ function renderStack(stk) {
   });
   const [, top] = stk[0], pr = prioOf(G.turn), who = top.by || top.c, tg = (top.tg || []).flatMap(g => g.ids), busy = trigs()[0];
   const wait = top.rs || busy ? `${nm(busy ? busy[1].by : who)} is carrying out the effect` : finding().length ? `${nm(finding()[0])} is searching for a card` : pr ? `waiting for ${mySeats().includes(pr) && !G.solo ? 'you' : nm(pr)}` : 'resolving…';
+  const kw = MECHS.find(q => String(top.ab || '').startsWith(q.naam + ': ')), effect = kw ? top.ab.slice(kw.naam.length + 2) : top.ab;   // only what it does, without the name of the keyword
   box.put(h('div', { class: 'shead', text: n > 1 ? `Stack: ${n}, front one first` : 'Stack' }), h('div', { class: 'spile' }, items),
-    h('div', { class: 'sinfo' }, h('b', { text: top.ab ? card(top.k).n || 'Ability' : cardLabel(top) }), top.ab ? h('span', { text: top.ab }) : null, h('span', { class: 'mut', text: 'by ' + nm(who) + (top.X != null ? `, X = ${top.X}` : '') }),
+    h('div', { class: 'sinfo' }, top.ab ? h('span', { class: 'sfx' }, richText(effect)) : null, top.X != null ? h('span', { class: 'mut', text: `X = ${top.X}` }) : null,   // the card itself says the rest; its frame shows whose it is
       tg.length ? h('span', { class: 'stg', text: 'target: ' + [...new Set(tg)].map(targetName).join(', ') }) : top.to ? h('span', { class: 'stg', text: 'to the battlefield of ' + nm(top.to) }) : null, h('span', { class: 'swait', text: wait })));
   // creatures move to the left only when the pile would cover them
   const bd = $('.board'); bd.classList.remove('stkroom'); const left = box.getBoundingClientRect().left;
