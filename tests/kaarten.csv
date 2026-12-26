@@ -46,3 +46,4 @@ nr;naam;kost;type;pt;r;tekst;maakt
 945;Testritueel;{R};Enchantment;;C;"{1}, Sacrifice a creature you control: Each permanent you control named Testritueel deals 1 damage to target creature. If a Goblin was sacrificed this way, each Testritueel you control deals 2 damage instead.";
 946;Teststilte;{1}{B};Sorcery;;C;"Until end of turn, permanents entering or leaving the battlefield don't cause abilities to trigger.\n\nDestroy target creature.";
 947;Teststerver;{B};Creature — Human;1/1;C;"When this creature enters, you gain 1 life.\nWhen this creature dies, you gain 3 life.\nWhenever another creature you control dies, you gain 5 life.";
+948;Testplunderaar;{2}{B};Creature — Goblin;2/1;C;"{B}, Exile a card with plicht from your graveyard: You gain 2 life."

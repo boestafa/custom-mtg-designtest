@@ -2972,7 +2972,7 @@ function fits(desc, c, src) {
   let ok = true;
   if ((m = / with (?:base )?power (\d+) or (less|greater|more)$/.exec(d))) { if (!/base/.test(m[0])) return null; const b = basePT(c); ok = ok && !!b && (m[2] === 'less' ? b.p <= +m[1] : b.p >= +m[1]); d = d.slice(0, m.index); }
   else if ((m = / with (?:a )?counters? on (?:it|them)$/.exec(d))) { ok = ok && Object.values(c.cnt || {}).some(v => v > 0); d = d.slice(0, m.index); }
-  else if ((m = / with(out)? ([a-z ]+)$/.exec(d))) { ok = ok && new RegExp('\\b' + escSrc(m[2]) + '\\b', 'i').test(cardText(c)) !== !!m[1]; d = d.slice(0, m.index); }
+  else if ((m = / with(out)? ([a-z ]+)$/.exec(d))) { ok = ok && hasAb(c, m[2]) !== !!m[1]; d = d.slice(0, m.index); }
   if ((m = / (?:you|your opponents|an opponent) controls?$/.exec(d))) { ok = ok && (c.c === src.c) === (m[0].trim().startsWith('you ')); d = d.slice(0, m.index); }
   const words = d.replace(/^(an?|each|all|the) /, '').split(/\s+/).filter(Boolean); if (!words.length) return null;
   for (const w of words) {
@@ -3092,6 +3092,12 @@ function kwIcon(w) {
   const [name, d, line] = KWICON[w], s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   s.setAttribute('viewBox', '0 0 16 16'); p.setAttribute('d', d); p.setAttribute('fill-rule', 'evenodd'); if (line) p.setAttribute('class', 'ln'); s.append(p);
   return h('span', { title: name, 'aria-label': name }, s);
+}
+// "a card with cycling": the card has the ability itself. A card that only mentions the word, as in "exile a card with cycling", doesn't count.
+function hasAb(c, w) {
+  if (hasKw(c, w)) return true;
+  if (onBf(c) && (isBare(c) || new RegExp('\\bloses ' + escSrc(w) + '\\b', 'i').test(c.note || ''))) return false;
+  return new RegExp('^\\s*\\w*' + escSrc(w) + '\\s*(?:$|[({:,—–-]|\\d)', 'im').test(cardText(c));
 }
 function hasKw(c, w) {
   const re = new RegExp('\\b' + w + '\\b', 'i'), only = effectsOn(c).find(e => e.only);

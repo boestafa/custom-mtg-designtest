@@ -631,6 +631,14 @@ module.exports = test => {
     await t.is('zonder counters geen doelwit, wel een kaart', `zoneOf('${t.F}', 'hand').length`, 2);
   });
 
+  test('een kaart met plicht: een kaart die het woord alleen noemt, telt niet', async t => {
+    await t.setup({ ...t.lands(2, 'Swamp'), rover: ['Testplunderaar', 'F'], echt: ['Testplicht', 'F', { z: 'gy' }], dash: ['Testakker', 'F', { z: 'gy' }], noemt: ['Testplunderaar', 'F', { z: 'gy' }], los: ['Cabbage Bear', 'F', { z: 'gy' }], bf: ['Testplicht', 'F', { note: 'loses plicht' }] });
+    await t.is('wie hebben het', "['rover', 'echt', 'dash', 'noemt', 'los', 'bf'].filter(id => gyFits('card with plicht', G.cards[id], G.cards.rover)).join()", 'echt,dash');
+    await t.is('wie niet', "['rover', 'echt', 'dash', 'noemt', 'los', 'bf'].filter(id => fits('creature without plicht', G.cards[id], G.cards.rover)).join()", 'rover,noemt,los,bf');
+    await t.do(() => { activate('rover', abilitiesOf(G.cards.rover)[0]); });
+    await t.is('om uit te kiezen', "[...document.querySelectorAll('.mgrid [data-pick]:not(.no)')].map(e => e.dataset.pick).sort().join()", 'dash,echt', t.f);
+  });
+
   test('meer schade als er een bepaald type geofferd is; elke kaart met die naam doet mee', async t => {
     await t.setup({ ...t.lands(2), een: ['Testritueel', 'F'], twee: ['Testritueel', 'F'], gob: ['Testkanon', 'F'], beer: ['Cabbage Bear', 'F'], doel2: ['Cabbage Bear', 'O'] });
     const go = async (offer, doel) => { await t.do(() => { activate('een', abilitiesOf(G.cards.een)[0]); }); await t.is('wat offeren', '!!S.pick && S.pick.ids.has("een")', false, t.f); await t.click(offer); await t.is('doelwit', `!!S.pick && S.pick.ids.has('${doel}')`, true, t.f); await t.click(doel); await t.resolve(); };
