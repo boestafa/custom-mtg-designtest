@@ -84,7 +84,7 @@ Tokens en basic lands zet je in dezelfde lijst, met `Token Creature — Goblin` 
 
 ### Instellingen in set.json
 
-- `booster`: de slots van je booster. Achter elke bron staat een verhouding. De bronnen zijn `C`, `U`, `RM` (rare of mythic), `landCU` (non-basic land op common of uncommon), `landAll` (elk non-basic land) en `basic`. Standaard is dit een Play Booster van 15 kaarten.
+- `booster`: de slots van je booster. Achter elke bron staat een verhouding. De bronnen zijn `C`, `U`, `RM` (rare of mythic), `landC` en `landU` (non-basic land op common of op uncommon), `landCU` (beide door elkaar, elk land even vaak), `landAll` (elk non-basic land) en `basic`. Standaard is dit een Play Booster van 15 kaarten.
 - `mythic_kans`: kans dat een rare-trekking een mythic is. Standaard 1 op 8.
 - `elke_kleur_minstens_een`: elke booster heeft elke kleur bij de commons en uncommons.
 - `sealed_boosters`: aantal boosters in een sealed pool.

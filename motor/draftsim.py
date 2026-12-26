@@ -255,7 +255,7 @@ DEFAULT_BOOSTER = [
     {"n": 1, "slot": "Foil wildcard", "van": [["landAll", 4], ["RM", 6], ["U", 6], ["C", 12]]},
     {"n": 1, "slot": "Basic land", "van": [["basic", 1]]},
 ]
-SOURCES = ("C", "U", "RM", "landCU", "landAll", "basic")
+SOURCES = ("C", "U", "RM", "landC", "landU", "landCU", "landAll", "basic")
 
 
 def configure(cfg):
@@ -280,6 +280,8 @@ class PackMaker:
             "U": [k.i for k in nb if k.r == "U" and not k.land],
             "R": [k.i for k in nb if k.r == "R"],
             "M": [k.i for k in nb if k.r == "M"],
+            "landC": [k.i for k in nb if k.land and k.r == "C"],
+            "landU": [k.i for k in nb if k.land and k.r == "U"],
             "landCU": [k.i for k in nb if k.land and k.r in "CU"],
             "landAll": [k.i for k in nb if k.land],
         }
@@ -299,8 +301,8 @@ class PackMaker:
             x -= p
         if src == "RM":
             src = "M" if self.pools["M"] and (rng.random() < self.mythic or not self.pools["R"]) else "R"
-        if src in ("landCU", "landAll") and not self.pools[src]:
-            src = "C"
+        if src.startswith("land") and not self.pools[src]:
+            src = "U" if src == "landU" else "C"
         return src
 
     def make(self, rng):

@@ -6291,6 +6291,7 @@ function boosterPools() {
   const set = [...LIB.values()].filter(c => !c.basic && !c.basicOf && !/Token/i.test(c.t) && !c.k.startsWith('u_') && 'CURM'.includes(c.r || '-') && !isOff(c.k));
   const nl = r => set.filter(c => c.r === r && !isLand(c)).map(c => c.k);
   return { C: nl('C'), U: nl('U'), R: set.filter(c => c.r === 'R').map(c => c.k), M: set.filter(c => c.r === 'M').map(c => c.k),
+    landC: set.filter(c => isLand(c) && c.r === 'C').map(c => c.k), landU: set.filter(c => isLand(c) && c.r === 'U').map(c => c.k),
     landCU: set.filter(c => isLand(c) && 'CU'.includes(c.r)).map(c => c.k), landAll: set.filter(c => isLand(c)).map(c => c.k),
     basic: [...LIB.values()].filter(c => c.basicOf).map(c => c.k) };
 }
@@ -6302,7 +6303,7 @@ function makeBooster(rnd, P) {
       let x = rnd(), src = sl.from[sl.from.length - 1][0];
       for (const [f, pr] of sl.from) { if (x < pr) { src = f; break; } x -= pr; }
       if (src === 'RM') src = P.M.length && (rnd() < MYTHIC_RATE || !P.R.length) ? 'M' : 'R';
-      if ((src === 'landCU' || src === 'landAll') && !P[src].length) src = 'C';
+      if (/^land/.test(src) && !P[src].length) src = src === 'landU' ? 'U' : 'C';
       if (src === 'basic' && !P.basic.length) { pack.push('basic_' + 'WUBRG'[Math.floor(rnd() * 5)]); continue; }
       if (!P[src].some(k => !used.has(k))) return null;
       pack.push(pick(P[src], src === 'basic' ? new Set() : used));
@@ -6326,8 +6327,8 @@ function deckFromDoc(id, d) {
 }
 // a slot in words instead of percentages: "meestal common, soms uncommon of rare"
 function slotWords(from) {
-  const NM = { C: 'common', U: 'uncommon', RM: 'rare/mythic', landCU: 'non-basic land', landAll: 'non-basic land', basic: 'basic land' };
-  const ORD = ['C', 'U', 'RM', 'landCU', 'landAll', 'basic'];
+  const NM = { C: 'common', U: 'uncommon', RM: 'rare/mythic', landC: 'common', landU: 'uncommon', landCU: 'non-basic land', landAll: 'non-basic land', basic: 'basic land' };
+  const ORD = ['C', 'U', 'RM', 'landC', 'landU', 'landCU', 'landAll', 'basic'];
   if (from.length === 1) return from[0][0] === 'landCU' ? 'common or uncommon' : from[0][0] === 'RM' ? `1 in ${Math.round(1 / MYTHIC_RATE)} is a mythic` : (NM[from[0][0]] || from[0][0]);
   const l = from.slice().sort((a, b) => (b[1] - a[1]) || (ORD.indexOf(a[0]) - ORD.indexOf(b[0]))).map(([f, q]) => [NM[f] || f, q]).filter(([n], i, arr) => arr.findIndex(x => x[0] === n) === i);
   const rest = l.slice(1).map(x => x[0]), tail = rest.length > 1 ? rest.slice(0, -1).join(', ') + ' or ' + rest[rest.length - 1] : rest[0];
@@ -6335,7 +6336,7 @@ function slotWords(from) {
 }
 function sealedDialog() {
   const seedI = h('input', { type: 'number', placeholder: 'empty = random' });
-  const DOT = { C: '#111', U: '#c3ccd4', RM: '#d4a63c', landCU: '#8a7a5a', landAll: '#8a7a5a', basic: '#111' };
+  const DOT = { C: '#111', U: '#c3ccd4', RM: '#d4a63c', landC: '#8a7a5a', landU: '#8a7a5a', landCU: '#8a7a5a', landAll: '#8a7a5a', basic: '#111' };
   const main = sl => sl.from.slice().sort((a, b) => b[1] - a[1])[0][0];
   // land slots green, slots with several rarities a rainbow, otherwise the colour of the set symbol
   const dotBg = sl => sl.from.some(([f]) => /^land|^basic/.test(f)) ? '#3da35d'

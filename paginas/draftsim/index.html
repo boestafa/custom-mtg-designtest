@@ -452,7 +452,7 @@ $("v-terugkijken").prepend(el("div",{class:"loading",id:"loadMsg",text:"Drafts l
 Promise.all([fetch("drafts.json").then(r=>r.json()),fetch("stats.json").then(r=>r.json())]).then(([d,s])=>{D=d;ST=s;
   if(D.drafts[0].logs[0][0].k[0].length===12)COMP=COMP.filter(c=>c!=="Synergie");$("loadMsg").remove();init()}).catch(()=>{$("loadMsg").textContent="De draftdata kon niet geladen worden. Vernieuw de pagina."});
 
-const SRC={C:"common",U:"uncommon",RM:"rare of mythic",landCU:"non-basic land (common of uncommon)",landAll:"non-basic land",basic:"basic land"};
+const SRC={C:"common",U:"uncommon",RM:"rare of mythic",landC:"non-basic land (common)",landU:"non-basic land (uncommon)",landCU:"non-basic land (common of uncommon)",landAll:"non-basic land",basic:"basic land"};
 const pct=x=>(Math.round(x*1000)/10).toString().replace(".",",")+"%";
 function renderBooster(){
   const slots=D.booster||[],n=slots.reduce((a,s)=>a+s.n,0)||15;
