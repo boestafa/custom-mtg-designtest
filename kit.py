@@ -285,7 +285,10 @@ def cmd_bouw(a):
     heads = {q["id"]: q for q in extra_images("avatars", "kop-", {c["nr"]: c["naam"] for c in cards + tokens}, (400, 400))}
     inline = lambda q: "data:image/webp;base64," + base64.b64encode((BUILD / "_img" / q["img"][4:]).read_bytes()).decode()
     avatars = [{**q, "img": inline(q), "d": inline(heads[i + "-diepte"])} for i, q in heads.items() if i + "-diepte" in heads]
-    page("playtest", {"cards.json": pt, "set.json": settings, "synergie.json": psyn, "avatars.json": avatars},
+    # boosterpacks: <nr> is de bedrukking en <nr>-folie de folie, ook samen in één bestand
+    wraps = {q["id"]: q for q in extra_images("boosters", "pack-", {c["nr"]: c["naam"] for c in cards + tokens}, (720, 1296))}
+    boosters = [{**q, "img": inline(q), "d": inline(wraps[i + "-folie"])} for i, q in wraps.items() if i + "-folie" in wraps]
+    page("playtest", {"cards.json": pt, "set.json": settings, "synergie.json": psyn, "avatars.json": avatars, "boosters.json": boosters},
          [*img.values(), *(q["img"][4:] for q in backs)])
     if cfg.get("app"):   # the name of the app is already in the page before set.json has loaded
         f, app = BUILD / "playtest" / "index.html", html.escape(cfg["app"])

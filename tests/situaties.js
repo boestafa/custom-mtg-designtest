@@ -1208,6 +1208,22 @@ module.exports = test => {
     } finally { await poolWeg(t); }
   });
 
+  test('boosterpacks: op tafel, openscheuren, en alles werkt ook zonder', async t => {
+    await t.setup({}); const oud = await t.f.evaluate(() => { const o = SET.packs; const art = (a, b) => { const c = document.createElement('canvas'); c.width = 72; c.height = 130; const x = c.getContext('2d'); x.fillStyle = a; x.fillRect(0, 0, 72, 130); x.fillStyle = b; x.fillRect(12, 20, 48, 30); return c.toDataURL(); }; SET.packs = [{ id: '1', n: 'Een', img: art('#264', '#fc6'), d: art('#f40', '#00f') }, { id: '2', n: 'Twee', img: art('#622', '#fc6'), d: art('#f90', '#00f') }]; return o; });
+    const kaarten = n => t.f.waitForFunction(q => document.querySelectorAll(q).length > 5, n, { timeout: 20000 });
+    try {
+      // zonder animaties: plaatjes
+      await t.f.evaluate(() => { S.dr = null; go('draft'); }); await t.is('plaatjes op tafel', "document.querySelectorAll('.dmid .ppic').length + ' ' + document.querySelectorAll('.foil').length", '2 0', t.f);
+      await t.f.evaluate(() => { startDraft({ ...drPrefs(), kind: '', seed: 60515, n: 4, rounds: 2, role: 'draft' }); }); await t.is('meteen de kaarten', "document.querySelectorAll('.dk').length > 5", true, t.f);
+      // met animaties; zonder WebGL2 in deze browser moet het net zo goed doorgaan
+      await t.f.emulateMedia({ reducedMotion: 'no-preference' }); await t.f.evaluate(() => { S.dr = null; renderDraft(); }); await t.is('packs of plaatjes', "document.querySelectorAll('.dmid :is(.foil,.ppics)').length", 1, t.f);
+      await t.f.evaluate(() => { startDraft({ ...drPrefs(), kind: '', seed: 60516, n: 4, rounds: 2, role: 'draft' }); renderDraft(); }); await kaarten('.dk'); await t.is('ronde is open', 'S.dr.torn[0]', 1, t.f);
+      await t.f.evaluate(() => { drTake(S.dr.g.pack(S.dr.me)[0].k); }); await t.is('volgende booster scheurt niet', "document.querySelectorAll('.dpick .foil').length + ' ' + (document.querySelectorAll('.dk').length > 5)", '0 true', t.f);
+      await t.f.evaluate(() => { go('sealed'); S.deck = { id: null, name: 'Sealed 7', cards: {}, ...makeSealed(7) }; S.deckDirty = true; openPacks(S.deck); }); await t.f.getByRole('button', { name: 'Open the first booster' }).click(); await kaarten('.bk'); await t.is('een booster open', "S.open.i + ' ' + document.querySelectorAll('.bst.pic').length", '0 ' + await t.f.evaluate(() => SEALED_PACKS), t.f);
+      await t.f.evaluate(() => { PK.dead = true; S.dr = null; go('draft'); }); await t.is('beeld kwijt: plaatjes', "document.querySelectorAll('.dmid .ppic').length", 2, t.f);
+    } finally { await t.f.emulateMedia({ reducedMotion: process.env.ANIMATIES ? 'no-preference' : 'reduce' }); await t.f.evaluate(o => { SET.packs = o; PK.dead = false; PK.key = ''; S.dr = null; }, oud); await t.f.evaluate(async () => { for (const d of (await S.db.collection('drafts').get()).docs) if ([60515, 60516].includes(d.data().seed)) await S.db.doc('drafts/' + d.id).delete().catch(() => {}); }); await poolWeg(t); }
+  });
+
   test('best of three: wisselen tussen de potjes, en klaar bij twee gewonnen', async t => {
     await t.setup({}); const id = t.id + 'bo3', kaart = p => p.locator('#v-play .gcard', { hasText: id }), st = `(l => [l.status, scoreOf(l), l.w || ''].join())(S.lobbies['${id}'])`, stop = async () => { for (const p of [t.f, t.o]) await p.evaluate(() => { if (modalClose) modalClose(); }); };
     try {
