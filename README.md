@@ -161,6 +161,8 @@ De playtest waarschuwt bij zetten die niet mogen en voert veel kaartteksten zelf
 
 ### Resultaten
 
+De eerste keer kies je in de playtest een gebruikersnaam. Rechtsboven (op een telefoon: onderaan) open je daarna je account, met je eigen decks en je eigen uitslagen: per deck, per tegenstander en in totaal. Je ziet alleen je eigen decks; decks van voor de accounts kun je overnemen. In een Claude-artifact hoort je account bij je Claude-account, dus zonder wachtwoord en op elk apparaat hetzelfde. Op de server van `kit.py start` onthoudt de browser wie je bent en controleert niemand dat: open je een andere browser, kies dan je account uit de lijst.
+
 Het tabblad Results van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Wil je eerder stoppen, kies dan Leave game onder het tandwiel rechtsboven en daarna End game bij het spel onder Play; het staat dan bij Archived. Verlaat je een wedstrijd zonder hem te beëindigen, dan blijft hij staan en ga je later verder met To the table. Een solo-test telt niet mee.
 
 - **Cards** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
