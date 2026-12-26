@@ -1092,6 +1092,16 @@ module.exports = test => {
     } finally { await poolWeg(t); }
   });
 
+  test('sealed: een pool archiveren, terughalen en verwijderen', async t => {
+    await t.setup({});
+    try {
+      await poolOpen(t, 7); await t.is('bewaard', "Object.values(S.decks).filter(d => d.pool).length", 1, t.f); await t.f.evaluate(() => sealedHome()); await poolOpen(t, 8); await t.is('allebei bewaard', "Object.values(S.decks).filter(d => d.pool).length", 2, t.f); await t.f.evaluate(() => sealedHome());
+      const lijst = "[document.querySelectorAll('.dpn > .pool1').length, document.querySelectorAll('.arch .pool1').length, Object.values(S.decks).filter(d => d.pool).length].join()", knop = n => t.f.getByRole('button', { name: n, exact: true }).first().click();
+      await knop('Archive'); await t.is('een in het archief', lijst, '1,1,2', t.f); await t.f.locator('.arch summary').click(); await knop('Restore'); await t.is('en weer terug', lijst, '2,0,2', t.f); await knop('Archive'); await t.is('de eerste', lijst, '1,1,2', t.f); await knop('Archive'); await t.is('allebei', lijst, '0,2,2', t.f);
+      for (const n of [1, 0]) { await knop('Delete'); await knop('Yes'); await t.is('definitief weg: nog ' + n, lijst, `0,${n},${n}`, t.f); }
+    } finally { await poolWeg(t); }
+  });
+
   test('sealed: het deckdeel inklappen, knoppen links, en de hele pool in kolommen', async t => {
     await t.setup({}); const hoog = "Math.round($('.sl-pool').getBoundingClientRect().height)";
     try {
@@ -1738,7 +1748,7 @@ module.exports = test => {
       await q.locator('.mdk', { hasText: 'Vuur' }).getByRole('button', { name: 'Delete' }).click(); await q.getByRole('button', { name: 'Yes' }).click(); await t.is('weg', 'Object.values(S.decks).map(d => d.name).join()', 'Oud deck', p);
       await q.locator('.mdk', { hasText: 'Oud deck' }).getByRole('button', { name: 'Open' }).click(); await t.is('open in de deckbouwer', '[S.view, S.deck.id].join()', 'decks,' + oud, q);
       await q.evaluate(() => { go('me'); accountDialog(); }); await q.locator('#accname').fill(naam + '2'); await q.getByRole('button', { name: 'Save' }).click(); await t.is('nieuwe naam, ook daar', 'S.name', naam + '2', p);
-      await q.evaluate(() => { signIn(null); go('me'); }); await t.is('zonder identiteit: alleen een naam, en de gedeelde decks', "[$('#who').hidden, $('#mynamebox').hidden, S.decks === S.loose, needName()].join()", 'true,false,true,false', q);
+      await q.evaluate(() => { signIn(null); go('me'); }); await t.is('zonder identiteit: alleen een naam, en de gedeelde decks', "[$('#who').hidden, $('#mynamebox').hidden, Object.keys(S.decks).join() === Object.keys(S.loose).join(), needName()].join()", 'true,false,true,false', q);
     } finally { for (const c of pages) await c.close(); await t.f.evaluate(async id => { await S.db.doc('accounts/anders').delete(); await S.db.doc('decks/' + id).delete(); }, oud); }
   });
 
