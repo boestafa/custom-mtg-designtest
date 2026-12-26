@@ -113,7 +113,7 @@ class Table {
   }
   // what both players see when a test fails: helps with failures that only happen on a slow machine
   async state() {
-    const one = p => p.evaluate(() => [PH[G.turn.ph].id, 'kaarten ' + Object.entries(G.cards).filter(([, c]) => c && c.z !== 'lib').map(([i, c]) => i + ':' + c.z).join(' '), WQ || WBUSY ? 'nog aan het opslaan' : '', S.pick ? 'kiest ' + [...S.pick.ids].join() : '', modalClose ? 'venster ' + $('#modal').textContent.slice(0, 90) : ''].filter(Boolean).join(' | ')).catch(e => e.message.split('\n')[0]);
+    const one = p => p.evaluate(() => [PH[G.turn.ph].id, 'kaarten ' + Object.entries(G.cards).filter(([, c]) => c && c.z !== 'lib').map(([i, c]) => i + ':' + c.z).join(' '), WQ || WBUSY ? 'nog aan het opslaan' : '', S.view === 'game' ? '' : 'pagina ' + S.view + (S.tafel ? ', tafel' : '') + (S.dr ? ', draft' : ''), S.pick ? 'kiest ' + [...S.pick.ids].join() : '', modalClose ? 'venster ' + $('#modal').textContent.slice(0, 90) : ''].filter(Boolean).join(' | ')).catch(e => e.message.split('\n')[0]);
     return `\n      actief: ${await one(this.f)}\n      ander:  ${await one(this.o)}`;
   }
   // the same page on a phone: a small screen and a finger. Afterwards the page is a computer again.
