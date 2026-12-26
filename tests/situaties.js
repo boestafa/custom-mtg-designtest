@@ -1358,6 +1358,39 @@ module.exports = test => {
     } finally { await draftWeg(t); }
   });
 
+  // A finished draft with these players and the rest bots; everyone gets a deck of 40 cards from it.
+  const draftKlaar = async (t, spelers, n, meer = {}) => { const id = 'paar' + t.id + Date.now().toString(36); await t.f.evaluate(async ([id, spelers, n, meer]) => {
+    const doc = makeDraft({ seed: 31, n, rounds: 1, bots: [], players: spelers, ...meer }), g = openDraft('', { ...doc, auto: Object.fromEntries(doc.seats.map((_, i) => [i, true])) }).g; await S.db.doc('drafts/' + id).set({ ...doc, status: 'done', done: Date.now(), p: Object.fromEntries(g.bots.map((b, i) => [i, b.pool.map(c => c.k).join(' ')])) });
+  }, [id, spelers, n, meer]); return id; };
+  const draftDeck = (p, id) => p.evaluate(async id => { await deckRef('dk' + id).set({ name: 'Mijn draft', by: S.name, cards: { basic_G: 40 }, pool: { basic_G: 40 }, seed: 31, draft: id, updated: 1, made: 1 }); }, id);
+  const paarWeg = async (t, id) => { for (const p of [t.f, t.o]) await p.evaluate(async ([id, tafel]) => { if (modalClose) modalClose(); S.dr = null; S.klaar = {}; await deckRef('dk' + id).delete().catch(() => {}); for (const c of ['lobby', 'games', 'uitslagen']) for (const d of (await S.db.collection(c).get()).docs) if (d.id.startsWith(id)) await S.db.doc(c + '/' + d.id).delete().catch(() => {}); openGame(tafel); }, [id, t.id]); await draftWeg(t); await t.is('ook de ander terug', "S.view === 'game' && !!G", true, t.o); };
+
+  test('pairings: na de draft vanzelf aan tafel bij je tegenstander', async t => {
+    const ik = p => p.evaluate(() => drSelf()), id = await draftKlaar(t, [await ik(t.f), await ik(t.o)], 4), open = p => p.evaluate(id => { S.dr = openDraft(id, S.drafts[id]); S.dr.log = false; go('draft'); }, id);
+    try {
+      for (const p of [t.f, t.o]) { await t.is('de draft is er', `!!S.drafts['${id}']`, true, p); await open(p); } await t.is('één wedstrijd, zonder bots', `drPairs('${id}', S.dr.doc).length + ' ' + $('.dpair h3').textContent`, '1 Your match', t.f); await t.is('eerst een deck', "$('.dvs .row').textContent", 'Build my deck', t.f);
+      for (const p of [t.f, t.o]) { await draftDeck(p, id); await t.is('deck is er', `!!S.decks['dk${id}']`, true, p); await open(p); }
+      await t.f.locator('.dvs .row .pri').click(); await t.is('je wacht', "$('.dvt p').textContent.startsWith('Waiting for ')", true, t.f); await t.is('de ander ziet het', "$('.dvt p').textContent.endsWith(' is ready.')", true, t.o); await t.is('niet meer klaar kan ook', "$('.dvs .row').textContent", 'Not ready yet', t.f);
+      await t.o.evaluate(() => go('cards')); await t.is('een stip bij Draft', "$('header nav [data-view=draft]').classList.contains('wacht')", true, t.o);
+      await t.o.evaluate(id => { go('sealed'); S.deck = deckFromDoc('dk' + id, S.decks['dk' + id]); renderSealed(); }, id); await t.is('het deckoverzicht staat er heel', "(e => e.scrollHeight <= e.clientHeight + 1 && $('.curve2', e).clientHeight > 30)($('.sl-deck .dstat'))", true, t.o); await t.o.locator('.drplay:visible').click();
+      for (const p of [t.f, t.o]) await t.is('allebei aan dezelfde tafel', "S.view + ' ' + S.gid + ' ' + (G && G.status) + ' ' + !!S.spect", `game ${id}_r1m1 play false`, p); await t.is('met je draftdeck', "G.seats.a.deck + ' ' + G.seats.b.deck", `dk${id} dk${id}`, t.f);
+      await t.f.evaluate(() => finishGame('a', 'proef')); const a = await t.f.evaluate(() => G.seats.a.uid === S.uid); await t.f.evaluate(() => { S.dr = null; }); await t.f.getByRole('button', { name: 'Back to the draft' }).click(); await t.is('uitslag bij de draft', "$('.dpair h3').textContent.startsWith('You won')", a, t.f); await t.is('en nu zie je zijn picks', "$('.drows').textContent.includes('Hidden until')", false, t.f);
+    } finally { await paarWeg(t, id); }
+  });
+
+  test('pairings: allebei tegelijk klaar, en met drie spelers iedereen tegen iedereen', async t => {
+    const ik = p => p.evaluate(() => drSelf()), id = await draftKlaar(t, [await ik(t.f), await ik(t.o), { p: 'u_derde', n: 'Noor', look: {} }], 5, { bo: 3 }), open = p => p.evaluate(id => { S.dr = openDraft(id, S.drafts[id]); go('draft'); }, id);
+    try {
+      for (const p of [t.f, t.o]) { await t.is('de draft is er', `!!S.drafts['${id}']`, true, p); await draftDeck(p, id); await t.is('deck is er', `!!S.decks['dk${id}']`, true, p); }
+      await t.is('drie rondes, ieder paar één keer', `(l => l.map(m => m.r).join() + ' ' + new Set(l.map(m => [m.a, m.b].sort().join())).size)(drPairs('${id}', S.drafts['${id}']))`, '0,1,2 3', t.f); await t.is('alleen mensen', `drPairs('${id}', S.drafts['${id}']).every(m => S.drafts['${id}'].seats[m.a].p && S.drafts['${id}'].seats[m.b].p)`, true, t.f);
+      await t.is('voor iedereen gelijk', `JSON.stringify(drPairs('${id}', S.drafts['${id}']))`, await t.f.evaluate(id => JSON.stringify(drPairs(id, S.drafts[id])), id), t.o);
+      for (let i = 0; i < 2; i++) await t.f.evaluate(async id => { const d = S.drafts[id], m = drPairs(id, d).find(q => drMatch(d, q).st !== 'done'); if ([m.a, m.b].some(s => d.seats[s].p === 'u_derde')) await S.db.doc('drafts/' + id).update({ skip: { [m.id]: true } }); }, id);
+      for (const p of [t.f, t.o]) await t.is('nu tegen elkaar', `(m => m && S.drafts['${id}'].seats[m.foe].p !== 'u_derde')(drNext('${id}', S.drafts['${id}']))`, true, p); await open(t.f); await open(t.o); await t.is('de rondes staan eronder', "document.querySelectorAll('.drds > div').length", 4, t.f);
+      const klaar = p => p.evaluate(id => { const d = S.drafts[id]; return drReady(id, d, drNext(id, d), 'dk' + id); }, id); await Promise.all([klaar(t.f), klaar(t.o)]);
+      for (const p of [t.f, t.o]) await t.is('allebei aan tafel', "S.view + ' ' + (G && G.status) + ' ' + (G && G.bo)", 'game play 3', p);
+    } finally { await paarWeg(t, id); }
+  });
+
   test('telefoon: draften', async t => {
     const breed = 'document.documentElement.scrollWidth <= innerWidth';
     try {
