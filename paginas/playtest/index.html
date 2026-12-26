@@ -35,6 +35,7 @@ header nav button{background:transparent;border-color:transparent}
 header nav button.on{background:var(--panel2);border-color:var(--line)}
 header .sp{flex:1}
 #status{font-size:12px;color:var(--mut)}
+#setn{display:flex;align-items:baseline;gap:6px;font-size:12px;color:var(--mut);white-space:nowrap}#setn b{font-weight:600;color:#ead9b0}@media (max-width:960px){#setn{display:none}}
 main{height:calc(100vh - 44px);overflow:auto}
 section{display:none;padding:16px}
 section.on{display:block}
@@ -616,7 +617,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
 /* the other pages on a phone: the tabs at the bottom, the deck in a drawer, windows that come up from the bottom */
 @media (max-width:760px),(max-height:500px){
   :root{--balk:calc(58px + env(safe-area-inset-bottom))}
-  header{position:fixed;left:0;right:0;bottom:0;z-index:20;height:var(--balk);padding:0 0 env(safe-area-inset-bottom);border-bottom:0;border-top:2px solid #7d6130}header :is(.logo,.sp,label){display:none}header .logo,header label{display:none}
+  header{position:fixed;left:0;right:0;bottom:0;z-index:20;height:var(--balk);padding:0 0 env(safe-area-inset-bottom);border-bottom:0;border-top:2px solid #7d6130}header :is(.logo,.sp,label,#setn){display:none}header .logo,header label{display:none}
   header nav{flex:1;height:100%;gap:0}header nav button,header nav button.on{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 2px;border:0;border-radius:0;background:none;color:#cdb98f;font-size:13px}header nav button[hidden]{display:none}header nav button.on{color:#ffe08a;box-shadow:inset 0 3px 0 #e3c27a}
   header nav button::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:var(--ic) 50%/contain no-repeat;mask:var(--ic) 50%/contain no-repeat}
   header nav [data-view=play]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M3 3l4 .5L16 12.500l1.500-1.500 1.500 1.500-2 2 4 4-2.500 2.500-4-4-2 2L11 17.500l1.500-1.500L3.500 7z'/%3E%3C/svg%3E")}
@@ -772,6 +773,7 @@ header nav [data-view=draft].wacht:not(.on)::after{content:"";width:9px;height:9
     <button data-view="me" class="nme">Account</button>
   </nav>
   <span class="sp"></span>
+  <span id="setn" hidden></span>
   <span id="status">connecting…</span>
   <button id="who" class="mylook" hidden></button>
   <label id="mynamebox" style="flex-direction:row;align-items:center;gap:6px" hidden>Your name <input id="myname" size="12" maxlength="24" placeholder="name"></label>
@@ -6262,7 +6264,7 @@ function renderSealedView() {
   const last = l => Math.max(...l.map(q => q[1].updated || 0)), mine = [...by.values()].sort((a, b) => last(b) - last(a)), open = ([id, d]) => { S.deck = deckFromDoc(id, d); S.deckDirty = false; S.slv = null; renderSealed(); };
   v.put(h('div', { class: 'sl-start' },
     h('h2', { text: 'Sealed' }),
-    h('p', { class: 'mut', text: `Open ${SEALED_PACKS} boosters and build a deck of at least 40 cards from that pool.` }),
+    h('p', { class: 'mut', text: `Open ${SEALED_PACKS} boosters${ofSet()} and build a deck of at least 40 cards from that pool.` }),
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: sealedDialog }, 'Open new pool…')),
     mine.length ? h('div', { class: 'mdks' }, h('h3', { text: 'Your pools' }), mine.map(l => { l.sort((a, b) => (a[1].made || a[1].updated || 0) - (b[1].made || b[1].updated || 0)); const d = l[0][1], t = last(l);
       return h('div', { class: 'mdk pool1' }, h('div', { class: 'mdn' }, h('b', { text: l.length > 1 ? poolBase(d) : d.name || poolBase(d) }), h('div', { class: 'small mut', text: [many(copies(d.pool, () => true).length, 'card'), l.length > 1 ? many(l.length, 'version') : '', S.uid ? '' : d.by || '', t ? 'saved ' + day(t) : ''].filter(Boolean).join(' · ') })),
@@ -6341,9 +6343,11 @@ let BOOSTER = [], MYTHIC_RATE = 1 / 8, SEALED_PACKS = 6, EVERY_COLOR = true;
 let MECHS = [];   // keyword abilities of this set with a mana cost, from set.json ("mechanieken")
 const packSize = () => BOOSTER.reduce((a, s) => a + s.n, 0);
 const escSrc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const ofSet = () => (SET.naam ? ' of ' + SET.naam : '');
 function useSet(s) {
   SET = s || {};
-  if (SET.naam) { document.title = SET.naam + ' Playtest'; $('#logo').textContent = SET.naam + ' Playtest'; }
+  // The app and the set each have their own name: "app" is the tool you play with, "naam" is the set on the table.
+  document.title = $('#logo').textContent = SET.app || 'Playtest'; const e = $('#setn'); e.hidden = !SET.naam; e.put(h('span', { text: 'Set' }), h('b', { text: SET.naam || '' }));
   BOOSTER = (SET.booster || []).map(x => { const t = x.van.reduce((a, v) => a + v[1], 0) || 1; return { n: x.n, slot: x.slot, from: x.van.map(([k, v]) => [k, v / t]) }; });
   if (SET.mythic_kans != null) MYTHIC_RATE = +SET.mythic_kans;
   if (SET.sealed_boosters) SEALED_PACKS = +SET.sealed_boosters;

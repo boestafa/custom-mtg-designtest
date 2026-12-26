@@ -69,6 +69,8 @@ Een draft staat in de collectie `drafts`: `seats`, `packs` (per ronde één teks
 
 ## De vormgeving van Playtest
 
+De app en de set hebben elk een eigen naam: `app` en `naam` in `set.json`. Gebruik in teksten over het programma nooit de naam van de set, en schrijf een van beide nooit vast in de code (`SET.app`, `SET.naam`, `ofSet()`).
+
 Alle tekst op het scherm van Playtest is Engels, ook meldingen en het logboek; schrijf nieuwe teksten dus in het Engels. De namen van vormen, kleuren en wapentekens worden bij de keuze van een speler bewaard en blijven daarom Nederlands in de code; `LOOKNAME` is wat de speler leest.
 
 De speeltafel is een herberg: hout, een groen kleed, messing en leer. De lobby en de andere tabbladen gebruiken dezelfde kleuren en letters, maar zonder versiering. De regels staan onderaan het stijlblok in `paginas/playtest/index.html`. De lettertypes en beelden staan in `paginas/playtest/stijl/`; `bouw` maakt daar één `stijl.css` van, waarin `hout.jpg` de variabele `--hout` is. Zo blijft het aantal bestanden laag, want een artifact mag er maar 512 hebben. Publiceer `stijl.css` mee.

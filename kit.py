@@ -241,7 +241,7 @@ def cmd_bouw(a):
     t0 = time.time()
     cfg, cards, basics, tokens, syn = load_all()
     img = images(cards + basics + tokens)
-    settings = {k: cfg.get(k) for k in ("naam", "booster", "mythic_kans", "elke_kleur_minstens_een", "sealed_boosters", "mechanieken", "toestanden", "uitleg", "tafel") if cfg.get(k) is not None}
+    settings = {k: cfg.get(k) for k in ("naam", "app", "booster", "mythic_kans", "elke_kleur_minstens_een", "sealed_boosters", "mechanieken", "toestanden", "uitleg", "tafel") if cfg.get(k) is not None}
     # Powerlevels
     pub = ["nr", "naam", "kost", "type", "pt", "r", "tekst", "flavor", "g", "cols", "score", "archetype", "score_arch", "sideboard",
            "build_around", "oordeel", "creature", "mv", "on_curve", "bomb", "removal", "fixing", "archetypes", "kleurtype", "mono_als", "fix_kleuren"]
