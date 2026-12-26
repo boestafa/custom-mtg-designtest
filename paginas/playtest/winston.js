@@ -74,9 +74,9 @@ if (typeof module !== 'undefined') module.exports = WINSTON;
 // ================= the screen =================
 const wiPiles = n => (n > 3 ? 4 : 3), WI_COL = ['#f1d58a', '#8fc27c', '#7fb2e0', '#e08f80'];   // the usual number of piles; a color per player for the lines
 let WI_PACE = 650;   // the bots decide one at a time, so that you can follow them
-function wiFields(o, put, step) {
+function wiFields(o, put, step, seats) {
   const flip = (t, k, tip) => drField(t, drSeg([[false, 'Off'], [true, 'On']], !!o[k], x => put({ [k]: x }), t), h('p', { class: 'mut', text: tip }));
-  return [drField('Piles', step(o.piles || wiPiles(o.n), 2, 5, x => put({ piles: x === wiPiles(o.n) ? 0 : x }), 'piles')), flip('Known cards', 'known', 'Cards you have already seen in a pile stay visible for you.'), flip('Rare balance', 'even', 'Everyone gets a new rare or mythic in pile 1 about equally often.')];
+  return [h('div', { class: 'dpaar' }, seats, drField('Piles', step(o.piles || wiPiles(o.n), 2, 5, x => put({ piles: x === wiPiles(o.n) ? 0 : x }), 'piles'))), flip('Known cards', 'known', 'Cards you have already seen in a pile stay visible for you.'), flip('Rare balance', 'even', 'Everyone gets a new rare or mythic in pile 1 about equally often.')];
 }
 const wiState = dr => { const g = dr.g, all = g.seats.map((_, s) => g.at(s)); return { strip: JSON.stringify([all, g.piles.map(p => p.length), g.bots.map(b => b.pool.length)]), main: JSON.stringify([g.over, all[dr.me], dr.me < 0 ? 0 : g.bots[dr.me].pool.length, dr.me < 0 || all[dr.me] ? 0 : wiNews(dr), dr.doc.vote || {}, dr.doc.auto || {}, dr.doc.skip || {}]) }; };
 const wiName = (dr, s) => (s === dr.me ? 'You' : drName(dr.doc.seats[s]));

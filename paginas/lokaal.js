@@ -11,7 +11,9 @@
   const copy = o => o === undefined ? undefined : JSON.parse(JSON.stringify(o));
   const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(20)), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
   const meta = () => ({ fromCache: !up, hasPendingWrites: false });
-  const snapOf = path => { const d = docs.get(path); return { id: path.split('/').pop(), exists: !!d, data: () => d ? copy(d.v) : undefined, metadata: meta() }; };
+  // the platform hands out data that can't be changed, so do the same here: otherwise a mistake only shows once it is published
+  const frozen = o => { if (o && typeof o === 'object') { Object.values(o).forEach(frozen); Object.freeze(o); } return o; };
+  const snapOf = path => { const d = docs.get(path); return { id: path.split('/').pop(), exists: !!d, data: () => d ? frozen(copy(d.v)) : undefined, metadata: meta() }; };
 
   function apply(path, v, n) {
     const cur = docs.get(path);
@@ -75,7 +77,7 @@
   const db = { doc: docRef, collection: colRef };
   const room = {
     emit: (topic, data) => post('/room', { op: 'emit', peer, topic, data }),
-    presence: patch => post('/room', { op: 'presence', peer, patch }),
+    presence: patch => post('/room', { op: 'presence', peer, patch: { ...patch, _by: me } }),   // in een artifact vult het platform zelf in wie dit is
     on(topic, fn) { if (!topics.has(topic)) topics.set(topic, new Set()); topics.get(topic).add(fn); return () => topics.get(topic).delete(fn); },
     onPeers(fn) { peerSubs.add(fn); queueMicrotask(() => fn({ peers, joined: peers, left: [], updated: [] })); return () => peerSubs.delete(fn); },
     peers: () => peers, connected: () => up,
@@ -100,7 +102,7 @@
     else apply(m.path, m.v, m.n);
   });
   es.addEventListener('emit', e => { const m = JSON.parse(e.data), me = m.peer === peer; for (const f of topics.get(m.topic) || []) f({ topic: m.topic, data: m.data, peer: m.peer, by: null, isMe: me, sameTab: me, kind: 'viewer', guest: false }); });
-  es.addEventListener('peers', e => { peers = JSON.parse(e.data).map(p => ({ ...p, by: null, isMe: p.peer === peer, sameTab: p.peer === peer, kind: 'viewer', guest: false })); for (const f of peerSubs) f({ peers, joined: [], left: [], updated: peers }); });
+  es.addEventListener('peers', e => { peers = JSON.parse(e.data).map(p => ({ ...p, by: (p.presence || {})._by || null, isMe: p.peer === peer, sameTab: p.peer === peer, kind: 'viewer', guest: false })); for (const f of peerSubs) f({ peers, joined: [], left: [], updated: peers }); });
   addEventListener('beforeunload', () => es.close());
   window.claude = { use: async name => ({ db, room, assets, user })[name] || null };
 })();
