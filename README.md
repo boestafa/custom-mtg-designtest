@@ -189,6 +189,8 @@ Wie de playtest voor het eerst opent, krijgt een welkom: een korte uitleg met ee
 
 Het tabblad Results van de playtest bewaart van elk potje de winnaar, de decks en het aantal beurten. Je legt een uitslag vast met de knop die verschijnt als iemand op 0 leven staat of uit een lege library moet trekken. Wil je eerder stoppen, kies dan Leave game onder het tandwiel rechtsboven en daarna End game bij het spel onder Play; het staat dan bij Archived. Verlaat je een wedstrijd zonder hem te beëindigen, dan blijft hij staan en ga je later verder met To the table. Een solo-test telt niet mee.
 
+Elk potje wordt opgenomen, stap voor stap, zodat het later terug te kijken is. De eigenaar van de pagina kan bij alle opnames; onder Play staat dat er voor de spelers bij. Een gewoon potje kost ongeveer 15 KB. Onder Results speel je een potje af met Watch: per stap of per beurt, met een tijdlijn van de levens. Je ziet je eigen hand, en die van de ander alleen als die hem deelt; de eigenaar ziet beide handen. Een moment kun je markeren, bewaren of als vraag aan iedereen voorleggen. Het tabblad Cards, alleen voor de eigenaar, laat zien hoe vaak je wint met een kaart of een groep kaarten in je hand, en hoe vroeg mensen hem draften.
+
 - **Cards** laat per kaart zien in hoeveel potjes hij getrokken en gespeeld is, en hoe vaak die speler won. Onder de vijf keer staan de cijfers in het grijs: die zeggen nog weinig.
 - **Notes** schrijf je tijdens het spelen met de rechtermuisknop op een kaart. Na afloop staan ze bij elkaar.
 
