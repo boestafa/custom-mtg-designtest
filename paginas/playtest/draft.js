@@ -275,8 +275,9 @@ const why = (q, all) => `power ${q.power.toFixed(1)}` + Object.entries(PARTNAME)
 function drLog(v, dr) {
   const g = dr.g, only = dr.me < 0, size = dr.doc.packs[0].split('/')[0].split(' ').length, total = g.bots[0].log.length, play = h('button', { onclick: () => { if (S.drPlay) { clearInterval(S.drPlay); S.drPlay = 0; } else S.drPlay = setInterval(() => { if (S.view !== 'draft' || !drStep(1)) { clearInterval(S.drPlay); S.drPlay = 0; drDraw(); } }, 900); drDraw(); } });
   const range = h('input', { type: 'range', min: 0, max: total - 1, value: dr.at, 'aria-label': 'Pick', oninput: () => { dr.at = +range.value; drDraw(); } }), table = h('div', { class: 'dleft' }), panel = h('div', { class: 'dpn dwhy' }), at = h('span', { class: 'mut' }), prev = h('button', { onclick: () => drStep(-1) }, '‹ Pick'), next = h('button', { onclick: () => drStep(1) }, 'Pick ›');
-  const tabs = drSeg([['table', 'Table'], ['decks', 'Decks']], dr.tab, t => { dr.tab = t; renderDraft(); }, 'View');
+  const tabs = drSeg([['table', 'Table'], ['decks', 'Decks'], ['stats', 'Statistics']], dr.tab, t => { dr.tab = t; renderDraft(); }, 'View');
   const head = h('div', { class: 'dhd' }, h('h2', { text: only ? 'Bots only' : 'Draft log' }), dr.tab === 'table' ? at : null, h('span', { class: 'sp' }), only ? tabs : null, only ? null : h('button', { onclick: () => { dr.log = false; renderDraft(); } }, 'Back'), only ? h('button', { class: 'ghost', onclick: drLeave }, 'Settings') : null, only ? h('button', { class: 'pri', onclick: () => startDraft({ ...drPrefs(), role: 'watch' }) }, 'New draft') : null);
+  if (only && dr.tab === 'stats') { v.put(head, drStats(dr)); return; }
   if (only && dr.tab === 'decks') { v.put(head, drRows(dr), codeLine('Draft code', dr.doc.seed)); return; }
   v.put(head, h('div', { class: 'dlook' }, table, panel), h('div', { class: 'dpn dctl' }, prev, play, next, range));
   drDraw = () => {
@@ -289,4 +290,38 @@ function drLog(v, dr) {
       h('div', { class: 'dlist' }, rows.map(([k, val, parts]) => { const got = k === l.got && !done; if (got) done = true; return h('div', { class: 'drd' + (got ? ' on' : '') }, h('span', { class: 'dkl', 'data-peek': k }, faceEl(k)), h('div', {}, h('b', { text: card(k).n }), bot ? h('small', { title: why(parts, true), text: why(parts) }) : got ? h('small', { text: s === dr.me ? 'Your pick' : 'Picked' }) : null), bot ? h('span', { class: 'dbal' }, h('i', { style: `width:${Math.max(3, Math.min(100, val / mx * 100))}%` })) : h('span'), h('b', { text: bot ? val.toFixed(1) : '' })); })));
   };
   drDraw();
+}
+
+// ---- many drafts with only bots, with the same settings: how early each card goes, how often it is played, and which colors people end up in
+const DST = { key: '', n: 0, todo: 0, cards: {}, cols: {}, decks: 0, sort: 'at', dir: 1, r: '', c: '', all: false };
+function drStatRun(dr, n) {
+  const o = { n: dr.doc.n, rounds: dr.doc.rounds, bots: drBots(drPrefs()).slice(0, dr.doc.n) }, key = JSON.stringify(o); if (DST.key !== key) Object.assign(DST, { key, n: 0, cards: {}, cols: {}, decks: 0 }); DST.todo = n;
+  const step = () => {   // one draft at a time, so the page stays usable
+    if (DST.todo <= 0) return; if (S.view !== 'draft' || !S.dr || S.dr.tab !== 'stats') { DST.todo = 0; return; }
+    const doc = makeDraft({ ...o, seed: drSeed(), players: [] }); if (!doc) { DST.todo = 0; return drStatShow(); } const d = openDraft('', doc), size = drPackSize(d);
+    d.g.bots.forEach((b, s) => {
+      const k = drDeck(d, s), left = { ...k.cards }, col = k.cols.replace(k.splash || '-', '') || k.cols, c = DST.cols[col] = DST.cols[col] || { n: 0, sc: 0 }; c.n++; c.sc += k.score; DST.decks++;
+      b.log.forEach((l, i) => { const q = DST.cards[l.got] = DST.cards[l.got] || { n: 0, at: 0, in: 0 }; q.n++; q.at += i % size + 1; if (left[l.got] > 0) { left[l.got]--; q.in++; } });
+    });
+    DST.n++; DST.todo--; drStatShow(); setTimeout(step, 0);
+  };
+  drStatShow(); setTimeout(step, 0);
+}
+let drStatShow = () => {};
+function drStats(dr) {
+  const bar = h('div', { class: 'dpn dctl' }), cols = h('div', { class: 'dpn dcolrs' }), list = h('div', { class: 'dpn dslist' }), box = h('div', { class: 'dstat' }, cols, list); let last = 0;
+  const pct = (a, b) => (a && a / b < .005 ? '<1' : Math.round(100 * a / (b || 1))) + '%', line = (P, n, max, extra) => h('div', { class: 'dcr' }, drPips(P), h('span', { class: 'dbal' }, h('i', { style: `width:${100 * n / (max || 1)}%` })), h('b', { text: pct(n, DST.decks) }), h('span', { class: 'mut', text: extra || '' }));
+  drStatShow = force => {
+    if (!bar.isConnected && force !== 'first') return; const busy = DST.todo > 0;
+    bar.put(h('span', { text: busy ? `Draft ${DST.n + 1} of ${DST.n + DST.todo}…` : DST.n ? `${many(DST.n, 'draft')} with these settings` : 'Let the bots do many drafts to see what goes early, what is left over and which colors they play.' }), busy ? h('progress', { max: DST.n + DST.todo, value: DST.n }) : h('span', { class: 'sp' }), busy ? h('button', { onclick: () => { DST.todo = 0; drStatShow(true); } }, 'Stop') : [[50, DST.n ? '50 more' : '50 drafts'], [200, DST.n ? '200 more' : '200 drafts']].map(([n, t], i) => h('button', { class: i || DST.n ? '' : 'pri', onclick: () => drStatRun(dr, n) }, t)));
+    if (busy && Date.now() - last < 1500 && force !== true) return; last = Date.now(); box.hidden = !DST.n; if (!DST.n) return;
+    const P = Object.entries(DST.cols), one = [...'WUBRG'].map(c => [c, P.filter(q => q[0].includes(c)).reduce((a, q) => a + q[1].n, 0)]), m1 = Math.max(...one.map(q => q[1])), two = P.sort((a, b) => b[1].n - a[1].n), m2 = two[0][1].n;
+    cols.put(h('h3', { text: 'Colors' }), h('p', { class: 'mut', text: 'Share of the decks with this color' }), one.map(([c, n]) => line(c, n, m1)), h('h3', { text: 'Color pairs' }), h('p', { class: 'mut', text: 'Share of the decks, and the average score' }), two.slice(0, 15).map(([p, q]) => line(p, q.n, m2, (q.sc / q.n).toFixed(1))));
+    const val = { at: q => q.at / q.n, in: q => q.in / q.n, n: q => q.n }, rows = Object.entries(DST.cards).map(([k, q]) => [card(k), q]).filter(([c]) => (!DST.r || c.r === DST.r) && (!DST.c || (isLand(c) ? landCols(c).includes(DST.c) : (c.cols || '').includes(DST.c)))).sort((a, b) => DST.dir * (val[DST.sort](a[1]) - val[DST.sort](b[1])) || byCost(a[0], b[0]));
+    const th = (k, t, tip) => h('button', { class: 'dth' + (DST.sort === k ? ' on' : ''), title: tip, 'aria-pressed': String(DST.sort === k), onclick: () => { DST.dir = DST.sort === k ? -DST.dir : k === 'at' ? 1 : -1; DST.sort = k; drStatShow(true); } }, t + (DST.sort === k ? (DST.dir > 0 ? ' ↑' : ' ↓') : ''));
+    const old = list.scrollTop; list.put(h('div', { class: 'dhd' }, h('h3', { text: 'Cards' }), h('span', { class: 'sp' }), h('div', { class: 'dseg' }, [...'WUBRG'].map(c => h('button', { class: DST.c === c ? 'on' : '', 'aria-label': COLNAME[c], 'aria-pressed': String(DST.c === c), onclick: () => { DST.c = DST.c === c ? '' : c; drStatShow(true); } }, pip(c)))), drSeg([['', 'All'], ['C', 'Common'], ['U', 'Uncommon'], ['R', 'Rare'], ['M', 'Mythic']], DST.r, r => { DST.r = r; drStatShow(true); }, 'Rarity')),
+      h('div', { class: 'dsr hd' }, h('span'), h('span', { class: 'mut', text: many(rows.length, 'card') }), th('at', 'Picked at', 'The average pick at which this card goes; 1 is first'), th('in', 'Played', 'How often it ends up in the deck of who took it'), th('n', 'Seen', 'How often it was in a booster')),
+      rows.slice(0, DST.all ? 9999 : 60).map(([c, q]) => h('div', { class: 'dsr' }, h('span', { class: 'dkl', 'data-peek': c.k }, faceEl(c.k)), h('b', { text: c.n }), h('span', { text: val.at(q).toFixed(1) }), h('span', { text: pct(q.in, q.n) }), h('span', { class: 'mut', text: q.n }))), !DST.all && rows.length > 60 ? h('button', { onclick: () => { DST.all = true; drStatShow(true); } }, `Show all ${rows.length}`) : null); list.scrollTop = old;
+  };
+  drStatShow('first'); return h('div', { class: 'dstw' }, bar, box);
 }
