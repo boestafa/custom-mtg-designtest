@@ -6518,6 +6518,7 @@ function slotWords(from) {
   const NM = { C: 'common', U: 'uncommon', RM: 'rare/mythic', landC: 'common', landU: 'uncommon', landCU: 'non-basic land', landAll: 'non-basic land', basic: 'basic land' };
   const ORD = ['C', 'U', 'RM', 'landC', 'landU', 'landCU', 'landAll', 'basic'];
   if (from.length === 1) return from[0][0] === 'landCU' ? 'common or uncommon' : from[0][0] === 'RM' ? `1 in ${Math.round(1 / MYTHIC_RATE)} is a mythic` : (NM[from[0][0]] || from[0][0]);
+  if (from.some(([f]) => /^land/.test(f)) && from.some(([f]) => !/^land|^basic/.test(f))) { NM.landC = 'common land'; NM.landU = 'uncommon land'; }   // next to other cards, say which ones are lands
   const l = from.slice().sort((a, b) => (b[1] - a[1]) || (ORD.indexOf(a[0]) - ORD.indexOf(b[0]))).map(([f, q]) => [NM[f] || f, q]).filter(([n], i, arr) => arr.findIndex(x => x[0] === n) === i);
   const rest = l.slice(1).map(x => x[0]), tail = rest.length > 1 ? rest.slice(0, -1).join(', ') + ' or ' + rest[rest.length - 1] : rest[0];
   return `${l[0][1] >= 0.45 ? 'usually' : 'often'} ${l[0][0]}, sometimes ${tail}`;

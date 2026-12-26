@@ -1149,6 +1149,7 @@ module.exports = test => {
     await t.setup({});
     await t.is('in 200 boosters, met ook een landslot', `(() => { const was = [EVERY_COLOR, BOOSTER]; EVERY_COLOR = 'common'; BOOSTER = [...BOOSTER.slice(0, 3), { n: 1, slot: 'Land', from: [['landC', 1]] }];
       try { const r = rngFrom(3), P = boosterPools(); return Array.from({ length: 200 }, () => makeBooster(r, P)).every(b => b && [...'WUBRG'].every(q => b.map(card).some(c => c.r === 'C' && !isLand(c) && c.cols === q)) && isLand(card(b[b.length - 1])) && card(b[b.length - 1]).r === 'C'); } finally { [EVERY_COLOR, BOOSTER] = was; } })()`, true, t.f);
+    await t.is('een landslot dat soms iets anders geeft, zegt dat ook', "slotWords([['landC', .5], ['landU', .25], ['C', .17], ['U', .08]]) + '|' + slotWords([['landC', .67], ['landU', .33]])", 'usually common land, sometimes uncommon land, common or uncommon|usually common, sometimes uncommon', t.f);
     // three commons that never fill a colour's own place have to weigh more: without that they come up clearly less often
     await t.is('elke common even vaak', `(() => { const was = EVERY_COLOR; EVERY_COLOR = 'common'; const mk = (k, cols) => ({ k, n: k, t: 'Creature', r: 'C', cols, kost: '' }), extra = ['', 'WU', 'BR'].map((q, i) => mk('zz' + i, q));
       extra.forEach(c => LIB.set(c.k, c)); try { const r = rngFrom(4), P = boosterPools(), n = {}, N = 6000; for (let i = 0; i < N; i++) for (const k of makeBooster(r, P)) n[k] = (n[k] || 0) + 1; const f = P.C.map(k => n[k] / N), g = f.reduce((a, b) => a + b) / f.length;
@@ -1765,7 +1766,7 @@ module.exports = test => {
       await q.evaluate(() => go('me')); await q.locator('.mdk', { hasText: 'Nieuw' }).getByRole('button', { name: 'Rename' }).click(); await q.locator('#modal input').fill('Vuur'); await q.getByRole('button', { name: 'OK' }).click(); await t.is('hernoemd', 'Object.values(S.decks).map(d => d.name).sort().join()', 'Oud deck,Vuur', p);
       await q.locator('.mdk', { hasText: 'Vuur' }).getByRole('button', { name: 'Delete' }).click(); await q.getByRole('button', { name: 'Yes' }).click(); await t.is('weg', 'Object.values(S.decks).map(d => d.name).join()', 'Oud deck', p);
       await q.locator('.mdk', { hasText: 'Oud deck' }).getByRole('button', { name: 'Open' }).click(); await t.is('open in de deckbouwer', '[S.view, S.deck.id].join()', 'decks,' + oud, q);
-      await q.evaluate(() => { go('me'); accountDialog(); }); await q.locator('#accname').fill(naam + '2'); await q.getByRole('button', { name: 'Save' }).click(); await t.is('nieuwe naam, ook daar', 'S.name', naam + '2', p);
+      await q.evaluate(() => { go('me'); accountDialog(); }); await q.locator('#accname').fill(naam + '2'); await q.getByRole('button', { name: 'Save' }).click(); await t.is('nieuwe naam, ook daar', 'S.name', naam + '2', p); await t.is('en het venster is dicht', '!!modalClose', false, q);
       await q.evaluate(() => { signIn(null); go('me'); }); await t.is('zonder identiteit: alleen een naam, en de gedeelde decks', "[$('#who').hidden, $('#mynamebox').hidden, Object.keys(S.decks).join() === Object.keys(S.loose).join(), needName()].join()", 'true,false,true,false', q);
       await q.evaluate(() => { S.uid = undefined; setName(''); store.set('mtgkit.hello', ''); go('play'); signIn(null); }); await q.locator('#accname').fill('Gast'); await q.getByRole('button', { name: 'Next' }).click(); await t.is('een gast zonder account krijgt hetzelfde welkom', "[S.name, $('#modal h2').textContent].join()", 'Gast,Choose your avatar', q); await q.getByRole('button', { name: 'Skip' }).click(); await t.is('en daarna niet meer', "[store.get('mtgkit.hello'), !!modalClose].join()", '1,false', q);
     } finally { for (const c of pages) await c.close(); await t.f.evaluate(async id => { await S.db.doc('accounts/anders').delete(); await S.db.doc('decks/' + id).delete(); }, oud); }
@@ -1845,6 +1846,7 @@ module.exports = test => {
       await t.o.evaluate(async key => { const l = JSON.parse(localStorage.getItem('mtgkit.rec.' + key + '.weg')); localStorage.removeItem('mtgkit.rec.' + key + '.weg'); localStorage.setItem('mtgkit.rec.' + key + '.' + S.tab, JSON.stringify(l)); REC.key = ''; await recSweep(); }, key);
       await klaar(t, key); await t.is('compleet', `${speelNa}('${key}').then(({ r, g }) => [r.gap, r.w, r.why, g.life.${wie}, g.status].join())`, '0,a,ended,9,done', t.f);
     });
+  });
 
   // ---- Players: online, uitdagen
   const spelers = fn => async t => {   // beide spelers van tafel en op Play, met een eigen deck; naderhand weer aan tafel en alles opgeruimd

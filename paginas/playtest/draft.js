@@ -48,7 +48,7 @@ async function saveDraft(dr, first) {
   if (!dr.id || !S.db) return; if (dr.busy) { dr.again = true; return; } dr.busy = true;
   const have = drKnown(dr.doc), before = dr.doc.p, p = {}; have.forEach((l, s) => { const m = drSaid(dr, s); if (first || drAhead(dr, m, l)) p[s] = m.join(' '); });
   const now = { p, at: Date.now(), ...(dr.g.over && dr.doc.status !== 'done' ? { status: 'done', done: Date.now() } : {}), ...((dr.doc.vote || {})[dr.me] ? { vote: { [dr.me]: null } } : {}) }; dr.doc = { ...dr.doc, ...now, p: { ...dr.doc.p, ...p }, vote: { ...dr.doc.vote, ...now.vote } };
-  try { const ref = S.db.doc('drafts/' + dr.id); if (first) await ref.set(clone(dr.doc)); else { await ref.update(now); if (drMulti(dr)) tellDraft(dr.id); } dr.bad = false; } catch (e) { dr.bad = true; dr.fresh = first; dr.doc.p = before; toast('Saving the draft failed: ' + (e && (e.message || e.code) || e)); }
+  try { const ref = S.db.doc('drafts/' + dr.id); if (first) await ref.set(clone(dr.doc)); else { await ref.update(now); if (drMulti(dr)) tellDraft(dr.id); } dr.bad = false; } catch (e) { dr.bad = true; dr.fresh = first; dr.doc = { ...dr.doc, p: before }; toast('Saving the draft failed: ' + (e && (e.message || e.code) || e)); }
   dr.busy = false; if (dr.again) { dr.again = false; saveDraft(dr, dr.bad && dr.fresh); }
 }
 const tellDraft = id => { if (S.room) S.room.emit('sync', { d: id }).catch(() => {}); }, drMulti = dr => dr.doc.seats.filter(s => !s.bot).length > 1;
