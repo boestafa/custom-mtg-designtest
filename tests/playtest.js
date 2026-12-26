@@ -120,7 +120,8 @@ class Table {
   async phone(w, hgt, fn, page = this.f) {
     const size = page.viewportSize(), cd = await page.context().newCDPSession(page), wait = ms => new Promise(r => setTimeout(r, ms));
     const ev = (type, p) => cd.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] });
-    const at = async q => { if (Array.isArray(q)) return q; const b = await page.locator(q).first().boundingBox(); if (!b) throw Error('niet in beeld: ' + q); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    // a list that is being redrawn has no place for a moment, so look again for up to a second
+    const at = async q => { if (Array.isArray(q)) return q; let b; for (let i = 0; !b && i < 20; i++) { if (i) await wait(50); b = await page.locator(q).first().boundingBox(); } if (!b) throw Error('niet in beeld: ' + q); return [b.x + b.width / 2, b.y + b.height / 2]; };
     const finger = {
       tap: async q => { await ev('touchStart', await at(q)); await ev('touchEnd'); await wait(60); },
       hold: async q => { await ev('touchStart', await at(q)); await wait(450); await ev('touchEnd'); await wait(60); },
