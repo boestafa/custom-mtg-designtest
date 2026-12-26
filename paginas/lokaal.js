@@ -84,7 +84,10 @@
     async upload(blob, opt) { return post('/assets', blob, { 'Content-Type': (opt && opt.type) || blob.type }); },
     delete: id => post('/assets-weg', { id: String(id).replace('/_blob/', '') }),
   };
-  const user = { isOwner: async () => true };   // op je eigen computer ben jij de eigenaar
+  // Op je eigen computer ben jij de eigenaar. Wie je bent, onthoudt de browser; niemand controleert dat hier, dus je kunt ook een bestaand account kiezen (become).
+  const KEY = 'kit.speler';
+  let me = null; try { me = localStorage.getItem(KEY); if (!me) localStorage.setItem(KEY, me = 'u_' + newId()); } catch {}
+  const user = { isOwner: async () => true, canEdit: async () => true, can: async () => true, id: async () => me, become(id) { localStorage.setItem(KEY, id); location.reload(); } };
   const es = new EventSource(api + '/events?peer=' + peer);
   es.addEventListener('init', e => {
     const m = JSON.parse(e.data);

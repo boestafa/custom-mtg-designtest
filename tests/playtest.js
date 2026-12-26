@@ -49,7 +49,9 @@ class Table {
       p.on('pageerror', e => this.errors.push(e.message));
       await p.goto(`http://localhost:${PORT}/playtest/`);
       await p.waitForFunction(() => typeof S !== 'undefined' && S.db && LIB.size > 5);
-      await p.evaluate(n => { S.name = n; S.idleWait = 1e9; }, name);
+      await p.waitForFunction(() => S.uid && S.accReady);
+      await p.evaluate(n => { S.idleWait = 1e9; return S.db.doc('accounts/' + S.uid).set({ n, ts: 1 }); }, name);
+      await p.waitForFunction(() => S.acc && !modalClose);   // the window that asks for a username closes by itself
       return p;
     };
     const [p, q] = await Promise.all([one('A'), one('B')]);

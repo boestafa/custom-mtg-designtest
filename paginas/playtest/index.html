@@ -75,6 +75,12 @@ section.on{display:block}
 .rugs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px;margin-bottom:16px}
 .rugs button{display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px;background:none;border:2px solid transparent;border-radius:10px;font-size:12px;line-height:1.25;white-space:normal}
 .rugs button:hover{background:var(--panel2)}.rugs button.on{border-color:var(--acc);background:var(--panel2)}.rugs .back{width:100%;height:auto;aspect-ratio:5/7}
+header [hidden]{display:none!important}header .nme{display:none}#who.on{border-color:var(--acc)}#who span:last-child{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mehd{display:flex;flex-wrap:wrap;align-items:center;gap:14px;max-width:1000px}.mehd .avt{--at:76px}.mehd h2{margin:0;overflow-wrap:anywhere}.mehd p{margin:3px 0 0}.mehd .row{margin-left:auto}
+.tel{display:flex;flex-wrap:wrap;gap:10px 34px;margin:18px 0 0;padding:12px 0;border-block:1px solid var(--line);max-width:1000px}.tel b{display:block;font-size:22px;font-variant-numeric:lining-nums tabular-nums}
+.mdks{max-width:1000px}.mdk{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:9px 0;border-bottom:1px solid var(--line)}.mdk .mdn{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}.mdk .mdn b{margin-right:8px}.mdk .row{flex:none;gap:6px}
+.acf{display:flex;flex-direction:column;gap:12px;max-width:460px}.acf p{margin:0;line-height:1.45}.acf .err{color:#ffb39a}.acf .err:empty{display:none}.acl{display:flex;flex-direction:column;gap:2px;max-height:34vh;overflow:auto}.acl label{flex-direction:row;align-items:center;gap:9px;padding:5px 0;color:inherit;font-size:14px}
+.note{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:14px 0 0;padding:10px 14px;border:1px solid var(--acc);border-radius:8px;max-width:780px}
 .mylook{display:inline-flex;align-items:center;gap:8px}.mylook .avt{--at:26px;margin:-4px 0}.seat .avt{--at:34px}
 
 /* --- lobby --- */
@@ -174,10 +180,10 @@ section.on{display:block}
 table.rev{border-collapse:collapse;width:100%;margin:10px 0}
 table.rev td,table.rev th{border-bottom:1px solid var(--line);padding:5px;text-align:left;font-size:13px}
 table.rev img{height:70px;border-radius:4px}
-#v-res .tabs{margin:0 0 14px}#v-res .wide{overflow-x:auto;max-width:1000px}#v-res table{border-collapse:collapse;width:100%;font-variant-numeric:lining-nums tabular-nums}
-#v-res th,#v-res td{border-bottom:1px solid var(--line);padding:7px 12px 7px 0;text-align:left;font-size:13px;vertical-align:top}#v-res th{color:var(--mut);font-weight:600;white-space:nowrap}
-#v-res th button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}#v-res th button.on{color:var(--fg)}#v-res .num{text-align:right}#v-res tr.few td{color:var(--mut)}
-#v-res h3{margin:26px 0 6px;font-size:15px}.nots{display:flex;flex-direction:column;gap:12px;max-width:760px}.nots .nk{font-weight:600}.nots .nt{display:flex;gap:10px;align-items:baseline;padding:3px 0}.nots .nt span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+:is(#v-res,#v-me) .tabs{margin:0 0 14px}:is(#v-res,#v-me) .wide{overflow-x:auto;max-width:1000px}:is(#v-res,#v-me) table{border-collapse:collapse;width:100%;font-variant-numeric:lining-nums tabular-nums}
+:is(#v-res,#v-me) th,:is(#v-res,#v-me) td{border-bottom:1px solid var(--line);padding:7px 12px 7px 0;text-align:left;font-size:13px;vertical-align:top}:is(#v-res,#v-me) th{color:var(--mut);font-weight:600;white-space:nowrap}
+:is(#v-res,#v-me) th button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}:is(#v-res,#v-me) th button.on{color:var(--fg)}:is(#v-res,#v-me) .num{text-align:right}:is(#v-res,#v-me) tr.few td{color:var(--mut)}
+:is(#v-res,#v-me) h3{margin:26px 0 6px;font-size:15px}.nots{display:flex;flex-direction:column;gap:12px;max-width:760px}.nots .nk{font-weight:600}.nots .nt{display:flex;gap:10px;align-items:baseline;padding:3px 0}.nots .nt span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
 
 /* --- game --- */
 #v-game{--zij:300px;position:relative;grid-template-columns:minmax(0,1fr) var(--zij)}#v-game.dicht{--zij:44px}
@@ -584,6 +590,8 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
   header nav button:nth-child(3){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M5 3h14v4H5zM5 8h14v13H5zM12 10.500l1.400 2.800 3.100.4-2.300 2.100.6 3.100-2.800-1.500-2.800 1.500.6-3.100-2.300-2.100 3.100-.4z'/%3E%3C/svg%3E")}
   header nav button:nth-child(4){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M4 13h4v8H4zM10 4h4v17h-4zM16 9h4v12h-4z'/%3E%3C/svg%3E")}
   header nav button:nth-child(5){--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M4 5h10v2H4zM17 3h2v6h-2zM19 5h2v2h-2zM4 11h3v2H4zM9 9h2v6H9zM11 11h10v2H11zM4 17h10v2H4zM17 15h2v6h-2zM19 17h2v2h-2z'/%3E%3C/svg%3E")}
+  header nav .nme{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a4.500 4.500 0 1 1 0 9 4.500 4.500 0 0 1 0-9zM3.500 21c0-4.500 3.800-7.500 8.500-7.500s8.500 3 8.500 7.500z'/%3E%3C/svg%3E")}header #who{display:none}
+  .mehd .row{margin-left:0;width:100%}.mehd .row button,.note button,.mdk .row button{min-height:44px;flex:1}.mdk .row{width:100%}.tel{justify-content:space-between;gap:10px 14px}.acl label{min-height:44px;font-size:16px}
   #status{display:none}#status.let{display:block;position:fixed;left:0;right:0;bottom:var(--balk);padding:5px 12px;background:#1c1009;border-top:1px solid #7d6130;text-align:center}#status.let:empty{display:none}
   main{height:calc(100vh - var(--balk));height:calc(100dvh - var(--balk))}section{padding:14px 12px}
   input,select,textarea{font-size:16px}#toast{bottom:calc(var(--balk) + 80px);width:max-content;max-width:92vw}
@@ -611,8 +619,8 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
   .pn{justify-content:space-between;margin-bottom:6px;font-size:17px}#modal .pn button{width:60px;font-size:26px;line-height:1}.pn button:disabled{opacity:.35}
   .bd-row{grid-template-columns:auto minmax(0,1fr) auto}.bd-row>.small{grid-area:2/1/3/3}.bd-row>button{grid-area:2/3}
   /* results: every row of a table is a block */
-  #v-res .tabs button{flex:1;min-height:44px}#v-res .wide{overflow:visible}#v-res :is(table,tbody){display:block}#v-res tr{display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}#v-res tr:first-child{display:none}#v-res tr:first-child:has(button){display:flex;gap:6px}
-  #v-res :is(td,th){border:0;padding:0;font-size:15px}#v-res td:first-child{flex:1 1 100%;font-size:17px;font-weight:600}#v-res td:nth-child(n+2)[data-l]:not([data-l=""])::before{content:attr(data-l) " ";font-size:13px;color:var(--mut)}#v-res th button{min-height:38px;padding:4px 11px;border:1px solid var(--line);border-radius:19px;white-space:normal}#v-res th button.on{border-color:var(--acc)}#v-res tr{position:relative}#v-res tr:has(td[data-l=""]){padding-right:52px}#v-res td[data-l=""]{position:absolute;right:0;top:6px}#v-res td button{min-width:42px;min-height:42px}
+  :is(#v-res,#v-me) .tabs button{flex:1;min-height:44px}:is(#v-res,#v-me) .wide{overflow:visible}:is(#v-res,#v-me) :is(table,tbody){display:block}:is(#v-res,#v-me) tr{display:flex;flex-wrap:wrap;gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--line)}:is(#v-res,#v-me) tr:first-child{display:none}:is(#v-res,#v-me) tr:first-child:has(button){display:flex;gap:6px}
+  :is(#v-res,#v-me) :is(td,th){border:0;padding:0;font-size:15px}:is(#v-res,#v-me) td:first-child{flex:1 1 100%;font-size:17px;font-weight:600}:is(#v-res,#v-me) td:nth-child(n+2)[data-l]:not([data-l=""])::before{content:attr(data-l) " ";font-size:13px;color:var(--mut)}:is(#v-res,#v-me) th button{min-height:38px;padding:4px 11px;border:1px solid var(--line);border-radius:19px;white-space:normal}:is(#v-res,#v-me) th button.on{border-color:var(--acc)}:is(#v-res,#v-me) tr{position:relative}:is(#v-res,#v-me) tr:has(td[data-l=""]){padding-right:52px}:is(#v-res,#v-me) td[data-l=""]{position:absolute;right:0;top:6px}:is(#v-res,#v-me) td button{min-width:42px;min-height:42px}
   table.rev,table.rev :is(tbody,tr,td){display:block;border:0}table.rev tr:first-child{display:none}table.rev tr{padding:10px 0;border-bottom:1px solid var(--line)}table.rev :is(input,select){width:100%}
 }
 @media (max-height:500px) and (min-width:560px){
@@ -664,16 +672,19 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
     <button data-view="sealed">Sealed</button>
     <button data-view="res">Results</button>
     <button data-view="cards" hidden>Admin</button>
+    <button data-view="me" class="nme">Account</button>
   </nav>
   <span class="sp"></span>
   <span id="status">connecting…</span>
-  <label style="flex-direction:row;align-items:center;gap:6px">Your name <input id="myname" size="12" maxlength="24" placeholder="name"></label>
+  <button id="who" class="mylook" hidden></button>
+  <label id="mynamebox" style="flex-direction:row;align-items:center;gap:6px" hidden>Your name <input id="myname" size="12" maxlength="24" placeholder="name"></label>
 </header>
 <main>
   <section id="v-play" class="on"></section>
   <section id="v-decks"></section>
   <section id="v-sealed"></section>
   <section id="v-res"></section>
+  <section id="v-me"></section>
   <section id="v-cards"></section>
   <section id="v-game"></section>
 </main>
@@ -786,7 +797,8 @@ const rugKey = seat => { const l = lookOf(seat); return l.rug === 'wapen' ? 'w' 
 /* ================= state ================= */
 const S = {
   db: null, room: null, assets: null,
-  imported: {}, decks: {}, lobbies: {},
+  imported: {}, decks: {}, loose: {}, mine: {}, accs: {}, acc: null, uid: undefined, lobbies: {},   // uid: undefined = not known yet, null = this visitor has no identity here
+ 
   view: 'play', name: store.get('mtgkit.name') || '',
   tab: (() => { const q = new URLSearchParams(location.search).get('tab'); if (q) return q; let t = store.get('mtgkit.tab', true); if (!t) { t = rid(); store.set('mtgkit.tab', t, true); } return t; })(),
   gid: null, unsubGame: null, persp: 'a', peers: [],
@@ -800,13 +812,14 @@ const CE = new Map();      // game card element cache
 
 /* ================= navigation ================= */
 document.querySelectorAll('header nav button').forEach(b => b.onclick = () => go(b.dataset.view));
+$('#who').onclick = () => go('me');
 function go(v) {
   if (S.view === 'game' && v !== 'game') leaveGame();
   if (S.view === 'decks' || S.view === 'sealed') { S.bufs = S.bufs || {}; S.bufs[S.view] = { deck: S.deck, dirty: S.deckDirty }; }
   if ((v === 'decks' || v === 'sealed') && v !== S.view) { const b = (S.bufs || {})[v]; S.deck = b ? b.deck : (v === 'decks' ? newDeckBuf() : null); S.deckDirty = b ? b.dirty : false; }
   S.view = v;
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-  document.querySelectorAll('header nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  document.querySelectorAll('header nav button').forEach(b => b.classList.toggle('on', b.dataset.view === v)); $('#who').classList.toggle('on', v === 'me');
   renderView();
 }
 // Draw a tab again because the data changed, without taking the field away that you are typing in.
@@ -822,6 +835,7 @@ function renderView() {
   else if (S.view === 'sealed') renderSealedView();
   else if (S.view === 'cards') renderCards();
   else if (S.view === 'res') renderRes();
+  else if (S.view === 'me') renderMe();
   else if (S.view === 'game') renderGame();
 }
 const nameInp = $('#myname'); nameInp.value = S.name;
@@ -1051,10 +1065,9 @@ document.addEventListener('mousedown', e => {
   }, onErr);
   setInterval(() => { if (S.view !== 'game' && !document.hidden) for (const id of S.wait) pullLobby(id); }, 3000);   // in case a message got lost
   db.collection('decks').onSnapshot(snap => {
-    S.decks = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
-    if (S.view === 'decks') renderDeckSide(); if (S.view === 'play') renderPlay();
+    S.loose = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); takeDecks();
   }, onErr);
-  db.collection('uitslagen').onSnapshot(snap => { S.results = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); if (S.view === 'res') renderRes(); }, onErr);
+  db.collection('uitslagen').onSnapshot(snap => { S.results = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); if (S.view === 'res') renderRes(); if (S.view === 'me') renderMe(); }, onErr);
   db.collection('notities').onSnapshot(snap => { S.notes = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); if (S.view === 'res') renderRes(); if (S.view === 'game' && G && G.status === 'done') renderSba(); }, onErr);
   db.collection('uit').onSnapshot(snap => {
     S.off = new Set(snap.docs.map(d => d.id));
@@ -1067,7 +1080,9 @@ document.addEventListener('mousedown', e => {
   }, onErr);
   window.claude.use('assets').then(a => { S.assets = a; if (S.view === 'cards') renderCards(); });
   // only the owner adds cards (the database rule on "cards" enforces it; this hides the tab for everyone else)
+  setTimeout(() => { if (S.uid === undefined) signIn(null); }, 10000);   // no answer: play on with only a name
   window.claude.use('user').then(async u => {
+    S.user = u; let id = null; try { id = u && u.id ? await u.id() : null; } catch {} signIn(id);
     let own = false;   // no answer means no owner: an invited guest can get null here (lokaal.js answers for the local kit server)
     try { own = !!(u && await u.isOwner()); } catch {}
     S.owner = own;
@@ -1084,6 +1099,102 @@ document.addEventListener('mousedown', e => {
   const g = store.get('mtgkit.gid', true);
   if (g) openGame(g);
 })();
+
+/* ================= ACCOUNTS ================= */
+// A player is signed in through the Claude account with which they opened the page; there is no password. S.uid is the id the platform gives that person.
+// accounts/<uid> = { n: username, look, ts }, with that player's decks in accounts/<uid>/decks. The database rules let only that player (and the owner) write there.
+// Decks from before accounts, and those of visitors without an identity, are in the collection decks: S.loose. A player can take such a deck over.
+const accOf = uid => (uid && S.accs[uid]) || null, playerName = q => (accOf(q.uid) || {}).n || q.name || '';
+const deckRef = (id, uid = S.uid) => S.db.doc((uid ? `accounts/${uid}/decks/` : 'decks/') + id), deckLabel = d => S.uid ? d.name : `${d.name} · ${d.by || ''}`;
+const nameKey = n => String(n || '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+const refreshIf = (...l) => { if (l.includes(S.view)) refreshView(); };
+function takeDecks() {
+  S.decks = S.uid ? S.mine : S.uid === null ? S.loose : {};
+  if (S.view === 'decks') renderDeckSide(); refreshIf('play', 'me'); if (S.view === 'sealed' && !(S.deck && S.deck.pool)) renderSealedView();
+}
+function signIn(id) {
+  if (S.uid === id) return; S.uid = id; takeDecks(); showWho();
+  if (!id) return;
+  const err = e => { if (S.uid === id) { S.uid = null; takeDecks(); showWho(); } console.warn('accounts', e && e.code); };   // the accounts can't be read: play on with only a name
+  S.db.collection('accounts').onSnapshot(snap => {
+    S.accs = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); S.acc = S.accs[id] || null; S.accReady = S.accReady || !!S.acc || !snap.metadata.fromCache;
+    if (S.acc) { setName(S.acc.n); if (S.acc.look && JSON.stringify(S.acc.look) !== JSON.stringify(myLook())) { S.prefs.look = clone(S.acc.look); store.set('mtgkit.prefs', JSON.stringify(S.prefs)); } if (ACCD && ACCD.fresh) ACCD(); }
+    showWho(); refreshIf('play', 'me', 'res');
+    if (S.accReady && !S.acc && !S.asked && S.view !== 'game' && !modalClose) { S.asked = true; accountDialog(); }
+  }, err);
+  S.db.collection(`accounts/${id}/decks`).onSnapshot(snap => { S.mine = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); takeDecks(); }, err);
+}
+function showWho() {
+  $('#mynamebox').hidden = S.uid !== null; const w = $('#who'); w.hidden = !S.uid;
+  if (S.uid) w.put(S.acc ? avThumb(myLook()) : null, h('span', { text: S.acc ? S.acc.n : 'Create account' }));
+}
+// The deck of a seat: your own, or read once from the other player. A deck can have been taken over since it was chosen, hence the other places.
+async function seatDeck(se) {
+  if (!se.deck) return null; if (S.decks[se.deck]) return S.decks[se.deck];
+  for (const uid of new Set([se.uid || null, null, ...Object.keys(S.accs)])) { let q = null; try { q = await deckRef(se.deck, uid).get(); } catch {} if (q && q.exists) return q.data(); }
+  return null;
+}
+async function claimDeck(id) {
+  const d = S.loose[id]; if (!d || !S.acc) return;
+  await deckRef(id).set({ ...clone(d), by: S.acc.n }); await S.db.doc('decks/' + id).delete();
+}
+function nameProblem(n) {
+  if (n.length < 2) return 'Choose a name of at least 2 characters.';
+  return Object.entries(S.accs).some(([id, q]) => id !== S.uid && q && nameKey(q.n) === nameKey(n)) ? 'Someone else already has that username.' : '';
+}
+let ACCD = null;   // closes the window for a new account
+function accountDialog() {   // choose a username, the first time or a new one
+  if (ACCD || !S.uid || !S.db) return; const old = S.acc, loose = old ? [] : Object.entries(S.loose).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
+  const inp = h('input', { id: 'accname', value: S.name || '', maxlength: 24, autocomplete: 'username', placeholder: 'Username' }), err = h('p', { class: 'err', role: 'alert' });
+  const boxes = loose.map(([id, d]) => [id, h('input', { type: 'checkbox', checked: !!S.name && nameKey(d.by) === nameKey(S.name) }), d]), ok = h('button', { class: 'pri', type: 'submit' }, old ? 'Save' : 'Create account');
+  const send = async e => {
+    e.preventDefault(); const n = inp.value.trim().replace(/\s+/g, ' ').slice(0, 24), p = nameProblem(n); err.textContent = p; if (p) { inp.focus(); return; }
+    ok.disabled = true; const take = boxes.filter(q => q[1].checked).map(q => q[0]);
+    try {
+      const ref = S.db.doc('accounts/' + S.uid); ACCD = null;   // from here on this function closes the window itself
+      if (old) await ref.update({ n }); else await ref.set({ n, look: myLook(), ts: Date.now() });
+      S.acc = { ...(S.acc || {}), n }; S.accs = { ...S.accs, [S.uid]: S.acc }; setName(n); showWho();
+      for (const id of take) await claimDeck(id);
+      close(); toast(old ? `Your username is now ${n}.` : `Welcome, ${n}.`); refreshIf('play', 'me', 'res');
+    } catch (x) { ACCD = close; ok.disabled = false; err.textContent = 'Saving failed: ' + (x.message || x.code); }
+  };
+  const others = !old && S.user && S.user.become ? Object.entries(S.accs).filter(([id]) => id !== S.uid) : [];   // only with kit.py: nobody checks there who you are
+  const close = openModal(old ? 'Change username' : 'Create your account', h('form', { class: 'acf', onsubmit: send },
+    old ? null : h('p', { text: S.user && S.user.become ? 'Your decks and results are kept with your account.' : 'You’re signed in with your Claude account, so you don’t need a password. Your decks and results are kept with your account, on every device.' }),
+    h('label', {}, 'Username', inp), err,
+    boxes.length ? h('div', {}, h('p', { class: 'small mut', text: 'These decks were saved before there were accounts. Tick the ones that are yours.' }), h('div', { class: 'acl' }, boxes.map(([, b, d]) => h('label', {}, b, h('span', {}, d.name || 'Deck', h('span', { class: 'small mut', text: ` · saved by ${d.by || 'unknown'}` })))))) : null,
+    h('div', { class: 'row' }, ok), others.length ? h('div', {}, h('p', { class: 'small mut', text: 'Do you already have an account?' }), h('div', { class: 'row', style: 'margin-top:6px' }, others.map(([id, q]) => h('button', { type: 'button', onclick: () => S.user.become(id) }, q.n)))) : null), { onclose: () => { ACCD = null; } });
+  close.fresh = !old; ACCD = close; setTimeout(() => inp.focus(), 20);
+}
+async function openDeck(id) {   // from the account page into the deck builder
+  const d = S.decks[id]; if (!d) return; const v = d.pool ? 'sealed' : 'decks', b = (S.bufs || {})[v];
+  if (b && b.dirty && b.deck && b.deck.id !== id && !(await confirmBox('Not saved', `Changes to “${b.deck.name}” will be lost. Continue?`))) return;
+  S.bufs = { ...(S.bufs || {}), [v]: { deck: deckFromDoc(id, d), dirty: false } }; go(v);
+}
+const deckColors = d => { const n = {}; for (const [k, q] of Object.entries(d.cards || {})) { const c = card(k); if (c.basic || isLand(c)) continue; for (const t of new Set(costSyms(c.c).join('').match(/[WUBRG]/g) || [])) n[t] = (n[t] || 0) + (+q || 0); } return [...'WUBRG'].filter(c => (n[c] || 0) > 1); };
+function renderMe() {
+  const v = $('#v-me');
+  if (!S.uid) { v.put(h('h2', { text: 'Account' }), h('p', { class: 'intro', text: S.uid === undefined ? 'Signing you in…' : 'Claude doesn’t tell this page who you are, so you have no account here. You can play with just a name; your decks are in the shared list.' }), S.uid === null ? h('label', { style: 'max-width:260px' }, 'Your name', h('input', { value: S.name, maxlength: 24, onchange: e => setName(e.target.value) })) : null); return; }
+  if (!S.acc) { v.put(h('h2', { text: 'Account' }), S.accReady ? h('div', { class: 'note' }, h('span', { text: 'You don’t have an account yet. Choose a username to keep your decks and results.' }), h('button', { class: 'pri', onclick: accountDialog }, 'Create account')) : h('p', { class: 'mut', text: 'Loading…' })); return; }
+  const mineOf = x => ['a', 'b'].filter(s => x.seats[s].uid === S.uid), res = Object.entries(S.results || {}).filter(([, x]) => x && x.seats && mineOf(x).length).sort((a, b) => b[1].ts - a[1].ts);
+  const won = res.filter(([, x]) => mineOf(x).includes(x.w)).length, draw = res.filter(([, x]) => !x.w).length, rec = {};
+  for (const [, x] of res) for (const s of mineOf(x)) { const q = rec[x.seats[s].deck] = rec[x.seats[s].deck] || { g: 0, w: 0 }; q.g++; if (x.w === s) q.w++; }
+  const decks = Object.entries(S.decks).sort((a, b) => (b[1].updated || 0) - (a[1].updated || 0)), loose = Object.entries(S.loose).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
+  const tel = (n, t) => h('div', {}, h('b', { text: n }), h('span', { class: 'small mut', text: t })), fail = e => toast('Saving failed: ' + (e.message || e.code));
+  const row = ([id, d]) => { const q = rec[id], sub = [`${deckSize(d.cards)} cards`, d.pool ? 'sealed' : '', q ? `won ${q.w} of ${q.g}` : '', d.updated ? 'saved ' + day(d.updated) : ''].filter(Boolean).join(' · ');
+    return h('div', { class: 'mdk' }, h('div', { class: 'mdn' }, h('b', { text: d.name || 'Deck' }), h('span', { class: 'pips' }, deckColors(d).map(pip)), h('div', { class: 'small mut', text: sub })), h('div', { class: 'row' },
+      h('button', { class: 'sm pri', onclick: () => openDeck(id) }, 'Open'), h('button', { class: 'sm', onclick: async () => { const n = await ask('Rename deck', 'Name', d.name); if (n && n.trim()) deckRef(id).update({ name: n.trim().slice(0, 60) }).then(() => { for (const b of [S.deck, ...Object.values(S.bufs || {}).map(b => b.deck)]) if (b && b.id === id) b.name = n.trim().slice(0, 60); }).catch(fail); } }, 'Rename'),
+      h('button', { class: 'sm', onclick: () => deckRef(S.db.collection('decks').doc().id).set({ ...clone(d), name: `${d.name} (copy)`.slice(0, 60), updated: Date.now() }).catch(fail) }, 'Copy'),
+      h('button', { class: 'sm ghost', onclick: async () => { if (!(await confirmBox('Delete deck', `Delete “${d.name}”?`))) return; try { await deckRef(id).delete(); for (const b of Object.values(S.bufs || {})) if (b.deck && b.deck.id === id) { b.deck.id = null; b.dirty = true; } } catch (e) { fail(e); } } }, 'Delete'))); };
+  v.put(h('div', { class: 'mehd' }, avThumb(myLook()), h('div', {}, h('h2', { text: S.acc.n }), h('p', { class: 'small mut', text: S.user && S.user.become ? 'Your account on this server.' : 'Signed in with your Claude account.' })), h('div', { class: 'row' }, h('button', { onclick: accountDialog }, 'Change username'), h('button', { onclick: () => lookDialog() }, 'Your player'))),
+    h('div', { class: 'tel' }, tel(res.length, res.length === 1 ? 'game' : 'games'), tel(won, 'won'), tel(res.length - won - draw, 'lost'), draw ? tel(draw, draw === 1 ? 'draw' : 'draws') : null, tel(res.length ? pct(won / res.length) : '–', 'win rate'), tel(decks.length, decks.length === 1 ? 'deck' : 'decks')),
+    h('h3', { text: 'My decks' }), decks.length ? h('div', { class: 'mdks' }, decks.map(row)) : h('p', { class: 'mut', text: 'No decks yet.' }),
+    h('div', { class: 'row', style: 'margin-top:12px' }, h('button', { onclick: () => { go('decks'); } }, 'Build a deck'), h('button', { onclick: () => { go('sealed'); } }, 'Open sealed')),
+    h('h3', { text: 'My results' }), res.length ? [gameTable(res), tallyTable('By deck', res, (y, s, x) => mineOf(x).includes(s) && [y.deck || y.deckName, (S.decks[y.deck] || {}).name || y.deckName]),
+      tallyTable('By opponent', res, (y, s, x) => { const o = x.seats[s === 'a' ? 'b' : 'a']; return mineOf(x).includes(s) && [o.uid || o.name, playerName(o)]; })] : h('p', { class: 'mut', text: 'No results yet. They appear here after a game you played with this account. Solo tests don’t count.' }),
+    loose.length ? [h('h3', { text: 'Decks without an owner' }), h('p', { class: 'small mut', text: 'These were saved before there were accounts. Take over the ones that are yours.' }), h('div', { class: 'mdks' }, loose.map(([id, d]) => h('div', { class: 'mdk' }, h('div', { class: 'mdn' }, h('b', { text: d.name || 'Deck' }), h('div', { class: 'small mut', text: `${deckSize(d.cards)} cards · saved by ${d.by || 'unknown'}` })), h('div', { class: 'row' }, h('button', { class: 'sm', onclick: () => claimDeck(id).catch(fail) }, 'This one is mine'), S.owner === true ? h('button', { class: 'sm ghost', onclick: async () => { if (await confirmBox('Delete deck', `Delete “${d.name}” by ${d.by || 'unknown'}?`)) S.db.doc('decks/' + id).delete().catch(fail); } }, 'Delete') : null))))] : null);
+  nameCells(v);
+}
 
 /* ================= LOBBY ================= */
 // The subscription can be slow to bring a change of the other player. That is why every change of a lobby goes through setLobby: it also
@@ -1113,11 +1224,12 @@ async function pullLobby(id) {
   showLobbies(all);
 }
 const seatName = (l, s) => (l.seats && l.seats[s] && l.seats[s].name) || '—';
+const myHost = l => l.host === S.tab || !!(l.hostUid && l.hostUid === S.uid);   // with an account you stay the host after reopening the page
 function mySeatsIn(l) { return ['a', 'b'].filter(s => l && l.seats && l.seats[s] && l.seats[s].tab === S.tab); }
 // How a player looks at the table. The choice is kept in this browser and goes along to every game, where the opponent sees it as well.
 function myLook() { return S.prefs.look || {}; }
 function saveLook(look, seat) {
-  if (seat !== 'b' || G && !G.solo) { S.prefs.look = look; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); }
+  if (seat !== 'b' || G && !G.solo) { S.prefs.look = look; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); showWho(); if (S.acc) S.db.doc('accounts/' + S.uid).update({ look }).catch(() => {}); }
   if (seat === 'b' && S.view !== 'game') { for (const [id, l] of Object.entries(S.lobbies)) if (l && l.solo && l.status === 'lobby' && mySeatsIn(l).includes('b')) setLobby(id, { seats: { b: { look } } }).catch(() => {}); return; }
   if (G && S.gid && S.view === 'game' && seat) { AUTO++; try { upd({ seats: { [seat]: { look } } }); } finally { AUTO--; } setLobby(S.gid, { seats: { [seat]: { look } } }).catch(() => {}); return; }
   for (const [id, l] of Object.entries(S.lobbies)) if (l && l.status !== 'done') for (const s of mySeatsIn(l)) if (!(l.solo && s === 'b')) setLobby(id, { seats: { [s]: { look } } }).catch(() => {});
@@ -1145,12 +1257,13 @@ function lookDialog(seat, tab = 'av') {   // resolves with true when the player 
         h('button', { class: 'sm', onclick: () => { const l = Object.keys(TINT), c1 = any(l), c2 = any(l.filter(k => k !== c1)); setSh({ v: any(Object.keys(SVORM)), p: any(Object.keys(SVLAK)), c1, c2, e: any(tekens), ec: any(l.filter(k => k !== c1 && k !== c2)), r: any(Object.keys(SRAND)) }); } }, 'Surprise me')].filter(Boolean)));
     show();
   };
-  const close = openModal('Your player', h('div', { class: 'look' }, side, h('div', { class: 'lkb' }, PHONE.matches && !seat ? h('label', { class: 'lknm' }, 'Your name', h('input', { value: S.name, maxlength: 24, placeholder: 'naam', oninput: e => { setName(e.target.value); show(); } })) : null, tabs, main, h('div', { class: 'row voet' }, h('button', { class: 'pri', onclick: () => { kept = true; saveLook(look, seat); close(); } }, 'Save'), h('button', { onclick: () => close() }, 'Cancel')))),
-    { wide: true, onclose: () => { delete HEADS.side.vb; res(kept); if (S.view === 'play') renderPlay(); } }); draw();
+  const close = openModal('Your player', h('div', { class: 'look' }, side, h('div', { class: 'lkb' }, PHONE.matches && !seat && !S.uid ? h('label', { class: 'lknm' }, 'Your name', h('input', { value: S.name, maxlength: 24, placeholder: 'name', oninput: e => { setName(e.target.value); show(); } })) : null, tabs, main, h('div', { class: 'row voet' }, h('button', { class: 'pri', onclick: () => { kept = true; saveLook(look, seat); close(); } }, 'Save'), h('button', { onclick: () => close() }, 'Cancel')))),
+    { wide: true, onclose: () => { delete HEADS.side.vb; res(kept); if (S.view === 'play') renderPlay(); if (S.view === 'me') renderMe(); } }); draw();
   });
 }
 function setName(v) { S.name = nameInp.value = String(v || '').trim().slice(0, 24); store.set('mtgkit.name', S.name); }
 function needName() {
+  if (S.uid) { if (S.acc) return false; accountDialog(); return true; }
   if (S.name) return false;
   if (PHONE.matches) { ask('What’s your name?', 'Your name').then(v => { if (v && v.trim()) { setName(v); renderView(); } }); return true; }   // the field in the top bar is not there on a phone
   toast('First enter your name at the top right.'); nameInp.focus(); return true;
@@ -1158,9 +1271,9 @@ function needName() {
 async function newLobby(solo) {
   if (needName() || !S.db) return;
   const ref = S.db.collection('lobby').doc();
-  const seat = (n) => ({ tab: S.tab, name: n, deck: '', deckName: '', ready: false, look: myLook() });
-  await ref.set({ title: (solo ? 'Solo test by ' : 'Game by ') + S.name, created: Date.now(), status: 'lobby', solo: !!solo, host: S.tab,
-    seats: { a: seat(S.name), b: solo ? seat(S.name + ' (B)') : { tab: '', name: '', deck: '', deckName: '', ready: false } } }).then(() => tellLobby(ref.id)).catch(e => toast('Couldn’t create the game: ' + e.message));
+  const seat = (n) => ({ tab: S.tab, uid: S.uid || '', name: n, deck: '', deckName: '', ready: false, look: myLook() });
+  await ref.set({ title: (solo ? 'Solo test by ' : 'Game by ') + S.name, created: Date.now(), status: 'lobby', solo: !!solo, host: S.tab, hostUid: S.uid || '',
+    seats: { a: seat(S.name), b: solo ? seat(S.name + ' (B)') : { tab: '', uid: '', name: '', deck: '', deckName: '', ready: false } } }).then(() => tellLobby(ref.id)).catch(e => toast('Couldn’t create the game: ' + e.message));
 }
 function renderPlay() {
   const v = $('#v-play');
@@ -1169,6 +1282,7 @@ function renderPlay() {
   const when = l => l.ended || l.created || 0, live = list.filter(([, l]) => l.status !== 'done').sort(([, a], [, b]) => (b.status === 'play') - (a.status === 'play') || when(b) - when(a)), old = list.filter(([, l]) => l.status === 'done').sort(([, a], [, b]) => when(b) - when(a));
   v.put(
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'New game (2 players)'), h('button', { onclick: () => newLobby(true) }, 'Solo test (both sides)'), h('button', { class: 'mylook', onclick: () => lookDialog() }, avThumb(myLook()), PHONE.matches && S.name ? S.name : 'Your player')),
+    S.uid && S.accReady && !S.acc ? h('div', { class: 'note' }, h('span', { text: 'Choose a username to play. Your decks and results are then kept with it.' }), h('button', { class: 'pri', onclick: accountDialog }, 'Create account')) : null,
     h('p', { class: 'intro' }, 'Create a game and have your opponent click "Join" on this page. Both choose a deck and get ready; the creator starts the game. No deck yet? Make one under Cards or Sealed.'),
     !S.db ? h('p', { class: 'mut', text: 'Waiting for the database…' }) : null,
     h('h3', { class: 'gh', text: `Active (${live.length})` }),
@@ -1187,21 +1301,23 @@ async function endFromList(id) {
 }
 function lobbyCard(id, l, deckOpts) {
   const mine = mySeatsIn(l);
-  const isHost = l.host === S.tab;
+  const isHost = myHost(l);
   const st = l.status === 'play' ? h('span', { class: 'badge play', text: 'in progress' }) : l.status === 'done' ? h('span', { class: 'badge', text: l.w ? `${seatName(l, l.w)} won` : l.tie ? 'draw' : 'finished' }) : h('span', { class: 'badge', text: 'waiting for players' });
   const seatRow = s => {
     const se = (l.seats && l.seats[s]) || {};
     const isMine = se.tab && se.tab === S.tab;
-    const kids = [se.tab ? avThumb(se.look, s) : h('span', { class: 'badge', text: s === 'a' ? 'Player 1' : 'Player 2' }), h('span', { class: 'nm', text: se.name || 'free' })];
+    const kids = [se.tab ? avThumb(se.look, s) : h('span', { class: 'badge', text: s === 'a' ? 'Player 1' : 'Player 2' }), h('span', { class: 'nm', text: se.name || 'free' })], own = !!(se.tab && se.uid && se.uid === S.uid);
     if (l.status === 'lobby') {
       if (isMine) {
-        const sel = h('select', { onchange: () => setLobby(id, { seats: { [s]: { deck: sel.value, deckName: (S.decks[sel.value] || {}).name || '', ready: false } } }) },
+        const sel = h('select', { onchange: () => setLobby(id, { seats: { [s]: { deck: sel.value, deckName: (S.decks[sel.value] || {}).name || '', ready: false, uid: S.uid || '' } } }) },
           h('option', { value: '', text: '— choose a deck —' }), deckOpts.map(([did, d]) => { const o = h('option', { value: did, text: `${d.name} (${deckSize(d.cards)})${d.pool ? ' · sealed' : ''}` }); if (did === se.deck) o.selected = true; return o; }));
-        kids.push(h('span', { class: 'pick' }, sel, h('button', { class: 'sm' + (se.ready ? ' pri' : ''), disabled: !se.deck, onclick: async () => { if (!se.ready && !(se.look || {}).av && !(await lookDialog(l.solo && s === 'b' ? 'b' : null))) return; setLobby(id, { seats: { [s]: { ready: !se.ready } } }); } }, se.ready ? 'Ready ✓' : 'Ready?')));
+        kids.push(h('span', { class: 'pick' }, sel, h('button', { class: 'sm' + (se.ready ? ' pri' : ''), disabled: !se.deck, onclick: async () => { if (!se.ready && !(se.look || {}).av && !(await lookDialog(l.solo && s === 'b' ? 'b' : null))) return; setLobby(id, { seats: { [s]: { ready: !se.ready, uid: S.uid || '' } } }); } }, se.ready ? 'Ready ✓' : 'Ready?')));
       } else if (!se.tab) {
-        kids.push(h('button', { class: 'sm pri', onclick: () => { if (!needName()) setLobby(id, { seats: { [s]: { tab: S.tab, name: S.name, look: myLook() } } }); } }, 'Join'));
-      } else kids.push(h('span', { class: 'badge' + (se.ready ? ' ok' : ''), title: se.ready ? se.deckName || '' : '', text: se.ready ? 'ready · ' + (se.deckName || '') : 'choosing a deck' }));
-    } else if (l.status === 'play' && !isMine && !l.solo) {
+        kids.push(h('button', { class: 'sm pri', onclick: () => { if (!needName()) setLobby(id, { seats: { [s]: { tab: S.tab, uid: S.uid || '', name: S.name + (seatName(l, s === 'a' ? 'b' : 'a') === S.name ? ' (2)' : ''), look: myLook() } } }); } }, 'Join'));
+      } else kids.push(h('span', { class: 'badge' + (se.ready ? ' ok' : ''), title: se.ready ? se.deckName || '' : '', text: se.ready ? 'ready · ' + (se.deckName || '') : 'choosing a deck' }), own ? h('button', { class: 'sm', title: 'You opened this page somewhere else', onclick: () => setLobby(id, { ...(l.host === se.tab ? { host: S.tab } : {}), seats: { [s]: { tab: S.tab } } }) }, 'Continue here') : null);
+    } else if (l.status === 'play' && !isMine && own && (!l.solo || s === 'a')) {   // your own seat, from another device or an earlier visit
+      kids.push(h('button', { class: 'sm pri', onclick: () => takeSeat(id, s) }, 'Continue here'));
+    } else if (l.status === 'play' && !isMine && !own && !l.solo && !(se.uid && S.uid)) {
       kids.push(h('button', { class: 'sm', onclick: async () => { if (await confirmBox('Take over seat', `Continue as ${se.name}? Use this if you have reopened the page.`)) takeSeat(id, s); } }, 'Continue as this player'));
     }
     return h('div', { class: 'seat' }, kids);
@@ -1214,15 +1330,16 @@ function lobbyCard(id, l, deckOpts) {
   if (l.status === 'done' && isHost) btns.push(h('button', { onclick: () => rematch(id) }, 'Again (same players)'));
   if (l.status === 'play') btns.push(h('button', { onclick: () => endFromList(id) }, 'End game'));
   if (l.status !== 'play') btns.push(h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete game', l.status === 'done' ? 'Delete this game from the archive? A saved result stays under Results.' : `Delete this game? It hasn’t started yet.${isHost ? '' : ' Someone else created it.'}`)) { await S.db.doc('games/' + id).delete().catch(() => {}); await S.db.doc('lobby/' + id).delete(); tellLobby(id); } } }, 'Delete'));
-  if (l.status === 'lobby' && mine.length && !isHost && !l.solo) btns.push(h('button', { class: 'ghost', onclick: () => setLobby(id, { seats: { [mine[0]]: { tab: '', name: '', deck: '', deckName: '', ready: false } } }) }, 'Leave'));
+  if (l.status === 'lobby' && mine.length && !isHost && !l.solo) btns.push(h('button', { class: 'ghost', onclick: () => setLobby(id, { seats: { [mine[0]]: { tab: '', uid: '', name: '', deck: '', deckName: '', ready: false } } }) }, 'Leave'));
   return h('div', { class: 'gcard' },
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'title', text: l.title || 'Game' }), st),
     h('div', { class: 'small mut', text: new Date(l.created || 0).toLocaleString('en-GB') + (l.status === 'done' && l.ended ? ` · ended ${new Date(l.ended).toLocaleString('en-GB')}` : '') }),
     seatRow('a'), seatRow('b'), h('div', { class: 'row', style: 'margin-top:8px' }, btns));
 }
 async function takeSeat(id, s) {
-  await setLobby(id, { seats: { [s]: { tab: S.tab } } });
-  await S.db.doc('games/' + id).update({ seats: { [s]: { tab: S.tab } } }).catch(() => {});
+  const l = S.lobbies[id] || {}, seats = { [s]: { tab: S.tab } }; if (l.solo) seats[s === 'a' ? 'b' : 'a'] = { tab: S.tab };
+  await setLobby(id, { ...(l.host === ((l.seats || {})[s] || {}).tab ? { host: S.tab } : {}), seats });
+  await S.db.doc('games/' + id).update({ seats }).catch(() => {});
   openGame(id);
 }
 async function rematch(id) {
@@ -1345,14 +1462,14 @@ const other = s => s === 'a' ? 'b' : 'a';
 const deckSize = cards => Object.values(cards || {}).reduce((a, b) => a + (+b || 0), 0);
 
 async function startGame(id) {
-  const l = S.lobbies[id]; if (!l) return;
+  const l = S.lobbies[id]; if (!l) return; const dk = {}; for (const s of ['a', 'b']) dk[s] = await seatDeck(l.seats[s]);
   if (rulesOn()) {
-    const small = ['a', 'b'].map(s => [s, S.decks[l.seats[s].deck]]).filter(([, d]) => d && deckSize(d.cards || {}) < 40);
+    const small = ['a', 'b'].map(s => [s, dk[s]]).filter(([, d]) => d && deckSize(d.cards || {}) < 40);
     if (small.length && !(await confirmBox('Deck too small', small.map(([s, d]) => `${seatName(l, s)}: "${d.name}" has ${deckSize(d.cards || {})} cards.`).join(' ') + ' In limited (sealed, draft) a deck must have at least 40 cards (100.2a). Start anyway?', 'Start anyway'))) return;
   }
   const cards = {}; let n = 0;
   for (const s of ['a', 'b']) {
-    const d = S.decks[l.seats[s].deck];
+    const d = dk[s];
     if (!d) { toast('Deck of ' + seatName(l, s) + ' not found.'); return; }
     const ids = [];
     for (const [k, q] of Object.entries(d.cards || {})) for (let i = 0; i < (+q || 0); i++) { const cid = s + (n++).toString(36); cards[cid] = { k, o: s, c: s, z: 'lib', s: 0 }; ids.push(cid); }
@@ -1361,7 +1478,7 @@ async function startGame(id) {
     shuffle(ids).forEach((cid, i) => { cards[cid].s = i; if (i < 7) { cards[cid].z = 'hand'; cards[cid].hd = 1; } });
   }
   const first = Math.random() < .5 ? 'a' : 'b';
-  const seat = s => ({ tab: l.seats[s].tab, name: l.seats[s].name, deckName: l.seats[s].deckName || '', look: l.seats[s].look || {} });
+  const seat = s => ({ tab: l.seats[s].tab, uid: l.seats[s].uid || '', name: l.seats[s].name, deck: l.seats[s].deck, deckName: l.seats[s].deckName || '', look: l.seats[s].look || {} });
   const g = {
     title: l.title, solo: !!l.solo, status: 'play', created: Date.now(),
     seats: { a: seat('a'), b: seat('b') }, life: { a: 20, b: 20 },
@@ -1381,7 +1498,7 @@ function openGame(id) {
   clearTimeout(S.pullT); S.gid = id; S.lastActive = null; S.entered.add(id); store.set('mtgkit.gid', id, true); G = null; CE.clear(); WRAP.clear(); S.pick = S.bsel = null; WQ = WIP = null; MISSED = false; S.lastStep = -1; S.pileModal = null; S.sideUp = false; S.chatSeen = null; S.behind = 0;
   S.view = 'game';
   document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === 'v-game'));
-  document.querySelectorAll('header nav button').forEach(b => b.classList.remove('on'));
+  document.querySelectorAll('header nav button').forEach(b => b.classList.remove('on')); $('#who').classList.remove('on');
   buildGameSkeleton();
   const slow = setTimeout(() => { if (S.gid === id && !G) toast('The game isn’t loading yet: the connection may be slow.'); }, 10000);   // the game can be opened twice in a row; then the first timer is still running
   S.unsubGame = S.db.doc('games/' + id).onSnapshot(snap => {
@@ -3028,7 +3145,8 @@ async function passTurn() {
 
 /* ================= RESULTS: who won, which cards were drawn and played, notes about cards ================= */
 // uitslagen/<game>-<start> = { ts, n: turns, w: winning seat or '', why, first, seats: { a: { name, deckName, life, cards: { key: { n: copies, h: turn in hand, p: turn played } } } } }
-// notities/<id> = { k: card, n: its name, x: text, by, ts, g: game, t: turn }. Solo tests are not stored as a result.
+// A seat also has uid (the player's account) and deck (the deck's id).
+// notities/<id> = { k: card, n: its name, x: text, by, uid, ts, g: game, t: turn }. Solo tests are not stored as a result.
 const resId = (id = S.gid, g = G) => id + '-' + (g.created || 0).toString(36);
 const lossOf = seat => G.over && G.over.l === seat ? G.over.why : ((G.life || {})[seat] ?? 20) <= 0 ? '0 life' : (G.lostDraw || {})[seat] ? 'empty library' : '';
 function resultDoc(w, why, g = G) {
@@ -3037,7 +3155,7 @@ function resultDoc(w, why, g = G) {
     if (!c || c.tok || c.ab || !c.k || !cs[c.o]) continue; const q = cs[c.o][c.k] = cs[c.o][c.k] || { n: 0 }; q.n++;
     if (c.hd) q.h = Math.min(q.h || c.hd, c.hd); if (c.pn) q.p = Math.min(q.p || c.pn, c.pn);
   }
-  const seat = x => ({ name: who(x), deckName: ((g.seats || {})[x] || {}).deckName || '', life: (g.life || {})[x] ?? 20, cards: cs[x] });
+  const seat = x => ({ name: who(x), uid: ((g.seats || {})[x] || {}).uid || '', deck: ((g.seats || {})[x] || {}).deck || '', deckName: ((g.seats || {})[x] || {}).deckName || '', life: (g.life || {})[x] ?? 20, cards: cs[x] });
   return { ts: Date.now(), n: g.turn.n, first: g.turn.first, w: w || '', why, seats: { a: seat('a'), b: seat('b') } };
 }
 async function finishGame(w, why) {   // from the table; w: the winning seat, '' for a draw. Ending a game in any other way happens in the lobby (endFromList)
@@ -3063,11 +3181,11 @@ async function resumeGame() {   // finished by mistake
 }
 async function noteDialog(k) {
   if (!S.db || !k) return; const n = card(k).n || k, x = await ask(`Note about ${n}`, 'What did you notice?'); if (!x || !x.trim()) return;
-  try { await S.db.collection('notities').doc().set({ k, n, x: x.trim().slice(0, 600), by: S.name || '', ts: Date.now(), ...(G ? { g: resId(), t: G.turn.n } : {}) }); toast(`Note about ${n} saved. You’ll find it under Results.`); } catch (e) { toast('The note couldn’t be saved: ' + (e.message || e.code)); }
+  try { await S.db.collection('notities').doc().set({ k, n, x: x.trim().slice(0, 600), by: S.name || '', uid: S.uid || '', ts: Date.now(), ...(G ? { g: resId(), t: G.turn.n } : {}) }); toast(`Note about ${n} saved. You’ll find it under Results.`); } catch (e) { toast('The note couldn’t be saved: ' + (e.message || e.code)); }
 }
 const notesOf = f => Object.entries(S.notes || {}).filter(([, y]) => y && y.x && f(y)).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0));
 function doneBox() {
-  const q = G.res || {}, l = notesOf(y => y.g === resId()), host = ((S.lobbies || {})[S.gid] || {}).host === S.tab;
+  const q = G.res || {}, l = notesOf(y => y.g === resId()), host = myHost((S.lobbies || {})[S.gid] || {});
   return [h('div', { class: 'it' }, h('span', { class: 'fw', text: q.w ? `${nm(q.w)} wins` : q.keep === false || !G.res ? 'Game stopped' : 'Draw' }), q.why ? h('span', { class: 'mut', text: `${q.why}, turn ${q.n}` }) : null),
     h('div', { class: 'it' }, h('span', { text: l.length ? 'Notes from this game:' : (touch ? 'Hold a card' : 'Right-click a card') + ' to write a note about it.' }), l.map(([, y]) => h('span', { 'data-peek': y.k }, h('b', { text: y.n + ': ' }), y.x))),
     h('div', { class: 'row' }, h('button', { class: 'sm pri', onclick: () => go('res') }, 'Results'), host ? h('button', { class: 'sm', onclick: async () => { const id = S.gid; await rematch(id); go('play'); } }, 'Again') : null, S.spect ? null : h('button', { class: 'sm', title: 'The result is deleted', onclick: resumeGame }, 'Keep playing anyway'))];
@@ -3082,20 +3200,30 @@ function cardStats(results) {   // per card: g decks it was in, h games in which
 }
 const FEW = 5;   // below this number of games a percentage says next to nothing
 const pct = x => x == null ? '–' : Math.round(x * 100) + '%', dec = x => x == null ? '–' : x.toFixed(1).replace('.', ',');
+const day = ts => new Date(ts || 0).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const delDoc = (path, what) => async () => { if (await confirmBox('Delete', `Delete ${what}?`)) S.db.doc(path).delete().catch(e => toast('Deleting failed: ' + (e.message || e.code))); };
+// res: [[id, result]]. of(seat, its side) gives [key, name] of what is counted, or nothing.
+function tallyTable(title, res, of) {
+  const o = {}; for (const [, x] of res) for (const s of ['a', 'b']) { const [k, n] = of(x.seats[s], s, x) || []; if (!n) continue; const y = o[k] = o[k] || { n, g: 0, w: 0 }; y.g++; if (x.w === s) y.w++; }
+  const l = Object.values(o).sort((a, b) => b.w / b.g - a.w / a.g || b.g - a.g);
+  return l.length ? [h('h3', { text: title }), h('div', { class: 'wide' }, h('table', {}, h('tr', {}, h('th', { text: 'Name' }), h('th', { class: 'num', text: 'Games' }), h('th', { class: 'num', text: 'Won' })), l.map(y => h('tr', {}, h('td', { text: y.n }), h('td', { class: 'num', text: y.g }), h('td', { class: 'num', text: `${y.w} (${pct(y.w / y.g)})` })))))] : null;
+}
+function gameTable(res) {
+  return h('div', { class: 'wide' }, h('table', {}, h('tr', {}, ['When', 'Winner', 'Against', 'Turns', 'How', ''].map(t => h('th', { text: t }))), res.map(([id, x]) => {
+    const w = x.w || 'a', l = w === 'a' ? 'b' : 'a', who = (...q) => h('td', {}, q.map(s => [h('div', { text: playerName(x.seats[s]) }), h('div', { class: 'small mut', text: x.seats[s].deckName })]));
+    const mayDel = S.owner === true || !S.uid || ['a', 'b'].some(s => !x.seats[s].uid || x.seats[s].uid === S.uid);
+    return h('tr', {}, h('td', { text: day(x.ts) }), x.w ? [who(w), who(l)] : [h('td', { class: 'mut', text: 'draw' }), who('a', 'b')], h('td', { text: x.n }), h('td', { text: x.why }), h('td', {}, mayDel ? h('button', { class: 'sm ghost', title: 'Delete result', onclick: delDoc('uitslagen/' + id, 'this result') }, '✕') : null));
+  })));
+}
+// On a phone every row of a table is a block, with the names of the columns in it.
+function nameCells(v) { for (const t of v.querySelectorAll('.wide table')) { const l = [...t.rows[0].cells].map(e => e.textContent.replace(' ↓', '')); for (const q of [...t.rows].slice(1)) [...q.cells].forEach((e, i) => { e.dataset.l = l[i]; }); } }
 function renderRes() {
   const v = $('#v-res'), res = Object.entries(S.results || {}).filter(([, x]) => x && x.seats).sort((a, b) => b[1].ts - a[1].ts), tab = S.resTab || 'games';
-  const nots = notesOf(() => true), del = (path, what) => async () => { if (await confirmBox('Delete', `Delete ${what}?`)) S.db.doc(path).delete().catch(e => toast('Deleting failed: ' + (e.message || e.code))); };
-  const day = ts => new Date(ts || 0).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const nots = notesOf(() => true), del = delDoc;
   const bar = h('div', { class: 'row tabs' }, [['games', `Games (${res.length})`], ['cards', 'Cards'], ['notes', `Notes (${nots.length})`]].map(([id, t]) => h('button', { class: tab === id ? 'pri' : '', onclick: () => { S.resTab = id; renderRes(); } }, t)));
   let body;
   if (tab === 'games') {
-    const tally = f => { const o = {}; for (const [, x] of res) for (const s of ['a', 'b']) { const n = f(x.seats[s]); if (!n) continue; const y = o[n] = o[n] || { n, g: 0, w: 0 }; y.g++; if (x.w === s) y.w++; } return Object.values(o).sort((a, b) => b.w / b.g - a.w / a.g || b.g - a.g); };
-    const tbl = (t, l) => l.length ? [h('h3', { text: t }), h('div', { class: 'wide' }, h('table', {}, h('tr', {}, h('th', { text: 'Name' }), h('th', { class: 'num', text: 'Games' }), h('th', { class: 'num', text: 'Won' })), l.map(y => h('tr', {}, h('td', { text: y.n }), h('td', { class: 'num', text: y.g }), h('td', { class: 'num', text: `${y.w} (${pct(y.w / y.g)})` })))))] : null;
-    body = !res.length ? h('p', { class: 'mut', text: 'No games yet. End a game under Play, or with the button that appears when someone loses; it’s listed here afterwards.' }) : [
-      h('div', { class: 'wide' }, h('table', {}, h('tr', {}, ['When', 'Winner', 'Against', 'Turns', 'How', ''].map(t => h('th', { text: t }))), res.map(([id, x]) => {
-        const w = x.w || 'a', l = w === 'a' ? 'b' : 'a', who = (...q) => h('td', {}, q.map(s => [h('div', { text: x.seats[s].name }), h('div', { class: 'small mut', text: x.seats[s].deckName })]));
-        return h('tr', {}, h('td', { text: day(x.ts) }), x.w ? [who(w), who(l)] : [h('td', { class: 'mut', text: 'draw' }), who('a', 'b')], h('td', { text: x.n }), h('td', { text: x.why }), h('td', {}, h('button', { class: 'sm ghost', title: 'Delete result', onclick: del('uitslagen/' + id, 'this result') }, '✕')));
-      }))), tbl('By deck', tally(y => y.deckName)), tbl('By player', tally(y => y.name))];
+    body = !res.length ? h('p', { class: 'mut', text: 'No games yet. End a game under Play, or with the button that appears when someone loses; it’s listed here afterwards.' }) : [gameTable(res), tallyTable('By deck', res, y => [y.deck || y.deckName, y.deckName]), tallyTable('By player', res, y => [y.uid || y.name, playerName(y)])];
   } else if (tab === 'cards') {
     const o = S.resSort || 'h', l = cardStats(res.map(([, x]) => x)).filter(y => LIB.has(y.k) && !card(y.k).basic && y.h).sort((a, b) => (o === 'n' ? 0 : (b[o] ?? -1) - (a[o] ?? -1)) || (o === 'n' ? 0 : b.h - a.h) || String(card(a.k).n).localeCompare(String(card(b.k).n)));
     const head = (id, t, tip) => h('th', { class: id === 'n' ? '' : 'num', title: tip }, h('button', { class: o === id ? 'on' : '', onclick: () => { S.resSort = id; renderRes(); } }, t + (o === id && id !== 'n' ? ' ↓' : '')));
@@ -3105,10 +3233,10 @@ function renderRes() {
   } else {
     const by = {}; for (const [id, y] of nots) (by[y.k] = by[y.k] || []).push([id, y]);
     body = !nots.length ? h('p', { class: 'mut', text: 'No notes yet. While playing, right-click a card (or hold it with your finger) and choose "Note about this card".' }) : h('div', { class: 'nots' }, Object.entries(by).map(([k, l]) => h('div', {}, h('div', { class: 'nk', 'data-peek': LIB.has(k) ? k : null, text: LIB.has(k) ? card(k).n : l[0][1].n }),
-      l.map(([id, y]) => h('div', { class: 'nt' }, h('span', { text: y.x }), h('span', { class: 'small mut', text: [y.by, day(y.ts), y.t ? 'beurt ' + y.t : ''].filter(Boolean).join(' · ') }), h('button', { class: 'sm ghost', title: 'Delete note', onclick: del('notities/' + id, 'this note') }, '✕'))))));
+      l.map(([id, y]) => h('div', { class: 'nt' }, h('span', { text: y.x }), h('span', { class: 'small mut', text: [playerName({ uid: y.uid, name: y.by }), day(y.ts), y.t ? 'turn ' + y.t : ''].filter(Boolean).join(' · ') }), h('button', { class: 'sm ghost', title: 'Delete note', onclick: del('notities/' + id, 'this note') }, '✕'))))));
   }
   v.put(bar, body);
-  for (const t of v.querySelectorAll('.wide table')) { const l = [...t.rows[0].cells].map(e => e.textContent.replace(' ↓', '')); for (const q of [...t.rows].slice(1)) [...q.cells].forEach((e, i) => { e.dataset.l = l[i]; }); }   // on a phone every row is a block, with these names in it
+  nameCells(v);
 }
 
 /* ================= RULES (soft checks) ================= */
@@ -5503,7 +5631,7 @@ function renderDeckSide() {
   const el = $('#deckpane'); if (!el) return;
   const D = S.deck;
   const sel = h('select', { onchange: async () => { if (S.deckDirty && !(await confirmBox('Not saved', 'Changes to this deck will be lost. Continue?'))) { sel.value = D.id || ''; return; } const id = sel.value; S.deck = id && S.decks[id] ? deckFromDoc(id, S.decks[id]) : newDeckBuf(); S.deckDirty = false; renderDecks(); } },
-    h('option', { value: '', text: '+ new deck' }), Object.entries(S.decks).filter(([, d]) => !d.pool).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => { const o = h('option', { value: id, text: `${d.name} · ${d.by || ''}` }); if (id === D.id) o.selected = true; return o; }));
+    h('option', { value: '', text: '+ new deck' }), Object.entries(S.decks).filter(([, d]) => !d.pool).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => { const o = h('option', { value: id, text: deckLabel(d) }); if (id === D.id) o.selected = true; return o; }));
   const name = h('input', { value: D.name, oninput: () => { D.name = name.value; S.deckDirty = true; } });
   const entries = Object.entries(D.cards).map(([k, q]) => [card(k), q]).filter(([c]) => !c.basic);
   const groups = [['Creatures', entries.filter(([c]) => isCreature(c) && !isLand(c))], ['Other spells', entries.filter(([c]) => !isCreature(c) && !isLand(c))], ['Lands', entries.filter(([c]) => isLand(c))]];
@@ -5518,7 +5646,7 @@ function renderDeckSide() {
     h('div', { class: 'row' }, sel, h('button', { class: 'sm', onclick: quickDeckDialog }, 'Quick deck…')),
     h('label', {}, 'Name', name),
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: saveDeck }, 'Save'), D.id ? h('button', { onclick: () => { S.deck = { ...clone(D), id: null, name: D.name + ' (copy)' }; S.deckDirty = true; renderDeckSide(); } }, 'Copy') : null,
-      D.id && (!notMine(D) || S.owner === true) ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete deck', `Delete "${D.name}"?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = newDeckBuf(); S.deckDirty = false; renderPool(); renderDeckSide(); } } }, 'Delete') : null,
+      D.id && (!notMine(D) || S.owner === true) ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete deck', `Delete "${D.name}"?`)) { await deckRef(D.id).delete(); S.deck = newDeckBuf(); S.deckDirty = false; renderPool(); renderDeckSide(); } } }, 'Delete') : null,
       h('button', { class: 'ghost', onclick: deckTextDialog }, 'Text in/out')),
     h('div', { class: 'row', style: 'justify-content:space-between' }, h('b', { text: `${total} cards` }), h('span', { class: 'small mut', text: total < 40 ? 'limited: at least 40' : '' })),
     h('div', { class: 'curve' }, curve.map((n, i) => h('div', { style: `height:${(n / mx) * 100}%` }, h('b', { text: n || '' }), h('span', { text: i === 7 ? '7+' : i })))),
@@ -5527,15 +5655,15 @@ function renderDeckSide() {
     groups.map(([t, list]) => list.length ? [h('h3', { text: `${t} (${list.reduce((a, [, q]) => a + q, 0)})` }), list.sort((a, b) => (a[0].mv - b[0].mv) || a[0].n.localeCompare(b[0].n)).map(([c, q]) => row(c, q))] : null),
     !S.db ? h('p', { class: 'small mut', text: 'You can save once the database is connected.' }) : null);
 }
-const notMine = D => !!(D && D.id && S.decks[D.id] && S.decks[D.id].by && normName(S.decks[D.id].by) !== normName(S.name || ''));   // a deck another player saved
+const notMine = D => !!(D && D.id && S.decks[D.id] && S.decks[D.id].by && normName(S.decks[D.id].by) !== normName(S.name || ''));   // a deck another player saved (only for visitors without an account: they share one list)
 async function saveDeck() {
   if (!S.db) return; if (needName()) return;
   const D = S.deck; if (notMine(D)) { const w = S.decks[D.id]; D.id = null; if (D.name === w.name) D.name = `${w.name} (${S.name})`; toast(`This deck is ${w.by}’s, so your version is saved as a new deck.`); }
   const data = { name: (D.name || 'Deck').trim().slice(0, 60), by: S.name, cards: D.cards, updated: Date.now() };
   if (D.pool) Object.assign(data, { pool: D.pool, packs: D.packs || [], seed: D.seed || 0 });
   try {
-    if (D.id) await S.db.doc('decks/' + D.id).set(data);
-    else { const ref = S.db.collection('decks').doc(); await ref.set(data); D.id = ref.id; }
+    if (D.id) await deckRef(D.id).set(data);
+    else { const id = S.db.collection('decks').doc().id; await deckRef(id).set(data); D.id = id; }
     S.deckDirty = false; toast(`“${data.name}” saved.`); renderDeckSide();
   } catch (e) { toast('Saving failed: ' + (e.message || e.code)); }
 }
@@ -5805,7 +5933,7 @@ function renderSealedView() {
     h('p', { class: 'mut', text: `Open ${SEALED_PACKS} boosters and build a deck of at least 40 cards from that pool. With the same pool code, someone else gets exactly the same boosters.` }),
     h('div', { class: 'row' }, h('button', { class: 'pri', onclick: sealedDialog }, 'Open new pool…')),
     mine.length ? h('div', {}, h('b', { text: 'Saved sealed decks' }), h('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin-top:6px' },
-      mine.map(([id, d]) => h('button', { onclick: () => { S.deck = deckFromDoc(id, d); S.deckDirty = false; renderSealed(); } }, `${d.name} · ${deckSize(d.cards)} cards · ${d.by || ''}`)))) : null));
+      mine.map(([id, d]) => h('button', { onclick: () => { S.deck = deckFromDoc(id, d); S.deckDirty = false; renderSealed(); } }, `${d.name} · ${deckSize(d.cards)} cards${S.uid ? '' : ' · ' + (d.by || '')}`)))) : null));
 }
 function renderSealed() {
   const v = $('#v-sealed'), D = S.deck, sp = D.pool;
@@ -5816,7 +5944,7 @@ function renderSealed() {
   const left = k => (veiled(k) ? 0 : (sp[k] || 0) - (D.cards[k] || 0));
   // ---- top bar
   const sel = h('select', { onchange: async () => { if (S.deckDirty && !(await confirmBox('Not saved', 'Changes to this deck will be lost. Continue?'))) { sel.value = D.id || ''; return; } const id = sel.value; S.deck = id && S.decks[id] ? deckFromDoc(id, S.decks[id]) : null; S.deckDirty = false; renderSealedView(); } },
-    h('option', { value: '', text: D.id ? '— overview —' : D.name + ' (not saved)' }), Object.entries(S.decks).filter(([, d]) => d.pool).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => { const o = h('option', { value: id, text: `${d.name} · ${d.by || ''}` }); if (id === D.id) o.selected = true; return o; }));
+    h('option', { value: '', text: D.id ? '— overview —' : D.name + ' (not saved)' }), Object.entries(S.decks).filter(([, d]) => d.pool).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name))).map(([id, d]) => { const o = h('option', { value: id, text: deckLabel(d) }); if (id === D.id) o.selected = true; return o; }));
   const name = h('input', { value: D.name, size: 22, oninput: () => { D.name = name.value; S.deckDirty = true; } });
   const top = h('div', { class: 'sl-top' }, h('label', {}, 'Deck', sel), h('label', {}, 'Name', name),
     h('button', { class: 'pri', onclick: saveDeck }, 'Save'),
@@ -5824,7 +5952,7 @@ function renderSealed() {
     h('button', { class: 'np', onclick: bestDeckDialog, title: 'Builds the strongest two-color deck from your pool: by power, curve and synergy' }, 'Quick deck…'),
     h('button', { onclick: () => { if (Object.keys(D.cards).length) { D.cards = {}; S.deckDirty = true; renderSealed(); } } }, 'Empty deck'),
     h('button', { class: 'sm pri', onclick: sealedDialog }, 'New pool…'),
-    D.id && (!notMine(D) || S.owner === true) ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete deck', `Delete "${D.name}"?`)) { await S.db.doc('decks/' + D.id).delete(); S.deck = null; S.deckDirty = false; renderSealedView(); } } }, 'Delete') : null,
+    D.id && (!notMine(D) || S.owner === true) ? h('button', { class: 'ghost', onclick: async () => { if (await confirmBox('Delete deck', `Delete "${D.name}"?`)) { await deckRef(D.id).delete(); S.deck = null; S.deckDirty = false; renderSealedView(); } } }, 'Delete') : null,
     h('span', { class: 'small mut', text: `Pool ${D.seed} · ${Object.keys(sp).reduce((a, k) => a + (veiled(k) ? 0 : +sp[k] || 0), 0)} cards` }),
     h('label', { class: 'small', style: 'margin-left:auto' }, 'Card size', size));
   if (PHONE.matches) return sealedPhone(v, top, left);

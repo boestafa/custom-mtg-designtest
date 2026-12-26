@@ -1138,8 +1138,9 @@ module.exports = test => {
         await v.tap('#v-sealed .pool [aria-expanded]'); await v.tap('#v-sealed .pool .dsort button:last-child'); await t.is('de pool per rarity', "[...document.querySelectorAll('#v-sealed .pool h3')].map(e => e.textContent.trim().split(' ')[0]).filter(x => /s$/.test(x) && x !== 'Mythics').join() + ' ' + (document.documentElement.scrollWidth <= innerWidth)", 'Rares,Uncommons,Commons,Lands true', t.f); await t.f.evaluate(() => { delete S.prefs.psort; S.pfopen = false; renderSealed(); });
         await t.f.evaluate(() => { showPacks(S.deck); }); await t.is('een booster tegelijk', "$('.pn b').textContent", 'Booster 1 of ' + await t.f.evaluate(() => SEALED_PACKS), t.f); await t.f.getByRole('button', { name: 'Next booster' }).click(); await t.is('de volgende', "$('.pn b').textContent.slice(0, 9)", 'Booster 2', t.f); await t.f.evaluate(() => modalClose());
         for (const p of ['play', 'res']) { await t.f.evaluate(p => go(p), p); await t.is(p + ' past', breed, true, t.f); }
-        await t.f.evaluate(() => { setName(''); needName(); }); await t.f.locator('#modal input').fill('Vera'); await t.f.locator('#modal button.pri').click(); await t.is('je naam', 'S.name', 'Vera', t.f);
-      } finally { await t.f.evaluate(id => { S.deckDirty = false; S.lade = false; setName('A'); openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G && !S.spect", true, t.f); }
+        await t.f.evaluate(() => { go('me'); }); await t.is('account past', breed, true, t.f);
+        await t.f.evaluate(() => { S.wie = S.uid; S.uid = null; setName(''); needName(); }); await t.f.locator('#modal input').fill('Vera'); await t.f.locator('#modal button.pri').click(); await t.is('je naam', 'S.name', 'Vera', t.f);
+      } finally { await t.f.evaluate(id => { S.deckDirty = false; S.lade = false; if (S.wie) S.uid = S.wie; setName(S.acc.n); openGame(id); }, t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G && !S.spect", true, t.f); }
     });
   });
 
@@ -1342,5 +1343,57 @@ module.exports = test => {
     await t.do(() => moveCard('ruil', 'bf', { ok: true })); await t.is('alleen met een gelijke', ids, 'een,twee', t.f); await t.click('een'); await t.is('de andere', ids, 'twee', t.f); await t.click('twee');
     await t.f.waitForFunction(() => modalClose && document.querySelector('#modal .yn.yes')); await t.f.evaluate(() => { document.querySelector('#modal .yn.yes').click(); }); await t.is('geruild', '[G.cards.een.c, G.cards.twee.c].join()', [t.O, t.F].join());
     await t.do(() => moveCard('kist', 'bf', { ok: true })); await t.is('mana value 1 of minder', ids, 'drie', t.f); await t.click('drie'); await t.is('in exile', t.zone('drie'), 'ex');
+  });
+
+  test('account: gebruikersnaam kiezen, oude decks overnemen, en op een ander apparaat dezelfde decks', async t => {
+    const x = t.id.toLowerCase() + Date.now().toString(36), oud = 'oud' + x, naam = 'Kim ' + x, pages = [];
+    const open = async uid => {
+      const c = await t.browser.newContext({ viewport: { width: 1200, height: 800 } }), p = await c.newPage(); p.setDefaultTimeout(6000); p.on('pageerror', e => t.errors.push(e.message)); pages.push(c);
+      if (uid) await c.addInitScript(u => localStorage.setItem('kit.speler', u), uid);
+      await p.goto(t.f.url()); await p.waitForFunction(() => typeof S !== 'undefined' && S.uid && S.accReady && LIB.size > 5); return p;
+    };
+    try {
+      await t.f.evaluate(([id, x]) => S.db.doc('decks/' + id).set({ name: 'Oud deck', by: 'kim ' + x, cards: { basic_G: 40 } }), [oud, x]);
+      const p = await open(); await t.is('het venster komt vanzelf', "$('#modal h2').textContent", 'Create your account', p);
+      await t.is('nog geen decks', 'Object.keys(S.decks).length', 0, p); await t.is('het oude deck staat erbij', `Object.keys(S.loose).includes('${oud}')`, true, p);
+      await p.locator('#accname').fill(' a '); await p.getByRole('button', { name: 'Create account' }).last().click(); await t.is('te kort', "$('.acf .err').textContent", 'Choose a name of at least 2 characters.', p);
+      await p.evaluate(() => S.db.doc('accounts/anders').set({ n: 'Bezet' })); await p.waitForFunction(() => S.accs.anders);
+      await p.locator('#accname').fill('  bezet '); await p.getByRole('button', { name: 'Create account' }).last().click(); await t.is('bezet', "$('.acf .err').textContent", 'Someone else already has that username.', p);
+      await p.locator('#accname').fill(naam); await p.locator('.acl label', { hasText: 'saved by kim ' + x }).locator('input').check(); await p.getByRole('button', { name: 'Create account' }).last().click();
+      await t.is('ingelogd', "[S.acc && S.acc.n, S.name, $('#who span:last-child').textContent, !!modalClose].join()", [naam, naam, naam, false].join(), p);
+      await t.is('het deck is van deze speler', "Object.values(S.decks).map(d => d.name + d.by).join()", 'Oud deck' + naam, p); await t.is('en niet meer los', `Object.keys(S.loose).includes('${oud}')`, false, t.f); await t.is('een ander ziet het niet', `Object.keys(S.decks).includes('${oud}')`, false, t.f);
+      const q = await open(await p.evaluate(() => S.uid)); await t.is('ander apparaat: zelfde account, geen venster', '[S.name, Object.keys(S.decks).join(), !!modalClose].join()', [naam, oud, false].join(), q);
+      await p.evaluate(() => { go('decks'); S.deck.cards = { basic_R: 40 }; S.deck.name = 'Nieuw'; return saveDeck(); }); await t.is('een nieuw deck komt ook daar', 'Object.values(S.decks).map(d => d.name).sort().join()', 'Nieuw,Oud deck', q);
+      await q.evaluate(() => go('me')); await q.locator('.mdk', { hasText: 'Nieuw' }).getByRole('button', { name: 'Rename' }).click(); await q.locator('#modal input').fill('Vuur'); await q.getByRole('button', { name: 'OK' }).click(); await t.is('hernoemd', 'Object.values(S.decks).map(d => d.name).sort().join()', 'Oud deck,Vuur', p);
+      await q.locator('.mdk', { hasText: 'Vuur' }).getByRole('button', { name: 'Delete' }).click(); await q.getByRole('button', { name: 'Yes' }).click(); await t.is('weg', 'Object.values(S.decks).map(d => d.name).join()', 'Oud deck', p);
+      await q.locator('.mdk', { hasText: 'Oud deck' }).getByRole('button', { name: 'Open' }).click(); await t.is('open in de deckbouwer', '[S.view, S.deck.id].join()', 'decks,' + oud, q);
+      await q.evaluate(() => { go('me'); accountDialog(); }); await q.locator('#accname').fill(naam + '2'); await q.getByRole('button', { name: 'Save' }).click(); await t.is('nieuwe naam, ook daar', 'S.name', naam + '2', p);
+      await q.evaluate(() => { signIn(null); go('me'); }); await t.is('zonder identiteit: alleen een naam, en de gedeelde decks', "[$('#who').hidden, $('#mynamebox').hidden, S.decks === S.loose, needName()].join()", 'true,false,true,false', q);
+    } finally { for (const c of pages) await c.close(); await t.f.evaluate(async id => { await S.db.doc('accounts/anders').delete(); await S.db.doc('decks/' + id).delete(); }, oud); }
+  });
+
+  test('account: spelen met elkaars eigen deck, verder op een ander apparaat, en je uitslagen', async t => {
+    await t.setup({}); const id = t.id + 'acc', kaart = `[...document.querySelectorAll('#v-play .gcard')].find(e => e.textContent.includes('${id}'))`;
+    try {
+      for (const p of [t.f, t.o]) await p.evaluate(async id => { await deckRef(id + S.name).set({ name: 'Deck ' + S.name, by: S.name, cards: { basic_G: 40 }, updated: 1 }); go('play'); }, id);
+      await t.f.evaluate(async id => { await S.db.doc('lobby/' + id).set({ title: id, created: 3, status: 'lobby', host: 'oud', hostUid: S.uid, seats: { a: { tab: 'oud', uid: S.uid, name: S.name, deck: id + S.name, deckName: 'Deck ' + S.name, ready: true, look: { av: '1' } }, b: { tab: '', name: '', deck: '', deckName: '', ready: false } } }); tellLobby(id); }, id);
+      await t.o.waitForFunction(id => S.lobbies[id], id); await t.o.locator('.gcard', { hasText: id }).getByRole('button', { name: 'Join' }).click();
+      await t.o.locator('.gcard', { hasText: id }).locator('select').selectOption(id + await t.o.evaluate(() => S.name)); await t.is('alleen eigen decks in de lijst', `${kaart}.querySelectorAll('select option').length`, 2);
+      await t.o.evaluate(id => setLobby(id, { seats: { b: { ready: true } } }), id);
+      await t.f.locator('.gcard', { hasText: id }).getByRole('button', { name: 'Continue here' }).click(); await t.is('weer mijn plek', `mySeatsIn(S.lobbies['${id}']).join()`, 'a', t.f);
+      await t.f.locator('.gcard', { hasText: id }).getByRole('button', { name: 'Start game' }).click(); for (const p of [t.f, t.o]) await t.is('aan tafel', '[S.gid, !!G, S.spect].join()', id + ',true,false', p);
+      await t.is('beide decks', "['a', 'b'].map(s => Object.values(G.cards).filter(c => c.o === s).length).join()", '40,40');
+      for (const p of [t.f, t.o]) await p.evaluate(() => { if (modalClose) modalClose(); go('play'); });
+      await t.f.evaluate(id => setLobby(id, { seats: { a: { tab: 'oud' } } }), id); await t.f.evaluate(id => S.db.doc('games/' + id).update({ seats: { a: { tab: 'oud' } } }), id);
+      await t.is('de ander kan mijn plek niet overnemen', `(go('play'), [...${kaart}.querySelectorAll('button')].some(b => /Continue/.test(b.textContent)))`, false);
+      await t.f.locator('.gcard', { hasText: id }).getByRole('button', { name: 'Continue here' }).click(); await t.is('ik wel', '[S.gid, !!G, mySeats().join()].join()', id + ',true,a', t.f);
+      await t.do(() => finishGame('a', 'test')); await t.is('uitslag met account', `Object.values(S.results).filter(x => x.seats.a.deck === '${id}' + x.seats.a.name).map(x => [!!x.seats.a.uid, !!x.seats.b.uid, x.w].join()).join()`, 'true,true,a');
+      for (const [p, w] of [[t.f, '1 games? 1 won'], [t.o, '1 games? 0 won']]) { await p.evaluate(() => go('me')); await t.is('mijn cijfers: ' + w, `[...document.querySelectorAll('.tel > div')].slice(0, 2).map(e => e.textContent).join(' ')`, w.includes('1 won') ? '1game 1won' : '1game 0won', p); }
+      await t.is('per deck', "[...$('#v-me .mdks').querySelectorAll('.mdk .small')].map(e => /won 1 of 1/.test(e.textContent)).join()", 'true', t.f);
+    } finally {
+      await t.f.evaluate(async id => { for (const [k, x] of Object.entries(S.results)) if (String((x.seats.a || {}).deck).startsWith(id)) await S.db.doc('uitslagen/' + k).delete(); }, id);
+      for (const p of [t.f, t.o]) { await p.evaluate(async ([g, id]) => { await deckRef(id + S.name).delete(); openGame(g); }, [t.id, id]); await p.waitForFunction(() => S.view === 'game' && G && !S.spect); }
+      await t.f.evaluate(async id => { await S.db.doc('lobby/' + id).delete(); await S.db.doc('games/' + id).delete(); }, id);
+    }
   });
 };
