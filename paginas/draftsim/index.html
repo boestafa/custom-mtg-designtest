@@ -463,7 +463,7 @@ function renderBooster(){
   slots.forEach(s=>{const tot=s.van.reduce((a,v)=>a+v[1],0);const to=at+s.n-1;
     ul.append(el("li",{text:`Slot ${at===to?at:at+"–"+to}: ${s.slot}`+(s.van.length>1?" ("+s.van.map(v=>`${pct(v[1]/tot)} ${SRC[v[0]]||v[0]}`).join(", ")+")":"")+"."}));at=to+1});
   if(D.mythic_kans!=null)ul.append(el("li",{text:`Een rare-trekking is in ${pct(D.mythic_kans)} van de gevallen een mythic.`}));
-  ul.append(el("li",{text:"Geen dubbele kaarten in één booster."+(D.elke_kleur==="common"?" Van elke kleur zit er minstens één common van alleen die kleur in.":D.elke_kleur?" Elke kleur zit minstens één keer bij de commons en uncommons.":"")}));
+  ul.append(el("li",{text:"Geen dubbele kaarten in één booster."+(D.elke_kleur==="common"?" Van elke kleur zit er minstens één common van alleen die kleur in, en elke common komt ongeveer even vaak voor.":D.elke_kleur?" Elke kleur zit minstens één keer bij de commons en uncommons.":"")}));
 }
 function init(){
   renderBooster();

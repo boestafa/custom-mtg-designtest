@@ -290,6 +290,38 @@ class PackMaker:
         self.every_color = cfg.get("elke_kleur_minstens_een", True)
         self.cards = cards
         self.basic = cards[-1].i
+        if self.every_color == "common":
+            self._plan_commons()
+
+    def _plan_commons(self):
+        """Elke booster heeft van elke kleur een common van alleen die kleur. De overige commons worden zo verdeeld
+        dat elke common uiteindelijk even vaak voorkomt: multicolor en kleurloze commons vullen nooit een van die
+        vijf plekken en wegen hier dus zwaarder."""
+        com = self.pools["C"]
+        self.groups = {col: [i for i in com if self.cards[i].cols == {col}] for col in COLORS}
+        self.groups[""] = [i for i in com if len(self.cards[i].cols) != 1]
+        if not all(self.groups[col] for col in COLORS):
+            raise ValueError("Niet elke kleur heeft een common van alleen die kleur. Zet elke_kleur_minstens_een op true "
+                             "of false in set.json.")
+        # gemiddeld aantal commons per booster
+        avg = sum(s["n"] * sum(p for f, p in s["van"] if f == "C" or (f in ("landC", "landCU", "landAll") and not self.pools[f]))
+                  / sum(p for _, p in s["van"]) for s in self.slots)
+        self.weights = [max(0, len(g) * avg / len(com) - (1 if col else 0)) for col, g in self.groups.items()]
+
+    def _fill_commons(self, rng, pack, used):
+        holes = [n for n, i in enumerate(pack) if i is None]
+        if len(holes) < len(COLORS):
+            return False
+        want = list(COLORS) + (rng.choices(list(self.groups), self.weights, k=len(holes) - len(COLORS))
+                               if len(holes) > len(COLORS) else [])
+        rng.shuffle(want)
+        for n, col in zip(holes, want):
+            options = [i for i in self.groups[col] if i not in used] or [i for i in self.pools["C"] if i not in used]
+            if not options:
+                return False
+            pack[n] = rng.choice(options)
+            used.add(pack[n])
+        return True
 
     def _source(self, rng, frm):
         x = rng.random() * sum(p for _, p in frm)
@@ -314,19 +346,22 @@ class PackMaker:
                     if src == "basic":
                         pack.append(self.basic)
                         continue
+                    if src == "C" and self.every_color == "common":
+                        pack.append(None)  # kiezen we hieronder, als bekend is hoeveel commons er zijn
+                        continue
                     options = [i for i in self.pools[src] if i not in used]
                     if not options:
                         raise ValueError(f"Te weinig kaarten om het boosterslot '{slot['slot']}' te vullen (bron {src}).")
                     i = rng.choice(options)
                     used.add(i)
                     pack.append(i)
+            if self.every_color == "common":
+                if self._fill_commons(rng, pack, used):
+                    return pack
+                continue
             # kleurcontrole: elke kleur minstens 1x bij de commons en uncommons
             cu = [self.cards[i] for i in used if self.cards[i].r in "CU" and not self.cards[i].land]
-            if self.every_color == "common":  # van elke kleur een common van alleen die kleur
-                ok = all(any(k.r == "C" and k.cols == {col} for k in cu) for col in COLORS)
-            else:
-                ok = not self.every_color or all(any(col in k.cols for k in cu) for col in COLORS)
-            if ok:
+            if not self.every_color or all(any(col in k.cols for k in cu) for col in COLORS):
                 return pack
         raise ValueError("Kon geen booster maken waarin elke kleur voorkomt. Zijn er genoeg commons en uncommons "
                          "per kleur? Anders: zet elke_kleur_minstens_een op false in set.json.")

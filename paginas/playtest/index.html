@@ -6295,7 +6295,24 @@ function boosterPools() {
     landCU: set.filter(c => isLand(c) && 'CU'.includes(c.r)).map(c => c.k), landAll: set.filter(c => isLand(c)).map(c => c.k),
     basic: [...LIB.values()].filter(c => c.basicOf).map(c => c.k) };
 }
+// 'common': every booster has a common of only that colour for each colour. The other commons of the booster are divided so that in the end
+// every common turns up equally often: multicolour and colourless commons never fill one of those five places, so they weigh more here.
+function commonPlan(P) {
+  const g = Object.fromEntries([...'WUBRG', ''].map(q => [q, P.C.filter(k => { const c = card(k).cols || ''; return q ? c === q : c.length !== 1; })]));
+  const avg = BOOSTER.reduce((a, sl) => a + sl.n * sl.from.reduce((x, [f, p]) => x + (f === 'C' || /^land/.test(f) && f !== 'landU' && !P[f].length ? p : 0), 0), 0);
+  return { g, w: Object.entries(g).map(([q, l]) => [q, Math.max(0, l.length * avg / P.C.length - (q ? 1 : 0))]) };
+}
+function fillCommons(rnd, pack, used, plan, pick) {
+  const holes = pack.flatMap((k, i) => k === null ? [i] : []), want = [...'WUBRG'], sum = plan.w.reduce((a, [, w]) => a + w, 0);
+  if (holes.length < want.length) return false;
+  while (want.length < holes.length) { let x = rnd() * sum; want.push((plan.w.find(([, w]) => (x -= w) < 0) || plan.w[5])[0]); }
+  for (let i = want.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [want[i], want[j]] = [want[j], want[i]]; }
+  const free = l => l.some(k => !used.has(k));
+  return holes.every((h, i) => { const l = free(plan.g[want[i]]) ? plan.g[want[i]] : Object.values(plan.g).flat(); return free(l) && (pack[h] = pick(l, used)); });
+}
 function makeBooster(rnd, P) {
+  const plan = EVERY_COLOR === 'common' ? commonPlan(P) : null;
+  if (plan && [...'WUBRG'].some(q => !plan.g[q].length)) return null;
   const pick = (list, used) => { const o = list.filter(k => !used.has(k)); const k = o[Math.floor(rnd() * o.length)]; used.add(k); return k; };
   for (let tries = 0; tries < 200; tries++) {
     const used = new Set(), pack = [];
@@ -6305,12 +6322,14 @@ function makeBooster(rnd, P) {
       if (src === 'RM') src = P.M.length && (rnd() < MYTHIC_RATE || !P.R.length) ? 'M' : 'R';
       if (/^land/.test(src) && !P[src].length) src = src === 'landU' ? 'U' : 'C';
       if (src === 'basic' && !P.basic.length) { pack.push('basic_' + 'WUBRG'[Math.floor(rnd() * 5)]); continue; }
+      if (plan && src === 'C') { pack.push(null); continue; }   // chosen below, once it is known how many commons there are
       if (!P[src].some(k => !used.has(k))) return null;
       pack.push(pick(P[src], src === 'basic' ? new Set() : used));
     }
-    // every colour at least once among the non-land commons and uncommons, or ('common') as a common of only that colour
+    if (plan) { if (fillCommons(rnd, pack, used, plan, pick)) return pack; continue; }
+    // every colour at least once among the non-land commons and uncommons
     const cu = pack.map(card).filter(c => 'CU'.includes(c.r) && !isLand(c));
-    if (!EVERY_COLOR || 'WUBRG'.split('').every(col => cu.some(c => (EVERY_COLOR === 'common' ? c.r === 'C' && c.cols === col : (c.cols || '').includes(col))))) return pack;
+    if (!EVERY_COLOR || 'WUBRG'.split('').every(col => cu.some(c => (c.cols || '').includes(col)))) return pack;
   }
   return null;
 }
@@ -6349,7 +6368,7 @@ function sealedDialog() {
     h('div', { class: 'slots' }, BOOSTER.map(sl => { const ds = slotWords(sl.from); return h('div', { class: 'slot' },
       h('span', { class: 'n', text: sl.n + '×' }), h('i', { class: 'dot', style: `background:${dotBg(sl)}` }),
       h('span', { class: 'tx' }, h('b', { text: sl.slot }), ds && ds.toLowerCase() !== sl.slot.toLowerCase() ? h('span', { text: ds }) : null)); })),
-    h('ul', { class: 'rules' }, h('li', { text: 'No duplicate cards within a booster' }), every ? h('li', { text: every === 'common' ? 'At least one single-color common of every color' : 'Every color at least once among the commons and uncommons' }) : null, h('li', { text: 'You can add any number of basic lands' })),
+    h('ul', { class: 'rules' }, h('li', { text: 'No duplicate cards within a booster' }), every ? h('li', { text: every === 'common' ? 'At least one single-color common of every color' : 'Every color at least once among the commons and uncommons' }) : null, every === 'common' ? h('li', { text: 'Every common is equally likely, multicolor and colorless too' }) : null, h('li', { text: 'You can add any number of basic lands' })),
     h('div', { class: 'go' }, h('label', {}, 'Pool code', seedI), h('span', { class: 'small mut', text: 'The same code gives exactly the same boosters.' }),
       h('button', { class: 'pri', onclick: async () => {
         if (S.deck && S.deck.pool && S.deck.wait) { if (canKeep()) flushSealed(S.deck); else if (!(await confirmBox('Not saved', 'This pool isn’t saved with your decks yet. Continue?'))) return; }
