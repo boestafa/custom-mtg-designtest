@@ -6210,7 +6210,7 @@ function renderSealed() {
   if (view === 'rows') v.put(top, pool, bar, deck); else v.put(top, h('div', { class: 'sl-wide' }, pool, deck));
   spots.forEach((q, i) => { const e = v.querySelector(q); if (e) [e.scrollTop, e.scrollLeft] = at[i]; }); showKept();
 }
-// The builder on a phone: the pool in rows of three, and the deck in the drawer.
+// The builder on a phone: the pool in rows of three, and the deck in the drawer, with its cards on top.
 function sealedPhone(v, top, left, view) {
   const D = S.deck, { ent, stat, total } = sealedStats(D), was = v.querySelector('.pool'), at = was ? was.scrollTop : 0, inn = v.querySelector('.deckpane'), at2 = inn ? inn.scrollTop : 0;
   const { count, body, tools } = poolPart(D, left), fold = h('button', { 'aria-expanded': String(!!S.pfopen), class: filtered(S.pfilt) ? 'on' : '', onclick: () => { S.pfopen = !S.pfopen; renderSealed(); } }, S.pfopen ? 'Close sorting and filters' : filtered(S.pfilt) ? 'Sort and filter (filter on)' : 'Sort and filter');
@@ -6218,7 +6218,7 @@ function sealedPhone(v, top, left, view) {
     h('div', { class: 'small mut' }, count, ' · tap = to your deck · hold = large'), body);
   const parts = deckGroups(ent.filter(([c]) => !c.basic)).filter(q => q[2].length);
   const deck = h('div', { class: 'deckpane' });
-  deck.append(drawerBar(D.name, total, deck), top, stat, helpBox(D), parts.length ? deckSorter() : '', ...cardRows(parts, deckSort(), 'deck').flat());
+  deck.append(drawerBar(D.name, total, deck), ...(parts.length ? [...cardRows(parts, deckSort(), 'deck').flat(), deckSorter()] : [h('p', { class: 'mut', text: 'Tap cards in your pool to put them in your deck.' })]), stat, top, helpBox(D));   // the cards first, the numbers below
   v.put(pool, deck); pool.scrollTop = at; deck.scrollTop = at2;
 }
 // ---- opening the boosters: one by one, the rare last
