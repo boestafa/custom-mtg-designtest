@@ -1199,9 +1199,9 @@ module.exports = test => {
   test('sealed: boosters openen, de rare als laatste', async t => {
     await t.setup({});
     try {
-      await t.f.evaluate(() => { go('sealed'); S.deck = null; renderSealedView(); sealedDialog(); }); await t.f.locator('#modal .dcode summary').click(); await t.f.locator('#modal input').fill('7'); await t.f.getByRole('button', { name: 'Open the boosters' }).click();
-      await t.is('dichte boosters', "document.querySelectorAll('.bst').length === SEALED_PACKS && !document.querySelectorAll('.bk').length", true, t.f); await t.is('de pool is al bewaard', "Object.values(S.decks).filter(d => d.pool).length", 1, t.f);
-      await t.f.locator('.bst').first().click(); const n = await t.f.evaluate(() => S.deck.packs[0].length); await t.is('alles nog dicht', "document.querySelectorAll('.bk').length + ' ' + document.querySelectorAll('.bk.om, .bk[data-peek]').length", n + ' 0', t.f); await t.is('de rare ligt achteraan', "'RM'.includes(card([...document.querySelectorAll('.bk')].pop().k).r)", true, t.f);
+      await t.f.evaluate(() => { go('sealed'); S.deck = null; renderSealedView(); }); await t.is('de boosters liggen klaar', "document.querySelectorAll('#v-sealed .dmid :is(.bst,.ppic)').length === SEALED_PACKS", true, t.f); await t.f.locator('#v-sealed .dcode summary').click(); await t.f.locator('#slcode').fill('7'); await t.f.getByRole('button', { name: 'Open the boosters' }).click();
+      await t.is('de code telt, de eerste gaat open', "S.deck.seed + ' ' + document.querySelectorAll('.bst.op').length + ' ' + (document.querySelectorAll('.bst').length === SEALED_PACKS)", '7 1 true', t.f); await t.is('de pool is al bewaard', "Object.values(S.decks).filter(d => d.pool).length", 1, t.f);
+      const n = await t.f.evaluate(() => S.deck.packs[0].length); await t.is('alles nog dicht', "document.querySelectorAll('.bk').length + ' ' + document.querySelectorAll('.bk.om, .bk[data-peek]').length", n + ' 0', t.f); await t.is('de rare ligt achteraan', "'RM'.includes(card([...document.querySelectorAll('.bk')].pop().k).r)", true, t.f);
       await t.f.locator('.bk').first().click(); await t.is('een open', "document.querySelectorAll('.bk.om').length", 1, t.f); await t.f.getByRole('button', { name: 'Flip all' }).click(); await t.is('allemaal open', "document.querySelectorAll('.bk:not(.om)').length", 0, t.f);
       await t.f.evaluate(() => { go('play'); go('sealed'); }); await t.is('even weg en terug: nog bezig', "document.querySelectorAll('.bk.om').length", n, t.f);
       for (let i = await t.f.evaluate(() => SEALED_PACKS); i > 1; i--) await t.f.getByRole('button', { name: 'Next booster' }).click(); await t.f.getByRole('button', { name: 'See your pool' }).click(); await t.is('daarna je kleuren', "slView() + ' ' + !!S.open + ' ' + !!$('.tg')", 'colors false true', t.f);
@@ -1213,14 +1213,14 @@ module.exports = test => {
     const kaarten = n => t.f.waitForFunction(q => document.querySelectorAll(q).length > 5, n, { timeout: 20000 });
     try {
       // zonder animaties: plaatjes
-      await t.f.evaluate(() => { S.dr = null; go('draft'); }); await t.is('plaatjes op tafel', "document.querySelectorAll('.dmid .ppic').length + ' ' + document.querySelectorAll('.foil').length", '2 0', t.f);
+      await t.f.evaluate(() => { S.dr = null; go('draft'); }); await t.is('plaatjes op tafel', "document.querySelectorAll('.dmid .ppic').length + ' ' + document.querySelectorAll('.foil').length", '24 0', t.f); await t.f.evaluate(() => drSet({ n: 6, rounds: 2 })); await t.is('zoveel als er gespeeld worden', "document.querySelectorAll('.dmid .ppic').length", 12, t.f); await t.f.evaluate(() => drSet({ n: 8, rounds: 3 }));
       await t.f.evaluate(() => { startDraft({ ...drPrefs(), kind: '', seed: 60515, n: 4, rounds: 2, role: 'draft' }); }); await t.is('meteen de kaarten', "document.querySelectorAll('.dk').length > 5", true, t.f);
       // met animaties; zonder WebGL2 in deze browser moet het net zo goed doorgaan
       await t.f.emulateMedia({ reducedMotion: 'no-preference' }); await t.f.evaluate(() => { S.dr = null; renderDraft(); }); await t.is('packs of plaatjes', "document.querySelectorAll('.dmid :is(.foil,.ppics)').length", 1, t.f);
       await t.f.evaluate(() => { startDraft({ ...drPrefs(), kind: '', seed: 60516, n: 4, rounds: 2, role: 'draft' }); renderDraft(); }); await kaarten('.dk'); await t.is('ronde is open', 'S.dr.torn[0]', 1, t.f);
       await t.f.evaluate(() => { drTake(S.dr.g.pack(S.dr.me)[0].k); }); await t.is('volgende booster scheurt niet', "document.querySelectorAll('.dpick .foil').length + ' ' + (document.querySelectorAll('.dk').length > 5)", '0 true', t.f);
-      await t.f.evaluate(() => { go('sealed'); S.deck = { id: null, name: 'Sealed 7', cards: {}, ...makeSealed(7) }; S.deckDirty = true; openPacks(S.deck); }); await t.f.getByRole('button', { name: 'Open the first booster' }).click(); await kaarten('.bk'); await t.is('een booster open', "S.open.i + ' ' + document.querySelectorAll('.bst.pic').length", '0 ' + await t.f.evaluate(() => SEALED_PACKS), t.f);
-      await t.f.evaluate(() => { PK.dead = true; S.dr = null; go('draft'); }); await t.is('beeld kwijt: plaatjes', "document.querySelectorAll('.dmid .ppic').length", 2, t.f);
+      await t.f.evaluate(() => { go('sealed'); S.deck = { id: null, name: 'Sealed 7', cards: {}, ...makeSealed(7) }; S.deckDirty = true; openPacks(S.deck); }); await kaarten('.bk'); await t.is('een booster open', "S.open.i + ' ' + document.querySelectorAll('.bst.pic').length", '0 ' + await t.f.evaluate(() => SEALED_PACKS), t.f);
+      await t.f.evaluate(() => { PK.dead = true; S.dr = null; go('draft'); }); await t.is('beeld kwijt: plaatjes', "document.querySelectorAll('.dmid .ppic').length", 24, t.f);
     } finally { await t.f.emulateMedia({ reducedMotion: process.env.ANIMATIES ? 'no-preference' : 'reduce' }); await t.f.evaluate(o => { SET.packs = o; PK.dead = false; PK.key = ''; S.dr = null; go('cards'); return drStand(); }, oud); await t.f.evaluate(async () => { for (const d of (await S.db.collection('drafts').get()).docs) if ([60515, 60516].includes(d.data().seed)) await S.db.doc('drafts/' + d.id).delete().catch(() => {}); }); await poolWeg(t); }
   });
 
@@ -1252,7 +1252,7 @@ module.exports = test => {
     const breed = 'document.documentElement.scrollWidth <= innerWidth';
     await t.phone(412, 760, async v => {
       try {
-        await poolOpen(t); await t.f.evaluate(() => openPacks(S.deck)); await v.tap('.bst'); await v.tap('.bk'); await t.is('een kaart om', "document.querySelectorAll('.bk.om').length", 1, t.f); await t.is('past', `${breed} && (e => e.scrollHeight <= e.clientHeight + 1)($('.cloth2'))`, true, t.f);
+        await poolOpen(t); await t.f.evaluate(() => openPacks(S.deck)); await v.tap('.bk'); await t.is('een kaart om', "document.querySelectorAll('.bk.om').length", 1, t.f); await t.is('past', `${breed} && (e => e.scrollHeight <= e.clientHeight + 1)($('.cloth2'))`, true, t.f);
         await t.f.evaluate(() => donePacks()); await t.is('kleuren past', `${breed} && document.querySelectorAll('.ktl').length === 5 && !document.querySelector('.kols')`, true, t.f);
         await t.f.evaluate(() => setView('walk')); await t.is('kaart voor kaart past', `${breed} && (e => e.scrollHeight <= e.clientHeight + 1)($('#v-sealed'))`, true, t.f);
         const b = await t.f.evaluate(() => { const r = $('.wbig').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await v.move(b, [b[0] + 130, b[1]]); await t.is('naar rechts vegen = zeker', "Object.values(S.deck.marks).join()", 'y', t.f); await v.move(b, [b[0] - 130, b[1]]); await t.is('naar links = niet', "Object.values(S.deck.marks).join()", 'y,n', t.f);

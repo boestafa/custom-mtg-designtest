@@ -4,6 +4,7 @@
    or without animations everything still works: then a booster is a picture, or the plain leather one. */
 const FOIL = (() => {
 const LEN = 1.8, THICK = .085, TEAR = .118;          // length (width = 1), half the thickness, where it tears (v)
+const MAX = 40;                                      // the most packs on a table
 const NX = 30, NY = 54, HALF = Math.PI / 180;
 
 const VS = `#version 300 es
@@ -144,13 +145,26 @@ async function create(cv, opt) {
   const plain = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, plain); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([92, 52, 30, 255])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   const [crump, ...tt] = await Promise.all([opt.crump, ...opt.designs.flatMap(d => [d.img, d.d])].map(tex)); let back = plain, backUrl = '';
   // the packs: where they are and where they go
-  const packs = Array.from({ length: 6 }, (_, i) => ({ i, d: i % N, p: [0, 5, 0], yaw: 0, pit: 0, rol: 0, s: .001, to: null, wait: 0 }));
-  let name = 'table', sel = 0, count = 5, hov = -1, feat = -1, featT = 0, t = 0, last = 0, W = 1, H = 1, dpr = 1, VP, eye = [0, 9, 5], cam = null, open = -1, opening = false, done = null;
+  const packs = Array.from({ length: MAX }, (_, i) => ({ i, d: i % N, p: [0, 5, 0], yaw: 0, pit: 0, rol: 0, s: .001, to: null, wait: 0, y0: 0 }));
+  let name = 'table', heap = null, sel = 0, count = 5, hov = -1, feat = -1, featT = 0, t = 0, last = 0, W = 1, H = 1, dpr = 1, VP, eye = [0, 9, 5], cam = null, open = -1, opening = false, done = null;
   let cards = 15, ptr = [0, .1], ptrTo = [0, .1];
   const EL = 60 * HALF, FACE = Math.PI / 2 - EL, FOV = 26 * HALF;
   // the layout: one or two rows, whichever makes the packs largest
   const rows = () => { let best = 1, top = 0; for (const r of [1, 2]) { const c = Math.ceil(count / r), s = Math.min(W / (c * 1.13 + .25), H / ((r * 1.95 + .3) * .87)); if (s > top * 1.02) { top = s; best = r; } } return best; };
+  // a messy heap: spread over the table, each at its own angle, and on top of the packs it covers. The nth pack keeps about the same place when others join.
+  const quadOf = q => { const c = Math.cos(q.yaw), s = Math.sin(q.yaw); return [[-.5, -.9], [.5, -.9], [.5, .9], [-.5, .9]].map(([x, z]) => [q.x + c * x + s * z, q.z - s * x + c * z]); };
+  const covers = (a, b) => { for (const q of [a, b]) for (const [x, z] of [[Math.cos(q.yaw), -Math.sin(q.yaw)], [Math.sin(q.yaw), Math.cos(q.yaw)]]) { const [m, n] = [a, b].map(o => o.c.map(v => v[0] * x + v[1] * z)); if (Math.max(...m) < Math.min(...n) + .06 || Math.max(...n) < Math.min(...m) + .06) return false; } return true; };
+  function pile() {
+    const asp = W / H * .87, area = count * 1.8 * (.6 + .9 / Math.sqrt(count)), th = Math.max(2.3, Math.sqrt(area / asp)), tw = Math.max(1.9, area / th), l = [];
+    for (let i = 0; i < count; i++) { // of a few spots the one farthest from the others, so that every pack stays visible
+      let x = 0, z = 0, far = -1; for (let k = 0; k < 24; k++) { const a = (rnd(i * 24 + k) - .5) * (tw - 1.1), b = (rnd(i * 24 + k + 999) - .5) * (th - 1.8), d = Math.min(9, ...l.map(o => Math.hypot(o.x - a, (o.z - b) / 1.5))); if (d > far) { far = d; x = a; z = b; } }
+      const q = { x, z, yaw: (rnd(i + 60) - .5) * (count < 3 ? .5 : 1.5), y: .09, top: true };
+      q.c = quadOf(q); for (const o of l) if (covers(q, o)) { q.y = Math.max(q.y, o.y + .13); o.top = false; } l.push(q); }
+    const v = l.flatMap(q => q.c), mid = k => (Math.max(...v.map(c => c[k])) + Math.min(...v.map(c => c[k]))) / 2, mx = mid(0), mz = mid(1);
+    l.forEach(q => { q.x -= mx; q.z -= mz; }); heap = { l, box: [Math.max(...v.map(c => c[0])) - mx + .1, Math.max(...v.map(c => c[1])) - mz + .24] };
+  }
   function plan() {
+    if (heap && name === 'table') { pile(); packs.forEach((q, i) => { const g = heap.l[i]; q.to = g ? { ...g, s: 1, show: true } : { x: q.p[0], y: q.p[1], z: q.p[2], yaw: q.yaw, s: .001, show: false }; }); return; }
     const R = rows(), C = Math.ceil(count / R);
     packs.forEach((q, i) => {
       if (name === 'open') { q.to = { x: q.p[0], y: q.p[1], z: q.p[2], yaw: 0, s: i === sel ? .84 : .001, show: i === sel }; return; }
@@ -158,7 +172,7 @@ async function create(cv, opt) {
       q.to = { x: k * 1.13, y: .09, z: (r - (R - 1) / 2) * 1.95 + k * k * (R > 1 ? .03 : .06), yaw: -k * .06, s: i < count ? 1 : .001, show: i < count };
     });
   }
-  const box = () => { if (name === 'open') return [.56, .83]; const R = rows(), C = Math.ceil(count / R); return [C * 1.13 / 2 + .12, R * .975 + .16]; };
+  const box = () => { if (name === 'open') return [.56, .83]; if (heap) return heap.box; const R = rows(), C = Math.ceil(count / R); return [C * 1.13 / 2 + .12, R * .975 + .16]; };
   function camera(dt) { // as close as possible with everything in view
     const [bx, bz] = box(), fh = Math.tan(FOV / 2), asp = W / H; let D;
     if (name === 'open') D = 2 + Math.max(bz / (fh), bx / (fh * asp));
@@ -171,16 +185,17 @@ async function create(cv, opt) {
     t += dt; const k0 = 1 - Math.exp(-dt * 5.2), kp = 1 - Math.exp(-dt * 7);
     for (const i of [0, 1]) { ptr[i] += (ptrTo[i] - ptr[i]) * kp; }
     // now and then a pack calmly comes up to shine
-    if (name === 'table') { featT += dt; if (featT > 6.4) { featT = 0; feat = (feat + 2) % count; } } else { feat = -1; featT = 3; }
+    if (name === 'table') { featT += dt; if (featT > 6.4) { featT = 0; feat = (feat + 2) % count; if (heap) for (let n = 0; n < count && !heap.l[feat].top; n++) feat = (feat + 1) % count; } } else { feat = -1; featT = 3; }
     if (opening) open += real;   // a slow device skips frames, but isn't kept waiting
     packs.forEach((q, i) => {
       if (q.wait > 0) { q.wait -= dt; return; }
-      const g = q.to; let x = g.x, y = g.y, z = g.z, yaw = g.yaw, pit = 0, rol = 0, s = g.s;
+      const g = q.to; let x = g.x, y = g.y, z = g.z, yaw = g.yaw, pit = 0, rol = 0, s = g.s; q.y0 = heap && name === 'table' ? g.y - .09 : 0;
       const on = g.show, far = Math.hypot(g.x - q.p[0], g.z - q.p[2]); q.gl = 0;
       if (on && name !== 'open') y += Math.min(far * .55, 1.1);
       if (on && name === 'table') {
         const f = i === feat ? ease(featT / 1.5) * ease((5.2 - featT) / 1.6) : 0, h = i === hov ? 1 : 0, up = Math.max(f, h);
-        y += .03 + .018 * Math.sin(t * .9 + i * 1.7) + up * .5; pit += .02 * Math.sin(t * .62 + i * 2.1) + up * .3; rol += .03 * Math.sin(t * .5 + i * 1.3) + f * .30 * Math.sin((featT - .6) * 1.5) + (h ? ptr[0] * .15 : 0); yaw *= 1 - up * .7; z += up * .1; q.gl = up; }
+        const calm = heap ? 0 : 1;   // in a heap they lie still
+        y += calm * (.03 + .018 * Math.sin(t * .9 + i * 1.7)) + up * (heap ? .35 : .5); pit += calm * .02 * Math.sin(t * .62 + i * 2.1) + up * .3; rol += calm * .03 * Math.sin(t * .5 + i * 1.3) + f * .30 * Math.sin((featT - .6) * 1.5) + (h ? ptr[0] * .15 : 0); yaw *= 1 - up * .7; z += up * .1; q.gl = up; }
       if (on && name === 'open') { const n = [0, Math.sin(EL), Math.cos(EL)]; const L = 2.0, o = openPose(); x = 0; y = n[1] * L; z = n[2] * L; // facing the camera
         y -= o.d * Math.cos(EL); z += o.d * Math.sin(EL); pit = FACE + .05 * Math.sin(t * .7) + o.sh * .02; rol = .13 * Math.sin(t * .55) * (open < 0 ? 1 : .2) + o.sh * .03; yaw = o.sh * .012; s = .84; q.gl = .5; }
       const k = open >= 0 && name === 'open' ? 1 - Math.exp(-dt * 14) : k0;
@@ -196,22 +211,22 @@ async function create(cv, opt) {
     gl.useProgram(P.p); gl.bindVertexArray(grid); const u = P.u; gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uM, false, M); gl.uniform3f(u.uEye, ...eye); gl.uniform2f(u.uPtr, ptr[0], ptr[1]);
     gl.uniform1f(u.uT, t); gl.uniform1f(u.uPart, part); gl.uniform1f(u.uPeel, o.peel || 0); gl.uniform1f(u.uGape, o.gape || 0); gl.uniform1f(u.uSeed, o.seed || 0); gl.uniform1f(u.uGlint, o.gl || 0); gl.uniform1f(u.uSweep, o.sweep ?? 9);
     [part === 3 ? back : tt[d * 2], tt[d * 2 + 1], crump].forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); }); gl.uniform1i(u.uArt, 0); gl.uniform1i(u.uFoil, 1); gl.uniform1i(u.uCrump, 2);
-    gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0);
+    if (o.half) gl.drawElements(gl.TRIANGLES, ix.length / 2, gl.UNSIGNED_SHORT, ix.length); else gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0);   // half: the front only, lying down nobody sees the back
   }
   function draw() {
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const list = packs.filter(q => q.s > .02).sort((a, b) => a.p[1] - b.p[1]);
     for (const q of list) {
       const M = pose(q.p, q.yaw, q.pit, q.rol, q.s), isOpen = name === 'open' && q.i === sel && open >= 0;
-      const hgt = Math.max(0, q.p[1] - .1);
+      const hgt = Math.max(0, q.p[1] - q.y0 - .1);   // above what it lies on, so its shadow falls there
       gl.disable(gl.DEPTH_TEST);
-      const sh = {y: .004, b: .07 + hgt * .38, a: .62 / (1 + hgt * .9), dx: .05 + hgt * .3, dz: .05 + hgt * .3};
+      const sh = {y: q.y0 + .004, b: .07 + hgt * .38, a: .62 / (1 + hgt * .9), dx: .05 + hgt * .3, dz: .05 + hgt * .3};
       const cz = Math.cos(q.pit), sc = q.s; quadDraw(pose([q.p[0] + sh.dx, sh.y, q.p[2] + sh.dz], q.yaw, 0, 0, 1), [.5 * sc + sh.b * 1.1 + .05, .9 * sc * cz + sh.b * 1.1 + .05], [.46 * sc, .86 * sc * cz], sh.b, [.02, .01, .005, sh.a * (isOpen ? 1 - ease((open - 1.6)) : 1)]);
       gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
       // every few seconds the band of light glides over the packs, from left to right
       const ph = ((t * .16 - q.p[0] * .035 - (name === 'open' ? .12 : 0)) % 1 + 1) % 1, sweep = -2.6 + ph * 7;
       const o = {seed: q.i % 2, gl: q.gl || 0, sweep};
-      if (!isOpen) { mesh(M, 0, q.d, o); continue; }
+      if (!isOpen) { mesh(M, 0, q.d, { ...o, half: heap && name === 'table' }); continue; }
       const peel = ease((open - .7) / .8), away = clamp((open - 1.25) / 1.1), pose1 = openPose();
       // glow behind the tear
       const N = pose(q.p, q.yaw, q.pit, q.rol, q.s), up = ease((open - 1.0) / .7) * (1 - .72 * ease((open - 2.4) / 1.6));
@@ -233,15 +248,17 @@ async function create(cv, opt) {
     let best = -1, by = -9; for (const q of packs) if (q.s > .1 && q.p[1] > by) { const M = pose(q.p, q.yaw, q.pit, q.rol, q.s), c = [[-.5, -.9], [.5, -.9], [.5, .9], [-.5, .9]].map(([a, b]) => px(at(M, [a, 0, b]))); let s = 0; for (let i = 0; i < 4; i++) { const [ax, ay] = c[i], [bx, bb] = c[(i + 1) % 4]; s += Math.sign((bx - ax) * (y - ay) - (bb - ay) * (x - ax)); } if (Math.abs(s) === 4) best = q.i, by = q.p[1]; } return best; }
 
   const OUT = 2.75;   // seconds until the cards are out
-  let quality = 2, slow = 0, seen = true, run = 0;
+  let quality = 2, slow = 0, lag = 0, seen = true, run = 0;
   function size() { const r = cv.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height); dpr = Math.min(devicePixelRatio || 1, quality); const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } plan(); }
   function frame(now) { run = 0; const raw = last ? (now - last) / 1000 : .016, dt = Math.min(.05, raw); last = now;
     // a slow device gets fewer pixels instead of a stutter
     if (raw < .3) { slow = slow * .95 + raw * .05; if (slow > .03 && quality > 1 && t > 2) { quality = Math.max(1, quality - .5); slow = .016; size(); } }
+    // and one that can't draw them at all (no graphics card, say) gets the pictures
+    lag = raw > .1 ? lag + Math.min(raw, .35) : 0; if (lag > 1.6) { lag = 0; if (opt.onSlow) opt.onSlow(); if (!seen) return; }
     step(dt, Math.min(.25, raw)); camera(dt); draw(); api.frames++; go(); }
   const go = () => { if (!run && seen && !document.hidden) run = requestAnimationFrame(frame); };
   new ResizeObserver(size).observe(cv);
-  new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; last = 0; go(); }).observe(cv);   // out of sight, or no longer on the page: stand still
+  new IntersectionObserver(e => { seen = !api.off && e[e.length - 1].isIntersecting; last = 0; go(); }).observe(cv);   // out of sight, or no longer on the page: stand still
   document.addEventListener('visibilitychange', () => { last = 0; go(); });
   cv.addEventListener('webglcontextlost', () => { seen = false; opt.onLost(); });
   const rel = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
@@ -250,12 +267,15 @@ async function create(cv, opt) {
   cv.addEventListener('click', e => { if (api.tap) { const i = name === 'table' ? pick(...rel(e)) : sel; if (i >= 0) api.tap(i); } });
   const api = {
     tap: null, frames: 0,
-    // the packs with these designs come flying onto the table; the same ones just stay
-    table(designs) { const same = name === 'table' && designs.join() === packs.slice(0, count).map(q => q.d).join(); done = null; open = -1; opening = false; if (same) return go(); name = 'table'; count = Math.min(6, designs.length); hov = feat = -1; featT = 2;
-      packs.forEach((q, i) => { if (i < count) q.d = designs[i] % N; q.p = [(i - (count - 1) / 2) * .5, 4.5, 3]; q.yaw = (i - (count - 1) / 2) * -.4; q.pit = q.rol = 0; q.s = i < count ? .9 : .001; q.wait = i * .09; }); cam = null; size(); go(); },
+    // the packs with these designs come flying onto the table, in rows or as a messy heap; the ones that already lie there just stay
+    table(designs, messy) { designs = designs.slice(0, messy ? MAX : 6).map(d => d % N); const was = name === 'table' && !!heap === !!messy ? packs.slice(0, count).map(q => q.d) : [], stay = messy ? was.length : was.join() === designs.join() ? count : 0;
+      done = null; open = -1; opening = false; name = 'table'; heap = messy ? {} : null; const n = count = designs.length; if (stay === n) { size(); return go(); }
+      hov = feat = -1; featT = 2; packs.forEach((q, i) => { if (i < stay) return; q.wait = 0; if (i >= n) { if (!stay) q.s = .001; return; } q.d = designs[i];
+        const k = n < 7 ? i - (n - 1) / 2 : (rnd(i) - .5) * 5; q.p = [k * .5, 4.5, 3]; q.yaw = k * -.4; q.pit = q.rol = 0; q.s = .9; q.wait = (i - stay) * Math.min(.09, 1.3 / (n - stay)); }); if (!stay) cam = null; size(); go(); },
     // one pack comes up (from where it lies, if it lies on the table), tears open, and after() is called once the cards are out
     open(i, design, n, after) { const from = name === 'table' && packs[i] && packs[i].d === design % N && packs[i].s > .5; name = 'open'; sel = from ? i : 0; cards = Math.max(1, Math.min(20, n)); const q = packs[sel]; if (!from) { q.d = design % N; q.p = [0, 1, 2.6]; q.yaw = 0; q.s = .3; } q.wait = 0; packs.forEach(o => { if (o !== q) o.s = .001; }); open = -.35; opening = true; done = after; if (!from) cam = null; size(); go(); },
     back(url) { if (url === backUrl) return; backUrl = url; back = plain; if (url) tex(url).then(x => { if (backUrl === url) back = x; }).catch(() => {}); },
+    stop() { api.off = true; seen = false; },
     get mode() { return name; }
   };
   size(); return api;
@@ -271,15 +291,15 @@ const packPic = (d, cls = '') => h('span', { class: 'ppic ' + cls, style: `backg
 function foilStage(key, label, run, tap, after) {
   if (!packsMove()) return null;
   if (!PK.cv) { PK.cv = h('canvas', { class: 'foil' }); const lost = () => { PK.dead = true; PK.cv.remove(); if (PK.after) PK.after(); else renderView(); };
-    PK.wait = FOIL.create(PK.cv, { designs: packArt(), crump: (/url\(["']?(.*?)["']?\)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--kreuk')) || [])[1], onLost: lost }).then(a => { if (a) PK.api = a; else lost(); }).catch(lost); }
+    PK.wait = FOIL.create(PK.cv, { designs: packArt(), crump: (/url\(["']?(.*?)["']?\)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--kreuk')) || [])[1], onLost: lost, onSlow: () => { PK.api.stop(); lost(); } }).then(a => { if (a) PK.api = a; else lost(); }).catch(lost); }
   const fresh = PK.key !== key; PK.key = key; PK.after = after || null; const el = h('div', { class: 'foils', role: 'img', 'aria-label': label }, PK.cv);
   PK.wait.then(() => { if (PK.api && PK.key === key) { PK.api.tap = tap || null; PK.api.back((rugOf(myLook()) || {}).img || ''); if (fresh) run(PK.api); } });
   return el;
 }
 // One booster tears open; then() draws what comes after it. Tapping it skips the rest.
 function foilOpen(key, i, design, cards, then) { const end = () => { if (PK.key !== key) return; PK.key = ''; const f = PK.after; PK.after = null; if (f) f(); }; return foilStage(key, 'A booster is being opened', a => a.open(i, design, cards, end), end, then); }
-// The boosters on the table of a draft that hasn't started
-function foilTable() {
-  const l = packArt().slice(0, 5).map((_, i) => i); if (!l.length) return null;
-  return foilStage('table', 'Booster packs on the table', a => a.table(l), null, () => renderDraft()) || h('div', { class: 'ppics' }, l.map(d => packPic(d)));
+// The boosters on the table of a draft that hasn't started: as many as will be played with, in a messy heap
+function foilTable(n) {
+  if (!packArt().length) return null; const l = Array.from({ length: n }, (_, i) => packOf(i)), tilt = i => ((i * 37) % 41) - 20;
+  return foilStage('heap' + n, `${many(n, 'booster pack')} on the table`, a => a.table(l, true), null, () => renderDraft()) || h('div', { class: 'ppics heap' }, l.map((d, i) => { const e = packPic(d); e.style.transform = `rotate(${tilt(i)}deg)`; return e; }));
 }
