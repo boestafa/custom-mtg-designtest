@@ -924,6 +924,22 @@ module.exports = test => {
     await t.f.mouse.move(5, 5); await t.is('weer weg', uitleg, '', t.f);
   });
 
+  test('setuitleg: hoeveel er is van waar een kaart naar kijkt, bij draften en bouwen, en uit te zetten', async t => {
+    const p = t.f, tips = (n, view) => `(() => { const v = S.view; S.view = '${view}'; try { return kwTips([...LIB.values()].find(c => c.n === '${n}').k).filter(q => q.s).map(q => q.name + ' > ' + q.s); } finally { S.view = v; } })()`;
+    try {
+      for (const v of ['sealed', 'draft', 'decks']) await t.is('type en keyword: ' + v, `(l => [l.length, /^Zombie > In this set: [a-z ]+, .*\\{B\\}/.test(l[0]), /^Plicht > Cards with plicht: [a-z ]+, (?:all|mostly) in \\{G\\}\\.$/.test(l[1]), /\\d/.test(l.join())])(${tips('Testroeper', v)})`, [2, true, true, false], p);
+      await t.is('niet tijdens een potje', tips('Testroeper', 'game'), [], p);
+      await t.is('een token maken is er niet naar kijken', tips('Testmaker', 'draft'), [], p);
+      await t.is('zelf het keyword of type hebben ook niet', tips('Testplicht', 'draft'), [], p);
+      await t.is('een token telt mee', "(() => { const f = setRefs([...LIB.values()].find(c => c.n === 'Testroeper'))[0][3]; return f([...LIB.values()].find(c => c.n === 'Testmaker')); })()", true, p);
+      await t.is('een uitgezette kaart telt niet mee', "(() => { const k = [...LIB.values()].find(c => c.n === 'Testmaker').k, o = S.off; const a = setFacts().w.has(k); S.off = new Set([k]); try { return [a, setFacts().w.has(k)]; } finally { S.off = o; } })()", [true, false], p);
+      await p.evaluate(() => { go('play'); settingsDialog(); });
+      await p.getByLabel('Set info on cards while you draft and build').uncheck(); await t.button('Save', p);
+      await t.is('uitgezet', tips('Testroeper', 'draft'), [], p);
+      await t.is('en bewaard', "JSON.parse(store.get('mtgkit.prefs')).setinfo", false, p);
+    } finally { await p.evaluate(() => { if (modalClose) modalClose(); delete S.prefs.setinfo; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); }); await t.do(id => openGame(id), t.id); await t.is('terug aan tafel', "S.view === 'game' && !!G && !S.spect", true, p); }
+  });
+
   test('dodelijke schade: het creature gaat vanzelf naar de graveyard, met Klopt niet als uitweg', async t => {
     await t.setup({ prik: ['Testprikker', 'F'], beer: ['Cabbage Bear', 'O'], reus: ['Testkringloop', 'O', { dmg: 3 }], nul: ['Cabbage Bear', 'F', { cnt: { '-1/-1': 9 } }] });
     await t.do(() => automation());

@@ -95,6 +95,8 @@ Een nieuwe speler krijgt `welcome()`: de stappen staan in `WELCOME`, de eerste i
 
 De telefoonindeling staat in hetzelfde stijlblok, helemaal onderaan, en geldt alleen bij `(max-width:760px)` of `(max-height:500px)`; in de code is dat `PHONE`, en `UPRIGHT` als hij rechtop staat. Verander je daar iets, controleer dan dat de computerindeling gelijk blijft. Situaties op telefoonformaat schrijf je met `t.phone(breedte, hoogte, async v => …)`: `v.tap`, `v.hold` en `v.move` zijn de vinger.
 
+De setuitleg naast een kaart (hoeveel Wizards of kaarten met een keyword er ongeveer zijn, en in welke kleuren) komt uit `setRefs` (waar kijkt de kaart naar), `setFacts` (hoeveel exemplaren van elke kaart een booster gemiddeld bevat, zonder uitgezette kaarten) en `setLine` (de woorden; nooit een aantal). Tokens tellen mee. De eigen keywords komen uit `mechanieken`, met hun toestanden en de vormen uit `uitleg`. Hij staat er alleen bij Cards, Sealed en Draft, niet tijdens een potje, en is uit te zetten (`S.prefs.setinfo`).
+
 ## Werken aan de kit zelf
 
 Deze repository is openbaar. Verbeteringen gaan zo:
