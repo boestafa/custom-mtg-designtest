@@ -1262,4 +1262,10 @@ module.exports = test => {
     await t.is('op tafel', kws('pl'), 'Plicht', t.f); await t.is('in je hand', kws('hand'), 'Plicht', t.f); await t.is('niet als het woord er alleen staat', kws('rov'), '', t.f);
     await t.is('uitleg', "kwTips(G.cards.boek.k, G.cards.boek).map(q => q.name).join()", 'Page counter,Trample', t.f); await t.is('ook als hij erop ligt', "kwTips(G.cards.beer.k, G.cards.beer).map(q => q.name).join()", 'Page counter', t.f);
   });
+
+  test('bij de stack staat alleen welk effect erop ligt', async t => {
+    await t.setup({ ...t.lands(3, 'Plains'), ...t.lands(1, 'Mountain', 'O'), pl: ['Steam Sprite', 'F'], vuur: ['Testvergeet', 'O', { z: 'hand' }] });
+    await t.do(() => { activate('pl', abilitiesOf(G.cards.pl).find(a => a.name === 'Season')); }); await t.is('de naam van het keyword staat er niet voor', "[G.cards[stackCards()[0][0]].ab.startsWith('Season: '), /season/i.test($('#stackbox .sfx').textContent), $('#stackbox .sfx').textContent.length > 5].join()", 'true,false,true');
+    await t.is('geen naam van de kaart', "$('#stackbox .sinfo').textContent.includes('Steam Sprite')", false); await t.resolve();
+  });
 };
