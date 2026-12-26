@@ -63,6 +63,8 @@ class Table {
     for (const x of [p, q]) await x.waitForFunction(() => S.view === 'game' && G && G.status === 'play' && !S.spect, null, { timeout: 15000 });
     this.F = await p.evaluate(() => G.turn.active); this.O = this.F === 'a' ? 'b' : 'a';
     [this.f, this.o] = this.F === 'a' ? [p, q] : [q, p];
+    await p.evaluate(() => upd({ mg: null }));   // both keep their hand; one of the tests is about the opening hands
+    for (const x of [p, q]) await x.waitForFunction(() => !G.mg && !modalClose);
   }
   // an empty table in the first main phase, with exactly these cards: { id: ['Name', 'F' or 'O', { extra fields }] }
   async setup(cards = {}, more = {}) {
