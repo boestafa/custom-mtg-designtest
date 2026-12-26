@@ -70,6 +70,7 @@ function takeDrafts(docs) {
   drLists();
 }
 function drLists() {
+  drBar();
   // Draw the lists again only when something in them changed, not at every pick that others make: otherwise buttons and what you type disappear under your hands.
   const all = Object.entries(S.drafts), tables = JSON.stringify([S.tafel && S.drafts[S.tafel], ...drOthers()].map(q => (Array.isArray(q) ? [q[0], { ...q[1], seen: 0 }] : q && { ...q, seen: 0 }))), mine = JSON.stringify(all.filter(([, d]) => d.seats && d.seats.some(s => s.p === drMe())).map(([id, d]) => [id, d.status, ((d.p || {})[d.seats.findIndex(s => s.p === drMe())] || '').length]));
   if (S.view === 'draft' && !S.dr && S.drSeen !== tables + mine) refreshView(); if (S.view === 'play' && S.drTabs !== tables) renderPlay(); S.drSeen = tables + mine; S.drTabs = tables;
@@ -91,7 +92,7 @@ const drIn = d => Object.values(d.who || {}).some(q => q && q.p === drMe()), drK
 function drDot() { const b = $('header nav [data-view=draft]'), dr = S.dr; if (b) b.classList.toggle('wacht', !!(dr && dr.id && dr.me >= 0 && drMulti(dr) && dr.g.pack(dr.me)) || Object.values(S.lobbies || {}).some(l => { const s = l && l.duo && l.status === 'lobby' && ['a', 'b'].find(x => l.duo[x] === drMe()); return s && !l.seats[s].ready && l.seats[s === 'a' ? 'b' : 'a'].ready; })); }
 
 // ---- time per pick. Everyone keeps their own time; if a page is gone, the others make that one pick after a little extra time.
-const CLOCKS = { '': 'No limit', rustig: 'Relaxed', snel: 'Fast' }, drSecs = (clock, cards) => Math.round(clock === 'snel' ? 5 + 2.5 * cards : 15 + 5 * cards), drLimit = (dr, s) => drSecs(dr.doc.clock, dr.g.pack(s).length);
+const CLOCKS = { '': 'No limit', rustig: 'Relaxed', snel: 'Fast' }, drSecs = (clock, cards) => Math.round(clock === 'snel' ? 25 + 1.2 * (cards - 1) : 45 + 3 * (cards - 1)), drLimit = (dr, s) => drSecs(dr.doc.clock, dr.g.pack(s).length);
 let DR_IDLE = 60000;   // without a clock: after this time the table can vote about someone who stays away
 function drTick() {
   const dr = S.dr; if (!dr || dr.g.over || dr.me < 0) return; const g = dr.g, t = Date.now(), multi = drMulti(dr);
@@ -167,9 +168,28 @@ async function startTable(id) {
 async function closeTable(id) { if (!await confirmBox('Close the table', 'Close this table? The draft hasn’t started yet.')) return; drForget(id); await S.db.doc('drafts/' + id).delete().catch(e => toast('Closing failed: ' + (e.message || e.code))); tellDraft(id); renderView(); }
 function leaveTable(id) { drStand(id); renderDraft(); }
 const drOthers = () => Object.entries(S.drafts || {}).filter(([, d]) => drAlive(d) && (d.host !== drMe() || drWho(d).length > 1));   // your own table is only worth a line when someone else sits there
+const drKindName = d => (drWin(d.o) ? 'Winston draft' : 'Booster draft'), drTitle = d => (d.host === drMe() ? 'Your table' : `${d.by}’s table`), drToSeat = id => (drIn(S.drafts[id]) ? toTable(id) : joinTable(id));
+const drReadyTables = () => drOthers().filter(([, d]) => drIn(d) || drWho(d).length < d.o.n).sort((a, b) => drIn(b[1]) - drIn(a[1]) || b[1].created - a[1].created);   // where you sit or can still sit, your own seat first
+const drChair = () => svgEl('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }, svgEl('path', { d: 'M6 2h2.6v9.5H18V22h-2.6v-6.5H8.6V22H6z', fill: 'currentColor' }));
+function drCard([id, d]) {   // a table that is ready, at the top of the tab Play: the one thing to do now, so it doesn't look like any other button
+  const w = drWho(d).slice(0, d.o.n), me = drIn(d), free = d.o.n - w.length;
+  return h('div', { class: 'tkaart', style: `--n:${d.o.n}` }, h('div', { class: 'tkt' }, h('b', { text: drTitle(d) }), h('span', { text: drKindName(d) }), S.owner === true && !me ? h('button', { class: 'ghost sm', onclick: () => closeTable(id) }, 'Close') : null),
+    h('div', { class: 'tks', role: 'img', 'aria-label': `${w.map(q => q[1].n).join(', ')}; ${many(free, 'open seat')}` }, w.map(([, q]) => h('span', { title: q.n }, avThumb(q.p === drMe() ? myLook() : q.look))), Array.from({ length: free }, () => h('i'))),
+    h('button', { class: 'tkk', onclick: () => drToSeat(id) }, drChair(), me ? 'Back to your seat' : 'Take a seat'));
+}
+// On the other pages the same table is a bar at the bottom (on a phone right above the tabs). Not on the page Draft itself, and not during a game or a draft.
+function drBar() {
+  const old = $('#tafelbalk'), off = S.view === 'game' || S.view === 'draft' || S.dr && !S.dr.g.over && S.dr.me >= 0 && !S.dr.log, q = off || !S.drafts ? null : drReadyTables().find(([id, d]) => drIn(d) || id !== S.drHush);
+  const [id, d] = q || [], w = d ? drWho(d) : [], me = d && drIn(d), who = d && (w.find(([, x]) => x.p === d.host) || w[0])[1], free = d ? d.o.n - w.length : 0, sig = d ? JSON.stringify([id, d.host, d.by, d.o, w]) : '';
+  document.body.classList.toggle('metbalk', !!d); if ((old ? old.sig : '') === sig) return; if (old) old.remove(); if (!d) return;
+  const e = h('div', { id: 'tafelbalk', role: 'status' }, h('div', { class: 'tbb' }, avThumb(who.p === drMe() ? myLook() : who.look), h('div', { class: 'tbt' }, h('b', { text: me ? (d.host === drMe() ? 'Your table is waiting' : `You’re at ${d.by}’s table`) : `${d.by}’s table is open` }), h('small', { text: `${drKindName(d)} · ${free ? many(free, 'open seat') : 'every seat is taken'}` })),
+    h('button', { class: 'tbk', onclick: () => drToSeat(id) }, me ? 'Go back' : 'Join'), me ? null : h('button', { class: 'tbx', 'aria-label': 'Hide this table', title: 'Hide this table', onclick: () => { S.drHush = id; drBar(); } }, '✕')));
+  e.sig = sig; $('main').after(e);
+}
 function drTables() {   // in the tabs Draft and Play
   const l = drOthers().filter(([id]) => S.view !== 'draft' || id !== S.tafel); if (!l.length) return null;
-  return h('div', { class: 'mdks dtbs' }, h('h3', { text: S.view === 'draft' ? 'Join another table' : 'Draft tables' }), l.map(([id, d]) => {
+  if (S.view !== 'draft') { const r = drReadyTables(); return r.length ? h('div', { class: 'tkn' }, r.map(drCard)) : null; }
+  return h('div', { class: 'mdks dtbs' }, h('h3', { text: 'Join another table' }), l.map(([id, d]) => {
     const w = drWho(d), full = w.length >= d.o.n, me = drIn(d);
     return h('div', { class: 'mdk' }, h('div', { class: 'mdn' }, h('b', { text: `Table of ${d.by}` }), h('div', { class: 'small mut', text: `${drWin(d.o) ? 'Winston · ' : ''}${w.map(q => q[1].n).join(', ')} · ${w.length} of ${many(d.o.n, 'seat')} taken` })),
       h('div', { class: 'row' }, h('button', { class: 'pri', disabled: full && !me, onclick: () => (me ? toTable(id) : joinTable(id)) }, me ? 'To the table' : full ? 'Full' : 'Join'), S.owner === true ? h('button', { class: 'ghost', onclick: () => closeTable(id) }, 'Close') : null));
@@ -227,9 +247,10 @@ function drHome(v) {   // your own settings, or those of the table (T) where you
   const id = S.tafel, T = id ? (S.drafts || {})[id] : null, who = T ? drWho(T) : [], host = !T || T.host === drMe(), put = drSet, taken = T ? who.length : 1;
   const o = { ...drHome1(), ...(T ? { kind: '', ...T.o, role: 'draft' } : {}) }, win = drWin(o), watch = o.role === 'watch', free = Math.max(0, o.n - (watch ? 0 : taken)), chosen = drBots(o).slice(0, free), step = (now, min, max, fn, name) => h('div', { class: 'dstp' }, h('button', { 'aria-label': 'Fewer: ' + name, disabled: now <= min, onclick: () => fn(now - 1) }, '−'), h('b', { text: now }), h('button', { 'aria-label': 'More: ' + name, disabled: now >= max, onclick: () => fn(now + 1) }, '+'));
   const code = h('input', { type: 'number', id: 'drcode', placeholder: 'empty = random', value: S.drCode || '', oninput: () => { S.drCode = code.value; } }), num = () => (code.value ? parseInt(code.value, 10) >>> 0 : 0), start = () => { const seed = num(); S.drCode = ''; S.codeOpen = false; if (T) { S.drafts[id] = { ...T, o: { ...o, seed } }; startTable(id); } else startDraft({ ...o, seed }); };
+  const seatField = drField('Seats at the table', step(o.n, Math.max(2, taken), win ? 4 : 8, n => put({ n }), 'seats'));
   const set = h('fieldset', { class: 'dpn dset', disabled: !host }, h('h3', { text: 'Settings' }), !host ? h('p', { class: 'mut', text: `${T.by} chooses these.` }) : taken > 1 ? null : drField('My role', drSeg([['draft', 'I draft'], ['watch', 'I only watch', 'A draft with only bots']], o.role, role => { if (role === 'watch' && T) drStand(id); drPref({ role }); }, 'My role')),
     drField('Kind of draft', drSeg([['', 'Booster draft'], ['winston', 'Winston']], o.kind || '', kind => (kind && taken > 4 ? toast('Winston is for at most four players.') : put({ kind, n: Math.max(taken, kind ? Math.min(4, drPrefs().wn) : drPrefs().n) })), 'Kind of draft'), win ? h('p', { class: 'mut', text: 'All boosters on one stack, with a few closed piles next to it. Take a pile, or leave it and look at the next one. A pile that you leave gets a card you don’t see.' }) : null),
-    drField('Seats at the table', step(o.n, Math.max(2, taken), win ? 4 : 8, n => put({ n }), 'seats')), win ? wiFields(o, put, step) : null, drField('Boosters per player', drSeg([[2, '2'], [3, '3'], [4, '4']], o.rounds, rounds => put({ rounds }), 'Boosters per player')),
+    win ? wiFields(o, put, step, seatField) : seatField, drField('Boosters per player', drSeg([[2, '2'], [3, '3'], [4, '4']], o.rounds, rounds => put({ rounds }), 'Boosters per player')),
     drField(watch ? 'Bots' : 'Bots for open seats', drSeg([[true, 'Mixed table'], [false, 'Choose']], o.mix, mix => put({ mix }), 'Bots'), o.mix ? h('p', { class: 'mut', text: 'A mix of signal readers, forcers, a rare drafter, a synergy builder and a beginner.' + (watch ? '' : ' Who is who stays secret until the end.') })
       : [Object.entries(BTYPES).map(([t, [n, tip]]) => h('div', { class: 'dbt' }, h('span', {}, h('b', { text: n }), h('small', { text: tip })), step(o.bots[t] || 0, 0, (o.bots[t] || 0) + Math.max(0, free - drBots(o).length), x => put({ bots: { ...o.bots, [t]: x } }), n))), h('p', { class: 'mut', text: chosen.length < free ? `The other ${many(free - chosen.length, 'bot')} will be drawn.` : 'All bots are chosen.' })]),
     watch ? null : drField(win ? 'Time per pile' : 'Time per pick', drSeg(Object.entries(CLOCKS), o.clock, clock => put({ clock }), 'Time per pick'), o.clock && win ? h('p', { class: 'mut', text: `${drSecs(o.clock, 1)} seconds for a pile of one card, more for a larger pile. When time is up, a bot decides for you.` }) : o.clock ? h('p', { class: 'mut', text: `${drSecs(o.clock, drSize())} seconds for the first pick, less as the booster gets smaller. When time is up, the card you selected is taken, or else a bot picks for you.` }) : null),
