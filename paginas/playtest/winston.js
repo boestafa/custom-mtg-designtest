@@ -89,7 +89,7 @@ function wiAct(dr, take) {   // your decision; null leaves it to the bot
   drSince(dr); dr.moved = true; if (g.over) dr.lade = false; saveDraft(dr, dr.bad && dr.fresh); renderDraft(); wiGo(dr);
 }
 function wiGo(dr) {   // the next decision of a bot. Every page works it out for itself and gets the same
-  if (dr.pace || dr.me < 0 || !dr.g.busy()) return;
+  if (dr.pace || dr.deal || dr.me < 0 || !dr.g.busy()) return;
   dr.pace = setTimeout(() => { dr.pace = 0; if (S.dr !== dr) return; const was = wiState(dr); dr.g.run([], WI_PACE ? 1 : Infinity); drSince(dr); if (dr.g.over) saveDraft(dr, dr.bad && dr.fresh); wiShow(dr, was); wiGo(dr); }, WI_PACE);
 }
 function wiShow(dr, was) { const now = wiState(dr); if (S.view !== 'draft') return drDot(); if (now.main !== was.main) { dr.moved = true; renderDraft(); } else if (now.strip !== was.strip) wiTop(dr); }
