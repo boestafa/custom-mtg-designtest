@@ -6419,7 +6419,7 @@ function sealedDialog() {
         const seed = seedI.value ? (parseInt(seedI.value, 10) >>> 0) : (crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000);
         const r = makeSealed(seed);
         if (!r) { toast('Couldn’t make legal boosters.'); return; }
-        const start = Date.now(); S.deck = { id: null, name: poolBase({ start }), start, cards: {}, ...r }; S.deckDirty = true; S.slv = S.cmp = null;
+        const start = Date.now(); S.codeOpen = false; S.deck = { id: null, name: poolBase({ start }), start, cards: {}, ...r }; S.deckDirty = true; S.slv = S.cmp = null;
         close(); keepSealed(S.deck); openPacks(S.deck);
       } }, 'Open the boosters'))));
 }
