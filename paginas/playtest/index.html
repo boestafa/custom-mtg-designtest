@@ -568,6 +568,7 @@ body:has(#v-game.on) header{display:none}body:has(#v-game.on) main{height:100vh;
 #menu.vel button{min-height:48px;margin:0 0 7px;padding:9px 14px;font-size:17px;line-height:1.25;background:#3d2415;border:1px solid #7d5c27;border-radius:7px}#menu.vel button:active{background:#5c351f}#menu.vel hr{margin:4px 0 11px}
 #menu.vel .top button{background:#4a2917;border-color:#c9a257;font-weight:600;color:#fff3d6}#menu.vel .top button:first-child{background:linear-gradient(#e6c67d,#b58b40);border-color:#f0d9a0;color:var(--ink);font-weight:800}
 #menu.vel .meer{text-align:center;background:none;border-style:dashed}#menu.vel .mx{position:absolute;right:8px;top:8px;width:44px;min-height:44px;margin:0;padding:0;text-align:center;background:#2a1a10e0;border-color:#7d5c27;border-radius:50%;z-index:2}
+.inset{display:block}.inset.na{margin-top:5px;padding-top:5px;border-top:1px solid #8a6a3559}.inset .ms,.inset .pip{vertical-align:-2px}label.vink{flex-direction:row;align-items:center;gap:6px;margin:10px 0 0;color:var(--fg)}
 .vel .mr[hidden]{display:none}.vel .mw{display:flex;flex-direction:column;gap:7px;margin-top:6px}.vel .mw>div{padding:8px 11px 9px;border-radius:5px;background:var(--paper);color:var(--ink);font-size:15px;line-height:1.35}.vel .mw b{display:flex;align-items:center;gap:6px;margin-bottom:2px;font-size:16px}.vel .mw svg{width:16px;height:16px;fill:currentColor;flex:none}.vel .mw .ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 @media (max-height:500px){.vel .mbox.kaart{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;width:min(100%,680px);overflow:hidden;padding-bottom:12px;height:calc(100% - 10px);max-height:none}.vel .kaart .mk{width:auto;height:100%;margin:0;min-height:0}.vel .kaart .ml{overflow:auto;min-height:0}}
 .sleep{position:fixed;left:0;top:0;z-index:65;width:96px;aspect-ratio:5/7;pointer-events:none;filter:drop-shadow(0 8px 14px #000c);opacity:.94}
@@ -1134,6 +1135,7 @@ const KWTEXT = {
   'treasure': 'An artifact token with “{T}, Sacrifice this token: Add one mana of any color.”',
   'goad|goaded': 'Has to attack each combat until your next turn, and attacks someone other than you if able.',
   'regenerate': 'If this would die this turn, it stays instead: tapped, out of combat and without damage.',
+  'historic': 'Artifacts, legendary cards and Sagas are historic.',
   'populate': 'Create a copy of a creature token you control.',
 };
 let KWRE = null;
@@ -1143,12 +1145,82 @@ const RULECNT = /^(?:loyalty|lore|defense|stun|shield|finality|poison|energy|rad
 const plainCounter = w => !NOKIND.test(w) && !/^[+\-−–]?[\dx]/i.test(w) && !/^strike$/i.test(w) && !RULECNT.test(w.toLowerCase()) && !KWTEXT[w.toLowerCase()];
 const cntTips = text => [...text.matchAll(/([\p{L}'’+\-−–\d/]+) counters?\b/giu)].filter(m => plainCounter(m[1])).map(m => [m.index, m[1].toLowerCase()]).filter(([, w], i, l) => l.findIndex(q => q[1] === w) === i)
   .map(([i, w]) => [i, { name: w[0].toUpperCase() + w.slice(1) + ' counter', icon: '', t: 'Does nothing by itself. Cards can refer to it, for example as a cost you pay by removing it, or to check whether it’s there or how many there are.' }]);
-function kwTips(k, c) {
+// ----- what the set holds of the things a card looks at ("whenever you cast a Wizard spell"), in words: how much of it you meet and in which
+// colours. For drafting and building, not during a game. Everything comes from the cards themselves, so it stays right when they change.
+const setInfoOn = () => S.prefs.setinfo !== false && ['draft', 'sealed', 'decks'].includes(S.view);
+let SETF = null;
+// How many copies of each card an average booster holds: commons count for more than rares, and a card that is switched off for nothing.
+function setFacts() {
+  const key = [...(S.off || [])].join(); if (SETF && SETF.lib === LIB && SETF.set === SET && SETF.key === key) return SETF;
+  const P = boosterPools(), w = new Map(), add = (l, n) => l.forEach(k => w.set(k, (w.get(k) || 0) + n / l.length));
+  for (const sl of BOOSTER) for (const [f, p] of sl.from) {
+    const n = sl.n * p, q = /^land/.test(f) && !P[f].length ? (f === 'landU' ? 'U' : 'C') : f;
+    if (q === 'RM') { const m = P.M.length ? (P.R.length ? MYTHIC_RATE : 1) : 0; add(P.M, n * m); add(P.R, n * (1 - m)); } else if (q !== 'basic') add(P[q] || [], n);
+  }
+  const types = new Set(); for (const c of LIB.values()) if (isCreature(c)) for (const t of subTypes(c)) types.add(t);
+  const forms = [...types].flatMap(t => [[t, t], ...plurals(t).flatMap(p => [[p, t], [p.toLowerCase(), t]])]), alt = [...new Set(forms.map(q => q[0]))].sort((a, b) => b.length - a.length).map(escSrc).join('|');
+  return SETF = { lib: LIB, set: SET, key, w, form: new Map(forms), re: alt ? new RegExp(`(?<![\\p{L}’'])(?:${alt})(?: (?:${alt}))*(?![\\p{L}’'])`, 'gu') : null, memo: new Map() };
+}
+const subTypes = c => String(c.t || '').split(/\s+[—–-]\s+/).slice(1).join(' ').split(/\s+/).filter(t => /^\p{Lu}/u.test(t));
+const plurals = t => /(?:fish|folk|sheep)$/i.test(t) ? [t] : /[^aeiou]y$/.test(t) ? [t.slice(0, -1) + 'ies'] : /(?:el|dwar|wol)f$/i.test(t) ? [t.slice(0, -1) + 'ves', t + 's'] : [t + (/(?:s|x|z|ch|sh)$/.test(t) ? 'es' : 's')];
+const madeBy = c => (c.tk || []).filter(k => LIB.has(k)).map(card);   // its tokens
+const plainText = c => { let x = String(c.x || '').replace(/\([^)]*\)/g, ''); for (const q of [c, ...madeBy(c)]) for (const n of [q.n, q.n.split(',')[0]]) if (n && !(isCreature(q) && n.split(' ').every(t => subTypes(q).includes(t)))) x = x.split(n).join('~'); return x; };
+// Making a token of a type, or turning into one, doesn't look for that type.
+const askText = c => plainText(c).replace(/\bcreates? (?!a token that)[^.\n]*?\btokens?\b/gi, ' ').replace(/\bthe reflection is [^.\n“"]*?\btoken\b/gi, ' ').replace(/\bbecomes? an? [^.\n]*/gi, ' ');
+// The keywords of the set with every word that refers to them: the state belongs to it too (ridden, infiltrated).
+const mechWords = m => { const stem = m.naam.toLowerCase().replace(/e$/, ''), l = [m.naam, ...(m.koppel && m.koppel.toestand ? [m.koppel.toestand] : [])]; for (const w of [...Object.keys(SET.uitleg || {}).flatMap(k => k.split('|').some(q => q.toLowerCase().startsWith(stem)) ? k.split('|') : []), ...(SET.toestanden || [])]) if (w.toLowerCase().startsWith(stem) || Object.keys(SET.uitleg || {}).some(k => k.split('|').includes(w) && k.split('|').includes(m.naam))) l.push(w); return [...new Set(l)]; };
+const hasMech = (c, m) => new RegExp('(?:^|[\\n“"])\\s*' + escSrc(m.naam) + '\\s*(?:[—–{-]|\\d)', 'i').test(plainText(c)) || !!m.onder_tegenstander && /\b(?:opponent|player) gains control of/i.test(c.x || '');
+const makesToken = (c, cre) => madeBy(c).some(t => /\bToken\b/.test(t.t) && (!cre || isCreature(t))) || (cre ? /\bcreates?\b[^.\n]*\bcreature tokens?\b/i : /\bcreates?\b[^.\n]*\btokens?\b/i).test(plainText(c)) || (!cre || isCreature(c)) && MECHS.some(m => /\btoken\b/.test(m.bij_binnenkomst || '') && hasMech(c, m));
+const HISTORIC = /\b(?:Artifact|Legendary|Saga)\b/;
+// What a card looks at: [place in the text, title, the start of the line, which cards have or make it].
+function setRefs(c) {
+  const F = setFacts(), x = askText(c), out = [], put = (i, name, lead, fits) => { if (i >= 0 && !out.some(q => q[1] === name)) out.push([i, name, lead, fits]); };
+  if (F.re) for (const m of x.matchAll(F.re)) {
+    const ts = []; let r = m[0]; while (r) { const f = [...F.form.keys()].filter(q => r === q || r.startsWith(q + ' ')).sort((a, b) => b.length - a.length)[0]; if (!f) break; ts.push(F.form.get(f)); r = r.slice(f.length + 1); }
+    if (ts.length) put(m.index, ts.join(' '), 'In this set', q => [q, ...madeBy(q)].some(z => isCreature(z) && ts.every(t => subTypes(z).includes(t))) || new RegExp(`\\b[Cc]reates?\\b[^.\\n]*\\b${ts.map(escSrc).join(' ')}\\b[^.\\n]*\\btoken`).test(plainText(q)));
+  }
+  for (const m of MECHS) {
+    const w = mechWords(m), any = w.map(escSrc).join('|'), self = '(?:this [\\p{L}]+|~|it)';   // its own ability doesn't count, and neither does what it does by itself
+    let y = x.replace(new RegExp('(^|[\\n“"])(\\s*)' + escSrc(m.naam) + '(?=\\s*(?:[—–{-]|\\d))', 'gi'), '$1$2').replace(new RegExp(`(?<!\\p{L})(?:its|${self}[’']s) ${escSrc(m.naam)}(?!\\p{L})`, 'giu'), ' ');
+    y = y.replace(new RegExp(`(?<!\\p{L})${self} (?:${any})(?!\\p{L})`, 'giu'), ' ');
+    if (m.onder_tegenstander) y = y.replace(new RegExp(`(?<!\\p{L})${self}(?:[’']s| is) (?:${any})(?!\\p{L})`, 'giu'), ' ');
+    const hit = new RegExp(`(?<!\\p{L})(${any})(?!\\p{L})`, 'iu').exec(y); if (!hit) continue;
+    const word = hit[1].toLowerCase(), box = kwList().find(q => q.re.test(word));
+    put(x.search(new RegExp(escSrc(hit[1]), 'i')), box ? box.name : m.naam, m.onder_tegenstander ? 'Cards that can do this' : `Cards with ${m.naam.toLowerCase()}`, q => hasMech(q, m));
+  }
+  for (const w of ['flying', 'reach', 'defender', 'flash', 'haste', 'trample', 'deathtouch', 'lifelink', 'vigilance', 'menace']) put(x.search(new RegExp(`\\b(?:creatures?|cards?|spells?|permanents?)(?: you (?:control|own|cast))? with ${w}\\b`, 'i')), w[0].toUpperCase() + w.slice(1), `Cards with ${w}`, q => [q, ...madeBy(q)].some(z => kwOfText(z.x).has(w)));
+  put(x.search(/\bcreature tokens?\b/i), 'Creature tokens', 'Cards that make them', q => makesToken(q, true));
+  if (!out.some(q => q[1] === 'Creature tokens')) put(x.search(/(?<!non)\b(?:tokens? you control|tokens? enters?|control (?:a|no) tokens?|control that[’']s a token|(?:sacrifices?|create) a token(?! that))\b/i), 'Tokens', 'Cards that make them', q => makesToken(q));
+  put(x.search(/\bcounters? from among\b|\bwith (?:a )?counters? on\b|\beach (?:kind of )?counter on\b/i), 'Counters', 'Cards that place them', q => /\b(?:puts?|distributes?|enters?(?: the battlefield)? with)\b[^.\n]*\bcounters? on\b/i.test(plainText(q)));
+  put(x.search(/\bhistoric\b/i), 'Historic', 'In this set', q => [q, ...madeBy(q)].some(z => HISTORIC.test(z.t)));
+  put(x.search(/\blegendary (?:permanents?|creatures?|cards?|spells?)\b/i), 'Legendary', 'Legendary cards', q => /\bLegendary\b/.test(q.t));
+  return out.sort((a, b) => a[0] - b[0]);
+}
+// In words, never a number. The limits are copies in an average booster: two in every three boosters is a fair number.
+function setLine(k, lead, fits) {
+  const { w } = setFacts(), col = { W: 0, U: 0, B: 0, R: 0, G: 0 }; let sum = 0, none = 0;
+  for (const [q, n] of w) { if (q === k || !fits(card(q))) continue; sum += n; const cs = [...(card(q).cols || '')].filter(x => x in col); if (cs.length) for (const x of cs) col[x] += n / cs.length; else none += n; }
+  if (!sum) return `${lead}: no others.`;
+  const much = sum >= 1.1 ? 'a lot' : sum >= .65 ? 'a fair number' : sum >= .3 ? 'some' : sum >= .12 ? 'only a few' : 'hardly any';
+  // the main colours are those with at least half as much as the colour with the most
+  const max = Math.max(...Object.values(col)), l = [...'WUBRG'].filter(x => col[x] && col[x] >= max / 2), part = l.reduce((a, x) => a + col[x], 0) / sum;
+  const pips = l.map(x => `{${x}}`).join(', ').replace(/, (?=[^,]*$)/, ' and ');
+  const where = none / sum >= .5 ? 'mostly colorless' : l.length < 4 && part >= .5 ? `${part > .97 ? 'all' : 'mostly'} in ${pips}` : l.length < 3 && part >= .35 ? `in several colors, most of all in ${pips}` : 'spread over the colors';
+  return `${lead}: ${much}${much === 'hardly any' && /^spread/.test(where) ? '' : ', ' + where}.`;
+}
+const setTips = k => { const F = setFacts(); if (!F.memo.has(k)) F.memo.set(k, setRefs(card(k)).map(([i, name, lead, fits]) => [i, name, setLine(k, lead, fits)])); return F.memo.get(k); };
+function wordTips(k, c) {
   const x = card(k) || {}, name = x.n || '', own = c && G ? [cardText(c), ...effectsOn(c).map(e => e.kw || ''), c.note || '', ...Object.keys(c.cnt || {}).filter(w => c.cnt[w] > 0).map(w => KWTEXT[w] ? w : w + ' counter')].join('\n') : x.x || '';
   let text = String(own).replace(/\([^)]*\)/g, ''); for (const q of [name, name.split(',')[0]]) if (q) text = text.split(q).join('~');
   return [...kwList().map(q => [text.search(q.re), q]).filter(([i]) => i >= 0), ...cntTips(text)].sort((a, b) => a[0] - b[0]).slice(0, 7).map(([, q]) => q);
 }
-const kwBoxes = l => l.map(q => h('div', {}, h('b', {}, q.icon ? kwIcon(q.icon).firstChild : null, q.name), richText(q.t)));
+function kwTips(k, c) {   // what the words on a card mean, and while you draft or build also what the set holds of what it looks at
+  const l = wordTips(k, c); if (!setInfoOn() || !LIB.has(k)) return l;
+  const extra = [], sets = setTips(k), out = l.map(q => { const s = sets.find(z => z[1] === q.name); return s ? { ...q, s: s[2] } : q; });
+  for (const [, name, s] of sets) if (!l.some(q => q.name === name)) extra.push({ name, icon: '', t: '', s });
+  return [...extra, ...out.filter(q => q.s), ...out.filter(q => !q.s)].slice(0, 7);   // first what this is about: the meaning of flying you know after a while
+}
+const kwBoxes = l => l.map(q => h('div', {}, h('b', {}, q.icon ? kwIcon(q.icon).firstChild : null, q.name), richText(q.t || ''), q.s ? h('span', { class: 'inset' + (q.t ? ' na' : '') }, richText(q.s)) : null));
 const KWTIP = $('#kwtip');
 let tipT = 0, tipOn = null;
 function tipHide() { clearTimeout(tipT); tipOn = null; KWTIP.classList.remove('on'); }
@@ -1490,7 +1562,7 @@ function renderPlay() {
   const deckOpts = Object.entries(S.decks).sort((a, b) => String(a[1].name).localeCompare(String(b[1].name)));
   const when = l => l.ended || l.created || 0, live = list.filter(([, l]) => l.status !== 'done').sort(([, a], [, b]) => (b.status === 'play') - (a.status === 'play') || when(b) - when(a)), old = list.filter(([, l]) => l.status === 'done').sort(([, a], [, b]) => when(b) - when(a));
   v.put(window.drTables ? drTables() : null,
-    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'New game (2 players)'), h('button', { onclick: () => newLobby(true) }, 'Solo test (both sides)'), h('button', { class: 'mylook', onclick: () => lookDialog() }, avThumb(myLook()), PHONE.matches && S.name ? S.name : 'Your player')),
+    h('div', { class: 'row' }, h('button', { class: 'pri', onclick: () => newLobby(false) }, 'New game (2 players)'), h('button', { onclick: () => newLobby(true) }, 'Solo test (both sides)'), h('button', { class: 'mylook', onclick: () => lookDialog() }, avThumb(myLook()), PHONE.matches && S.name ? S.name : 'Your player'), h('button', { onclick: settingsDialog }, 'Settings')),
     S.uid && S.accReady && !S.acc ? h('div', { class: 'note' }, h('span', { text: 'Choose a username to play. Your decks and results are then kept with it.' }), h('button', { class: 'pri', onclick: () => welcome() }, 'Create account')) : null,
     h('p', { class: 'intro' }, 'Create a game and have your opponent click "Join" on this page. Both choose a deck and get ready; the creator starts the game. No deck yet? Make one under Cards or Sealed.'),
     h('p', { class: 'small mut', text: 'Games are recorded, so that they can be watched again. The owner of this page can see every recording, with both hands.' }),
@@ -5773,6 +5845,7 @@ function stopsDialog(only) {   // only: just the steps to stop at, for a tap on 
   const swapI = h('input', { type: 'checkbox' }); swapI.checked = S.prefs.soloSwap !== false;
   const skipI = h('input', { type: 'checkbox' }); skipI.checked = S.prefs.skipIdle !== false;
   const animI = h('input', { type: 'checkbox' }); animI.checked = S.prefs.anim !== false;
+  const [infoI, ...info] = setInfoBox();
   const close = openModal(only ? 'Where do you want to stop?' : 'Settings', h('div', { class: 'stops' },
     only ? null : [h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:0 0 4px;color:var(--fg)' }, rulesI, 'Check the rules and pay mana automatically'),
     h('p', { class: 'small mut', text: 'Checks, among other things: one land per turn, timing of spells and abilities, priority, enough mana of the right color, moving or drawing cards without an effect, tapping and untapping, summoning sickness, defender, flying/reach, menace, "can\'t attack/block", combat damage, state-based actions and the maximum hand size. If you break a rule you get a warning and decide for yourself.' })],
@@ -5784,8 +5857,17 @@ function stopsDialog(only) {   // only: just the steps to stop at, for a tap on 
     only ? null : [h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, autoOwn, 'Pass automatically after casting my own spell'),
     h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0 0;color:var(--fg)' }, skipI, 'Pass automatically when you can’t do anything else'),
     h('p', { class: 'small mut', text: 'On your own turn this happens after three seconds; \'Hold on\' stops it. On your opponent’s turn it happens right away, but you always still get to block. You always stop at the extra steps you’ve checked yourself. Your opponent may notice that you have nothing: turn this off if you want to bluff. Without rules checking, nothing is skipped.' }),
-    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, animI, 'Short animations for damage, spells and cards that change places')],
-    h('div', { class: 'row voet' }, h('button', { class: 'pri', onclick: () => { S.prefs.anim = animI.checked; S.prefs.autoOwn = autoOwn.checked; S.prefs.rules = rulesI.checked; S.prefs.soloSwap = swapI.checked; S.prefs.skipIdle = skipI.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); CE.clear(); const seats = G.solo ? ['a', 'b'] : [seat]; const p = { stops: {} }; seats.forEach(s => p.stops[s] = { mine: [...cur.mine], opp: [...cur.opp], ask: wantsAsk() }); upd(p); close(); automation(); } }, 'Save'))));
+    h('label', { style: 'flex-direction:row;align-items:center;gap:6px;margin:10px 0;color:var(--fg)' }, animI, 'Short animations for damage, spells and cards that change places'), info],
+    h('div', { class: 'row voet' }, h('button', { class: 'pri', onclick: () => { S.prefs.anim = animI.checked; S.prefs.setinfo = infoI.checked; S.prefs.autoOwn = autoOwn.checked; S.prefs.rules = rulesI.checked; S.prefs.soloSwap = swapI.checked; S.prefs.skipIdle = skipI.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); CE.clear(); const seats = G.solo ? ['a', 'b'] : [seat]; const p = { stops: {} }; seats.forEach(s => p.stops[s] = { mine: [...cur.mine], opp: [...cur.opp], ask: wantsAsk() }); upd(p); close(); automation(); } }, 'Save'))));
+}
+
+// The settings that also matter outside a game, from the tab Play.
+const setInfoBox = () => { const i = h('input', { type: 'checkbox', checked: S.prefs.setinfo !== false }); return [i, h('label', { class: 'vink' }, i, 'Set info on cards while you draft and build'), h('p', { class: 'small mut', text: 'When a card looks for a creature type or a mechanic, you see next to the card roughly how much of it is in the set and in which colors.' })]; };
+function settingsDialog() {
+  const [i, ...info] = setInfoBox(), animI = h('input', { type: 'checkbox', checked: S.prefs.anim !== false });
+  const close = openModal('Settings', h('div', { class: 'stops' }, info, h('label', { class: 'vink' }, animI, 'Short animations'),
+    h('p', { class: 'small mut', text: 'During a game you find more settings under the gear.' }),
+    h('div', { class: 'row voet' }, h('button', { class: 'pri', onclick: () => { S.prefs.setinfo = i.checked; S.prefs.anim = animI.checked; store.set('mtgkit.prefs', JSON.stringify(S.prefs)); close(); } }, 'Save'), h('button', { onclick: () => close() }, 'Cancel'))));
 }
 
 /* ================= DECKS ================= */

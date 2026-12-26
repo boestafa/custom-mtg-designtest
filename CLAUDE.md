@@ -46,7 +46,7 @@ De pagina's werken ook als Claude-artifact. Ze gebruiken dan de opslag van het a
 |---|---|
 | `build/draftsim/` | `{"db": {}}` |
 | `build/powerlevels/` | `{"db": {}}` |
-| `build/playtest/` | `{"db": {"rules": [{"path": "cards", "read": "view", "write": "owner"}, {"path": "uit", "read": "view", "write": "owner"}, {"path": "accounts", "read": "view", "write": "owner"}, {"path": "accounts/{self}", "write": "interact"}, {"path": "geheim", "read": "owner", "write": "owner"}, {"path": "geheim/{self}", "write": "interact"}]}, "assets": {}, "room": {"topics": {"sync": "interact"}}, "user": {}}` |
+| `build/playtest/` | `{"db": {"rules": [{"path": "cards", "read": "view", "write": "owner"}, {"path": "uit", "read": "view", "write": "owner"}, {"path": "accounts", "read": "view", "write": "owner"}, {"path": "accounts/{self}", "write": "interact"}, {"path": "geheim", "read": "owner", "write": "owner"}, {"path": "geheim/{self}", "read": "interact", "write": "interact"}]}, "assets": {}, "room": {"topics": {"sync": "interact"}}, "user": {}}` |
 
 - Behoud de paden (`index.html`, `stijl.css`, de json-bestanden en `img/…`). Zijn er te veel bestanden voor één keer publiceren, stuur de rest dan in volgende versies van hetzelfde artifact.
 - Werk een bestaand artifact bij op zijn eigen adres; een nieuw artifact begint met een lege database.
@@ -94,6 +94,8 @@ De speeltafel is een herberg: hout, een groen kleed, messing en leer. De lobby e
 Een nieuwe speler krijgt `welcome()`: de stappen staan in `WELCOME`, de eerste is het accountvenster (`accountDialog`) en de keuzes voor het uiterlijk komen uit `lookParts`, die ook het venster "Your player" gebruikt. Wie al een account heeft, ziet dit niet vanzelf.
 
 De telefoonindeling staat in hetzelfde stijlblok, helemaal onderaan, en geldt alleen bij `(max-width:760px)` of `(max-height:500px)`; in de code is dat `PHONE`, en `UPRIGHT` als hij rechtop staat. Verander je daar iets, controleer dan dat de computerindeling gelijk blijft. Situaties op telefoonformaat schrijf je met `t.phone(breedte, hoogte, async v => …)`: `v.tap`, `v.hold` en `v.move` zijn de vinger.
+
+De setuitleg naast een kaart (hoeveel Wizards of kaarten met een keyword er ongeveer zijn, en in welke kleuren) komt uit `setRefs` (waar kijkt de kaart naar), `setFacts` (hoeveel exemplaren van elke kaart een booster gemiddeld bevat, zonder uitgezette kaarten) en `setLine` (de woorden; nooit een aantal). Tokens tellen mee. De eigen keywords komen uit `mechanieken`, met hun toestanden en de vormen uit `uitleg`. Hij staat er alleen bij Cards, Sealed en Draft, niet tijdens een potje, en is uit te zetten (`S.prefs.setinfo`).
 
 ## Werken aan de kit zelf
 
