@@ -1149,6 +1149,7 @@ module.exports = test => {
     await t.setup({});
     await t.is('in 200 boosters, met ook een landslot', `(() => { const was = [EVERY_COLOR, BOOSTER]; EVERY_COLOR = 'common'; BOOSTER = [...BOOSTER.slice(0, 3), { n: 1, slot: 'Land', from: [['landC', 1]] }];
       try { const r = rngFrom(3), P = boosterPools(); return Array.from({ length: 200 }, () => makeBooster(r, P)).every(b => b && [...'WUBRG'].every(q => b.map(card).some(c => c.r === 'C' && !isLand(c) && c.cols === q)) && isLand(card(b[b.length - 1])) && card(b[b.length - 1]).r === 'C'); } finally { [EVERY_COLOR, BOOSTER] = was; } })()`, true, t.f);
+    await t.is('een landslot dat soms iets anders geeft, zegt dat ook', "slotWords([['landC', .5], ['landU', .25], ['C', .17], ['U', .08]]) + '|' + slotWords([['landC', .67], ['landU', .33]])", 'usually common land, sometimes uncommon land, common or uncommon|usually common, sometimes uncommon', t.f);
     // three commons that never fill a colour's own place have to weigh more: without that they come up clearly less often
     await t.is('elke common even vaak', `(() => { const was = EVERY_COLOR; EVERY_COLOR = 'common'; const mk = (k, cols) => ({ k, n: k, t: 'Creature', r: 'C', cols, kost: '' }), extra = ['', 'WU', 'BR'].map((q, i) => mk('zz' + i, q));
       extra.forEach(c => LIB.set(c.k, c)); try { const r = rngFrom(4), P = boosterPools(), n = {}, N = 6000; for (let i = 0; i < N; i++) for (const k of makeBooster(r, P)) n[k] = (n[k] || 0) + 1; const f = P.C.map(k => n[k] / N), g = f.reduce((a, b) => a + b) / f.length;
