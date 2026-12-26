@@ -322,7 +322,11 @@ class PackMaker:
                     pack.append(i)
             # kleurcontrole: elke kleur minstens 1x bij de commons en uncommons
             cu = [self.cards[i] for i in used if self.cards[i].r in "CU" and not self.cards[i].land]
-            if not self.every_color or all(any(col in k.cols for k in cu) for col in COLORS):
+            if self.every_color == "common":  # van elke kleur een common van alleen die kleur
+                ok = all(any(k.r == "C" and k.cols == {col} for k in cu) for col in COLORS)
+            else:
+                ok = not self.every_color or all(any(col in k.cols for k in cu) for col in COLORS)
+            if ok:
                 return pack
         raise ValueError("Kon geen booster maken waarin elke kleur voorkomt. Zijn er genoeg commons en uncommons "
                          "per kleur? Anders: zet elke_kleur_minstens_een op false in set.json.")

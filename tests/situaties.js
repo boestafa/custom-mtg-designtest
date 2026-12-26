@@ -1135,6 +1135,12 @@ module.exports = test => {
     } finally { await poolWeg(t); }
   });
 
+  test('boosters: van elke kleur een common van alleen die kleur', async t => {
+    await t.setup({});
+    await t.is('in 200 boosters, met ook een landslot', `(() => { const was = [EVERY_COLOR, BOOSTER]; EVERY_COLOR = 'common'; BOOSTER = [...BOOSTER.slice(0, 3), { n: 1, slot: 'Land', from: [['landC', 1]] }];
+      try { const r = rngFrom(3), P = boosterPools(); return Array.from({ length: 200 }, () => makeBooster(r, P)).every(b => b && [...'WUBRG'].every(q => b.map(card).some(c => c.r === 'C' && !isLand(c) && c.cols === q)) && isLand(card(b[b.length - 1])) && card(b[b.length - 1]).r === 'C'); } finally { [EVERY_COLOR, BOOSTER] = was; } })()`, true, t.f);
+  });
+
   test('landen met kleuren: filter, focus en Quick deck', async t => {
     await t.setup({});
     const sl = n => t.f.evaluate(n => [...LIB.values()].find(c => c.n === n).k, n), vind = k => `[...'WUBRGMCL'].filter(f => cardMatches(card('${k}'), { q: '', type: '', r: '', cols: new Set(f) })).join('')`;

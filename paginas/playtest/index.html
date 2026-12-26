@@ -6283,7 +6283,7 @@ function useSet(s) {
   BOOSTER = (SET.booster || []).map(x => { const t = x.van.reduce((a, v) => a + v[1], 0) || 1; return { n: x.n, slot: x.slot, from: x.van.map(([k, v]) => [k, v / t]) }; });
   if (SET.mythic_kans != null) MYTHIC_RATE = +SET.mythic_kans;
   if (SET.sealed_boosters) SEALED_PACKS = +SET.sealed_boosters;
-  EVERY_COLOR = SET.elke_kleur_minstens_een !== false;
+  EVERY_COLOR = SET.elke_kleur_minstens_een === 'common' ? 'common' : SET.elke_kleur_minstens_een !== false;
   MECHS = (SET.mechanieken || []).filter(q => q && q.naam).map(q => ({ ...q, woord: new RegExp('\\b' + escSrc(q.naam) + '\\b', 'i'), regel: new RegExp('^' + escSrc(q.naam) + '\\s*(?:—|-)?\\s*((?:\\{[^}]+\\})+)', 'i') }));
 }
 function rngFrom(seed) { let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -6308,9 +6308,9 @@ function makeBooster(rnd, P) {
       if (!P[src].some(k => !used.has(k))) return null;
       pack.push(pick(P[src], src === 'basic' ? new Set() : used));
     }
-    // every colour at least once among the non-land commons and uncommons
+    // every colour at least once among the non-land commons and uncommons, or ('common') as a common of only that colour
     const cu = pack.map(card).filter(c => 'CU'.includes(c.r) && !isLand(c));
-    if (!EVERY_COLOR || 'WUBRG'.split('').every(col => cu.some(c => (c.cols || '').includes(col)))) return pack;
+    if (!EVERY_COLOR || 'WUBRG'.split('').every(col => cu.some(c => (EVERY_COLOR === 'common' ? c.r === 'C' && c.cols === col : (c.cols || '').includes(col))))) return pack;
   }
   return null;
 }
@@ -6349,7 +6349,7 @@ function sealedDialog() {
     h('div', { class: 'slots' }, BOOSTER.map(sl => { const ds = slotWords(sl.from); return h('div', { class: 'slot' },
       h('span', { class: 'n', text: sl.n + '×' }), h('i', { class: 'dot', style: `background:${dotBg(sl)}` }),
       h('span', { class: 'tx' }, h('b', { text: sl.slot }), ds && ds.toLowerCase() !== sl.slot.toLowerCase() ? h('span', { text: ds }) : null)); })),
-    h('ul', { class: 'rules' }, h('li', { text: 'No duplicate cards within a booster' }), every ? h('li', { text: 'Every color at least once among the commons and uncommons' }) : null, h('li', { text: 'You can add any number of basic lands' })),
+    h('ul', { class: 'rules' }, h('li', { text: 'No duplicate cards within a booster' }), every ? h('li', { text: every === 'common' ? 'At least one single-color common of every color' : 'Every color at least once among the commons and uncommons' }) : null, h('li', { text: 'You can add any number of basic lands' })),
     h('div', { class: 'go' }, h('label', {}, 'Pool code', seedI), h('span', { class: 'small mut', text: 'The same code gives exactly the same boosters.' }),
       h('button', { class: 'pri', onclick: async () => {
         if (S.deck && S.deck.pool && S.deck.wait) { if (canKeep()) flushSealed(S.deck); else if (!(await confirmBox('Not saved', 'This pool isn’t saved with your decks yet. Continue?'))) return; }
