@@ -67,6 +67,10 @@ Een draft staat in de collectie `drafts`: `seats`, `packs` (per ronde één teks
 
 `paginas/playtest/winston.js` is de Winston draft: eerst het spelverloop (`WINSTON.Draft`, zonder scherm), dan de schermen (`wi…`). Het document is dat van een gewone draft met `kind: 'winston'`, `piles`, `known`, `even`, één stapel in `packs[0]`, en in `p` per plaats de beslissingen: per beurt het nummer van de gepakte stapel, `0` voor alles laten liggen, en achteraan een streepje per stapel die in de lopende beurt is blijven liggen. Meer spelers kunnen tegelijk bezig zijn; daarom worden de kaarten voor een beurt apart gelegd zodra die begint en gaat wat over is onder de stapel, zodat de uitkomst alleen van de beslissingen afhangt en niet van wie het eerst klikte. Laat dat zo als je iets verandert; de situatie "winston: de volgorde maakt niet uit" bewaakt het. Bots beslissen één voor één (`WI_PACE`), elke pagina rekent ze zelf uit.
 
+## De boosterpacks
+
+`paginas/playtest/packs.js` tekent de packs uit `set/boosters/` (samen in `boosters.json`) met WebGL2, zonder bibliotheek. Er is één canvas voor de hele pagina, want een browser staat er maar weinig toe; `foilStage` zet het waar het nodig is en geeft `null` als er niets kan bewegen (geen packs, geen WebGL2, of animaties uit). Elk scherm moet dan ook zonder werken, met `packPic`. De `key` zorgt dat een animatie doorloopt als het scherm intussen opnieuw getekend wordt, bijvoorbeeld door een pick van een ander. `kreuk.webp` in `stijl/` zijn de kreukels in de folie.
+
 ## De vormgeving van Playtest
 
 De app en de set hebben elk een eigen naam: `app` en `naam` in `set.json`. Gebruik in teksten over het programma nooit de naam van de set, en schrijf een van beide nooit vast in de code (`SET.app`, `SET.naam`, `ofSet()`).
